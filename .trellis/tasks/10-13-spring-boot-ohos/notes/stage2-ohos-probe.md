@@ -2,6 +2,12 @@
 
 Date: 2026-10-13
 
+Publication privacy update: 2026-11-27. This is historical local evidence, not
+a current cloud pass. All new build/test/signing verification must use an
+approved GitHub-hosted route under root `AGENTS.md`. Private signing names,
+paths and raw error output were removed after an external private backup.
+Receipt: `.trellis/tasks/11-26-github-cloud-migration/research/publication-review-20261127.md`.
+
 ## Status: probe built and packaged; device run blocked on a pre-existing signing issue
 
 ## What Was Done
@@ -33,56 +39,35 @@ The packaged output contains the full Spring Boot set:
 flutter_assets/assets/spring_boot/3.5.16/  ->  28 JARs, 17.46 MB, + manifest.json
 ```
 
-So the Dart code, the ArkTS bridge, and the asset packaging are all correct. The
-only thing that did not happen is signing, which is unrelated to this task.
+The historical build reached signing after the Dart, ArkTS and asset stages.
+That package evidence does not establish installed runtime correctness. Signing
+was the remaining build blocker in this observation.
 
-## Blocker: Stale OHOS Signing Material (pre-existing)
+## Historical blocker: stale OHOS signing material
 
-```
-hvigor ERROR: Failed :entry:default@SignHap
-00303107 Configuration Error
-Invalid storeFile value. Make sure it is not null or empty. The file must be
-included in 'C:\Users\lichengyu\.ohos\config\default_ohos_Gu8zVby71b0t4gfRa-4NpIdkL2QGfz2fVEJ7JnRdkBg=.p12'
-```
+On 2026-10-13, `entry:default@SignHap` failed with configuration error
+`00303107`. The configured PKCS12 store was unavailable. The profile also
+referenced an unavailable provisioning profile and certificate. A replacement
+signing set existed locally, but the profile still referenced the older set.
+User-specific paths, generated signing names and raw error text are omitted.
 
-`ohos/build-profile.json5` references signing files that no longer exist:
+The original account attributed the mismatch to signing material regenerated
+after commit `e45b4f0`. It did not establish a usable replacement credential or
+an installed application. At that time, the mismatch blocked signed OHOS
+builds for this project, including this probe. This is a dated observation,
+not a claim that the current sanitized profile contains those references.
 
-| Referenced by build-profile.json5 | Present? |
-| --- | --- |
-| `...Gu8zVby71b0t4gfRa-4NpIdkL2QGfz2fVEJ7JnRdkBg=.p12` | **no** |
-| `...Gu8zVby71b0t4gfRa-4NpIdkL2QGfz2fVEJ7JnRdkBg=.p7b` | **no** |
-| `...Gu8zVby71b0t4gfRa-4NpIdkL2QGfz2fVEJ7JnRdkBg=.cer` | **no** |
+## Current signing boundary
 
-`C:\Users\lichengyu\.ohos\config` now holds a **new** set generated today at
-01:33:
+Keep private keys, passwords, provisioning profiles and machine-specific
+signing paths outside Git. The signing owner must supply approved credentials
+through a secure hosted signing route. Do not restore local signing paths or
+passwords to `ohos/build-profile.json5` for publication. Earlier local signing
+repair instructions are superseded by this boundary.
 
-```
-default_ohos_udwsx4szjsVYdfsIlGUHNWjABzLiV5jMmp6fUlekYQM=.cer  (01:33:18)
-default_ohos_udwsx4szjsVYdfsIlGUHNWjABzLiV5jMmp6fUlekYQM=.csr  (01:33:15)
-default_ohos_udwsx4szjsVYdfsIlGUHNWjABzLiV5jMmp6fUlekYQM=.p12  (01:33:15)
-default_ohos_udwsx4szjsVYdfsIlGUHNWjABzLiV5jMmp6fUlekYQM=.p7b  (01:33:23)
-```
-
-`build-profile.json5` has not been modified since commit `e45b4f0`, so the
-referenced material existed then and was regenerated afterwards. Its p12
-password is not stored in the repository and must not be guessed.
-
-**This blocks every ohos build in this project, not only the probe.**
-
-## Resolution Required (user)
-
-Pick one:
-
-- **A (recommended):** In DevEco Studio, open this project, go to
-  File → Project Structure → Signing Configs, tick "Automatically generate
-  signature", and sign in. DevEco writes the new paths and passwords into
-  `ohos/build-profile.json5`.
-- **B:** Update `ohos/build-profile.json5` by hand to point at the new
-  `...udwsx4szjsVYdfsIlGUHNWjABzLiV5jMmp6fUlekYQM=` material, including its p12
-  `storePassword` and `keyPassword`.
-
-Until one is done, `entry-default-unsigned.hap` can be produced but not
-installed, so the Stage 2 gate cannot be evaluated.
+An unsigned package does not establish installation or runtime acceptance.
+Signing and source-bound installation evidence remain open. No build, signing
+or device probe was repeated for the 2026-11-27 privacy update.
 
 ## Stage 2 Gate Status: OPEN
 

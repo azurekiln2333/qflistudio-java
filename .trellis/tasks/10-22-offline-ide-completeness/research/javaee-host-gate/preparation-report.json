@@ -1,0 +1,106 @@
+{
+  "status": "HISTORICAL_SOURCE_REVIEW_RUNTIME_UNRUN",
+  "recordedUtc": "2026-10-26T06:18:26.069843+00:00",
+  "scope": "R15 JavaEE analysis, declared scoped formatting and named focused product-runner HTTP tests",
+  "evidenceScope": "Historical preparation and fabricated-control findings, not current cloud verification or execution authorization.",
+  "pureControlMethodsPassed": 59,
+  "pureControlExecutionSeconds": 1.494,
+  "controlKinds": [
+    "pure evidence dictionaries",
+    "temporary filesystem inventories",
+    "fake Job control flow; no OS child process"
+  ],
+  "pythonAst": {
+    "status": "PASS",
+    "files": [
+      "gate.py",
+      "protocol.py",
+      "worker.py",
+      "test_gate.py"
+    ]
+  },
+  "controlledChineseLint": {
+    "status": "PASS",
+    "file": "README.md",
+    "findings": 0
+  },
+  "whitespace": "PASS",
+  "independentReview": "Historical source repair approved; 59/59 fabricated controls reported passing. Reviewer report SHA256: bdcdd87626eae0c28b04edb8f72c6d0fab064310f886da9e39a736c9e02d115b.",
+  "historicalReadinessSummary": "A source-readiness checkpoint was captured and announced in 2026-10-26 coordination. That obsolete announcement was not an execution grant and cannot establish current readiness.",
+  "currentReadinessEstablished": false,
+  "executionAuthorized": false,
+  "hostOrDeviceReservation": false,
+  "sdkStarted": false,
+  "jvmStarted": false,
+  "actualHttpStarted": false,
+  "networkAcquisition": false,
+  "deviceActions": false,
+  "v2V3WorkerHelperModified": false,
+  "httpTest": "test/java_web_http_test.dart",
+  "testEnvironmentOverrides": {
+    "QFLI_JAVAEE_HTTP_TESTS": "1"
+  },
+  "requiredSelectionRoles": [
+    "config",
+    "bundle",
+    "launcher",
+    "ui",
+    "template",
+    "tools",
+    "http"
+  ],
+  "additionalNamedTests": "supported through selection.additional without modifying frozen worker",
+  "formatPolicy": "frozen exact whitelist, absolute arguments only, full pre/post inventory, permitted source/package aliases only, tested post-format baseline",
+  "budgetSeconds": {
+    "total": 180,
+    "payload": 145,
+    "payloadCutoff": 157,
+    "workerCleanupCutoff": 163,
+    "workerRehashStartCutoff": 164,
+    "workerHard": 169,
+    "outer": 172,
+    "rootRelay": 8,
+    "ack": 4,
+    "publisher": 4
+  },
+  "timingEvidence": "Candidate only. HTTP source owner estimates <=90s. Formatting, post-format inventory, analysis and other focused tests share the remaining payload budget. No live fit/timeout guarantee is established.",
+  "jsonReporterPrimarySourceInspected": [
+    "D:/AppData/Local/Pub/Cache/hosted/pub.dev/test-1.30.0/doc/json_reporter.md",
+    "D:/AppData/Local/Pub/Cache/hosted/pub.dev/test_core-0.6.16/lib/src/runner/reporter/json.dart"
+  ],
+  "remaining": [
+    "reviewed GitHub-hosted verification against an immutable current source revision",
+    "actual analysis/focused HTTP and actual outer/final-publisher terminal proof",
+    "live timeout/publisher failure controls",
+    "source-bound installed OHOS and physical ARM64 acceptance"
+  ],
+  "files": {
+    "gate.py": "748261a209c6aa0c3f2917c36437d838bdc8194900e28e807fa31d44b77a3c9c",
+    "protocol.py": "470c01aa617521c6fb42f0ed05eeeedb38493ab4434387f2a5ae14dd9eaafafe",
+    "worker.py": "68b75d0c983cb92a260901078cb5757bb0cd768b25d84b2ecb80fad5ca8c76cb",
+    "test_gate.py": "8565f1facc13981f3b2c2ec17df848c76e3012c15ef5be59164074abecab3e12",
+    "README.md": "6498e1f6a99c396f971485adcde3dfda61a3bbc8f1be9c531bb152d0ce6590d4",
+    "selection-template.json": "dc0e7a2d080eaf53db67aeaf36c982eb609064997f6a828f0f8150c0ff39433b"
+  },
+  "historicalMemoryControlConclusion": "The historical preparation reported a successful read-only native point observation. One workstation sample never guaranteed capacity or a future execution window. Raw capacities, timestamps and monotonic readings are omitted and cannot be reused for an ACK.",
+  "custodyPolicy": "Retain original exact handles and process owner on unproven cleanup; never terminate resumed worker custodian; HOLD may exceed budget indefinitely",
+  "formatterPhysicalIdentityPolicy": "Reject file/parent reparse aliases and hard links before SDK; recheck exact formatter arguments",
+  "grantPolicy": "Exclusive persisted O_EXCL claim binds new grant/readiness/manifest/selection/successor/outer identity; no replay or silent claim deletion",
+  "memoryPolicy": "Fresh native sample within2s beforeACK, no capacity threshold or guarantee; actual JSON in ACK",
+  "reporterPolicy": "Every started visible/hidden test completes; no missing selected files/skips/failures/late errors",
+  "independentReviewerControlSeconds": 1.499,
+  "historicalSourceManifestSha256": "bcc5cd003ed3e5772b823d8e5736cad776faadecc42f58179aeca39539c7e2d6",
+  "evidenceLimits": [
+    "All PASS labels and control timings above describe the 2026-10-26 preparation only. They are not results from this privacy update.",
+    "The file hashes and historical manifest identify that source snapshot, not a current tested application or published release.",
+    "No actual SDK, JVM, HTTP, network acquisition or device action was established by this preparation record.",
+    "The protocol budgets and custody policies are historical design findings, not permission to replay a local observer or grant.",
+    "Root AGENTS.md requires every new executable verification step to run on GitHub-hosted runners. No local validation ran for this update."
+  ],
+  "privacyUpdate": {
+    "date": "2026-11-27",
+    "disposition": "Raw workstation memory observations and obsolete per-run readiness/grant identifiers were replaced by historical conclusions after an external private backup.",
+    "receipt": ".trellis/tasks/11-26-github-cloud-migration/research/publication-review-20261127.md",
+    "privateBackupIsCloneDependency": false
+  }
+}

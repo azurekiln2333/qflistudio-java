@@ -1,0 +1,46 @@
+{
+  "kind": "java-studio-helper-jdk17",
+  "evidenceScope": "Historical host JDK17 helper result; not current CI or device acceptance.",
+  "ok": true,
+  "checks": {
+    "actualJava17": true,
+    "helperCompilesOn17": true,
+    "exactSourceBreakpoint": true,
+    "realThreadIdentity": true,
+    "realLocals": true,
+    "realThreads": true,
+    "invalidAtomicReplacementRejected": true,
+    "exactNoExecutableRejected": true,
+    "stepOver": true,
+    "stepInto": true,
+    "realCallerStack": true,
+    "stepValue": true,
+    "stepOut": true,
+    "mainSourceLocation": true,
+    "secondaryClassSourceLocation": true,
+    "nestedClassSourceLocation": true,
+    "realUnicodeStdout": true,
+    "realWorkerExit": true,
+    "sourceExactCrLf": true
+  },
+  "javaVersion": "openjdk version \"17.0.20.1\" 2026-08-18\nOpenJDK Runtime Environment (build 17.0.20.1+1-1-24.04-Ubuntu)\nOpenJDK 64-Bit Server VM (build 17.0.20.1+1-1-24.04-Ubuntu, mixed mode, sharing)",
+  "cleanupConfirmed": true,
+  "helperSha256": "5e016aff1a89c2291226bb3f9636a1376a2b9a3f3808d798dbd5af7d8cb8e94f",
+  "historicalSummary": [
+    "The recorded host helper compiled on Java17 and passed exact-source breakpoints, thread/local inspection, stepping and caller-stack checks.",
+    "Invalid atomic breakpoint replacement and sources with no executable code were rejected.",
+    "Main, secondary and nested class locations, Unicode output, CRLF source preservation, worker exit and cleanup were reported successful."
+  ],
+  "evidenceLimits": [
+    "The original record contains no immutable application revision or GitHub run ID. Its helper hash identifies the historical helper only.",
+    "Host behavior does not prove OHOS behavior, physical ARM64 acceptance or a later integrated application revision.",
+    "No helper, JVM, build, test or device probe was run during the privacy update.",
+    "New verification must run on GitHub-hosted runners under root AGENTS.md."
+  ],
+  "privacyUpdate": {
+    "date": "2026-11-27",
+    "disposition": "Raw debugger events, encoded scratch paths, transient listener/thread/request state and captured stdout/stderr were removed after an external private backup.",
+    "receipt": ".trellis/tasks/11-26-github-cloud-migration/research/publication-review-20261127.md",
+    "privateBackupIsCloneDependency": false
+  }
+}
