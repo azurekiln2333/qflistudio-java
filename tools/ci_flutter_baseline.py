@@ -37,7 +37,7 @@ def stage(output):
         raise RuntimeError('Both arms require the exact current harness in qflistudio-java')
     if git('rev-parse', BASELINE + '^{commit}') != BASELINE:
         raise RuntimeError('The fixed pre-migration source is missing from full history')
-    if (ci.CORE_COMMIT != '476a30acee21dc486ee2849dd8064a7be665e4d5'
+    if (ci.CORE_COMMIT != '1ae4674a4b153701b0c3b3ff04b1a1b77a318611'
             or ci.git_head(ROOT.parent / 'qflistudio-core') != ci.CORE_COMMIT):
         raise RuntimeError('The comparison requires the accepted immutable core input')
     provenance = json.loads((output / 'provenance.json').read_text(encoding='utf-8'))

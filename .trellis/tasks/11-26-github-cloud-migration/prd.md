@@ -16,11 +16,11 @@ failures once. A failure proven at pre-migration GitHub main becomes a dated
 follow-up, never an invented pass. This supersedes earlier all-CI prerequisites
 for migration handoff while preserving delivery and cleanup limits.
 
-The user requires subprojects to finish before core. Core commit
-`476a30acee21dc486ee2849dd8064a7be665e4d5` is the accepted Java migration
-input. A final core migration SHA is not a prerequisite. Record a later
-CORE_REF bump as follow-up work. This supersedes earlier final-core gates in
-dated inventory notes without changing their historical observations.
+The subprojects-first checkpoint used core `476a30a`. The authorized core wave
+of 2026-11-28 now pins Java to
+`1ae4674a4b153701b0c3b3ff04b1a1b77a318611`. Publish one pin-only commit through
+the gate, renew destination parity and ACK, and record CI at that consumer SHA.
+Dated inventory notes retain their original core revisions and observations.
 
 Published checkpoint `67a04f07b5bab18aa7d8be75d041cb1621a88cf5` reached source,
 GitHub and destination. Both Git trees were

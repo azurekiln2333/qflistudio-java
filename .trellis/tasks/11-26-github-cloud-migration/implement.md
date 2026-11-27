@@ -15,7 +15,7 @@
 
 1. Start 11-26-java-github-consolidation. Inventory live refs and preserve source/Trellis work. Review generated-file exclusions.
 2. Review unique changes and reconcile accepted histories into main. Coordinate shared dependency paths and other writers.
-3. Start 11-26-java-cloud-delivery. Pin workflows to accepted core main `476a30acee21dc486ee2849dd8064a7be665e4d5`; do not wait for a final core SHA. Treat the post-final-core `CORE_REF` bump as a follow-up, not a blocker. Continue native and app package work. Run all checks/builds/tests in GitHub Actions.
+3. Start 11-26-java-cloud-delivery. Apply the authorized 2026-11-28 core wave pin `1ae4674a4b153701b0c3b3ff04b1a1b77a318611` in one pin-only commit. Renew gate publication, target parity/ACK and final consumer CI evidence. Run all checks/builds/tests in GitHub Actions.
 4. Write the exact-HEAD request to D:/MyNewProjects/_orchestra/push/qflistudio-java.json. Only the orchestrator may push. Read its result and observe actual cloud jobs. Remedy failures with reviewed commits and renewed gate requests.
 5. Start 11-26-java-clone-handoff. Pull the exact verified main into the clean destination and compare all preserved inventories.
 6. Send final Herdr handoff and obtain acknowledgement. Keep signing/device/run blockers explicit.
@@ -27,4 +27,4 @@ Allowed local inspections: git status --porcelain=v1 --untracked-files=all; git 
 
 GitHub checks: actionlint, shell/Python syntax, controlled-Chinese lint, Flutter analysis/tests, native validation, six platform builds and package inventories. No local execution of these checks.
 
-Final report: exact SHAs and tree IDs, each branch disposition, dirty-path counts, durable Trellis parity, dependency resolution, pinned core SHA and pending post-final-core `CORE_REF` follow-up, per-platform conclusions, signing gates, destination acknowledgement and cleanup exclusions.
+Final report: exact SHAs and tree IDs, each branch disposition, dirty-path counts, durable Trellis parity, dependency resolution, authorized final core SHA, per-platform conclusions, signing gates, destination acknowledgement and cleanup exclusions.

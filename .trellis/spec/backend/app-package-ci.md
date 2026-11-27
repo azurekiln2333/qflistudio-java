@@ -44,9 +44,9 @@ stays `qfli_studio_core`. The root application must override both `re_editor`
 and `xterm` to `../qflistudio-core/vendor/re_editor` and
 `../qflistudio-core/vendor/xterm`. A core package's overrides do not propagate
 to its consuming application. Verify the core checkout at immutable
-`476a30acee21dc486ee2849dd8064a7be665e4d5`. Core-check run `45689025146` reports
-success at that SHA. This is the accepted core-last baseline. The final core
-bump is a follow-up and does not block this migration.
+`1ae4674a4b153701b0c3b3ff04b1a1b77a318611`, authorized by the final core wave
+on 2026-11-28. This supersedes the earlier core-last pin. Historical results
+below retain their original revisions; new consumer results must use this pin.
 
 Use the accepted Flutter-OHOS tag `3.41.10-ohos-1.0.1` and verify framework SHA
 `adaf911c35c9136a7d18fc424d714c9ec7724e60`. Its source metadata pins upstream
@@ -118,8 +118,7 @@ must not be treated as a complete source run.
 `GITHUB_ACTIONS=true`, `QFLI_TARGET`, `RUNNER_TEMP` and the standard GitHub
 repository/run environment identify the hosted invocation. Only native restore
 receives `GH_TOKEN`, with read-only Actions/contents access. Flutter subprocesses
-must not inherit that token. Keep the accepted core-last baseline and SDK pins
-above. The final core bump follows the other repositories and is not a blocker.
+must not inherit that token. Keep the authorized final core wave and SDK pins above.
 The source job installs `typescript@4.9.5` in runner scratch storage and passes
 `QFLI_TYPESCRIPT` to `node --test test/*.cjs`. Node is `24.14.1`. The host tests'
 old workstation fallback is not a cloud dependency source.
@@ -489,8 +488,8 @@ have passed.
   platform job must fail explicitly.
 - Cloud-resolved application lock text/digest and coordinator review of the
   stale committed lock; no local dependency resolution or artifact download.
-- The accepted core-last baseline remains `476a30acee21dc486ee2849dd8064a7be665e4d5`.
-  The final core bump is a follow-up, not a blocker.
+- The authorized final core wave pin is `1ae4674a4b153701b0c3b3ff04b1a1b77a318611`.
+  Consumer CI evidence must record this exact revision.
 - Production signing, notarization and device/installer execution are separate
   unverified gates. This task does not supply credentials.
 

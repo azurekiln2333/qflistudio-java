@@ -44,7 +44,7 @@ class PackagingContracts(unittest.TestCase):
         self.assertNotIn('--split-per-abi', app.build_command('android', 'universal'))
 
     def test_immutable_pins_and_portable_paths(self):
-        self.assertEqual(app.CORE_COMMIT, '476a30acee21dc486ee2849dd8064a7be665e4d5')
+        self.assertEqual(app.CORE_COMMIT, '1ae4674a4b153701b0c3b3ff04b1a1b77a318611')
         self.assertEqual(app.FLUTTER_COMMIT, 'adaf911c35c9136a7d18fc424d714c9ec7724e60')
         self.assertEqual(app.FLUTTER_TAG, '3.41.10-ohos-1.0.1')
         app.preflight(SimpleNamespace(platform='linux'), {})

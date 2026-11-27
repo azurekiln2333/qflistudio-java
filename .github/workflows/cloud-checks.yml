@@ -164,7 +164,7 @@ jobs:
         run: |
           {
             printf '\nFlutter %s: %s.\n' "$CHECK_NAME" "$CHECK_RESULT"
-            printf 'Core 476a30a is accepted for this migration; the final core bump is a follow-up.\n'
+            printf 'Core 1ae4674 is the authorized final core wave pin of 2026-11-28.\n'
             printf 'Host source checks are not native device execution or six-platform package evidence.\n'
             printf 'Reports explicitly request 14-day retention. Manual rerun is the fallback after expiry.\n'
           } >> "$GITHUB_STEP_SUMMARY"
