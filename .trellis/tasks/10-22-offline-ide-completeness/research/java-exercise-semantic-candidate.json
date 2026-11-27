@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "baseHead": "2f9039a3ba95449679b17257b0313c1ee3644a2c",
+  "reviewOnly": true,
+  "patch": "java-exercise-semantic-candidate.patch",
+  "patchSha256": "63fbb3c7dced8d2f4fe1a84b93ac5cadb2f705bbefa1b752b3ae45620ede0931",
+  "patchBytes": 54649,
+  "corrections": "java-exercise-semantic-corrections-20261024.json",
+  "correctionsSha256": "c6bbf26b2b8ebe04feff8f16911db88e644d9d6879c3e6ba9e30cdeb2af75c57",
+  "fixtureManifest": "java-exercise-semantic-cases/manifest.json",
+  "fixtureManifestSha256": "9a4933f43ca756709ab32668bfb6ac8aa107ab2404e623de1dbd28d323eaf270",
+  "files": {
+    "assets/content/tutorials.json": {
+      "changedFields": 32,
+      "untouchedSegmentsSha256": "3c7f1a5c59771a524d4da92a559c7157bc862cd7c862a65e02b7cc946ee8c395",
+      "protectedDocumentEqual": true,
+      "protectedDocumentSha256": "a3e243aff1d215bc25a55e7c611344d5aafdee994904af1deda382697ecd5f4a",
+      "beforeSha256": "5d1e6342519fcc646e8e63c724e3787dc4c8677279acc0fb8a0a0be9eb64192e",
+      "candidateSha256": "98236671b1193caa680d94861cdde0ac16be54a12594614f3fab2ebd44287e0f",
+      "beforeBytes": 4612800,
+      "candidateBytes": 4622114
+    },
+    "assets/tutorials/java.json": {
+      "changedFields": 32,
+      "untouchedSegmentsSha256": "f50036d92d9fa7cf5644dc323b6e4cff697e426b39990d60e732236001cddb45",
+      "protectedDocumentEqual": true,
+      "protectedDocumentSha256": "1c29a84fa9357360b3d5710ce69796746e8031e80df815b70a15b1d874af528a",
+      "beforeSha256": "95be7d1144b651cd37555c8c4c4d8cd9132d7988233fd815111cfce128f72712",
+      "candidateSha256": "2c31f83afdea2e0f62d980dc7d2e2a0060a47bf03607f6d69937846133466ddd",
+      "beforeBytes": 1036369,
+      "candidateBytes": 1045683
+    },
+    "tool/java_content/java_topics_collections.dart": {
+      "changedFields": 11,
+      "untouchedSegmentsSha256": "0e797cfce3d3ae49e2e5b1bdb646ff87ab879c0987f7dd08b88c243e6eaafa6b",
+      "allUntouchedByteSegmentsEqual": true,
+      "beforeSha256": "e3a031ed2a7f82fcbcf1bea6aa9c877e3f6092d37b73695bbe051870636ffbef",
+      "candidateSha256": "06dfc8abc0b1eecdca0ae3274a8563cf1d433c0ba9a96d87bd41e02a207e8f9b",
+      "beforeBytes": 133476,
+      "candidateBytes": 136067
+    },
+    "tool/java_content/java_topics_io_time.dart": {
+      "changedFields": 10,
+      "untouchedSegmentsSha256": "7e65208f399f8dbcc974665c88a2690e43cffc0827506bec442681111ddf459b",
+      "allUntouchedByteSegmentsEqual": true,
+      "beforeSha256": "3eb194e51a061012ef45fede375e1be96b0d77d85f7d41d3cb57e9aa5c7fb0a5",
+      "candidateSha256": "1028c9b9e1cc6cb2e0b72ccbd0c2d60e6c6c6683877dc84c13b13c68c4d06a6f",
+      "beforeBytes": 205800,
+      "candidateBytes": 209708
+    },
+    "tool/java_content/java_topics_language.dart": {
+      "changedFields": 11,
+      "untouchedSegmentsSha256": "e6ef4af27e9677aa5055d3228c858b93716c4b130f8297ee2acd076abaa74f34",
+      "allUntouchedByteSegmentsEqual": true,
+      "beforeSha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51",
+      "candidateSha256": "1ea68cd2cb764f9a759acc8d3adfcfdf575fe3988188fcaf8400ce76ea600c72",
+      "beforeBytes": 157670,
+      "candidateBytes": 160434
+    }
+  },
+  "coreIndexSha256": "54f4152bcaf156d2a9b6f461c0776dc47d5e2fb0e09dbd4a5e03f67eb5a40961",
+  "coreIndexUntouched": true,
+  "coreObservedInputWorktreeUntouched": true,
+  "coreWorktreeInputSha256": {
+    "assets/content/tutorials.json": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "assets/tutorials/java.json": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "assets/content/examples.json": "df0555c005d4230ad8248fc0d0a44073d393e60fc3ae152254be3ca20f4306b6",
+    "tool/java_content/java_topics_collections.dart": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "tool/java_content/java_topics_io_time.dart": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "tool/java_content/java_topics_language.dart": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51"
+  },
+  "primaryProgramsOutputsInputFixturesAndAllOtherDocumentDataPreserved": true,
+  "exampleAssetUnchangedSha256": "d0241afee654ec0da38a92861cf551765f92704939930ea84ffa92fd7375aec2",
+  "all280ExerciseMirrorsEqual": true,
+  "candidateAuthorFieldsMatchBothMirrors": true,
+  "patchReplayedInMemory": true,
+  "missingAndRepeatedAnchorControlsPassed": true,
+  "fixtureAssemblyReplayedInMemory": true,
+  "positiveFixtures": 13,
+  "compileNegativeFixtures": 1,
+  "javaCompilation": "UNRUN",
+  "javaExecution": "UNRUN",
+  "dartAnalysis": "UNRUN",
+  "ohosExecution": "UNRUN",
+  "scopeLimit": "No host/OHOS pass or all-280-exercise semantic proof is claimed"
+}

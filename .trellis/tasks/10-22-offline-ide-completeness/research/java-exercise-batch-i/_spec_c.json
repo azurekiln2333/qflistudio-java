@@ -1,0 +1,176 @@
+{
+  "227": {
+    "tail": [
+      "        System.out.println(\"byLevel=\" + players);",
+      "    }"
+    ],
+    "classExtra": null,
+    "extraOp": null,
+    "exercise": [
+      "        Comparator<Player> exerciseByLevel227 = Comparator.comparingInt((Player p) -> p.level).reversed().thenComparingInt(p -> p.score).thenComparing(p -> p.name);",
+      "        players.sort(exerciseByLevel227);",
+      "        require(players.get(0).toString().equals(\"cid:95/3\"), \"exercise227 highest level first\");",
+      "        require(players.get(1).toString().equals(\"dee:80/2\"), \"exercise227 level two lower score first\");",
+      "        require(players.get(2).toString().equals(\"ann:90/2\"), \"exercise227 level two higher score second\");",
+      "        require(players.get(3).toString().equals(\"bob:90/1\"), \"exercise227 lowest level last\");",
+      "        System.out.println(\"levelDesc=\" + players);",
+      "        System.out.println(\"exercise227=OK\");"
+    ],
+    "originalOutput": "order=[cid:95/3, bob:90/1, ann:90/2, dee:80/2]\nbyLevel=[bob:90/1, dee:80/2, ann:90/2, cid:95/3]",
+    "exerciseOutput": "levelDesc=[cid:95/3, dee:80/2, ann:90/2, bob:90/1]\nexercise227=OK"
+  },
+  "232": {
+    "tail": [
+      "        System.out.println(\"comparable=\" + (new Weight(5) instanceof Comparable));",
+      "    }"
+    ],
+    "classExtra": [
+      "",
+      "    static final class LengthName implements Comparable<LengthName> {",
+      "        private final String value;",
+      "",
+      "        LengthName(String value) {",
+      "            this.value = value;",
+      "        }",
+      "",
+      "        @Override",
+      "        public int compareTo(LengthName other) {",
+      "            return Integer.compare(value.length(), other.value.length());",
+      "        }",
+      "",
+      "        @Override",
+      "        public String toString() {",
+      "            return value;",
+      "        }",
+      "    }"
+    ],
+    "extraOp": null,
+    "exercise": [
+      "        require(maxOf(List.of(new LengthName(\"a\"), new LengthName(\"bbb\"))).toString().equals(\"bbb\"), \"exercise232 longest wins\");",
+      "        require(maxOf(List.of(new LengthName(\"aa\"), new LengthName(\"bb\"))).toString().equals(\"aa\"), \"exercise232 tie keeps first\");",
+      "        System.out.println(\"maxLength=\" + maxOf(List.of(new LengthName(\"a\"), new LengthName(\"bbb\"), new LengthName(\"cc\"))));",
+      "        boolean emptyThrew232 = false;",
+      "        try {",
+      "            maxOf(java.util.List.<LengthName>of());",
+      "        } catch (RuntimeException expected232) {",
+      "            emptyThrew232 = true;",
+      "        }",
+      "        require(emptyThrew232, \"exercise232 empty list has no maximum\");",
+      "        System.out.println(\"emptyThrows=\" + emptyThrew232);",
+      "        System.out.println(\"exercise232=OK\");"
+    ],
+    "originalOutput": "maxInt=8\nmaxWeight=400g\ncomparable=true",
+    "exerciseOutput": "maxLength=bbb\nemptyThrows=true\nexercise232=OK"
+  },
+  "240": {
+    "tail": [
+      "        System.out.println(\"isProxy=\" + Proxy.isProxyClass(greeter.getClass()));",
+      "    }"
+    ],
+    "classExtra": null,
+    "extraOp": null,
+    "exercise": [
+      "        List<String> exerciseLog240 = new ArrayList<>();",
+      "        InvocationHandler emptyHandler240 = (Object proxy, Method method, Object[] methodArgs) -> {",
+      "            exerciseLog240.add(method.getName());",
+      "            String name240 = (String) methodArgs[0];",
+      "            if (name240.isEmpty()) {",
+      "                return \"hello unknown\";",
+      "            }",
+      "            return \"hello \" + name240;",
+      "        };",
+      "        Greeter emptyGreeter240 = (Greeter) Proxy.newProxyInstance(",
+      "                Greeter.class.getClassLoader(),",
+      "                new Class<?>[] {Greeter.class},",
+      "                emptyHandler240);",
+      "        require(emptyGreeter240.greet(\"\").equals(\"hello unknown\"), \"exercise240 empty name is unknown\");",
+      "        require(emptyGreeter240.greet(\"ann\").equals(\"hello ann\"), \"exercise240 normal name retained\");",
+      "        require(exerciseLog240.equals(List.of(\"greet\", \"greet\")), \"exercise240 two greet calls logged\");",
+      "        System.out.println(\"empty=\" + emptyGreeter240.greet(\"\"));",
+      "        System.out.println(\"exercise240=OK\");"
+    ],
+    "originalOutput": "result=hello ada\nsecond=hello lin\ncalls=[greet, greet]\nisProxy=true",
+    "exerciseOutput": "empty=hello unknown\nexercise240=OK"
+  },
+  "267": {
+    "tail": [
+      "            System.out.println(\"exhausted=true\");",
+      "        }",
+      "    }"
+    ],
+    "classExtra": null,
+    "extraOp": {
+      "anchor": [
+        "        @Override",
+        "        public Iterator<Integer> iterator() {"
+      ],
+      "insert": [
+        "        Iterable<Integer> descending() {",
+        "            return () -> new Iterator<Integer>() {",
+        "                private long cursor = (long) end - 1L;",
+        "                private boolean done = false;",
+        "",
+        "                @Override",
+        "                public boolean hasNext() {",
+        "                    return !done && cursor >= start;",
+        "                }",
+        "",
+        "                @Override",
+        "                public Integer next() {",
+        "                    if (!hasNext()) {",
+        "                        throw new NoSuchElementException();",
+        "                    }",
+        "                    int value = (int) cursor;",
+        "                    if (cursor == start) {",
+        "                        done = true;",
+        "                    } else {",
+        "                        cursor--;",
+        "                    }",
+        "                    return value;",
+        "                }",
+        "            };",
+        "        }",
+        ""
+      ]
+    },
+    "exercise": [
+      "        StringBuilder descending267 = new StringBuilder();",
+      "        for (int value : range.descending()) {",
+      "            descending267.append(value);",
+      "        }",
+      "        require(descending267.toString().equals(\"432\"), \"exercise267 descending yields 4 3 2\");",
+      "        StringBuilder second267 = new StringBuilder();",
+      "        for (int value : range.descending()) {",
+      "            second267.append(value);",
+      "        }",
+      "        require(second267.toString().equals(\"432\"), \"exercise267 second iteration independent\");",
+      "        require(!new Range(5, 5).descending().iterator().hasNext(), \"exercise267 empty descending exhausted\");",
+      "        StringBuilder min267 = new StringBuilder();",
+      "        int minCount267 = 0;",
+      "        for (int value : new Range(Integer.MIN_VALUE, Integer.MIN_VALUE + 1).descending()) {",
+      "            min267.append(value);",
+      "            minCount267++;",
+      "        }",
+      "        require(minCount267 == 1 && min267.toString().equals(\"-2147483648\"), \"exercise267 MIN singleton yields one value\");",
+      "        require(!new Range(Integer.MIN_VALUE, Integer.MIN_VALUE).descending().iterator().hasNext(), \"exercise267 MIN empty range is empty\");",
+      "        StringBuilder single267 = new StringBuilder();",
+      "        for (int value : new Range(7, 8).descending()) {",
+      "            single267.append(value);",
+      "        }",
+      "        require(single267.toString().equals(\"7\"), \"exercise267 singleton yields 7\");",
+      "        Iterator<Integer> exhausted267 = new Range(5, 5).descending().iterator();",
+      "        require(!exhausted267.hasNext(), \"exercise267 empty range has no element\");",
+      "        boolean exhaustedThrew267 = false;",
+      "        try {",
+      "            exhausted267.next();",
+      "        } catch (NoSuchElementException expected267) {",
+      "            exhaustedThrew267 = true;",
+      "        }",
+      "        require(exhaustedThrew267, \"exercise267 exhausted next throws\");",
+      "        System.out.println(\"descending=\" + descending267);",
+      "        System.out.println(\"exercise267=OK\");"
+    ],
+    "originalOutput": "values=2;3;4;\nsum=9\nnext=2\nnext=3\nnext=4\nexhausted=true",
+    "exerciseOutput": "descending=432\nexercise267=OK"
+  }
+}

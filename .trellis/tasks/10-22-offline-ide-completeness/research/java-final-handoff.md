@@ -1,5 +1,16 @@
 # Java final handoff — 2026-10-22
 
+## Historical evidence preservation - 2026-11-27
+
+The results below retain their original 2026-10-22 scope; they are not current
+cloud acceptance. Raw host/device reports, logs and screenshots cited below
+were moved, not deleted, to the authorized migration backup. Their exact
+source/destination paths and reasons are in
+`D:/MyNewProjects/_migration-backup/qflistudio-java-20261127/trellis-excluded/manifest-20261127-trellis.csv`.
+Curated findings, checksums, failure history and remaining gates stay here.
+Do not re-run historical local SDK, JVM, WSL or device commands. All future
+verification runs on GitHub-hosted runners under root AGENTS.md.
+
 ## Delivered and verified
 
 - Curriculum100 ->280 paired tutorials/examples, including180 new substantive
@@ -50,7 +61,8 @@ Normal main signed HAP SHA256:
 
 Retained failed attempts are not overwritten: initial host279/280 had a WSL
 launch resource failure, and initial OHOS266/280 had14 missing-/tmp failures.
-Both full reports remain beside the final passing reports.
+The failed and passing raw reports are preserved separately in the migration
+backup identified above; their historical outcomes remain recorded here.
 
 ## Device/signing handoff
 

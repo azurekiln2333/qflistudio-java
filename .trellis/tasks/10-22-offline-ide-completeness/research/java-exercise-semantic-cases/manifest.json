@@ -1,0 +1,742 @@
+{
+  "schemaVersion": 1,
+  "baseHead": "2f9039a3ba95449679b17257b0313c1ee3644a2c",
+  "executionStatus": "UNRUN",
+  "hostGatePassed": false,
+  "ohosGatePassed": false,
+  "expectedPositiveCases": 13,
+  "expectedCompileNegativeCases": 1,
+  "requiredExecution": {
+    "javaMajor": 17,
+    "javacMajor": 17,
+    "compileFlags": [
+      "--release",
+      "17",
+      "-encoding",
+      "UTF-8",
+      "-proc:none"
+    ],
+    "runtimeAssertions": "Explicit require throws; Java -ea is not required",
+    "stdoutComparison": "Exact UTF-8 after CRLF-to-LF normalization only",
+    "hostDoesNotEstablishOhos": true,
+    "boundedProcessesAndConfirmedCleanupRequired": true
+  },
+  "cases": [
+    {
+      "caseId": "java-exercise-107",
+      "topicId": "java-tutorial-107",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-107/Main.java",
+      "sourceSha256": "2c3c16aa22c6f42766d7c270c7a7f784911cf24dd9f50548be38eb1d4d778301",
+      "originalPrimarySourceSha256": "53d64f7e70a0243b597426417b95e32f12034a7e1cec6cbc7524a5e26bd076a6",
+      "originalTaskSha256": "52d52ebafc2356bb414a38fdb00b653ec92f796f9fa68453af3e95f083c500bc",
+      "correctedTaskSha256": "bbabdcfd8bc3a16d0f4366205dd8ce245fe1cc76ceb4d9a7ba06127bcac1e9af",
+      "correctedFieldSha256": {
+        "prompt": "8e8df516657dda48fb0e85e03092cc626e914c5ccd3acad2fe672b2f886da79d",
+        "hint": "cdde21ec0a0e63eaf9609f68e10b3ee31d2ad4f93ee1dd9dc56e758c8d420545",
+        "answer": "62a5f2be4aa4f5fc4f0ccd2af64647042971f0281ee8913de57e4f10ee9a330f"
+      },
+      "solutionFragmentSha256": null,
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    public static void main(String[] args) {\n        System.out.println(\"[\" + String.format(Locale.ROOT, \"%05.1f\", 3.14159) + \"]\");\n        System.out.println(\"[\" + String.format(Locale.ROOT, \"%-6s|\", \"ab\") + \"]\");\n        System.out.println(\"[\" + String.format(Locale.ROOT, \"%6s|\", \"ab\") + \"]\");\n        System.out.println(String.format(Locale.ROOT, \"%x-%X\", 255, 255));\n        System.out.println(String.format(Locale.ROOT, \"%,d\", 1234567));\n        System.out.println(String.format(Locale.ROOT, \"%s=%d\", \"id\", 7));\n        System.out.println(String.format(Locale.ROOT, \"%.3f\", 2.0));\n    }",
+          "new": "    public static void main(String[] args) throws Exception {\n        String padded = String.format(Locale.ROOT, \"%05d\", 42);\n        require(padded.equals(\"00042\"), \"left padding\");\n        System.out.println(\"exercise107=OK\");\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "42 renders as exactly 00042, not right padding"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "exercise107=OK\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-112",
+      "topicId": "java-tutorial-112",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-112/Main.java",
+      "sourceSha256": "ca6537cebd9e8e7fac0d6c31a0aa6b05628a445b19177bffb59736dc78755df4",
+      "originalPrimarySourceSha256": "047bfdbeada025fef73443441647e2150883881676d5d2d04756ffb4c0fccce1",
+      "originalTaskSha256": "a41027076bae1f09aff510940f2aa0e4bb4fd4127ecda527c1819165cb494e63",
+      "correctedTaskSha256": "f74ad862079428f8103a4f7de64f36673c5273ba5a37376e231ed04f68ec6d22",
+      "correctedFieldSha256": {
+        "prompt": "f51341fac075db6b0231767e051df8997dce3265119c0dfee7a4f4facd19683e",
+        "hint": "a9d4166a98b25f674d0e090f6f6dbcd927ebeb975d16be6f684201c41b02be71",
+        "answer": "e932bf48aba5a8aef8d7079d1f532bd68637869cb9d59f83c892f0d4e3be88c8"
+      },
+      "solutionFragmentSha256": "e932bf48aba5a8aef8d7079d1f532bd68637869cb9d59f83c892f0d4e3be88c8",
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    public static void main(String[] args) {\n        Pattern pattern = Pattern.compile(\"([a-z]+)=([0-9]+)\");\n        String text = \"port=8080 host=localhost retries=3\";\n        Map<String, Integer> values = new LinkedHashMap<>();\n        Matcher matcher = pattern.matcher(text);\n        while (matcher.find()) {\n            values.put(matcher.group(1), Integer.parseInt(matcher.group(2)));\n        }\n        System.out.println(values);\n        System.out.println(\"port=\" + values.get(\"port\"));\n        System.out.println(\"count=\" + values.size());\n        Matcher single = pattern.matcher(\"env=prod port=9090\");\n        boolean found = single.find();\n        System.out.println(\"found=\" + found + \" group0=\" + (found ? single.group(0) : \"none\"));\n        System.out.println(\"skippedHost=\" + text.contains(\"host=localhost\"));\n    }",
+          "new": "    public static void main(String[] args) {\n        Pattern pattern = Pattern.compile(\"(?<key>[a-z]+)=(?<value>[a-z0-9]+)\");\n        String text = \"port=8080 host=localhost retries=3\";\n        Map<String, String> values = new LinkedHashMap<>();\n        Matcher matcher = pattern.matcher(text);\n        while (matcher.find()) {\n            values.put(matcher.group(\"key\"), matcher.group(\"value\"));\n        }\n        int port = Integer.parseInt(values.get(\"port\"));\n        System.out.println(\"host=\" + values.get(\"host\"));\n        System.out.println(\"port=\" + port);\n        System.out.println(\"count=\" + values.size());\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "        System.out.println(\"host=\" + values.get(\"host\"));",
+          "new": "        require(\"localhost\".equals(values.get(\"host\")), \"named host\");\n        require(port == 8080 && values.size() == 3, \"numeric port/string collector\");\n        System.out.println(\"host=\" + values.get(\"host\"));"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "named host equals localhost",
+        "port parses to 8080",
+        "all three fields retained"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "host=localhost\nport=8080\ncount=3\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-115",
+      "topicId": "java-tutorial-115",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-115/Main.java",
+      "sourceSha256": "4d81c801ae0c0ae54d13a026b4bfdcb9706b4cfff62ff834fa3fc6b6bbd931ad",
+      "originalPrimarySourceSha256": "464c699205fc47bffa1720be963a421a1ebee0c7a2dffd27f84b6c25c9121a95",
+      "originalTaskSha256": "1328fed8fb9c32c2c9a36bc29c36c06a56be1a29a4573dc311cc6d6a3d726c3a",
+      "correctedTaskSha256": "58412fe26466e37dee44bd202ee7d0e4cf8ed297338f86a9b9b5d06a3b59d028",
+      "correctedFieldSha256": {
+        "prompt": "8f244e71ac6e2665f0388a5cf29eafa5780987342ae30a365e9263fbc279b923",
+        "hint": "0622cb3260df5ab38cee6100d84b7b3b388cd8db65cb602af9ec980c0c058cad",
+        "answer": "7fbe7cd3d2e1b207c2f5d2678d6c8414aa59cb6b1ee86243a09c1199cdcf8dfc"
+      },
+      "solutionFragmentSha256": null,
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    static int distance(String source, String target) {\n        int[] previous = new int[target.length() + 1];\n        for (int j = 0; j <= target.length(); j++) {\n            previous[j] = j;\n        }\n        for (int i = 1; i <= source.length(); i++) {\n            int[] current = new int[target.length() + 1];\n            current[0] = i;\n            for (int j = 1; j <= target.length(); j++) {\n                if (source.charAt(i - 1) == target.charAt(j - 1)) {\n                    current[j] = previous[j - 1];\n                } else {\n                    int insert = current[j - 1];\n                    int delete = previous[j];\n                    int replace = previous[j - 1];\n                    current[j] = Math.min(insert, Math.min(delete, replace)) + 1;\n                }\n            }\n            previous = current;\n        }\n        return previous[target.length()];\n    }",
+          "new": "    static int distance(String source, String target) {\n        int[] previous = new int[target.length() + 1];\n        for (int j = 0; j <= target.length(); j++) {\n            previous[j] = 2 * j;\n        }\n        for (int i = 1; i <= source.length(); i++) {\n            int[] current = new int[target.length() + 1];\n            current[0] = 2 * i;\n            for (int j = 1; j <= target.length(); j++) {\n                int insert = current[j - 1] + 2;\n                int delete = previous[j] + 2;\n                int replace = previous[j - 1]\n                        + (source.charAt(i - 1) == target.charAt(j - 1) ? 0 : 1);\n                current[j] = Math.min(insert, Math.min(delete, replace));\n            }\n            previous = current;\n        }\n        return previous[target.length()];\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    public static void main(String[] args) {\n        System.out.println(\"kitten->sitting=\" + distance(\"kitten\", \"sitting\"));\n        System.out.println(\"same=\" + distance(\"java\", \"java\"));\n        System.out.println(\"empty=\" + distance(\"\", \"abc\"));\n        System.out.println(\"swap=\" + distance(\"ab\", \"ba\"));\n        System.out.println(\"caseOnly=\" + distance(\"Java\", \"java\"));\n    }",
+          "new": "    public static void main(String[] args) throws Exception {\n        require(distance(\"\", \"abc\") == 6, \"initial row\");\n        require(distance(\"abc\", \"\") == 6, \"initial column\");\n        require(distance(\"a\", \"b\") == 1, \"replacement cost\");\n        require(distance(\"abc\", \"abc\") == 0, \"equal cost\");\n        require(distance(\"a\", \"bc\") == 3, \"replacement and insertion\");\n        require(distance(\"kitten\", \"sitting\") == 4, \"two replacements and insertion\");\n        System.out.println(\"exercise115=OK\");\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "empty boundaries cost 2 per character",
+        "replacement costs 1",
+        "mixed operations"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "exercise115=OK\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-130",
+      "topicId": "java-tutorial-130",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-130/Main.java",
+      "sourceSha256": "b6f006a616925194b982a1fae55677056fb5f766370c8abee8de519138b7e9ae",
+      "originalPrimarySourceSha256": "da02b33970fa6196f87cbec13163d82307ae87b0af259e288bd79ca37acac5d0",
+      "originalTaskSha256": "7bed032ddf07c3fc2dad58b6e494d5bc1cf599a9fd59700ba26cbc080029945a",
+      "correctedTaskSha256": "7cbfdb704d1345d56f086ee0e45f34a00e0099408af85cb962c9924f8be47760",
+      "correctedFieldSha256": {
+        "prompt": "b3df775323fdbb4f410d3c8d01f43d69ef143698701cd0bb9c349fd63081fa49",
+        "hint": "fe7cde29817d7d0993e00d7e8adab339082ac36504ba260dc0d4c77db561c8e5",
+        "answer": "69474ad7808c8cbf315c6e2ba86e85fcc559e71c278323efea378ce30e5beca0"
+      },
+      "solutionFragmentSha256": null,
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    static String check(String text) {\n        Deque<Character> stack = new ArrayDeque<>();\n        for (int i = 0; i < text.length(); i++) {\n            char c = text.charAt(i);\n            if (c == '(' || c == '[') {\n                stack.push(c);\n            } else if (c == ')' || c == ']') {\n                if (stack.isEmpty()) {\n                    return \"unexpected at \" + i;\n                }\n                char open = stack.pop();\n                if ((c == ')' && open != '(') || (c == ']' && open != '[')) {\n                    return \"mismatch at \" + i;\n                }\n            }\n        }\n        return stack.isEmpty() ? \"ok\" : \"unclosed \" + stack.size();\n    }",
+          "new": "    static String check(String text) {\n        Deque<Character> stack = new ArrayDeque<>();\n        for (int i = 0; i < text.length(); i++) {\n            char c = text.charAt(i);\n            if (c == '(' || c == '[' || c == '{') {\n                stack.push(c);\n            } else if (c == ')' || c == ']' || c == '}') {\n                if (stack.isEmpty()) {\n                    return \"unexpected at \" + i;\n                }\n                char open = stack.pop();\n                if ((c == ')' && open != '(') || (c == ']' && open != '[')\n                        || (c == '}' && open != '{')) {\n                    return \"mismatch at \" + i;\n                }\n            }\n        }\n        return stack.isEmpty() ? \"ok\" : \"unclosed \" + stack.size();\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    public static void main(String[] args) {\n        System.out.println(check(\"(a[b]c)\"));\n        System.out.println(check(\"(a[b)\"));\n        System.out.println(check(\"a)b(\"));\n        System.out.println(check(\"((a)\"));\n        System.out.println(check(\"\"));\n    }",
+          "new": "    public static void main(String[] args) throws Exception {\n        require(check(\"{}\").equals(\"ok\"), \"curly pair\");\n        require(check(\"{[()]}\").equals(\"ok\"), \"nested three bracket types\");\n        require(check(\"{]\").equals(\"mismatch at 1\"), \"curly mismatch\");\n        require(check(\"(}\").equals(\"mismatch at 1\"), \"closing curly mismatch\");\n        require(check(\"}\").equals(\"unexpected at 0\"), \"unexpected curly\");\n        require(check(\"{\").equals(\"unclosed 1\"), \"unclosed curly\");\n        require(check(\"(a[b]c)\").equals(\"ok\"), \"old round/square behavior\");\n        System.out.println(\"exercise130=OK\");\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "curly opening/closing/mismatch branches",
+        "old round and square behavior"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "exercise130=OK\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-152",
+      "topicId": "java-tutorial-152",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-152/Main.java",
+      "sourceSha256": "d2c7c091f2f993096a9ccc85694f3e92e432336c05d849b424d49147f45ef0fd",
+      "originalPrimarySourceSha256": "40616df83ed652f18bbe885c69eb63a88decb1364de70ec80bc7ea41ec3870a3",
+      "originalTaskSha256": "c146c816060fa26bdb1fde69ebe0a6607aa67ccd0dbac6332e75018c17634b50",
+      "correctedTaskSha256": "311bca809c9940b53a6b6e30c59e4059a762e91d15bd23b236c436e4bb99847c",
+      "correctedFieldSha256": {
+        "prompt": "d2cf4ab4ce9cfddb45ff0820ff9dcc7343962b2e82658ebab71ad490cd2bd1ad",
+        "hint": "ba870e55c9a1f855630bc28087d9e8aac091a284a6da0e9d4c9fda6d471fa2b9",
+        "answer": "790fd4e00bb6dd31c99c222f60e79efcea10d8096a1618006e037e8b16a55067"
+      },
+      "solutionFragmentSha256": "790fd4e00bb6dd31c99c222f60e79efcea10d8096a1618006e037e8b16a55067",
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    static Optional<Integer> intSetting(String key) {",
+          "new": "    static int intSettingOrZero(String key) {\n        return Optional.ofNullable(SETTINGS.get(key))\n                .filter(value -> value.matches(\"[0-9]+\"))\n                .flatMap(value -> {\n                    try {\n                        return Optional.of(Integer.parseInt(value));\n                    } catch (NumberFormatException error) {\n                        return Optional.<Integer>empty();\n                    }\n                })\n                .orElse(0);\n    }\n\n    static Optional<Integer> intSetting(String key) {"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    public static void main(String[] args) {\n        System.out.println(\"theme=\" + Optional.ofNullable(SETTINGS.get(\"theme\")).orElse(\"unset\"));\n        System.out.println(\"missing=\" + Optional.ofNullable(SETTINGS.get(\"lang\")).orElse(\"unset\"));\n        System.out.println(\"timeout=\" + intSetting(\"timeout\").orElse(-1));\n        System.out.println(\"themeAsInt=\" + intSetting(\"theme\").orElse(-1));\n        System.out.println(\"tooLarge=\" + intSetting(\"timeout\").filter(value -> value > 60).orElse(-1));\n        System.out.println(\"upper=\" + Optional.ofNullable(SETTINGS.get(\"theme\")).map(String::toUpperCase).orElse(\"UNSET\"));\n    }",
+          "new": "    public static void main(String[] args) {\n        require(intSettingOrZero(\"missing\") == 0, \"missing\");\n        String[] invalid = {\"\", \"abc\", \"2147483648\", \" 30\", \"30 \", \"+30\", \"-30\", \"１２\"};\n        for (String value : invalid) {\n            SETTINGS.put(\"probe\", value);\n            require(intSettingOrZero(\"probe\") == 0, \"invalid: \" + value);\n        }\n        SETTINGS.put(\"probe\", \"30\");\n        require(intSettingOrZero(\"probe\") == 30, \"valid\");\n        SETTINGS.put(\"probe\", \"0030\");\n        require(intSettingOrZero(\"probe\") == 30, \"leading zeros\");\n        SETTINGS.put(\"probe\", \"2147483647\");\n        require(intSettingOrZero(\"probe\") == Integer.MAX_VALUE, \"int boundary\");\n        System.out.println(\"exercise152=OK\");\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "missing/empty/alphabetic/overflow map to zero",
+        "explicit whitespace/sign/ASCII policy",
+        "valid and int max"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "exercise152=OK\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-161",
+      "topicId": "java-tutorial-161",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-161/Main.java",
+      "sourceSha256": "39610524405e278c9fda3608db361618cf91e98f12bd05a27eaaedd1bfa9d837",
+      "originalPrimarySourceSha256": "80f072f4b9773089c82230a44aa5e02b9254dd8ca564ebfbad47b496b29eb193",
+      "originalTaskSha256": "3624eab4117d7ad336637233ce14a19fb2bfad553cf531760d49bfa7d763289a",
+      "correctedTaskSha256": "e1c49d30c612919d534af04db91f9324b3d44a734d0723d075f8bb6e507f8c45",
+      "correctedFieldSha256": {
+        "prompt": "b61179c79fce2f942be28d93804dcf1d7a9e287bcb9453a869ef1e95ad2d2ee0",
+        "hint": "441a03e7d784b423fa027019f2ac2ddc03d16f93cbf535835459475000ebbd71",
+        "answer": "af4f4b26a1fab46ce7e78b4577b3061e1a4dcdfcd2483f47c2060510c51f430a"
+      },
+      "solutionFragmentSha256": null,
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    public static void main(String[] args) throws IOException {\n        Path dir = Files.createTempDirectory(\"qfli-demo-\");\n        try {\n            Path file = Files.createTempFile(dir, \"note-\", \".txt\");\n            Files.writeString(file, \"沙箱临时文件\", StandardCharsets.UTF_8);\n            System.out.println(\"hasPrefix=\" + file.getFileName().toString().startsWith(\"note-\"));\n            System.out.println(\"hasSuffix=\" + file.getFileName().toString().endsWith(\".txt\"));\n            System.out.println(\"parentIsDir=\" + file.getParent().equals(dir));\n            System.out.println(\"content=\" + Files.readString(file, StandardCharsets.UTF_8));\n            System.out.println(\"bytes=\" + Files.size(file));\n            Files.delete(file);\n            System.out.println(\"fileExists=\" + Files.exists(file));\n            Files.delete(dir);\n            System.out.println(\"dirExists=\" + Files.exists(dir));\n        } finally {\n            cleanup(dir);\n        }\n    }",
+          "new": "    public static void main(String[] args) throws IOException {\n        Path dir = Files.createTempDirectory(\"qfli-exercise161-\");\n        try {\n            Path sub = Files.createDirectories(dir.resolve(\"sub\")); Path child = sub.resolve(\"note.txt\"); Files.writeString(child, \"练习\", StandardCharsets.UTF_8); require(Files.readString(child, StandardCharsets.UTF_8).equals(\"练习\"), \"written child\"); Files.delete(child); require(!Files.exists(child), \"child deleted first\"); Files.delete(sub);\n            require(!Files.exists(sub), \"sub deleted\");\n        } finally {\n            cleanup(dir);\n        }\n        require(!Files.exists(dir), \"root cleaned\");\n        System.out.println(\"exercise161=OK\");\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "child written/read before deletion",
+        "file deleted before subdirectory",
+        "owned root cleanup"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "exercise161=OK\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-187",
+      "topicId": "java-tutorial-187",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-187/Main.java",
+      "sourceSha256": "552c6c6f5d99c72965d9edce3407e15d58902b7d7203f4fd5d2c22e551df3ff1",
+      "originalPrimarySourceSha256": "df7ee94ba1f4c7726a0add2668f9ab498cd66cb4983cd94466d3c5875b792d03",
+      "originalTaskSha256": "e0150ef89037f7b3190f6f95fe8fc83815c50cd14d7da913a7ed77a53f4a759a",
+      "correctedTaskSha256": "37b52b5cea28801f9c8ad0fb009743825f1a0721f5c0e403c36f2739c6c36380",
+      "correctedFieldSha256": {
+        "prompt": "7defff11d6c71e6e6ec4f7233e69d04796f4c55225b35b6d65178a641b1fc41b",
+        "hint": "4ac52518c834b850b77e2e9da40c7ad7534e3fdff12ab253038203cf6c78e281",
+        "answer": "0d5837826dea5de789873e59fd03a225327191dcd5ed6d05f107e4c0fc49d750"
+      },
+      "solutionFragmentSha256": "0d5837826dea5de789873e59fd03a225327191dcd5ed6d05f107e4c0fc49d750",
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "        System.out.println(\"plain=\" + new String(decryptor.doFinal(sealed), StandardCharsets.UTF_8));",
+          "new": "        byte[] restored = decryptor.doFinal(sealed);\n        require(java.util.Arrays.equals(restored, plain), \"same IV success\");\n        System.out.println(\"plain=\" + new String(restored, StandardCharsets.UTF_8));"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "        byte[] tampered = sealed.clone();",
+          "new": "        byte[] wrongIv = iv.clone();\n        wrongIv[11] = 8;\n        Cipher wrongIvDecryptor = Cipher.getInstance(\"AES/GCM/NoPadding\");\n        wrongIvDecryptor.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, \"AES\"),\n                new GCMParameterSpec(128, wrongIv));\n        boolean wrongIvRejected = false;\n        try {\n            wrongIvDecryptor.doFinal(sealed);\n        } catch (javax.crypto.AEADBadTagException error) {\n            wrongIvRejected = true;\n        }\n        if (!wrongIvRejected) {\n            throw new IllegalStateException(\"wrong IV accepted\");\n        }\n        System.out.println(\"wrongIv=rejected\");\n        require(iv[11] == 7 && wrongIv[11] == 8, \"IV clone isolation\");\n        byte[] tampered = sealed.clone();"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "            System.out.println(\"tampered=accepted\");",
+          "new": "            throw new AssertionError(\"tampered accepted\");"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "        } catch (GeneralSecurityException error) {",
+          "new": "        } catch (javax.crypto.AEADBadTagException error) {"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "same-IV exact plaintext",
+        "unchanged ciphertext rejects different IV",
+        "original IV unchanged",
+        "independent ciphertext tamper rejects"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "plainBytes=11\nsealedBytes=27\ntagBytes=16\nsealedHex=18d565bb4487d8ae176f6d958cbf907d199860180895c5288f18b8\nplain=QFLI secret\nwrongIv=rejected\ntampered=rejected\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-207",
+      "topicId": "java-tutorial-207",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-207/Main.java",
+      "sourceSha256": "c333e8e7b08363540cfe553144456bc8280706ea65a0df7ee2853fdd38f1f278",
+      "originalPrimarySourceSha256": "fd5f21333540b68ccbbce8f8b0621d86c13a775ed88f574d36434400cf7e4383",
+      "originalTaskSha256": "2573d98e2663fdbb7940ccca1076920613de587d6331280007ed5b08f6e91fb1",
+      "correctedTaskSha256": "2d6450675563d692e736c4432895e5746522412c69fac1585c5f299642fa7941",
+      "correctedFieldSha256": {
+        "prompt": "0d66d35862f4b0fb5b40c5a4b6ff77ce8f05a4ed9d42f3d5e81697187b64a62d",
+        "hint": "bfd6122b081be6d229948cf9daebca3d52aa592b193fb96f41d776e0b8699d70",
+        "answer": "a73a2f4007edd972cc73b2a7c420e663f4606cd64749b6562322a1384c1bb508"
+      },
+      "solutionFragmentSha256": "a73a2f4007edd972cc73b2a7c420e663f4606cd64749b6562322a1384c1bb508",
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    public static void main(String[] args) {\n        String userInput = \"a.b*c(d)\";\n        System.out.println(\"raw=\" + \"a.b*c(d)\".matches(userInput));\n        Pattern quoted = Pattern.compile(Pattern.quote(userInput));\n        System.out.println(\"quoted=\" + quoted.matcher(userInput).matches());\n        System.out.println(\"quotedText=\" + Pattern.quote(userInput));\n        System.out.println(\"escapeDollar=\" + \"价格$5\".replaceAll(\"\\\\$\", \"USD\"));\n        System.out.println(\"backslash=\" + Pattern.matches(\"a\\\\\\\\b\", \"a\\\\b\"));\n        System.out.println(\"charClass=\" + Pattern.matches(\"[a-c]+\", \"abc\"));\n        System.out.println(\"negated=\" + Pattern.matches(\"[^a-c]+\", \"xyz\"));\n        System.out.println(\"unicodeEscape=\" + Pattern.matches(\"\\\\u6210\\\\u7ee9\", \"成绩\"));\n    }",
+          "new": "    public static void main(String[] args) {\n        String result = \"1+1\".replaceAll(Pattern.quote(\"1+1\"), \"2\");\n        System.out.println(result);\n        String literalDollar = \"1+1\".replaceAll(Pattern.quote(\"1+1\"),\n                java.util.regex.Matcher.quoteReplacement(\"$2\"));\n        System.out.println(literalDollar);\n        require(result.equals(\"2\"), \"literal numeric replacement\");\n        require(literalDollar.equals(\"$2\"), \"quoted replacement\");\n        boolean rejected = false;\n        try {\n            \"1+1\".replaceAll(Pattern.quote(\"1+1\"), \"$2\");\n        } catch (IndexOutOfBoundsException error) {\n            rejected = true;\n        }\n        require(rejected, \"unquoted nonexistent group 2\");\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "literal replacement gives 2",
+        "quoted dollar gives $2",
+        "unquoted group 2 rejects"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "2\n$2\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-220",
+      "topicId": "java-tutorial-220",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-220/Main.java",
+      "sourceSha256": "342fc45396d3a5a9e1b9fd243fdb4261ffd84334a8befde723c9336578ec2326",
+      "originalPrimarySourceSha256": "d7586d9cdea4a328bc558fb323a6837ac5ec65ba2d318cb1687ed2fba3e25d53",
+      "originalTaskSha256": "0467e5c8ad3807b9ff4396ed0e99535c14e802267f513b3d7c11e8922d0f367e",
+      "correctedTaskSha256": "f5adfd32e281ff7dc6b6e6c1624f8c617cf54b401267405d4426115eee63c0e4",
+      "correctedFieldSha256": {
+        "prompt": "2233f5e303d4d82c85bedfa1ed87c11e35f7379fb786d9a8f0e1a09f4c867ed2",
+        "hint": "365900697088bbb1a8b592db2a7dd25bbeda9488cbef17bb6a79b7e74defa59b",
+        "answer": "670f0850e07024c3c9c754920f03daca88425a9d3d8e290510e4a06da8025627"
+      },
+      "solutionFragmentSha256": null,
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    static byte[] encode(Map<String, String> data) throws IOException {\n        ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n        try (DataOutputStream out = new DataOutputStream(buffer)) {\n            for (Map.Entry<String, String> entry : data.entrySet()) {\n                byte[] key = entry.getKey().getBytes(StandardCharsets.UTF_8);\n                byte[] value = entry.getValue().getBytes(StandardCharsets.UTF_8);\n                out.writeByte(key.length);\n                out.write(key);\n                out.writeShort(value.length);\n                out.write(value);\n                CRC32 crc = new CRC32();\n                crc.update(value);\n                out.writeInt((int) crc.getValue());\n            }\n            out.writeByte(0);\n        }\n        return buffer.toByteArray();\n    }",
+          "new": "    static byte[] encode(Map<String, String> data) throws IOException {\n        ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n        try (DataOutputStream out = new DataOutputStream(buffer)) {\n            out.writeInt(0x51464C49);\n            out.writeByte(1);\n            for (Map.Entry<String, String> entry : data.entrySet()) {\n                byte[] key = entry.getKey().getBytes(StandardCharsets.UTF_8);\n                byte[] value = entry.getValue().getBytes(StandardCharsets.UTF_8);\n                out.writeByte(key.length);\n                out.write(key);\n                out.writeShort(value.length);\n                out.write(value);\n                CRC32 crc = new CRC32();\n                crc.update(value);\n                out.writeInt((int) crc.getValue());\n            }\n            out.writeByte(0);\n        }\n        return buffer.toByteArray();\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    static Map<String, String> decode(byte[] payload) throws IOException {\n        Map<String, String> result = new LinkedHashMap<>();\n        try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n            while (true) {\n                int keyLength = in.readUnsignedByte();\n                if (keyLength == 0) {\n                    break;\n                }\n                byte[] key = new byte[keyLength];\n                in.readFully(key);\n                byte[] value = new byte[in.readUnsignedShort()];\n                in.readFully(value);\n                int expected = in.readInt();\n                CRC32 crc = new CRC32();\n                crc.update(value);\n                if ((int) crc.getValue() != expected) {\n                    throw new IOException(\"checksum mismatch\");\n                }\n                result.put(new String(key, StandardCharsets.UTF_8),\n                        new String(value, StandardCharsets.UTF_8));\n            }\n        }\n        return result;\n    }",
+          "new": "    static Map<String, String> decode(byte[] payload) throws IOException {\n        Map<String, String> result = new LinkedHashMap<>();\n        try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n            if (in.readInt() != 0x51464C49) {\n                throw new IOException(\"bad magic\");\n            }\n            if (in.readUnsignedByte() != 1) {\n                throw new IOException(\"unsupported version\");\n            }\n            while (true) {\n                int keyLength = in.readUnsignedByte();\n                if (keyLength == 0) {\n                    break;\n                }\n                byte[] key = new byte[keyLength];\n                in.readFully(key);\n                byte[] value = new byte[in.readUnsignedShort()];\n                in.readFully(value);\n                int expected = in.readInt();\n                CRC32 crc = new CRC32();\n                crc.update(value);\n                if ((int) crc.getValue() != expected) {\n                    throw new IOException(\"checksum mismatch\");\n                }\n                result.put(new String(key, StandardCharsets.UTF_8),\n                        new String(value, StandardCharsets.UTF_8));\n            }\n        }\n        return result;\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    static boolean corrupted(byte[] payload) {\n        byte[] copy = payload.clone();\n        copy[7] = (byte) (copy[7] ^ 0xFF);\n        try {\n            decode(copy);\n            return false;\n        } catch (IOException | RuntimeException error) {\n            return true;\n        }\n    }",
+          "new": "    static boolean corrupted(byte[] payload) {\n        byte[] copy = payload.clone();\n        try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n            in.readInt();\n            in.readUnsignedByte();\n            int keyLength = in.readUnsignedByte();\n            if (keyLength == 0) {\n                throw new IOException(\"no record to corrupt\");\n            }\n            in.skipNBytes(keyLength);\n            int valueLength = in.readUnsignedShort();\n            if (valueLength == 0) {\n                throw new IOException(\"no value to corrupt\");\n            }\n            int valueOffset = payload.length - in.available();\n            copy[valueOffset] ^= 1;\n        } catch (IOException error) {\n            return true;\n        }\n        try {\n            decode(copy);\n            return false;\n        } catch (IOException | RuntimeException error) {\n            return true;\n        }\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    static byte[] encode(",
+          "new": "    static void expectIo(byte[] bytes, String message) throws IOException {\n        try {\n            decode(bytes);\n            throw new AssertionError(\"accepted malformed payload: \" + message);\n        } catch (IOException error) {\n            if (message != null) {\n                require(message.equals(error.getMessage()), \"wrong failure: \" + error);\n            } else {\n                require(error instanceof java.io.EOFException, \"truncated header must be EOF\");\n            }\n        }\n    }\n\n    static byte[] encode("
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    public static void main(String[] args) throws IOException {\n        Path dir = Files.createTempDirectory(\"qfli-store-\");\n        try {\n            Path file = dir.resolve(\"store.bin\");\n            Map<String, String> data = new LinkedHashMap<>();\n            data.put(\"theme\", \"dark\");\n            data.put(\"lang\", \"java\");\n            data.put(\"region\", \"cn\");\n            byte[] encoded = encode(data);\n            Files.write(file, encoded);\n            System.out.println(\"records=\" + data.size());\n            System.out.println(\"bytes=\" + encoded.length);\n            Map<String, String> restored = decode(Files.readAllBytes(file));\n            System.out.println(\"equal=\" + restored.equals(data));\n            System.out.println(\"first=\" + restored.keySet().iterator().next());\n            System.out.println(\"base64Head=\" + Base64.getEncoder().encodeToString(encoded)\n                    .substring(0, 8));\n            System.out.println(\"corrupted=\" + corrupted(encoded));\n        } finally {\n            cleanup(dir);\n        }\n    }",
+          "new": "    public static void main(String[] args) throws IOException {\n        Map<String, String> data = new LinkedHashMap<>();\n        data.put(\"a\", \"xyz\");\n        data.put(\"theme\", \"dark\");\n        byte[] encoded = encode(data);\n        require(decode(encoded).equals(data), \"valid roundtrip\");\n        try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(encoded))) {\n            require(in.readInt() == 0x51464C49 && in.readUnsignedByte() == 1, \"header bytes\");\n        }\n        byte[] badMagic = encoded.clone();\n        badMagic[0] ^= 1;\n        expectIo(badMagic, \"bad magic\");\n        byte[] badVersion = encoded.clone();\n        badVersion[4] = 2;\n        expectIo(badVersion, \"unsupported version\");\n        for (int length = 0; length < 5; length++) {\n            expectIo(java.util.Arrays.copyOf(encoded, length), null);\n        }\n        byte[] badCrc = encoded.clone();\n        int firstValueOffset = 5 + 1 + 1 + 2;\n        badCrc[firstValueOffset] ^= 1;\n        expectIo(badCrc, \"checksum mismatch\");\n        require(corrupted(encoded), \"corruption helper still hits value\");\n        require(decode(encode(Map.of())).isEmpty(), \"empty storage roundtrip\");\n        System.out.println(\"exercise220=OK\");\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "both header values validated",
+        "all header truncations reject",
+        "value CRC still rejects tampering",
+        "valid and empty roundtrip"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "exercise220=OK\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-252",
+      "topicId": "java-tutorial-252",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-252/Main.java",
+      "sourceSha256": "b22d2baf39339c6b62b11963df8810be6e91fc9548bf907b143f15875ffb9f0e",
+      "originalPrimarySourceSha256": "6beb46a5bc594532efbcd0a72ff0534f81283cd32f2afbe463b2b8fd1142f4b3",
+      "originalTaskSha256": "e83b48d7586e6fda03c7f1d072ce17e1c6849674f975879ebda85e895efe72c5",
+      "correctedTaskSha256": "a9e21c5046525613a0e9480d7eb1bbd3a67e2fc82af1cdceac82afc44b7b44a7",
+      "correctedFieldSha256": {
+        "prompt": "cae30e646fb319742bff9507e4ec9d5c13bffd0750b45de3124c01222d438cc3",
+        "hint": "a25b76124f7cf6e059275b55115310602cca4ca0d64247946d09dae65113b733",
+        "answer": "92bee39fa038905ca1166a4664c7ef7a1d7e21515cd5504e384a9aeb2eb17c3b"
+      },
+      "solutionFragmentSha256": "92bee39fa038905ca1166a4664c7ef7a1d7e21515cd5504e384a9aeb2eb17c3b",
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {\n    sealed interface Shape permits Circle, Square, Rect {\n    }\n\n    record Circle(double radius) implements Shape {\n    }\n\n    record Square(double side) implements Shape {\n    }\n\n    record Rect(double width, double height) implements Shape {\n    }\n\n    static String describe(Shape shape) {\n        if (shape instanceof Circle circle) {\n            return \"circle r=\" + circle.radius();\n        }\n        if (shape instanceof Square square) {\n            return \"square side=\" + square.side();\n        }\n        if (shape instanceof Rect rect) {\n            return \"rect \" + rect.width() + \"x\" + rect.height();\n        }\n        throw new IllegalStateException(\"unreachable\");\n    }\n\n    public static void main(String[] args) {\n        Shape[] shapes = {new Circle(2), new Square(3), new Rect(4, 5)};\n        for (Shape shape : shapes) {\n            System.out.println(describe(shape));\n        }\n        System.out.println(\"sealed=\" + Shape.class.isSealed());\n        System.out.println(\"permitted=\" + Shape.class.getPermittedSubclasses().length);\n    }\n}",
+          "new": "public class Main {\n    sealed interface Shape permits Circle, Square, Rect, Triangle {\n    }\n\n    record Circle(double radius) implements Shape {\n    }\n\n    record Square(double side) implements Shape {\n    }\n\n    record Rect(double width, double height) implements Shape {\n    }\n\n    record Triangle(double base, double height) implements Shape {\n    }\n\n    static String describe(Shape shape) {\n        if (shape instanceof Circle circle) {\n            return \"circle r=\" + circle.radius();\n        }\n        if (shape instanceof Square square) {\n            return \"square side=\" + square.side();\n        }\n        if (shape instanceof Rect rect) {\n            return \"rect \" + rect.width() + \"x\" + rect.height();\n        }\n        if (shape instanceof Triangle triangle) {\n            return \"triangle \" + triangle.base() + \"x\" + triangle.height();\n        }\n        throw new IllegalStateException(\"unreachable\");\n    }\n\n    public static void main(String[] args) {\n        Shape[] shapes = {new Circle(2), new Square(3), new Rect(4, 5), new Triangle(6, 7)};\n        for (Shape shape : shapes) {\n            System.out.println(describe(shape));\n        }\n        System.out.println(\"sealed=\" + Shape.class.isSealed());\n        System.out.println(\"permitted=\" + Shape.class.getPermittedSubclasses().length);\n    }\n}"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "        System.out.println(\"sealed=\" + Shape.class.isSealed());",
+          "new": "        require(describe(new Triangle(6, 7)).equals(\"triangle 6.0x7.0\"), \"triangle dispatch\");\n        require(Shape.class.getPermittedSubclasses().length == 4, \"permits count\");\n        require(describe(new Circle(2)).equals(\"circle r=2.0\"), \"old dispatch\");\n        System.out.println(\"sealed=\" + Shape.class.isSealed());"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "four permitted types",
+        "new triangle branch and old dispatch compile/run"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "circle r=2.0\nsquare side=3.0\nrect 4.0x5.0\ntriangle 6.0x7.0\nsealed=true\npermitted=4\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-252-missing-return",
+      "topicId": "java-tutorial-252",
+      "taskIndex": 0,
+      "kind": "expected-compile-rejection",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-252-missing-return/Main.java",
+      "sourceSha256": "f2e434930600389ce2f31abbc2f67a80e48b965424689b1d9dc8b7e1545fe691",
+      "originalPrimarySourceSha256": "6beb46a5bc594532efbcd0a72ff0534f81283cd32f2afbe463b2b8fd1142f4b3",
+      "originalTaskSha256": "e83b48d7586e6fda03c7f1d072ce17e1c6849674f975879ebda85e895efe72c5",
+      "correctedTaskSha256": "a9e21c5046525613a0e9480d7eb1bbd3a67e2fc82af1cdceac82afc44b7b44a7",
+      "correctedFieldSha256": {
+        "prompt": "cae30e646fb319742bff9507e4ec9d5c13bffd0750b45de3124c01222d438cc3",
+        "hint": "a25b76124f7cf6e059275b55115310602cca4ca0d64247946d09dae65113b733",
+        "answer": "92bee39fa038905ca1166a4664c7ef7a1d7e21515cd5504e384a9aeb2eb17c3b"
+      },
+      "solutionFragmentSha256": "92bee39fa038905ca1166a4664c7ef7a1d7e21515cd5504e384a9aeb2eb17c3b",
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {\n    sealed interface Shape permits Circle, Square, Rect {\n    }\n\n    record Circle(double radius) implements Shape {\n    }\n\n    record Square(double side) implements Shape {\n    }\n\n    record Rect(double width, double height) implements Shape {\n    }\n\n    static String describe(Shape shape) {\n        if (shape instanceof Circle circle) {\n            return \"circle r=\" + circle.radius();\n        }\n        if (shape instanceof Square square) {\n            return \"square side=\" + square.side();\n        }\n        if (shape instanceof Rect rect) {\n            return \"rect \" + rect.width() + \"x\" + rect.height();\n        }\n        throw new IllegalStateException(\"unreachable\");\n    }\n\n    public static void main(String[] args) {\n        Shape[] shapes = {new Circle(2), new Square(3), new Rect(4, 5)};\n        for (Shape shape : shapes) {\n            System.out.println(describe(shape));\n        }\n        System.out.println(\"sealed=\" + Shape.class.isSealed());\n        System.out.println(\"permitted=\" + Shape.class.getPermittedSubclasses().length);\n    }\n}",
+          "new": "public class Main {\n    sealed interface Shape permits Circle, Square, Rect, Triangle {\n    }\n\n    record Circle(double radius) implements Shape {\n    }\n\n    record Square(double side) implements Shape {\n    }\n\n    record Rect(double width, double height) implements Shape {\n    }\n\n    record Triangle(double base, double height) implements Shape {\n    }\n\n    static String describe(Shape shape) {\n        if (shape instanceof Circle circle) {\n            return \"circle r=\" + circle.radius();\n        }\n        if (shape instanceof Square square) {\n            return \"square side=\" + square.side();\n        }\n        if (shape instanceof Rect rect) {\n            return \"rect \" + rect.width() + \"x\" + rect.height();\n        }\n        if (shape instanceof Triangle triangle) {\n            return \"triangle \" + triangle.base() + \"x\" + triangle.height();\n        }\n        throw new IllegalStateException(\"unreachable\");\n    }\n\n    public static void main(String[] args) {\n        Shape[] shapes = {new Circle(2), new Square(3), new Rect(4, 5), new Triangle(6, 7)};\n        for (Shape shape : shapes) {\n            System.out.println(describe(shape));\n        }\n        System.out.println(\"sealed=\" + Shape.class.isSealed());\n        System.out.println(\"permitted=\" + Shape.class.getPermittedSubclasses().length);\n    }\n}"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "        throw new IllegalStateException(\"unreachable\");\n",
+          "new": ""
+        }
+      ],
+      "assertions": [
+        "Java 17 rejects missing return after instanceof chain"
+      ],
+      "expectedCompileExit": "nonzero",
+      "expectedCompilerCode": "compiler.err.missing.ret.stmt",
+      "compilerDiagnosticMode": "javac -XDrawDiagnostics for stable diagnostic code",
+      "expectedRuntimeExit": null,
+      "expectedStdout": null,
+      "runtimeExecutionAllowed": false
+    },
+    {
+      "caseId": "java-exercise-273",
+      "topicId": "java-tutorial-273",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-273/Main.java",
+      "sourceSha256": "574ee7658fc566aa17edb5428d43d8721f0a92cf3ca184540bed069ec76ace7c",
+      "originalPrimarySourceSha256": "abaa6e94e886d821c9eaadb60534240679bdf1b94afaf41c628be35cd10ad128",
+      "originalTaskSha256": "70d3caf0eb8b0d37db2178f6a018007eb9bb198cfd0b5cbe8122bc281dbdce1a",
+      "correctedTaskSha256": "3233044e8213739b3fd541bf4f51f3f1ad5711bc69025820b0d1c749c1dd5934",
+      "correctedFieldSha256": {
+        "prompt": "b5a0e67e2c838328efe308823ebfc8975bff7469aa7795696eed4b65e42e7dd1",
+        "hint": "f3bb9a4264306ae3518d84d3da4c0f8f26b52a451c84768e2c8fbca242da7d37",
+        "answer": "f6e8f26b30bcb25d861d10870108b34dd25ed5782138c0dc892c4494b6ebce45"
+      },
+      "solutionFragmentSha256": "f6e8f26b30bcb25d861d10870108b34dd25ed5782138c0dc892c4494b6ebce45",
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    static List<Integer> topK(int[] values, int k) {\n        PriorityQueue<Integer> heap = new PriorityQueue<>();\n        for (int value : values) {\n            heap.add(value);\n            if (heap.size() > k) {\n                heap.poll();\n            }\n        }\n        List<Integer> result = new ArrayList<>(heap);\n        Collections.sort(result);\n        return result;\n    }",
+          "new": "    static List<Integer> topK(int[] values, int k) {\n        if (k <= 0) {\n            return List.of();\n        }\n        PriorityQueue<Integer> heap = new PriorityQueue<>();\n        for (int value : values) {\n            if (heap.size() < k) {\n                heap.add(value);\n            } else if (value > heap.peek()) {\n                heap.poll();\n                heap.add(value);\n            }\n        }\n        List<Integer> result = new ArrayList<>(heap);\n        Collections.sort(result);\n        return result;\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    static List<Integer> topK(",
+          "new": "    static List<Integer> reference(int[] values, int k) {\n        int[] sorted = values.clone();\n        java.util.Arrays.sort(sorted);\n        List<Integer> result = new ArrayList<>();\n        for (int i = sorted.length - Math.min(Math.max(k, 0), sorted.length); i < sorted.length; i++) {\n            result.add(sorted[i]);\n        }\n        return result;\n    }\n\n    static List<Integer> topK("
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    public static void main(String[] args) {\n        int[] values = {7, 3, 9, 1, 9, 5, 8};\n        System.out.println(\"top3=\" + topK(values, 3));\n        PriorityQueue<Integer> minHeap = new PriorityQueue<>();\n        for (int value : new int[] {4, 1, 6}) {\n            minHeap.add(value);\n        }\n        System.out.println(\"peekMin=\" + minHeap.peek());\n        PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Comparator.reverseOrder());\n        for (int value : new int[] {4, 1, 6}) {\n            maxHeap.add(value);\n        }\n        System.out.println(\"peekMax=\" + maxHeap.peek());\n        System.out.println(\"pollOrder=\" + maxHeap.poll() + \",\" + maxHeap.poll() + \",\" + maxHeap.poll());\n    }",
+          "new": "    public static void main(String[] args) {\n        require(topK(new int[] {}, 3).isEmpty(), \"empty\");\n        require(topK(new int[] {1, 2}, 0).isEmpty(), \"k zero\");\n        require(topK(new int[] {1, 2}, -1).isEmpty(), \"k negative\");\n        require(topK(new int[] {7, 3, 9, 1, 9, 5, 8}, 3).equals(List.of(8, 9, 9)), \"duplicates\");\n        require(topK(new int[] {2, 1}, 1).equals(List.of(2)), \"k one\");\n        require(topK(new int[] {2, 1}, 5).equals(List.of(1, 2)), \"k above length\");\n        for (int length = 0; length <= 20; length++) {\n            int[] values = new int[length];\n            for (int i = 0; i < length; i++) {\n                values[i] = (i * 7 + length) % 11 - 5;\n            }\n            for (int k = -1; k <= length + 2; k++) {\n                require(topK(values, k).equals(reference(values, k)), \"sorted reference n=\" + length + \" k=\" + k);\n            }\n        }\n        System.out.println(\"exercise273=OK\");\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "empty/k<=0 initialization",
+        "k1/k>n/duplicates",
+        "bounded deterministic sorted-reference comparison"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "exercise273=OK\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-276",
+      "topicId": "java-tutorial-276",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-276/Main.java",
+      "sourceSha256": "8083fb97000426e430e023990f095b99b69e8b59250bee3d7e40eb3809760d44",
+      "originalPrimarySourceSha256": "ff12068eea61bab50ba87a6f626eff928f2088ef189740d55561d60c7b3c2c18",
+      "originalTaskSha256": "438efa08ed3924ad8616a59f447aab9b0b54f2cb218e74e71aa3612236e422c1",
+      "correctedTaskSha256": "35765813df4172b1e45533aca48d00f4779e99420e1774f40f88a0b55f5f0a40",
+      "correctedFieldSha256": {
+        "prompt": "193bbe2fea1c86fb1435e780b02bab0ac80b8bb0643e1d992a6e35efa76cf801",
+        "hint": "b1555112bd3f0811049d9bcdbaf0494261583f98a77712ec9f4bb6e44746bb49",
+        "answer": "62a9749af66c3109678596d2d2d46508bcb3c4ffda7dd7ff4654aec0bfdc986d"
+      },
+      "solutionFragmentSha256": null,
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "new LruCache<>(2)",
+          "new": "new LruCache<>(3)"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "        System.out.println(\"containsA=\" + cache.containsKey(\"a\"));",
+          "new": "        require(cache.keySet().toString().equals(\"[b, a, c]\"), \"pre-eviction order\");\n        require(cache.containsKey(\"b\"), \"b exists at original print\");\n        System.out.println(\"containsA=\" + cache.containsKey(\"a\"));"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "        cache.put(\"d\", 4);",
+          "new": "        require(cache.keySet().toString().equals(\"[b, c, a]\"), \"second get a order\");\n        cache.put(\"d\", 4);\n        require(!cache.containsKey(\"b\"), \"b evicted only after d\");\n        require(cache.keySet().toString().equals(\"[c, a, d]\"), \"post-eviction order\");"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "containsB true at original print",
+        "second get affects order",
+        "b evicted on d"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "containsA=true\ncontainsB=true\norder=[b, a, c]\naccessA=1\nafterEvict=[c, a, d]\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-277",
+      "topicId": "java-tutorial-277",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-semantic-cases/java-exercise-277/Main.java",
+      "sourceSha256": "bc88ba559297ece24c01b8c2bd1dd490adb695eb65297b9774224f8e7c10e5a4",
+      "originalPrimarySourceSha256": "a79633303b5661e01993ba661dddf010ab6a4df634bfa2c4423c76ba280b1bf9",
+      "originalTaskSha256": "c73981be6fa55ee3a045fa6dd845ee8e08c29b7c3418b9c7cda640f496ded78d",
+      "correctedTaskSha256": "51b272d5d0e8c3688317e9e7a16c1a2ae1d3f8761d7504bab8f65c0445053e6a",
+      "correctedFieldSha256": {
+        "prompt": "de20df61f2b0b64a79668813e414affec96f6c502eea455ba57ae749b915b170",
+        "hint": "b1ddc005afc6f9a59fefdeaa6be5524a3e6fc118c5ec1f1d0a2e295d34627707",
+        "answer": "f23943245242b8325f31d555f78697f5fc2c9658500b53da339c47e3f566d34a"
+      },
+      "solutionFragmentSha256": "9bafa4884cea500b892488deef9814642fa7aac7970ee27fb4ea388a3cd9350c",
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "        int find(int value) {\n            int root = value;\n            while (parent[root] != root) {\n                root = parent[root];\n            }\n            int current = value;\n            while (parent[current] != root) {\n                int next = parent[current];\n                parent[current] = root;\n                current = next;\n            }\n            return root;\n        }",
+          "new": "        int find(int value) {\n            int root = value;\n            while (parent[root] != root) {\n                root = parent[root];\n            }\n            return root;\n        }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    public static void main(",
+          "new": "    static int hops(UnionFind sets, int value) {\n        int count = 0;\n        while (sets.parent[value] != value) {\n            value = sets.parent[value];\n            count++;\n        }\n        return count;\n    }\n\n    public static void main("
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    public static void main(String[] args) {\n        UnionFind sets = new UnionFind(6);\n        System.out.println(\"union01=\" + sets.union(0, 1));\n        System.out.println(\"union12=\" + sets.union(1, 2));\n        System.out.println(\"repeat02=\" + sets.union(0, 2));\n        System.out.println(\"union34=\" + sets.union(3, 4));\n        System.out.println(\"size2=\" + sets.componentSize(2));\n        System.out.println(\"size4=\" + sets.componentSize(4));\n        int roots = 0;\n        for (int i = 0; i < 6; i++) {\n            if (sets.find(i) == i) {\n                roots++;\n            }\n        }\n        System.out.println(\"components=\" + roots);\n    }",
+          "new": "    public static void main(String[] args) {\n        UnionFind sets = new UnionFind(6);\n        for (int i = 0; i < 5; i++) {\n            sets.union(i, i + 1);\n        }\n        require(java.util.Arrays.equals(sets.parent, new int[] {0, 0, 0, 0, 0, 0}), \"union by size creates star\");\n        require(hops(sets, 5) == 1 && sets.find(5) == 0, \"one parent jump\");\n        UnionFind balanced = new UnionFind(8);\n        balanced.union(0, 1);\n        balanced.union(2, 3);\n        balanced.union(4, 5);\n        balanced.union(6, 7);\n        balanced.union(0, 2);\n        balanced.union(4, 6);\n        balanced.union(0, 4);\n        require(hops(balanced, 7) == 3, \"different balanced merge schedule\");\n        require(balanced.find(7) == 0 && hops(balanced, 7) == 3, \"compression actually removed\");\n        System.out.println(\"exercise277=OK\");\n    }"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        }
+      ],
+      "assertions": [
+        "sequential union-by-size gives exact star parent array",
+        "find5 one jump",
+        "separate balanced merge depth remains three without compression"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "exercise277=OK\n",
+      "runtimeExecutionAllowed": true
+    }
+  ]
+}

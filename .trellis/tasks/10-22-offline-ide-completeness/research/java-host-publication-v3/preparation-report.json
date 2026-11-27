@@ -1,0 +1,73 @@
+{
+  "status": "SOURCE_CANDIDATE_REVIEWED_NOT_PUBLISHED_READY_REQUIRES_TESTED_CORE_REFREEZE_AND_FRESH_GRANT",
+  "recordedUtc": "2026-10-25T23:29:15.777388+00:00",
+  "scope": "full only",
+  "pureTestMethodsPassed": 20,
+  "pureTestExecutionSeconds": 0.665,
+  "pythonAst": {
+    "status": "PASS",
+    "files": [
+      "run_full.py",
+      "dependency_inventory.py",
+      "test_protocol.py"
+    ]
+  },
+  "independentSourceReview": "PASS by /root/readme_final_review; final metadata check pending",
+  "publishedReady": false,
+  "executionAuthorized": false,
+  "currentCoreCheckpoint": "PENDING; global 731 focused terminal gate timed out after 36 passes; analysis UNRUN",
+  "requiresCoreCheckpointRefreeze": true,
+  "sourceCount": 3901,
+  "sourceManifestSha256": "aeb3625abcdb875610513ace35cca1dad563876d73050ad9732da023bc027e91",
+  "inventoryScope": {
+    "resolvedPackages": 63,
+    "fileAndResolutionPresenceIdentities": 3901,
+    "actualReEditorLibraryFiles": 36,
+    "springManifestAndJarIdentities": 29,
+    "fixtureFiles": 9,
+    "externalFontPresenceAndByteIdentities": 4,
+    "binds": [
+      "every actual resolved package library",
+      "package pubspecs and asset/font trees",
+      "Spring Boot lock/manifest/JAR bytes",
+      "Java test fixtures",
+      "MaterialIcons and NotoSansSC font presence/bytes"
+    ],
+    "sdkOrNativeBinaryAttestation": false
+  },
+  "observedPureEnumerationSeconds": [
+    4.334,
+    3.801
+  ],
+  "timingRisk": "Full dependency rehash takes about 4 seconds. A late 229-second hard timeout plus cleanup/post-run inventory can exceed the 232-second observer target or compress the final 8-second relay reserve. The gate rejects budget overrun as passing; no live timeout control or total-window guarantee is established.",
+  "sdkStarted": false,
+  "jvmStarted": false,
+  "wslStarted": false,
+  "deviceActions": false,
+  "v2WorkerHelperModified": false,
+  "fixedTimingSeconds": {
+    "total": 240,
+    "worker": 210,
+    "hardWorker": 229,
+    "outer": 232,
+    "rootRelay": 8,
+    "ackPublisher": 4
+  },
+  "files": {
+    ".trellis/tasks/10-22-offline-ide-completeness/research/java-host-publication-v3/run_full.py": "e935c651444ade9cfa666e79fa7eedeb5045f8ef8b798538b845143da0836b8e",
+    ".trellis/tasks/10-22-offline-ide-completeness/research/java-host-publication-v3/dependency_inventory.py": "54307936ce38888c5cb1b2d238f12691a6b7181c325d8a485b14e0d9ca1f074b",
+    ".trellis/tasks/10-22-offline-ide-completeness/research/java-host-publication-v3/test_protocol.py": "2abca988b0e25b4df224e67faca4b7fd23746946ea5c1aa10fa965bfc28024d8",
+    ".trellis/tasks/10-22-offline-ide-completeness/research/java-host-publication-v3/README.md": "1507e78d00a9799c97f34c44f40381b779513c543df027e69612c0367ece7fd2",
+    ".trellis/tasks/10-22-offline-ide-completeness/research/java-host-publication-v3/readiness.json": "6bab1301d5aa9a6ed32353ec017904781f36ea7f71d5561d6e0b6186bd5267c9",
+    ".trellis/tasks/10-22-offline-ide-completeness/research/java-host-publication-v3/retired-readiness-236.json": "bb914cd31e14f6e5a00bdf7fba855503103902a3f86ccde178a2cdd7d117336a",
+    ".trellis/tasks/10-22-offline-ide-completeness/research/java-current-wip-validation-plan-20261026.md": "64019a7244190ee3054246480e1219ef799fdb06a3a581eb2293c988944442b2"
+  },
+  "unrun": [
+    "actual full app suite",
+    "live forced-timeout controls",
+    "live publisher failure controls",
+    "actual Java17 helper",
+    "all contextual exercise execution",
+    "source-bound installed OHOS acceptance"
+  ]
+}

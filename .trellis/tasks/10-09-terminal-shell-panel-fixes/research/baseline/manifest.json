@@ -1,0 +1,37 @@
+[
+  {
+    "path": "lib/editor/terminal_pane.dart",
+    "sha256": "A89BAA17CAAC0ED1BE35443568978D741249574572899E212367854A58397319",
+    "bytes": 36384
+  },
+  {
+    "path": "lib/editor/editor_page.dart",
+    "sha256": "D01B70ADBD338E32EDE28497EF9D742940D5F5F6AC2F9CB7A5BA65F5E3C289ED",
+    "bytes": 84398
+  },
+  {
+    "path": "lib/terminal/shell/shell_backend.dart",
+    "sha256": "DA5FF198499F4A6216CA6285F4A028437CBB57746026606DCC5EF8063756674C",
+    "bytes": 8048
+  },
+  {
+    "path": "lib/terminal/shell/local_shell_io.dart",
+    "sha256": "DCFC6E4F260C53D2827B21EB698038363FD6A7B1717E4004A7A9AD5B9F0346E0",
+    "bytes": 9739
+  },
+  {
+    "path": "lib/terminal/widgets/terminal_output.dart",
+    "sha256": "B65D2856955DF241242721E0ED62BA8FD076BF44CFA9C26078C61B9AD160954F",
+    "bytes": 16471
+  },
+  {
+    "path": "test/terminal_pane_test.dart",
+    "sha256": "7E738243F8BECE7263EB8AD92EC4AB7255E15A882B6C24C398CCE8793BE76958",
+    "bytes": 14533
+  },
+  {
+    "path": "test/editor_run_test.dart",
+    "sha256": "ECF28F0FE3B0CF9901DB77EF157CABF1678043FAE180D391BD1FC1F1FC978242",
+    "bytes": 14702
+  }
+]

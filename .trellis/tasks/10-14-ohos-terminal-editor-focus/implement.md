@@ -1,5 +1,15 @@
 # Implementation Plan: OHOS Keyboard Focus Fixes
 
+## Execution policy update - 2026-11-27
+
+All analysis, unit/widget tests, builds, rendering and runtime probes in this
+plan must run on GitHub-hosted runners only. Local machine paths and emulator
+instructions below describe the original plan, not workstation commands to
+execute now. Do not start local apps, emulators, WSL or device probes. Preserve
+the runtime acceptance requirements but leave them open when no authorized
+cloud device route exists. Keep raw images/logs on GitHub; record dated curated
+conclusions in Trellis. Coordinator approval governs Git writes and rollback.
+
 ## Execution Checklist
 
 ### Phase 1: Diagnosis (Problem 1 — Keyboard Flash)
@@ -163,7 +173,7 @@
 
 **Validation**: AC4 passes — code clean, documented, analysis passes.
 
-## Validation Commands
+## Historical validation recipes (GitHub-hosted execution only)
 
 **Lint/Analysis**:
 ```bash

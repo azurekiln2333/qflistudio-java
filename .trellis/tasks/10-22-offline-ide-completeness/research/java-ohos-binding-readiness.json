@@ -1,0 +1,68 @@
+{
+  "kind": "java-ohos-binding-source-readiness",
+  "createdUtc": "2026-10-24T06:12:15.395044+00:00",
+  "status": "SOURCE FROZEN",
+  "ownedFiles": [
+    {
+      "path": "tools/build_ohos_audit.ps1",
+      "bytes": 15201,
+      "sha256": "009a898a8672f67a8d1515248c48bfe903f1be07767a1c83efe804bf99afe7e3"
+    },
+    {
+      "path": "tools/java_runtime_acceptance.dart",
+      "bytes": 28769,
+      "sha256": "ed4ab80b5a52ba6713ae476bd20a9742b68889c6bcb8dff082b9df5225eb58a8"
+    },
+    {
+      "path": "test/java_runtime_acceptance_test.dart",
+      "bytes": 10098,
+      "sha256": "1dedca87e3a547573cb5f649f8933115631ea212eb4e614c35d9f8e5414497f1"
+    },
+    {
+      "path": ".trellis/spec/backend/java-catalog-audit.md",
+      "bytes": 7407,
+      "sha256": "5e4939fd87bccf3ea7ad34f063eecc038c6d2bd7d8f763d4dc1fe2057c804928"
+    },
+    {
+      "path": "tools/verify_java_ohos_binding.py",
+      "bytes": 16747,
+      "sha256": "476d1c53d9e045e3ab39f8433ad82df07d44606c4920a3bce2dde39a9c371676"
+    },
+    {
+      "path": "test/test_java_ohos_binding.py",
+      "bytes": 11937,
+      "sha256": "b179370ede1f455bdd18d98db29f47266f4510ba2de110e1f05ee5054bec533b"
+    }
+  ],
+  "checks": {
+    "pythonArtifactTests": {
+      "passed": 20,
+      "failed": 0
+    },
+    "pythonAst": "PASS",
+    "powershellAst": "PASS",
+    "scopedGitDiffCheck": "PASS",
+    "ownedUtf8AndTrailingWhitespace": "PASS",
+    "realInputCaptureAndRevalidation": "PASS"
+  },
+  "inputInventory": {
+    "path": "D:\\MyNewProjects\\qfli_java\\.trellis\\tasks\\10-22-offline-ide-completeness\\research\\java-ohos-binding-current-inputs.json",
+    "manifestSha256": "6530e64b699816fb46c87dc9fb29b8e0296d18dcff7a2eb9fc4cb38c4d15ef8a",
+    "inputCount": 3034,
+    "summedInputBytes": 145679738,
+    "resolvedCoreRoot": "D:\\MyNewProjects\\qfli_studio_core"
+  },
+  "unrun": [
+    "Dart format/analyze/test",
+    "ArkTS compile",
+    "Actual HAP build/inspection",
+    "Actual OHOS install/launch/runtime report pull",
+    "Physical ARM64 acceptance"
+  ],
+  "installedPackageProven": false,
+  "deviceIdentityProven": false,
+  "signatureAcceptanceProven": false,
+  "requiresExternalInstallEvidence": true,
+  "sdkBuildDeviceOrProcessManagementCommandsRunByThisChild": false,
+  "note": "Input inventory was captured and revalidated at readiness; recapture in the actual exclusive build window. No core/index edits, staging, commit or push."
+}

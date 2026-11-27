@@ -22,7 +22,8 @@ two. Keep capabilities, prerequisites, commands and verification limits aligned.
 - Keep commands, paths, environment keys and technical identifiers literal.
 - Review Traditional Chinese manually because the linter has limited coverage.
 
-Run the mechanical first check from the repository root:
+Run the mechanical first check from the repository root on a GitHub-hosted
+runner only. Do not invoke the linter on the workstation:
 
 ```bash
 python scripts/ste-lint-zh.py README.md README.zh-TW.md

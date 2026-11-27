@@ -1,0 +1,1090 @@
+{
+ "schemaVersion": 1,
+ "batch": "java-exercise-batch-a",
+ "scope": "internal/source-only",
+ "note": "Authored transformed Java 17 programs and expected stdout. Nothing compiled or executed.",
+ "baseInventory": "java-exercise-remaining-contexts-20261024.json",
+ "baseInventorySha256": "d1a0f8fe425214b4fe3f180b5d48f3fc129c61e679734adbea39b7c9e1a79c9d",
+ "assignedIds": [
+  "001",
+  "101",
+  "102",
+  "103",
+  "104",
+  "105",
+  "106",
+  "108",
+  "109",
+  "110"
+ ],
+ "caseCount": 10,
+ "candidateCorrections": [
+  "001",
+  "101",
+  "104"
+ ],
+ "appliedToCore": false,
+ "executionStatus": "UNRUN",
+ "hostGatePassed": false,
+ "ohosGatePassed": false,
+ "javaValidityProved": false,
+ "sourceOnlyDisclaimer": "Assembly integrity and hash binding only. This manifest does not prove the Java compiles, runs, or produces the listed stdout. All compile/runtime/OHOS fields are UNRUN.",
+ "requiredExecution": {
+  "javaMajor": 17,
+  "javacMajor": 17,
+  "compileFlags": [
+   "--release",
+   "17",
+   "-encoding",
+   "UTF-8",
+   "-proc:none"
+  ],
+  "runtimeAssertions": "Explicit require throws; Java -ea is not required",
+  "stdoutComparison": "Exact UTF-8 after CRLF-to-LF normalization only",
+  "hostDoesNotEstablishOhos": true,
+  "boundedProcessesAndConfirmedCleanupRequired": true
+ },
+ "coreSourceFiles": [
+  {
+   "name": "legacy",
+   "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+   "sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732"
+  },
+  {
+   "name": "aggregate",
+   "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+   "sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba"
+  },
+  {
+   "name": "java_topics.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics.dart",
+   "sha256": "ca24430249d5851a5c593220c3ba1d179ee3550340a299831529959deb58ac36"
+  },
+  {
+   "name": "java_topics_collections.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+   "sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf"
+  },
+  {
+   "name": "java_topics_io_time.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+   "sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7"
+  },
+  {
+   "name": "java_topics_language.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart",
+   "sha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51"
+  }
+ ],
+ "frozenV1": {
+  "manifest.json": "9a4933f43ca756709ab32668bfb6ac8aa107ab2404e623de1dbd28d323eaf270",
+  "java-exercise-semantic-cases/java-exercise-107/Main.java": "2c3c16aa22c6f42766d7c270c7a7f784911cf24dd9f50548be38eb1d4d778301",
+  "java-exercise-semantic-cases/java-exercise-112/Main.java": "ca6537cebd9e8e7fac0d6c31a0aa6b05628a445b19177bffb59736dc78755df4",
+  "java-exercise-semantic-cases/java-exercise-115/Main.java": "4d81c801ae0c0ae54d13a026b4bfdcb9706b4cfff62ff834fa3fc6b6bbd931ad",
+  "java-exercise-semantic-cases/java-exercise-130/Main.java": "b6f006a616925194b982a1fae55677056fb5f766370c8abee8de519138b7e9ae",
+  "java-exercise-semantic-cases/java-exercise-152/Main.java": "d2c7c091f2f993096a9ccc85694f3e92e432336c05d849b424d49147f45ef0fd",
+  "java-exercise-semantic-cases/java-exercise-161/Main.java": "39610524405e278c9fda3608db361618cf91e98f12bd05a27eaaedd1bfa9d837",
+  "java-exercise-semantic-cases/java-exercise-187/Main.java": "552c6c6f5d99c72965d9edce3407e15d58902b7d7203f4fd5d2c22e551df3ff1",
+  "java-exercise-semantic-cases/java-exercise-207/Main.java": "c333e8e7b08363540cfe553144456bc8280706ea65a0df7ee2853fdd38f1f278",
+  "java-exercise-semantic-cases/java-exercise-220/Main.java": "342fc45396d3a5a9e1b9fd243fdb4261ffd84334a8befde723c9336578ec2326",
+  "java-exercise-semantic-cases/java-exercise-252/Main.java": "b22d2baf39339c6b62b11963df8810be6e91fc9548bf907b143f15875ffb9f0e",
+  "java-exercise-semantic-cases/java-exercise-252-missing-return/Main.java": "f2e434930600389ce2f31abbc2f67a80e48b965424689b1d9dc8b7e1545fe691",
+  "java-exercise-semantic-cases/java-exercise-273/Main.java": "574ee7658fc566aa17edb5428d43d8721f0a92cf3ca184540bed069ec76ace7c",
+  "java-exercise-semantic-cases/java-exercise-276/Main.java": "8083fb97000426e430e023990f095b99b69e8b59250bee3d7e40eb3809760d44",
+  "java-exercise-semantic-cases/java-exercise-277/Main.java": "bc88ba559297ece24c01b8c2bd1dd490adb695eb65297b9774224f8e7c10e5a4"
+ },
+ "cases": [
+  {
+   "caseId": "java-exercise-001",
+   "topicId": "java-tutorial-001",
+   "topicIndex": 1,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-001/Main.java",
+   "sourceSha256": "6f105d32158eea86de7d174a61fea16cc746b5a0882abbaa2e74a6b08658ede9",
+   "originalPrimarySource": "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, Java!\");\n        System.out.print(\"这一行\");\n        System.out.println(\"接着上一行\");\n    }\n}",
+   "originalPrimarySourceSha256": "f626b299e4615762cfa250e9a074aedb35c46ab2f47d552f2a1cff0119563a2d",
+   "originalTaskSha256": "f1286a7e32b51fe394bd1f7e12596fdbb5679da21369b8ee586534f2d0b4a451",
+   "originalFieldSha256": {
+    "prompt": "e4de98fd1017ca964fce422cba0b19196238c54086813f7a3cdebee4747affe1",
+    "hint": "2c4b2fb06781f654bfcb6a9074f7fc916e2f0d52400e028f00a0a7b3687be4e6",
+    "answer": "2c4d6db7a3540ea8d6842bc3848b5750b13df006e6ca3311d60d00912bee0d14"
+   },
+   "originalAnswerFragment": "System.out.println(\"你的名字\");",
+   "solutionFragment": "System.out.println(\"你的名字\");",
+   "solutionFragmentSha256": "2c4d6db7a3540ea8d6842bc3848b5750b13df006e6ca3311d60d00912bee0d14",
+   "solutionFragmentInSource": true,
+   "anchorKey": "Hello, Java!",
+   "anchorLine": "        System.out.println(\"Hello, Java!\");",
+   "anchorPrimarySourceLine": 3,
+   "contextInsertionPlan": "Replace the first println in main.",
+   "prerequisitesCompletenessGaps": "Use the named string literal; decide whether other original lines stay.",
+   "inventoryRequiredAssertions": "First line is 你的名字; distinguish remaining original output from exercise output.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics.dart",
+    "file_sha256": "ca24430249d5851a5c593220c3ba1d179ee3550340a299831529959deb58ac36",
+    "topic_line": 13,
+    "code_field_line": 23,
+    "tasks_line": 35,
+    "task_field_lines": {
+     "prompt": 37,
+     "hint": 38,
+     "answer": 39
+    },
+    "block_sha256": "0337f132fed4b4d98d74eff5c3d6e6693457b24c47621b7c66d67027c33950d3",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 21,
+     "task": 35,
+     "prompt": 37,
+     "hint": 38,
+     "answer": 39
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 65196,
+     "task": 65233,
+     "prompt": 65235,
+     "hint": 65236,
+     "answer": 65237
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"Hello, Java!\");\n",
+     "new": "        System.out.println(\"你的名字\");\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"接着上一行\");\n",
+     "new": "        System.out.println(\"接着上一行\");\n        String originalGreeting = \"Hello, Java!\";\n        require(\"你的名字\".length() == 4, \"exercise001 name is four code units\");\n        require(!\"你的名字\".equals(originalGreeting), \"exercise001 printed literal is not the original greeting\");\n"
+    }
+   ],
+   "assertions": [
+    "The exact original answer statement System.out.println(\"你的名字\"); is a standalone line in the fixture.",
+    "The name literal is four code units.",
+    "The printed literal is not the original Hello, Java! greeting."
+   ],
+   "expectedStdout": "你的名字\n这一行接着上一行\n",
+   "decisions": [
+    "The plan asks whether other original lines stay. Decision: keep both, so the answer only replaces the first println.",
+    "The exact answer statement is kept verbatim instead of the earlier variable-based rewrite."
+   ],
+   "candidateTaskRepairs": {},
+   "correctionNote": "Candidate correction: the fixture now runs the exact original answer statement.",
+   "appliedToCore": false,
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-101",
+   "topicId": "java-tutorial-101",
+   "topicIndex": 101,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-101/Main.java",
+   "sourceSha256": "06b28920572d8801118f9a7a3df907d3a5764d8917ec98c49d6517d39131604d",
+   "originalPrimarySource": "public class Main {\n    public static void main(String[] args) {\n        String original = \"hello\";\n        String upper = original.toUpperCase();\n        System.out.println(\"original=\" + original);\n        System.out.println(\"upper=\" + upper);\n        String literal = \"java\";\n        String created = new String(\"java\");\n        System.out.println(\"literalEqCreated=\" + (literal == created));\n        System.out.println(\"equals=\" + literal.equals(created));\n        System.out.println(\"internEq=\" + (created.intern() == literal));\n        String folded = \"ja\" + \"va\";\n        System.out.println(\"foldedEq=\" + (folded == literal));\n        String joined = \"ja\" + \"v\".concat(\"a\");\n        System.out.println(\"joinedEq=\" + (joined == literal));\n    }\n}",
+   "originalPrimarySourceSha256": "541f177dfe8d2bd7bd4395a73b8dfb87a558cc577977147eef865462a58202e5",
+   "originalTaskSha256": "bb118f47513a7012373cbb9b71d23628b4c1020044ff3b80df45df0cc5955a0a",
+   "originalFieldSha256": {
+    "prompt": "7d679be4bf1cdbdde699f678a9d65f02cbad9cee0af8a11c4cb8368931ddbf67",
+    "hint": "77929fb8199d1278137026ce38dd2bc1d21bf00775553d24cae950f5ef30e4e8",
+    "answer": "fd9d519e04f813ef16a641d86ce87e8230bcaca2d690589af3facc4d827ee4fc"
+   },
+   "originalAnswerFragment": "System.out.println(joined.intern() == literal);",
+   "solutionFragment": "System.out.println(joined.intern() == literal);",
+   "solutionFragmentSha256": "fd9d519e04f813ef16a641d86ce87e8230bcaca2d690589af3facc4d827ee4fc",
+   "solutionFragmentInSource": true,
+   "anchorKey": "String joined",
+   "anchorLine": "        String joined = \"ja\" + \"v\".concat(\"a\");",
+   "anchorPrimarySourceLine": 14,
+   "contextInsertionPlan": "Insert after joined declaration; repair assignment if preserving prompt.",
+   "prerequisitesCompletenessGaps": "Current comparison does not reassign joined; literal and joined already in scope.",
+   "inventoryRequiredAssertions": "Before identity false; intern assignment then identity true and equals true.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 12,
+    "code_field_line": 22,
+    "tasks_line": 41,
+    "task_field_lines": {
+     "prompt": 42,
+     "hint": 42,
+     "answer": 42
+    },
+    "block_sha256": "c14e90dc864436660187413e9f08a823c506ae038788df48d0ecfbfd2e056566",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2275,
+     "task": 2289,
+     "prompt": 2291,
+     "hint": 2292,
+     "answer": 2293
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 69845,
+     "task": 69882,
+     "prompt": 69884,
+     "hint": 69885,
+     "answer": 69886
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        String joined = \"ja\" + \"v\".concat(\"a\");\n",
+     "new": "        String joined = \"ja\" + \"v\".concat(\"a\");\n        boolean beforeIntern = joined == literal;\n        require(!beforeIntern, \"exercise101 joined is a distinct instance before intern()\");\n        System.out.println(joined.intern() == literal);\n        require(joined.intern() == literal, \"exercise101 the exact answer prints true\");\n        boolean afterInternCall = joined == literal;\n        require(!afterInternCall, \"exercise101 joined reference is unchanged by the intern() call\");\n"
+    }
+   ],
+   "assertions": [
+    "joined is a distinct instance before intern(), so joined == literal is false.",
+    "The exact original answer statement System.out.println(joined.intern() == literal); is a standalone line and prints true.",
+    "intern() is called on the answer line only, so the joined reference is unchanged and the legacy joinedEq line prints false."
+   ],
+   "expectedStdout": "original=hello\nupper=HELLO\nliteralEqCreated=false\nequals=true\ninternEq=true\nfoldedEq=true\ntrue\njoinedEq=false\n",
+   "decisions": [
+    "Reviewer N1 removed the fabricated joined = joined.intern() reassignment.",
+    "The answer runs on the non-interned reference, so the legacy joinedEq line stays false as in the original program.",
+    "The intern() call is not stored, so the joined reference is unchanged and the fixture does not fabricate state."
+   ],
+   "candidateTaskRepairs": {},
+   "correctionNote": "Candidate correction: the fixture runs the exact original answer statement on the non-interned reference.",
+   "appliedToCore": false,
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-102",
+   "topicId": "java-tutorial-102",
+   "topicIndex": 102,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-102/Main.java",
+   "sourceSha256": "e0206744d2a291919de6bee3917b73b6786ab4c28d68f62c01a902325e14e314",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.Comparator;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> words = new ArrayList<>(List.of(\"pear\", \"apple\", \"Banana\"));\n        words.sort(Comparator.naturalOrder());\n        System.out.println(\"natural=\" + words);\n        words.sort(String.CASE_INSENSITIVE_ORDER);\n        System.out.println(\"ignoreCase=\" + words);\n        words.sort(Comparator.comparingInt(String::length));\n        System.out.println(\"byLength=\" + words);\n        System.out.println(\"compare=\" + \"apple\".compareTo(\"banana\"));\n        System.out.println(\"equalsIgnoreCase=\" + \"Java\".equalsIgnoreCase(\"JAVA\"));\n    }\n}",
+   "originalPrimarySourceSha256": "3338f5c5c28b2605ad9a3c892d839ba3d033b22ac49b06fd8bf8e7bb27fed259",
+   "originalTaskSha256": "f59dcbab85b59e48cdbe240dcd80a2953cf1c80947370b5e16cdcbcdbdaf23e3",
+   "originalFieldSha256": {
+    "prompt": "d57551f344f321e636bb9475451c355e53c5356f9a19e6bc1fdfc739f8dd29cf",
+    "hint": "283cc12125367818baea15167abaf938b21b49a3696538befc859713c6b3595e",
+    "answer": "2e9d4fd55442d23eb1630cc371d88e9f45e771702a755492f126bf3b519f90a8"
+   },
+   "originalAnswerFragment": "words.sort(Comparator.comparingInt(String::length).reversed().thenComparing(Comparator.naturalOrder()));",
+   "solutionFragment": "words.sort(Comparator.comparingInt(String::length).reversed().thenComparing(Comparator.naturalOrder()));",
+   "solutionFragmentSha256": "2e9d4fd55442d23eb1630cc371d88e9f45e771702a755492f126bf3b519f90a8",
+   "solutionFragmentInSource": true,
+   "anchorKey": "words.sort(Comparator.comparingInt",
+   "anchorLine": "        words.sort(Comparator.comparingInt(String::length));",
+   "anchorPrimarySourceLine": 12,
+   "contextInsertionPlan": "Replace length sort with the shown full comparator.",
+   "prerequisitesCompletenessGaps": "Existing imports and mutable words suffice; add equal-length ties.",
+   "inventoryRequiredAssertions": "Descending lengths; natural-order tie; include case-sensitive tie and empty list.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 46,
+    "code_field_line": 56,
+    "tasks_line": 75,
+    "task_field_lines": {
+     "prompt": 76,
+     "hint": 76,
+     "answer": 76
+    },
+    "block_sha256": "f92fca450ac0a8b500ca47a1afea7de75184ec1297d4e2445b8acd1a8b0e72ec",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2298,
+     "task": 2312,
+     "prompt": 2314,
+     "hint": 2315,
+     "answer": 2316
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 69893,
+     "task": 69930,
+     "prompt": 69932,
+     "hint": 69933,
+     "answer": 69934
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        words.sort(Comparator.comparingInt(String::length));\n",
+     "new": "        words.sort(Comparator.comparingInt(String::length).reversed().thenComparing(Comparator.naturalOrder()));\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"equalsIgnoreCase=\" + \"Java\".equalsIgnoreCase(\"JAVA\"));\n",
+     "new": "        System.out.println(\"equalsIgnoreCase=\" + \"Java\".equalsIgnoreCase(\"JAVA\"));\n        List<String> ties = new ArrayList<>(List.of(\"bb\", \"aa\", \"Bb\"));\n        ties.sort(Comparator.comparingInt(String::length).reversed().thenComparing(Comparator.naturalOrder()));\n        require(ties.equals(List.of(\"Bb\", \"aa\", \"bb\")), \"exercise102 equal lengths fall back to case-sensitive natural order\");\n        List<String> empty = new ArrayList<>();\n        empty.sort(Comparator.comparingInt(String::length).reversed().thenComparing(Comparator.naturalOrder()));\n        require(empty.isEmpty(), \"exercise102 empty list stays empty\");\n"
+    }
+   ],
+   "assertions": [
+    "The replacement sort orders by descending length: Banana(6), apple(5), pear(4).",
+    "Equal-length ties fall back to case-sensitive natural order: Bb before aa before bb.",
+    "An empty list stays empty after the sort."
+   ],
+   "expectedStdout": "natural=[Banana, apple, pear]\nignoreCase=[apple, Banana, pear]\nbyLength=[Banana, apple, pear]\ncompare=-1\nequalsIgnoreCase=true\n",
+   "decisions": [
+    "The original byLength label stays even though the replacement comparator sorts in descending length."
+   ],
+   "candidateTaskRepairs": {},
+   "correctionNote": "",
+   "appliedToCore": false,
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-103",
+   "topicId": "java-tutorial-103",
+   "topicIndex": 103,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-103/Main.java",
+   "sourceSha256": "983fe882d24a33d8dbe15a20fd051f34ad2b70622bbd7be0ec221f5aebd5d9bd",
+   "originalPrimarySource": "public class Main {\n    public static void main(String[] args) {\n        String emoji = \"😀\";\n        String mixed = \"Java😀\";\n        System.out.println(\"emojiLength=\" + emoji.length());\n        System.out.println(\"mixedLength=\" + mixed.length());\n        System.out.println(\"codePoints=\" + mixed.codePointCount(0, mixed.length()));\n        System.out.println(\"charAt4=\" + (int) mixed.charAt(4));\n        System.out.println(\"codePointAt4=\" + mixed.codePointAt(4));\n        System.out.println(\"highSurrogate=\" + Character.isHighSurrogate(mixed.charAt(4)));\n        System.out.println(\"lowSurrogate=\" + Character.isLowSurrogate(mixed.charAt(5)));\n    }\n}",
+   "originalPrimarySourceSha256": "bbc88d4df148c903aed3f04116db1c81f5de20f50077e06aaae137e1f2a67b0c",
+   "originalTaskSha256": "a90eb8dfa0d8f96083cf0ce98ada17a0c86b8ce0d7f3b7da30e0bcfbd64ed10e",
+   "originalFieldSha256": {
+    "prompt": "0ce3162a80477543c8ffabd5fe312b4e27c1273c6307cae157bd0a3eff0f481f",
+    "hint": "087f418059e4cc1386b7568de6a030fe5fd4d2ee3eeb8b254a9290abc2db2075",
+    "answer": "8fbfd58b8e5c509e1efb1a1bdc5e20a864f512b352eba424bb39c5e1546f3e39"
+   },
+   "originalAnswerFragment": "System.out.println(mixed.codePointCount(0, mixed.length()));",
+   "solutionFragment": "System.out.println(mixed.codePointCount(0, mixed.length()));",
+   "solutionFragmentSha256": "8fbfd58b8e5c509e1efb1a1bdc5e20a864f512b352eba424bb39c5e1546f3e39",
+   "solutionFragmentInSource": true,
+   "anchorKey": "String mixed",
+   "anchorLine": "        String mixed = \"Java😀\";",
+   "anchorPrimarySourceLine": 4,
+   "contextInsertionPlan": "Append within main after mixed definition.",
+   "prerequisitesCompletenessGaps": "Existing mixed has a surrogate pair; code points differ from UTF-16 length.",
+   "inventoryRequiredAssertions": "Java😀 has5 code points and6 UTF-16 units; empty has0.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 80,
+    "code_field_line": 90,
+    "tasks_line": 105,
+    "task_field_lines": {
+     "prompt": 106,
+     "hint": 106,
+     "answer": 106
+    },
+    "block_sha256": "9120826b52ddb3691fee414544f011a1f15710b001f4831fcf52d3924bfcc425",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2321,
+     "task": 2335,
+     "prompt": 2337,
+     "hint": 2338,
+     "answer": 2339
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 69941,
+     "task": 69978,
+     "prompt": 69980,
+     "hint": 69981,
+     "answer": 69982
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        String mixed = \"Java😀\";\n",
+     "new": "        String mixed = \"Java😀\";\n        System.out.println(mixed.codePointCount(0, mixed.length()));\n        require(mixed.codePointCount(0, mixed.length()) == 5, \"exercise103 mixed has five code points\");\n        require(mixed.length() == 6, \"exercise103 mixed has six UTF-16 units\");\n        require(\"\".codePointCount(0, 0) == 0, \"exercise103 empty has zero code points\");\n        require(\"😀\".codePointCount(0, \"😀\".length()) == 1, \"exercise103 one supplementary character is one code point\");\n"
+    }
+   ],
+   "assertions": [
+    "Java😀 has 5 code points and 6 UTF-16 units.",
+    "The supplementary emoji alone is 1 code point and 2 UTF-16 units.",
+    "Empty string has 0 code points."
+   ],
+   "expectedStdout": "5\nemojiLength=2\nmixedLength=6\ncodePoints=5\ncharAt4=55357\ncodePointAt4=128512\nhighSurrogate=true\nlowSurrogate=true\n",
+   "decisions": [
+    "The raw count prints before the legacy demonstrations, because the plan appends after the mixed declaration."
+   ],
+   "candidateTaskRepairs": {},
+   "correctionNote": "",
+   "appliedToCore": false,
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-104",
+   "topicId": "java-tutorial-104",
+   "topicIndex": 104,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-104/Main.java",
+   "sourceSha256": "111b6beadd60c1b61fc3292188aded28d2705640a67f1a96049d8707bd30bc1c",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.List;\nimport java.util.stream.Collectors;\n\npublic class Main {\n    public static void main(String[] args) {\n        String text = \"a中😀\";\n        List<String> hex = text.codePoints()\n            .mapToObj(cp -> \"U+\" + Integer.toHexString(cp).toUpperCase())\n            .collect(Collectors.toList());\n        System.out.println(hex);\n        List<String> units = new ArrayList<>();\n        text.codePoints().forEach(cp -> units.add(new String(Character.toChars(cp))));\n        StringBuilder reversed = new StringBuilder();\n        for (int i = units.size() - 1; i >= 0; i--) {\n            reversed.append(units.get(i));\n        }\n        System.out.println(\"reversed=\" + reversed);\n        String broken = text.substring(0, 3);\n        System.out.println(\"brokenLength=\" + broken.length());\n        System.out.println(\"brokenCodePoints=\" + broken.codePointCount(0, broken.length()));\n        System.out.println(\"danglingHigh=\" + Character.isHighSurrogate(broken.charAt(2)));\n    }\n}",
+   "originalPrimarySourceSha256": "c3b91e214ef418a1faa3c092ca9130f1519996a518fefa19e8bbf4964489eb7e",
+   "originalTaskSha256": "adb6f6b12e336506598f580589926afa03ceae6608334635793884f74e941ab4",
+   "originalFieldSha256": {
+    "prompt": "04bf20287cf7da3840fbc55e9bca84158735bfd011693e0ef9c0c4164796720f",
+    "hint": "d52f76cf7fcafc9b24496609fede55e7c4f06efc1de7d6cc073bffb708511e31",
+    "answer": "b6328fd7730084701d8d7d6692d64398cb5040db19dc1aebc9f5c79ba8c1d472"
+   },
+   "originalAnswerFragment": "text.codePoints().filter(cp -> cp > 0xFFFF).forEach(cp -> System.out.println(cp));",
+   "solutionFragment": "text.codePoints().filter(cp -> cp > 0xFFFF).forEach(cp -> System.out.println(cp));",
+   "solutionFragmentSha256": "b6328fd7730084701d8d7d6692d64398cb5040db19dc1aebc9f5c79ba8c1d472",
+   "solutionFragmentInSource": false,
+   "anchorKey": "String text",
+   "anchorLine": "        String text = \"a中😀\";",
+   "anchorPrimarySourceLine": 7,
+   "contextInsertionPlan": "Add filter after text definition or replace chosen pipeline.",
+   "prerequisitesCompletenessGaps": "Decimal println differs from requested character output.",
+   "inventoryRequiredAssertions": "Supplementary emoji itself if characters intended; separately document decimal128512 alternative.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 110,
+    "code_field_line": 120,
+    "tasks_line": 146,
+    "task_field_lines": {
+     "prompt": 147,
+     "hint": 147,
+     "answer": 147
+    },
+    "block_sha256": "c4984e8fbc3a3040c094390d1d1f239005bc544ac0f64abf5736450d48d484b6",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2344,
+     "task": 2358,
+     "prompt": 2360,
+     "hint": 2361,
+     "answer": 2362
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 69989,
+     "task": 70026,
+     "prompt": 70028,
+     "hint": 70029,
+     "answer": 70030
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n    static String capture(Runnable action) {\n        java.io.PrintStream real = System.out;\n        java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();\n        System.setOut(new java.io.PrintStream(buffer, true, java.nio.charset.StandardCharsets.UTF_8));\n        try {\n            action.run();\n        } finally {\n            System.setOut(real);\n        }\n        return buffer.toString(java.nio.charset.StandardCharsets.UTF_8);\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        String text = \"a中😀\";\n",
+     "new": "        String text = \"a中😀\";\n        String printed = capture(() -> text.codePoints().filter(cp -> cp > 0xFFFF).forEach(cp -> System.out.print(new String(Character.toChars(cp)))));\n        System.out.println(printed);\n        require(printed.equals(\"😀\"), \"exercise104 printed output is the supplementary emoji character\");\n        int decimalCodepoint = text.codePoints().filter(cp -> cp > 0xFFFF).findFirst().orElse(-1);\n        require(decimalCodepoint == 128512, \"exercise104 decimalCodepoint=128512 is a separate decimal check, not the printed answer\");\n"
+    }
+   ],
+   "assertions": [
+    "The candidate answer prints characters with new String(Character.toChars(cp)).",
+    "The captured printed output equals the supplementary emoji character.",
+    "The decimal code point 128512 is checked separately under the name decimalCodepoint.",
+    "Only the supplementary emoji passes the cp > 0xFFFF filter."
+   ],
+   "expectedStdout": "😀\n[U+61, U+4E2D, U+1F600]\nreversed=😀中a\nbrokenLength=3\nbrokenCodePoints=3\ndanglingHigh=true\n",
+   "decisions": [
+    "The plan allows adding the filter after the text declaration or replacing the chosen pipeline. Decision: insert the filter, so legacy lines stay.",
+    "The printed answer is the character form; the decimal value is checked separately and is not the exercise output."
+   ],
+   "candidateTaskRepairs": {
+    "prompt": "把 text 中码点大于 U+FFFF 的字符过滤出来。打印这些字符。",
+    "hint": "用 codePoints().filter(cp -> cp > 0xFFFF)，再用 new String(Character.toChars(cp)) 打印字符。",
+    "answer": "text.codePoints().filter(cp -> cp > 0xFFFF).forEach(cp -> System.out.print(new String(Character.toChars(cp))));"
+   },
+   "correctionNote": "Candidate correction: the original answer printed the decimal code point. The repair keeps the original character request and prints the character.",
+   "appliedToCore": false,
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-105",
+   "topicId": "java-tutorial-105",
+   "topicIndex": 105,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-105/Main.java",
+   "sourceSha256": "4b6f3e501b60e028dfe0f9000d2034112614855e72b8a245d1c98ff08d6bba19",
+   "originalPrimarySource": "import java.text.Normalizer;\n\npublic class Main {\n    public static void main(String[] args) {\n        String composed = \"café\";\n        String decomposed = \"cafe\" + (char) 0x0301;\n        System.out.println(\"equals=\" + composed.equals(decomposed));\n        String nfc = Normalizer.normalize(decomposed, Normalizer.Form.NFC);\n        System.out.println(\"nfcEquals=\" + composed.equals(nfc));\n        System.out.println(\"composedLength=\" + composed.length());\n        System.out.println(\"decomposedLength=\" + decomposed.length());\n        String nfd = Normalizer.normalize(composed, Normalizer.Form.NFD);\n        System.out.println(\"nfdLength=\" + nfd.length());\n        System.out.println(\"nfdEquals=\" + nfd.equals(decomposed));\n    }\n}",
+   "originalPrimarySourceSha256": "b46c677a3415a5fd03dcc3fcab50247e9f7dad56a556e6384023a48eddebb51b",
+   "originalTaskSha256": "175fb9db10f44db34c6ba18a0e0121af481e96933f8940eb5c619007d7b046d7",
+   "originalFieldSha256": {
+    "prompt": "cd8c8f6741581425b3d40fe89d81f1e1b31a5ebfd4db67b838fa1ba9984319c2",
+    "hint": "ba5491aadaad0a5db2e470d7c6431acfda127f096f3e2c4609863a502960fcac",
+    "answer": "e7e50ce27e664add8b39e0590825c474b9487031d5492ddfb5c3995847eeb01d"
+   },
+   "originalAnswerFragment": "static boolean same(String a, String b) { return Normalizer.normalize(a, Normalizer.Form.NFD).equals(Normalizer.normalize(b, Normalizer.Form.NFD)); }",
+   "solutionFragment": "static boolean same(String a, String b) { return Normalizer.normalize(a, Normalizer.Form.NFD).equals(Normalizer.normalize(b, Normalizer.Form.NFD)); }",
+   "solutionFragmentSha256": "e7e50ce27e664add8b39e0590825c474b9487031d5492ddfb5c3995847eeb01d",
+   "solutionFragmentInSource": false,
+   "anchorKey": "public static void main",
+   "anchorLine": "    public static void main(String[] args) {",
+   "anchorPrimarySourceLine": 4,
+   "contextInsertionPlan": "Add same method at class level outside main.",
+   "prerequisitesCompletenessGaps": "Normalizer import exists; method must not be nested inside main.",
+   "inventoryRequiredAssertions": "Composed/decomposed café true; non-equivalent false; define null policy.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 151,
+    "code_field_line": 161,
+    "tasks_line": 179,
+    "task_field_lines": {
+     "prompt": 180,
+     "hint": 180,
+     "answer": 180
+    },
+    "block_sha256": "4752a6d98818cb5ffd1ed864d2b4acac164c609149a1577607c420d493c2d16c",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2367,
+     "task": 2381,
+     "prompt": 2383,
+     "hint": 2384,
+     "answer": 2385
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70037,
+     "task": 70074,
+     "prompt": 70076,
+     "hint": 70077,
+     "answer": 70078
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n    static boolean same(String a, String b) {\n        return Normalizer.normalize(a, Normalizer.Form.NFD).equals(Normalizer.normalize(b, Normalizer.Form.NFD));\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"nfdEquals=\" + nfd.equals(decomposed));\n",
+     "new": "        System.out.println(\"nfdEquals=\" + nfd.equals(decomposed));\n        require(same(composed, decomposed), \"exercise105 composed and decomposed café are NFD equal\");\n        require(!same(composed, \"cafe\"), \"exercise105 a base-only string is not NFD equal\");\n        boolean nullRejected;\n        try {\n            same(null, \"a\");\n            nullRejected = false;\n        } catch (NullPointerException expected) {\n            nullRejected = true;\n        }\n        require(nullRejected, \"exercise105 a null argument is rejected with NullPointerException\");\n"
+    }
+   ],
+   "assertions": [
+    "NFD of composed café equals NFD of decomposed cafe+U+0301.",
+    "A base-only string is not NFD equal.",
+    "Null policy: a null argument raises NullPointerException."
+   ],
+   "expectedStdout": "equals=false\nnfcEquals=true\ncomposedLength=4\ndecomposedLength=5\nnfdLength=5\nnfdEquals=true\n",
+   "decisions": [
+    "The plan requires the method at class level. The method is added next to the require helper, not nested in main.",
+    "Null policy is defined explicitly: null arguments are rejected with NullPointerException."
+   ],
+   "candidateTaskRepairs": {},
+   "correctionNote": "",
+   "appliedToCore": false,
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-106",
+   "topicId": "java-tutorial-106",
+   "topicIndex": 106,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-106/Main.java",
+   "sourceSha256": "62809f5d79f16e146ea463fa1bb99042bef8799c1e31d4ae67b37df9f9b91806",
+   "originalPrimarySource": "import java.util.Locale;\n\npublic class Main {\n    public static void main(String[] args) {\n        Locale turkish = Locale.forLanguageTag(\"tr\");\n        System.out.println(\"root=\" + \"istanbul\".toUpperCase(Locale.ROOT));\n        System.out.println(\"turkish=\" + \"istanbul\".toUpperCase(turkish));\n        System.out.println(\"turkishLower=\" + \"I\".toLowerCase(turkish));\n        System.out.println(\"rootLower=\" + \"I\".toLowerCase(Locale.ROOT));\n        System.out.println(\"turkishDotless=\" + \"ı\".toUpperCase(turkish));\n    }\n}",
+   "originalPrimarySourceSha256": "e46ddd914c2211866b122f0a95a9934566db3f657cf226c827fac835f152cd1c",
+   "originalTaskSha256": "aa317c627b2f7b60a1b5283b8a3c313526099301e214d464785e7d8e055dd6e0",
+   "originalFieldSha256": {
+    "prompt": "06f98b46e876a2c3826e71b239d4cdfdb12438cf44699e436582ed2e41f00148",
+    "hint": "7077bc468d123fbd1cb9b993c6d4f1027ad08142bd1d03b49cbaea800a6fd40a",
+    "answer": "b43c9ee499b8048dd9d91e7ea3da147ab20420a70ded57e74949e43965c554d7"
+   },
+   "originalAnswerFragment": "String key = raw.toUpperCase(Locale.ROOT);",
+   "solutionFragment": "String key = raw.toUpperCase(Locale.ROOT);",
+   "solutionFragmentSha256": "b43c9ee499b8048dd9d91e7ea3da147ab20420a70ded57e74949e43965c554d7",
+   "solutionFragmentInSource": true,
+   "anchorKey": "public static void main",
+   "anchorLine": "    public static void main(String[] args) {",
+   "anchorPrimarySourceLine": 4,
+   "contextInsertionPlan": "Add input raw and answer within main/helper.",
+   "prerequisitesCompletenessGaps": "raw is absent; Locale import exists; isolate from existing locale experiments.",
+   "inventoryRequiredAssertions": "ROOT uppercase stable under Turkish default; empty string; meaningful i fixture.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 184,
+    "code_field_line": 194,
+    "tasks_line": 208,
+    "task_field_lines": {
+     "prompt": 209,
+     "hint": 209,
+     "answer": 209
+    },
+    "block_sha256": "adde0ad769ff94fcb0c6e40f9ecbcc939b8d7abd8e40dfcc9dee761f171d1978",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2390,
+     "task": 2404,
+     "prompt": 2406,
+     "hint": 2407,
+     "answer": 2408
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70085,
+     "task": 70122,
+     "prompt": 70124,
+     "hint": 70125,
+     "answer": 70126
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        Locale turkish = Locale.forLanguageTag(\"tr\");\n",
+     "new": "        Locale turkish = Locale.forLanguageTag(\"tr\");\n        String raw = \"istanbul\";\n        Locale previousDefault = Locale.getDefault();\n        Locale.setDefault(turkish);\n        String key = raw.toUpperCase(Locale.ROOT);\n        Locale.setDefault(previousDefault);\n        require(key.equals(\"ISTANBUL\"), \"exercise106 Locale.ROOT uppercase is stable\");\n        require(!key.equals(raw.toUpperCase(turkish)), \"exercise106 Locale.ROOT differs from Turkish default\");\n        require(\"\".toUpperCase(Locale.ROOT).isEmpty(), \"exercise106 empty string stays empty\");\n        require(\"i\".toUpperCase(Locale.ROOT).equals(\"I\"), \"exercise106 dotted i uppercases to I under ROOT\");\n        require(\"i\".toUpperCase(turkish).equals(\"\\u0130\"), \"exercise106 dotted i uppercases to dotted capital I under Turkish\");\n"
+    }
+   ],
+   "assertions": [
+    "Locale.ROOT uppercase of istanbul is ISTANBUL even while the default locale is Turkish.",
+    "The Turkish default produces dotted capital I, so the two results differ.",
+    "Empty string stays empty, and dotted i maps to I under ROOT."
+   ],
+   "expectedStdout": "root=ISTANBUL\nturkish=İSTANBUL\nturkishLower=ı\nrootLower=i\nturkishDotless=I\n",
+   "decisions": [
+    "The default locale is set and restored inside main so the legacy explicit-locale output is unchanged."
+   ],
+   "candidateTaskRepairs": {},
+   "correctionNote": "",
+   "appliedToCore": false,
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-108",
+   "topicId": "java-tutorial-108",
+   "topicIndex": 108,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-108/Main.java",
+   "sourceSha256": "43f86f53ea49683f4ff0eec315927e7c5094c80d76bd0f8eef79c417531d142f",
+   "originalPrimarySource": "public class Main {\n    public static void main(String[] args) {\n        String padded = \"  hi  \";\n        System.out.println(\"[\" + padded.strip() + \"]\");\n        System.out.println(\"[\" + padded.stripTrailing() + \"]\");\n        System.out.println(\"blank=\" + \"   \".isBlank());\n        System.out.println(\"emptyBlank=\" + \"\".isBlank());\n        System.out.println(\"repeat=\" + \"ab\".repeat(3));\n        String twoLines = \"a\" + (char) 10 + \"b\";\n        System.out.println(\"lines=\" + twoLines.lines().count());\n        System.out.println(\"emptyLines=\" + \"\".lines().count());\n    }\n}",
+   "originalPrimarySourceSha256": "b2749f1de1041d46f6a58cf772429f243a1d00d653b2b6d930ee367f2c11e5dd",
+   "originalTaskSha256": "99a95ac32facdabc109cabd5e16e4dd3d03a81d76a28f030c9f6eac19555c1e8",
+   "originalFieldSha256": {
+    "prompt": "4386b5009a22616e9482960467f70a3a66762ccc8447ff9ba44652660ecc37d5",
+    "hint": "b47ac8c2841066a46b230af550f14af307816cbce1d8614ed67975cb061d24e1",
+    "answer": "2d4eb6e805105ab2fd068a2e8520b2c12de6ad46a26169ffccde939f0c0e8e2d"
+   },
+   "originalAnswerFragment": "boolean empty = input == null || input.strip().isEmpty();",
+   "solutionFragment": "boolean empty = input == null || input.strip().isEmpty();",
+   "solutionFragmentSha256": "2d4eb6e805105ab2fd068a2e8520b2c12de6ad46a26169ffccde939f0c0e8e2d",
+   "solutionFragmentInSource": true,
+   "anchorKey": "String padded",
+   "anchorLine": "        String padded = \"  hi  \";",
+   "anchorPrimarySourceLine": 3,
+   "contextInsertionPlan": "Add nullable input fixture and statement in main.",
+   "prerequisitesCompletenessGaps": "input is absent; short circuit is required for null.",
+   "inventoryRequiredAssertions": "null, empty and Unicode whitespace true; nonblank false.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 243,
+    "code_field_line": 254,
+    "tasks_line": 269,
+    "task_field_lines": {
+     "prompt": 270,
+     "hint": 270,
+     "answer": 270
+    },
+    "block_sha256": "01afd07c7a1d5924434c98e7b165fc7040d0aa6aa802a4a479eca64b975db5d0",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2436,
+     "task": 2450,
+     "prompt": 2452,
+     "hint": 2453,
+     "answer": 2454
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70181,
+     "task": 70218,
+     "prompt": 70220,
+     "hint": 70221,
+     "answer": 70222
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        String padded = \"  hi  \";\n",
+     "new": "        String padded = \"  hi  \";\n        String input = null;\n        boolean empty = input == null || input.strip().isEmpty();\n        require(empty, \"exercise108 null short-circuits to empty\");\n        input = \"\";\n        require(input == null || input.strip().isEmpty(), \"exercise108 empty string is empty\");\n        input = \"   \";\n        require(input.strip().isEmpty(), \"exercise108 ASCII spaces are blank\");\n        input = \"\\u2003\\u3000\";\n        require(input.strip().isEmpty(), \"exercise108 Unicode spaces are blank after strip\");\n        input = \"x\";\n        require(!(input == null || input.strip().isEmpty()), \"exercise108 nonblank input is not empty\");\n"
+    }
+   ],
+   "assertions": [
+    "null short-circuits to empty without a NullPointerException.",
+    "Empty string and ASCII spaces are empty after the expression.",
+    "Unicode spaces U+2003 and U+3000 are blank after strip.",
+    "A nonblank input is not empty."
+   ],
+   "expectedStdout": "[hi]\n[  hi]\nblank=true\nemptyBlank=true\nrepeat=ababab\nlines=2\nemptyLines=0\n",
+   "decisions": [
+    "Unicode whitespace fixtures use the Java escapes for U+2003 and U+3000 so the source file stays ASCII.",
+    "No-break space U+00A0 is excluded, because Character.isWhitespace reports it false and strip would not remove it."
+   ],
+   "candidateTaskRepairs": {},
+   "correctionNote": "",
+   "appliedToCore": false,
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-109",
+   "topicId": "java-tutorial-109",
+   "topicIndex": 109,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-109/Main.java",
+   "sourceSha256": "0c8047d96e9bbb3968da9c8a4b362798f9384573fb1d8c92fb49b0f0c3b4e37c",
+   "originalPrimarySource": "import java.util.Arrays;\nimport java.util.List;\nimport java.util.StringJoiner;\n\npublic class Main {\n    public static void main(String[] args) {\n        String csv = \"a,b,,c\";\n        System.out.println(Arrays.toString(csv.split(\",\")));\n        System.out.println(Arrays.toString(csv.split(\",\", -1)));\n        System.out.println(Arrays.toString(csv.split(\",\", 2)));\n        System.out.println(String.join(\"|\", \"x\", \"y\", \"z\"));\n        StringJoiner joiner = new StringJoiner(\",\", \"[\", \"]\");\n        joiner.add(\"1\").add(\"2\");\n        System.out.println(joiner);\n        List<String> parts = List.of(csv.split(\",\"));\n        System.out.println(\"size=\" + parts.size());\n    }\n}",
+   "originalPrimarySourceSha256": "bc403aec4332430e89b5eca1d206e717e9f27854a8a5f9cb640558c2f2f0b5e2",
+   "originalTaskSha256": "e8e89957267e7ed605d3c3a786644a89c2d005193c3997fcbe438eb973cfd671",
+   "originalFieldSha256": {
+    "prompt": "d765964296b18383d783f994150e32b44495607487b0c742146d342fe9f11453",
+    "hint": "e5de384c84a6208b1148c10b0c3416762d2f2c85efeb43c2c583a99f7f4e705d",
+    "answer": "701c98154dc0e56e51dc53ea07da66f12e2e224d34e8f51b2aaf14cd735a2ca6"
+   },
+   "originalAnswerFragment": "String[] parts = csv.split(\",\", -1);",
+   "solutionFragment": "String[] parts = csv.split(\",\", -1);",
+   "solutionFragmentSha256": "701c98154dc0e56e51dc53ea07da66f12e2e224d34e8f51b2aaf14cd735a2ca6",
+   "solutionFragmentInSource": true,
+   "anchorKey": "List<String> parts",
+   "anchorLine": "        List<String> parts = List.of(csv.split(\",\"));",
+   "anchorPrimarySourceLine": 15,
+   "contextInsertionPlan": "Replace existing parts declaration, not append duplicate.",
+   "prerequisitesCompletenessGaps": "Current parts is List<String>; answer is String[]; adjust following use if needed.",
+   "inventoryRequiredAssertions": "Trailing-empty CSV retained with -1; a,b,, yields4 entries; empty field positions.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 274,
+    "code_field_line": 284,
+    "tasks_line": 304,
+    "task_field_lines": {
+     "prompt": 305,
+     "hint": 305,
+     "answer": 305
+    },
+    "block_sha256": "cde5c22f8ad64bf9ed128b95195920de7e5557a8e0507e7a16f4ddf20a51576b",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2459,
+     "task": 2473,
+     "prompt": 2475,
+     "hint": 2476,
+     "answer": 2477
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70229,
+     "task": 70266,
+     "prompt": 70268,
+     "hint": 70269,
+     "answer": 70270
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        List<String> parts = List.of(csv.split(\",\"));\n        System.out.println(\"size=\" + parts.size());\n",
+     "new": "        String[] parts = csv.split(\",\", -1);\n        System.out.println(\"size=\" + parts.length);\n        require(parts.length == 4, \"exercise109 a,b,,c splits into four entries\");\n        require(parts[2].isEmpty(), \"exercise109 the middle empty field is retained\");\n        String[] trailing = \"a,b,,\".split(\",\", -1);\n        require(trailing.length == 4, \"exercise109 negative limit retains trailing empties\");\n        require(trailing[2].isEmpty() && trailing[3].isEmpty(), \"exercise109 both trailing fields are empty\");\n        require(\"a,b,,\".split(\",\").length == 2, \"exercise109 default split drops trailing empties\");\n"
+    }
+   ],
+   "assertions": [
+    "a,b,,c splits into four entries with the middle empty field.",
+    "A negative limit retains both trailing empty fields of a,b,,.",
+    "The default split drops trailing empties and yields two entries."
+   ],
+   "expectedStdout": "[a, b, , c]\n[a, b, , c]\n[a, b,,c]\nx|y|z\n[1,2]\nsize=4\n",
+   "decisions": [
+    "The existing List<String> parts declaration is replaced, not duplicated, and its later size call becomes parts.length."
+   ],
+   "candidateTaskRepairs": {},
+   "correctionNote": "",
+   "appliedToCore": false,
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-110",
+   "topicId": "java-tutorial-110",
+   "topicIndex": 110,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-110/Main.java",
+   "sourceSha256": "e3bc15da6afe04c44d5da8e49b2ffbaa56ad0d5c2fab4a35876444596b779ee3",
+   "originalPrimarySource": "public class Main {\n    public static void main(String[] args) {\n        String raw = \"a1b22c333\";\n        System.out.println(\"digits=\" + raw.replaceAll(\"[0-9]\", \"#\"));\n        System.out.println(\"first=\" + raw.replaceFirst(\"[0-9]+\", \"#\"));\n        System.out.println(\"literal=\" + raw.replace(\"22\", \"-\"));\n        System.out.println(\"literalDot=\" + \"a.b\".replace(\".\", \"*\"));\n        System.out.println(\"regexDot=\" + \"a.b\".replaceAll(\".\", \"*\"));\n        System.out.println(\"same=\" + \"a.b\".replaceAll(\"[.]\", \"*\"));\n    }\n}",
+   "originalPrimarySourceSha256": "67549144a5f34d43d3789ad25fef8be020c6b3203c240f54a87374d11ac73852",
+   "originalTaskSha256": "1da3d1f8fc000045cedf4f11adf4800fb2f0a0a72f694a9ec09e051b7be33c2e",
+   "originalFieldSha256": {
+    "prompt": "87f3423e6abffd646bb850ef5e95e113be29f3464d76bf4dc083deecaf020959",
+    "hint": "e018d325bb53ba87391b9360e741ea169b9c842a148080a66e902c721ee06b5a",
+    "answer": "9d9a4110a70d4367a5295a94b47649e6a33044fb170458a7c0025d2128623f0a"
+   },
+   "originalAnswerFragment": "String masked = raw.replaceAll(\"[0-9]+\", \"#\");",
+   "solutionFragment": "String masked = raw.replaceAll(\"[0-9]+\", \"#\");",
+   "solutionFragmentSha256": "9d9a4110a70d4367a5295a94b47649e6a33044fb170458a7c0025d2128623f0a",
+   "solutionFragmentInSource": true,
+   "anchorKey": "String raw",
+   "anchorLine": "        String raw = \"a1b22c333\";",
+   "anchorPrimarySourceLine": 3,
+   "contextInsertionPlan": "Insert answer and print/assert masked after raw.",
+   "prerequisitesCompletenessGaps": "raw exists; answer alone does not emit a result.",
+   "inventoryRequiredAssertions": "a1b22c333 becomes a#b#c#; digit runs coalesce; no-digit unchanged.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 309,
+    "code_field_line": 319,
+    "tasks_line": 332,
+    "task_field_lines": {
+     "prompt": 333,
+     "hint": 333,
+     "answer": 333
+    },
+    "block_sha256": "5158e7a70832143662cd43b61c5b6aa8f7f1fba538c5dba71ff5522d16ec560d",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2482,
+     "task": 2496,
+     "prompt": 2498,
+     "hint": 2499,
+     "answer": 2500
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70277,
+     "task": 70314,
+     "prompt": 70316,
+     "hint": 70317,
+     "answer": 70318
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        String raw = \"a1b22c333\";\n",
+     "new": "        String raw = \"a1b22c333\";\n        String masked = raw.replaceAll(\"[0-9]+\", \"#\");\n        require(masked.equals(\"a#b#c#\"), \"exercise110 a1b22c333 becomes a#b#c#\");\n        require(\"a12b\".replaceAll(\"[0-9]+\", \"#\").equals(\"a#b\"), \"exercise110 digit runs coalesce into one hash\");\n        require(!\"a12b\".replaceAll(\"[0-9]+\", \"#\").equals(\"a##b\"), \"exercise110 a per-digit replacement would insert two hashes\");\n        require(\"abc\".replaceAll(\"[0-9]+\", \"#\").equals(\"abc\"), \"exercise110 text without digits is unchanged\");\n"
+    }
+   ],
+   "assertions": [
+    "a1b22c333 becomes a#b#c# because each digit run becomes one hash.",
+    "a12b becomes a#b, not a##b, which discriminates the run quantifier.",
+    "Text without digits is unchanged."
+   ],
+   "expectedStdout": "digits=a#b##c###\nfirst=a#b22c333\nliteral=a1b-c333\nliteralDot=a*b\nregexDot=***\nsame=a*b\n",
+   "decisions": [
+    "The plan says print or assert masked. Decision: assert only, so the legacy stdout is unchanged."
+   ],
+   "candidateTaskRepairs": {},
+   "correctionNote": "",
+   "appliedToCore": false,
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+  "209": {
+    "tail": [
+      "        System.out.println(\"withDay=\" + start.withDayOfMonth(30));",
+      "    }"
+    ],
+    "classExtra": null,
+    "extraOp": null,
+    "exercise": [
+      "        long mondays209 = LocalDate.of(2024, 1, 1).datesUntil(LocalDate.of(2025, 1, 1)).filter(d -> d.getDayOfWeek() == java.time.DayOfWeek.MONDAY).count();",
+      "        long mondays2023 = LocalDate.of(2023, 1, 1).datesUntil(LocalDate.of(2024, 1, 1)).filter(d -> d.getDayOfWeek() == java.time.DayOfWeek.MONDAY).count();",
+      "        require(mondays209 == 53L, \"exercise209 2024 has 53 Mondays\");",
+      "        require(mondays2023 == 52L, \"exercise209 2023 has 52 Mondays\");",
+      "        require(LocalDate.of(2024, 12, 30).getDayOfWeek() == java.time.DayOfWeek.MONDAY, \"exercise209 last Monday 2024-12-30\");",
+      "        require(!LocalDate.of(2025, 1, 1).datesUntil(LocalDate.of(2025, 1, 1)).findAny().isPresent(), \"exercise209 end is exclusive\");",
+      "        System.out.println(\"mondays2024=\" + mondays209);",
+      "        System.out.println(\"exercise209=OK\");"
+    ],
+    "originalOutput": "plusMonth=2024-02-29\nplusDays=2024-02-29\nleapYear=true\nperiod=P4Y1D\ntotalDays=1462\ntotalMonths=48\nisBefore=true\ndayOfWeek=TUESDAY\nlengthOfMonth=29\nwithDay=2024-01-30",
+    "exerciseOutput": "mondays2024=53\nexercise209=OK"
+  },
+  "210": {
+    "tail": [
+      "                .between(beforeGap.toInstant(), afterGap.toInstant()).toMinutes());",
+      "    }"
+    ],
+    "classExtra": null,
+    "extraOp": null,
+    "exercise": [
+      "        LocalDateTime overlap210 = LocalDateTime.of(2024, 11, 3, 1, 30);",
+      "        ZonedDateTime earlier210 = ZonedDateTime.of(overlap210, newYork);",
+      "        ZonedDateTime later210 = earlier210.withLaterOffsetAtOverlap();",
+      "        require(earlier210.getOffset().equals(java.time.ZoneOffset.ofHours(-4)), \"exercise210 earlier offset -04:00\");",
+      "        require(later210.getOffset().equals(java.time.ZoneOffset.ofHours(-5)), \"exercise210 later offset -05:00\");",
+      "        require(java.time.Duration.between(earlier210.toInstant(), later210.toInstant()).toMinutes() == 60L, \"exercise210 offsets one hour apart\");",
+      "        System.out.println(\"overlapEarlier=\" + earlier210.getOffset());",
+      "        System.out.println(\"overlapLater=\" + later210.getOffset());",
+      "        System.out.println(\"exercise210=OK\");"
+    ],
+    "originalOutput": "beforeGap=01:30 offset=-05:00\nafterGap=03:30 offset=-04:00\nutcInstant=2024-03-10T07:30:00Z\nshanghaiLocal=2024-03-10T15:30\nbeforeUtc=2024-03-10T06:30:00Z\nhoursBetween=60",
+    "exerciseOutput": "overlapEarlier=-04:00\noverlapLater=-05:00\nexercise210=OK"
+  },
+  "212": {
+    "tail": [
+      "                TemporalAdjusters.lastDayOfMonth()));",
+      "    }"
+    ],
+    "classExtra": null,
+    "extraOp": null,
+    "exercise": [
+      "        LocalDate octoberEnd212 = LocalDate.of(2024, 10, 25).with(TemporalAdjusters.lastDayOfMonth());",
+      "        while (octoberEnd212.getDayOfWeek() == DayOfWeek.SATURDAY || octoberEnd212.getDayOfWeek() == DayOfWeek.SUNDAY) {",
+      "            octoberEnd212 = octoberEnd212.minusDays(1);",
+      "        }",
+      "        require(octoberEnd212.equals(LocalDate.of(2024, 10, 31)), \"exercise212 October last weekday unchanged\");",
+      "        LocalDate juneEnd212 = LocalDate.of(2024, 6, 30);",
+      "        while (juneEnd212.getDayOfWeek() == DayOfWeek.SATURDAY || juneEnd212.getDayOfWeek() == DayOfWeek.SUNDAY) {",
+      "            juneEnd212 = juneEnd212.minusDays(1);",
+      "        }",
+      "        require(juneEnd212.equals(LocalDate.of(2024, 6, 28)), \"exercise212 Sunday backs to Friday\");",
+      "        LocalDate febEnd212 = LocalDate.of(2024, 2, 10).with(TemporalAdjusters.lastDayOfMonth());",
+      "        require(febEnd212.equals(LocalDate.of(2024, 2, 29)), \"exercise212 leap February last day\");",
+      "        System.out.println(\"lastWeekday=\" + octoberEnd212);",
+      "        System.out.println(\"exercise212=OK\");"
+    ],
+    "originalOutput": "dayOfWeek=FRIDAY\nnextMonday=2024-10-28\nnextOrSame=2024-10-25\npreviousFriday=2024-10-18\nfirstDay=2024-10-01\nlastDay=2024-10-31\nsecondFriday=2024-10-11\nnextMonthFirst=2024-11-01\nlastDayFeb=2024-02-29",
+    "exerciseOutput": "lastWeekday=2024-10-31\nexercise212=OK"
+  },
+  "219": {
+    "tail": [
+      "        System.out.println(\"compareNaN=\" + Double.compare(1.0, Double.NaN));",
+      "    }"
+    ],
+    "classExtra": null,
+    "extraOp": null,
+    "exercise": [
+      "        BigDecimal difference219 = new BigDecimal(\"1.0\").subtract(new BigDecimal(\"0.9\")).subtract(new BigDecimal(\"0.1\"));",
+      "        require(difference219.toPlainString().equals(\"0.0\"), \"exercise219 exact decimal zero\");",
+      "        require(difference219.compareTo(BigDecimal.ZERO) == 0, \"exercise219 numeric zero\");",
+      "        require(!difference219.equals(BigDecimal.ZERO), \"exercise219 scale-sensitive equality differs\");",
+      "        System.out.println(\"difference=\" + difference219.toPlainString());",
+      "        System.out.println(\"exercise219=OK\");"
+    ],
+    "originalOutput": "nanEquals=false\nisNan=true\nzeroEquals=true\nzeroCompared=1\npointThree=0.30000000000000004\npointThreeEquals=false\ntolerant=true\nbigDecimal=0.3\nsorted=[-0.0, 0.0, 1.0, 3.0, NaN]\ncompareNaN=-1",
+    "exerciseOutput": "difference=0.0\nexercise219=OK"
+  }
+}

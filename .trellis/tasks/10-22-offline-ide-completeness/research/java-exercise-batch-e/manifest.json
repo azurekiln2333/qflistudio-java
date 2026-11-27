@@ -1,0 +1,1130 @@
+{
+ "schemaVersion": 1,
+ "batch": "java-exercise-batch-e",
+ "scope": "internal/source-only",
+ "note": "Authored transformed Java 17 programs and expected stdout. Nothing compiled or executed.",
+ "baseInventory": "java-exercise-remaining-contexts-20261024.json",
+ "baseInventorySha256": "d1a0f8fe425214b4fe3f180b5d48f3fc129c61e679734adbea39b7c9e1a79c9d",
+ "assignedIds": [
+  "144",
+  "145",
+  "146",
+  "148",
+  "149",
+  "150",
+  "151",
+  "153",
+  "154",
+  "155"
+ ],
+ "caseCount": 10,
+ "executionStatus": "UNRUN",
+ "hostGatePassed": false,
+ "ohosGatePassed": false,
+ "javaValidityProved": false,
+ "sourceOnlyDisclaimer": "Assembly integrity and hash binding only. This manifest does not prove the Java compiles, runs, or produces the listed stdout. All compile/runtime/OHOS fields are UNRUN.",
+ "requiredExecution": {
+  "javaMajor": 17,
+  "javacMajor": 17,
+  "compileFlags": [
+   "--release",
+   "17",
+   "-encoding",
+   "UTF-8",
+   "-proc:none"
+  ],
+  "runtimeAssertions": "Explicit require throws; Java -ea is not required",
+  "stdoutComparison": "Exact UTF-8 after CRLF-to-LF normalization only",
+  "hostDoesNotEstablishOhos": true,
+  "boundedProcessesAndConfirmedCleanupRequired": true
+ },
+ "coreSourceFiles": [
+  {
+   "name": "legacy",
+   "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+   "sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732"
+  },
+  {
+   "name": "aggregate",
+   "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+   "sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba"
+  },
+  {
+   "name": "java_topics.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics.dart",
+   "sha256": "ca24430249d5851a5c593220c3ba1d179ee3550340a299831529959deb58ac36"
+  },
+  {
+   "name": "java_topics_collections.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+   "sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf"
+  },
+  {
+   "name": "java_topics_io_time.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+   "sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7"
+  },
+  {
+   "name": "java_topics_language.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart",
+   "sha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51"
+  }
+ ],
+ "cases": [
+  {
+   "caseId": "java-exercise-144",
+   "topicId": "java-tutorial-144",
+   "topicIndex": 144,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-144/Main.java",
+   "sourceSha256": "e41d06f50f0c23bcd4955c96df5d196284e0eece1ccb926bb280966c66f1668d",
+   "originalPrimarySource": "import java.util.List;\nimport java.util.Optional;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> values = List.of(3, 5, 7, 9);\n        Optional<Integer> sum = values.stream().reduce(Integer::sum);\n        System.out.println(\"sum=\" + sum.orElse(0));\n        int withIdentity = values.stream().reduce(100, Integer::sum);\n        System.out.println(\"withIdentity=\" + withIdentity);\n        Optional<Integer> max = values.stream().reduce(Integer::max);\n        System.out.println(\"max=\" + max.orElseThrow());\n        String joined = values.stream().reduce(\"\", (text, value) -> text + value, (left, right) -> left + right);\n        System.out.println(\"joined=\" + joined);\n        Optional<Integer> emptySum = List.<Integer>of().stream().reduce(Integer::sum);\n        System.out.println(\"emptyPresent=\" + emptySum.isPresent());\n        System.out.println(\"emptyIdentity=\" + List.<Integer>of().stream().reduce(0, Integer::sum));\n    }\n}",
+   "originalPrimarySourceSha256": "d0e47757c1ed8fdd8f90b94c1c1a1b2ac43c3c67c30cce0d614f1873760b99e6",
+   "originalTaskSha256": "aa3f20ba2c0f1539ccbbe7344e0221bbebf6bb89e6401ed285299fa400e87baa",
+   "originalFieldSha256": {
+    "prompt": "31793f6a33455ce6736628716e29c5db9565681b869fae62313b918d5c89dab4",
+    "hint": "ee1d747b1c6e50e21ceb2434978985e6280ac53ef056833ea1c5f0b7bb7db64f",
+    "answer": "26ffe27c2a00a43312e8e788ade9d446df9466e807b386d4d9d687239ab8afdf"
+   },
+   "originalAnswerFragment": "int length = words.stream().map(String::length).reduce(0, Integer::sum);",
+   "originalAnswerFragmentSha256": "26ffe27c2a00a43312e8e788ade9d446df9466e807b386d4d9d687239ab8afdf",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "statement",
+   "answerBound": "int length = words.stream().map(String::length).reduce(0, Integer::sum);",
+   "answerProvenance": "raw",
+   "anchorKey": "List<Integer> values",
+   "anchorLine": "        List<Integer> values = List.of(3, 5, 7, 9);",
+   "anchorPrimarySourceLine": 6,
+   "contextInsertionPlan": "Add List<String> words fixture and reduction.",
+   "prerequisitesCompletenessGaps": "words absent; primary values are Integer; imports available.",
+   "inventoryRequiredAssertions": "Sum of lengths; empty0; Unicode length policy is UTF-16.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 1770,
+    "code_field_line": 1780,
+    "tasks_line": 1801,
+    "task_field_lines": {
+     "prompt": 1802,
+     "hint": 1802,
+     "answer": 1802
+    },
+    "block_sha256": "057b624b4c1d2351f4ee8e63c76d06346f072996b3d1977698afa2d838fb8877",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3276,
+     "task": 3290,
+     "prompt": 3292,
+     "hint": 3293,
+     "answer": 3294
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 71911,
+     "task": 71948,
+     "prompt": 71950,
+     "hint": 71951,
+     "answer": 71952
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        List<Integer> values = List.of(3, 5, 7, 9);\n",
+     "new": "        List<Integer> values = List.of(3, 5, 7, 9);\n        List<String> words = List.of(\"a\", \"bb\", \"ccc\");\n        int length = words.stream().map(String::length).reduce(0, Integer::sum);\n        require(length == 6, \"exercise144 reduced length is 1 + 2 + 3\");\n        int emptyLength = List.<String>of().stream().map(String::length).reduce(0, Integer::sum);\n        require(emptyLength == 0, \"exercise144 the identity 0 folds an empty stream to 0\");\n        List<String> unicode = List.of(\"😀\");\n        int unicodeLength = unicode.stream().map(String::length).reduce(0, Integer::sum);\n        require(unicodeLength == 2, \"exercise144 String::length counts UTF-16 units, so one emoji is 2\");\n        require(unicode.get(0).codePointCount(0, unicode.get(0).length()) == 1, \"exercise144 the same text is one code point\");\n"
+    }
+   ],
+   "assertions": [
+    "The reduced length of a, bb, ccc is 1 + 2 + 3 = 6.",
+    "An empty stream folds to the identity 0.",
+    "String::length counts UTF-16 units, so one supplementary emoji contributes 2.",
+    "The same emoji is one code point, so the length policy is UTF-16 and not code points."
+   ],
+   "expectedStdout": "sum=24\nwithIdentity=124\nmax=9\njoined=3579\nemptyPresent=false\nemptyIdentity=0\n",
+   "decisions": [
+    "The case adds a String list because the primary values list is Integer.",
+    "The answer is assigned to length and asserted, so no legacy line is printed twice."
+   ],
+   "taskWordingRepairs": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-145",
+   "topicId": "java-tutorial-145",
+   "topicIndex": 145,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-145/Main.java",
+   "sourceSha256": "33bfbc48a5255b98d7c5c1510110d0e78af2a10d1729ff99b0f44819f43bbe88",
+   "originalPrimarySource": "import java.util.List;\nimport java.util.Optional;\nimport java.util.stream.Collectors;\n\npublic class Main {\n    record Team(String name, List<String> members) {}\n\n    public static void main(String[] args) {\n        List<Team> teams = List.of(\n            new Team(\"core\", List.of(\"ann\", \"bob\")),\n            new Team(\"apps\", List.of(\"cara\")));\n        List<String> all = teams.stream()\n            .flatMap(team -> team.members().stream())\n            .collect(Collectors.toList());\n        System.out.println(\"members=\" + all);\n        System.out.println(\"count=\" + teams.stream().mapToInt(team -> team.members().size()).sum());\n        List<Optional<String>> maybe = List.of(Optional.of(\"x\"), Optional.empty(), Optional.of(\"y\"));\n        List<String> present = maybe.stream()\n            .flatMap(Optional::stream)\n            .collect(Collectors.toList());\n        System.out.println(\"present=\" + present);\n        List<String> letters = List.of(\"ab\", \"cd\").stream()\n            .flatMap(text -> text.chars().mapToObj(c -> String.valueOf((char) c)))\n            .collect(Collectors.toList());\n        System.out.println(\"letters=\" + letters);\n    }\n}",
+   "originalPrimarySourceSha256": "564495d45b70dfb122953cda6713d623c272294fd30fdf51a5e73e1d5a897147",
+   "originalTaskSha256": "d0c6289e49beeffe2769fa83e283f53b0b650a533714fd3506efd2a9e8dce158",
+   "originalFieldSha256": {
+    "prompt": "2fdbdc1d47596967bb693be24dfe6f167f8704b872a6e87fcb973103ab22afbe",
+    "hint": "b1f953418c952d5dcce479fe866ffb8421d6706d895ba86ac0168024f4199cf1",
+    "answer": "fcd3a8dcde6c9ea1cecfe3995361505b50c4f26dc0f92becfa64a3e472412284"
+   },
+   "originalAnswerFragment": "teams.stream().flatMap(team -> team.members().stream()).distinct().sorted().collect(Collectors.toList());",
+   "originalAnswerFragmentSha256": "fcd3a8dcde6c9ea1cecfe3995361505b50c4f26dc0f92becfa64a3e472412284",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "expression",
+   "answerBound": "teams.stream().flatMap(team -> team.members().stream()).distinct().sorted().collect(Collectors.toList())",
+   "answerProvenance": "raw",
+   "anchorKey": "List<Team> teams",
+   "anchorLine": "        List<Team> teams = List.of(",
+   "anchorPrimarySourceLine": 9,
+   "contextInsertionPlan": "Replace all flattened members pipeline or add new result.",
+   "prerequisitesCompletenessGaps": "Add duplicate members across teams to discriminate distinct.",
+   "inventoryRequiredAssertions": "Unique names sorted; duplicate removed; original Team lists unchanged.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 1806,
+    "code_field_line": 1816,
+    "tasks_line": 1845,
+    "task_field_lines": {
+     "prompt": 1846,
+     "hint": 1846,
+     "answer": 1846
+    },
+    "block_sha256": "0491c91a9be18940fb52663fc4290bc10525d38ef3e2911a9b980e239ae8de33",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3299,
+     "task": 3313,
+     "prompt": 3315,
+     "hint": 3316,
+     "answer": 3317
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 71959,
+     "task": 71996,
+     "prompt": 71998,
+     "hint": 71999,
+     "answer": 72000
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"letters=\" + letters);\n",
+     "new": "        System.out.println(\"letters=\" + letters);\n        List<String> unique = teams.stream().flatMap(team -> team.members().stream()).distinct().sorted().collect(Collectors.toList());\n        require(unique.equals(List.of(\"ann\", \"bob\", \"cara\")), \"exercise145 flattened names are sorted and unique\");\n        List<Team> overlapping = List.of(\n            new Team(\"core\", List.of(\"ann\", \"bob\")),\n            new Team(\"apps\", List.of(\"bob\", \"cara\")));\n        List<String> uniqueOverlap = overlapping.stream().flatMap(team -> team.members().stream()).distinct().sorted().collect(Collectors.toList());\n        require(uniqueOverlap.equals(List.of(\"ann\", \"bob\", \"cara\")), \"exercise145 distinct removes the duplicate bob\");\n        require(overlapping.stream().flatMap(team -> team.members().stream()).count() == 4, \"exercise145 the overlapping fixture yields four raw names\");\n        require(teams.get(0).members().equals(List.of(\"ann\", \"bob\")) && teams.get(1).members().equals(List.of(\"cara\")), \"exercise145 the original Team lists are unchanged\");\n"
+    }
+   ],
+   "assertions": [
+    "The flattened unique names are ann, bob, cara in sorted order.",
+    "An overlapping fixture with two bobs yields three unique names from four raw names.",
+    "distinct is what removes the duplicate, so the count drops from 4 to 3.",
+    "The original Team member lists stay unchanged."
+   ],
+   "expectedStdout": "members=[ann, bob, cara]\ncount=3\npresent=[x, y]\nletters=[a, b, c, d]\n",
+   "decisions": [
+    "The primary teams list has no duplicate, so the case adds an overlapping fixture instead of editing teams.",
+    "Editing teams would move the legacy members and count lines, so it is avoided."
+   ],
+   "taskWordingRepairs": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-146",
+   "topicId": "java-tutorial-146",
+   "topicIndex": 146,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-146/Main.java",
+   "sourceSha256": "f26709132b6590e3224172995cc79368e5d76744b46acb203ecf2daedce86b30",
+   "originalPrimarySource": "import java.util.Comparator;\nimport java.util.List;\nimport java.util.stream.Collectors;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> words = List.of(\"pear\", \"apple\", \"pear\", \"fig\", \"apple\");\n        System.out.println(\"distinct=\" + words.stream().distinct().collect(Collectors.toList()));\n        System.out.println(\"sorted=\" + words.stream().distinct().sorted().collect(Collectors.toList()));\n        System.out.println(\"byLength=\" + words.stream().distinct()\n            .sorted(Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()))\n            .collect(Collectors.toList()));\n        System.out.println(\"reversed=\" + words.stream().distinct()\n            .sorted(Comparator.reverseOrder())\n            .collect(Collectors.toList()));\n        System.out.println(\"count=\" + words.stream().distinct().count());\n    }\n}",
+   "originalPrimarySourceSha256": "d9f6d8578dd5633e3069710a01e605782e6a29e834bd03b7a5b911621980662a",
+   "originalTaskSha256": "cb650f4c31d62c425e69c7e583d6a9df8f8a7023440d8ee521ebece0bba84d35",
+   "originalFieldSha256": {
+    "prompt": "ea668800816ebad11a1d2100e48c47800d2b263f71baf70ebe6a9320ecb94440",
+    "hint": "2c1cb1bcf86ba79506774f1ed40eae88155c0947980a1d43f9faf03f30319e9f",
+    "answer": "7d6e9c237795f531b70eacfd322a9a2ce41e8569e9ea5fcb11f0d7512186f6c9"
+   },
+   "originalAnswerFragment": "words.stream().distinct().sorted(Comparator.comparingInt(String::length).reversed()).collect(Collectors.toList());",
+   "originalAnswerFragmentSha256": "7d6e9c237795f531b70eacfd322a9a2ce41e8569e9ea5fcb11f0d7512186f6c9",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "expression",
+   "answerBound": "words.stream().distinct().sorted(Comparator.comparingInt(String::length).reversed()).collect(Collectors.toList())",
+   "answerProvenance": "raw",
+   "anchorKey": "List<String> words",
+   "anchorLine": "        List<String> words = List.of(\"pear\", \"apple\", \"pear\", \"fig\", \"apple\");",
+   "anchorPrimarySourceLine": 7,
+   "contextInsertionPlan": "Add/replace length-descending distinct pipeline.",
+   "prerequisitesCompletenessGaps": "Answer has no alphabetic tie-break; do not invent one.",
+   "inventoryRequiredAssertions": "Distinct descending lengths; equal-length encounter order if asserting stability.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 1850,
+    "code_field_line": 1860,
+    "tasks_line": 1880,
+    "task_field_lines": {
+     "prompt": 1881,
+     "hint": 1881,
+     "answer": 1881
+    },
+    "block_sha256": "7235633812a97c0cb780fead138a662785d028786835dd9d26080577bf8c8a4f",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3322,
+     "task": 3336,
+     "prompt": 3338,
+     "hint": 3339,
+     "answer": 3340
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 72007,
+     "task": 72044,
+     "prompt": 72046,
+     "hint": 72047,
+     "answer": 72048
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"count=\" + words.stream().distinct().count());\n",
+     "new": "        System.out.println(\"count=\" + words.stream().distinct().count());\n        List<String> descendingByLength = words.stream().distinct().sorted(Comparator.comparingInt(String::length).reversed()).collect(Collectors.toList());\n        require(descendingByLength.equals(List.of(\"apple\", \"pear\", \"fig\")), \"exercise146 distinct words ordered by length descending\");\n        require(descendingByLength.indexOf(\"pear\") < descendingByLength.indexOf(\"fig\"), \"exercise146 no alphabetical tie-break is invented\");\n        List<String> tied = List.of(\"bb\", \"aa\", \"cc\");\n        List<String> tiedResult = tied.stream().distinct().sorted(Comparator.comparingInt(String::length).reversed()).collect(Collectors.toList());\n        require(tiedResult.equals(List.of(\"bb\", \"aa\", \"cc\")), \"exercise146 equal lengths keep encounter order because Stream.sorted is stable\");\n"
+    }
+   ],
+   "assertions": [
+    "Distinct words by descending length are apple, pear, fig.",
+    "pear comes before fig, so no alphabetical tie-break was added to the answer.",
+    "Equal-length words keep encounter order, because Stream.sorted is stable."
+   ],
+   "expectedStdout": "distinct=[pear, apple, fig]\nsorted=[apple, fig, pear]\nbyLength=[fig, pear, apple]\nreversed=[pear, fig, apple]\ncount=3\n",
+   "decisions": [
+    "The answer has no tie-break, so the case asserts stability instead of inventing an order.",
+    "The legacy byLength line keeps its own thenComparing chain and is not reused."
+   ],
+   "taskWordingRepairs": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-148",
+   "topicId": "java-tutorial-148",
+   "topicIndex": 148,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-148/Main.java",
+   "sourceSha256": "f4621d991e6b1857295a7b67fbe7fd72c386596185709eb74c859b26a249dd55",
+   "originalPrimarySource": "import java.util.List;\nimport java.util.stream.Collectors;\nimport java.util.stream.IntStream;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> names = List.of(\"ann\", \"bob\", \"cara\");\n        List<String> numbered = IntStream.range(0, names.size())\n            .mapToObj(index -> (index + 1) + \".\" + names.get(index))\n            .collect(Collectors.toList());\n        System.out.println(numbered);\n        List<String> skipped = IntStream.range(0, names.size())\n            .filter(index -> index % 2 == 0)\n            .mapToObj(index -> names.get(index))\n            .collect(Collectors.toList());\n        System.out.println(\"evenIndex=\" + skipped);\n        String joined = IntStream.range(0, names.size())\n            .mapToObj(index -> names.get(index).toUpperCase())\n            .collect(Collectors.joining(\"/\"));\n        System.out.println(\"joined=\" + joined);\n        System.out.println(\"lastIndex=\" + (IntStream.range(0, names.size()).max().orElse(-1)));\n    }\n}",
+   "originalPrimarySourceSha256": "131ad7caf2f5460ed167f3c3293dc3aab86f7875c5a8870eb1524a8c20179adb",
+   "originalTaskSha256": "3bd8b705365e3ecc49c88c7316a575744b5c75898da5dc3dc60a7c31e4e24db2",
+   "originalFieldSha256": {
+    "prompt": "80e1eaee2252efb08aca91ad4df311ce67b68970b984945db8456a56bf475e67",
+    "hint": "9b710536be2698e67a903b8f8d5700aad0813780be44e17ffcf7b32a14d73c66",
+    "answer": "9f8be02b4015537b2c9888ab3df7c841d4bc330bd429687ad3fe839c4f19a864"
+   },
+   "originalAnswerFragment": "IntStream.range(0, names.size()).mapToObj(i -> names.get(i) + \":\" + names.get(i).length()).collect(Collectors.toList());",
+   "originalAnswerFragmentSha256": "9f8be02b4015537b2c9888ab3df7c841d4bc330bd429687ad3fe839c4f19a864",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "expression",
+   "answerBound": "IntStream.range(0, names.size()).mapToObj(i -> names.get(i) + \":\" + names.get(i).length()).collect(Collectors.toList())",
+   "answerProvenance": "raw",
+   "anchorKey": "List<String> names",
+   "anchorLine": "        List<String> names = List.of(\"ann\", \"bob\", \"cara\");",
+   "anchorPrimarySourceLine": 7,
+   "contextInsertionPlan": "Replace numbered mapping with name:length mapping.",
+   "prerequisitesCompletenessGaps": "IntStream and Collectors imported; use exact names list.",
+   "inventoryRequiredAssertions": "ann:3,bob:3,cara:4; empty list empty; no index prefix.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 1931,
+    "code_field_line": 1941,
+    "tasks_line": 1966,
+    "task_field_lines": {
+     "prompt": 1967,
+     "hint": 1967,
+     "answer": 1967
+    },
+    "block_sha256": "6ac3d89801d306752f34b4cda62f0c8cdd1a30184a77bc178307b20edc36c0ab",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3368,
+     "task": 3382,
+     "prompt": 3384,
+     "hint": 3385,
+     "answer": 3386
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 72103,
+     "task": 72140,
+     "prompt": 72142,
+     "hint": 72143,
+     "answer": 72144
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        List<String> numbered = IntStream.range(0, names.size())\n            .mapToObj(index -> (index + 1) + \".\" + names.get(index))\n            .collect(Collectors.toList());\n",
+     "new": "        List<String> numbered = IntStream.range(0, names.size()).mapToObj(i -> names.get(i) + \":\" + names.get(i).length()).collect(Collectors.toList());\n        require(numbered.equals(List.of(\"ann:3\", \"bob:3\", \"cara:4\")), \"exercise148 each name carries its own length\");\n        require(!numbered.get(0).contains(\"1.\"), \"exercise148 no index prefix remains\");\n        List<String> none = List.of();\n        List<String> noneMapped = IntStream.range(0, none.size()).mapToObj(i -> none.get(i) + \":\" + none.get(i).length()).collect(Collectors.toList());\n        require(noneMapped.isEmpty(), \"exercise148 an empty list yields an empty result\");\n"
+    }
+   ],
+   "assertions": [
+    "The mapped output is ann:3, bob:3, cara:4.",
+    "No index prefix such as 1. survives.",
+    "An empty list yields an empty result."
+   ],
+   "expectedStdout": "[ann:3, bob:3, cara:4]\nevenIndex=[ann, cara]\njoined=ANN/BOB/CARA\nlastIndex=2\n",
+   "decisions": [
+    "The plan replaces the numbered mapping, so the first legacy line changes by design.",
+    "The answer is kept on one line so the recorded expression stays verbatim."
+   ],
+   "taskWordingRepairs": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-149",
+   "topicId": "java-tutorial-149",
+   "topicIndex": 149,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-149/Main.java",
+   "sourceSha256": "1eb72e7d9ba0462f57f0af84c94e4c59d67817687dafe534465f6119ce409c8f",
+   "originalPrimarySource": "import java.util.List;\nimport java.util.stream.Collectors;\n\npublic class Main {\n    record Product(String name, int price) {}\n\n    public static void main(String[] args) {\n        List<Product> products = List.of(\n            new Product(\"pen\", 3),\n            new Product(\"book\", 12),\n            new Product(\"bag\", 25));\n        System.out.println(products.stream().map(Product::name).collect(Collectors.joining()));\n        System.out.println(products.stream().map(Product::name).collect(Collectors.joining(\", \")));\n        System.out.println(products.stream().map(Product::name).collect(Collectors.joining(\", \", \"[\", \"]\")));\n        System.out.println(products.stream().collect(Collectors.mapping(Product::name, Collectors.joining(\"+\"))));\n        String csv = products.stream()\n            .map(product -> product.name() + \":\" + product.price())\n            .collect(Collectors.joining(\";\", \"{\", \"}\"));\n        System.out.println(\"csv=\" + csv);\n        String trimmed = products.stream()\n            .map(Product::name)\n            .collect(Collectors.collectingAndThen(Collectors.joining(\",\"), text -> text.substring(0, text.indexOf(\",\"))));\n        System.out.println(\"trimmed=\" + trimmed);\n    }\n}",
+   "originalPrimarySourceSha256": "a6e476f3f1dbb4efa9e4912ea4163ad05bc5f46d763faa4b9eb4dfd51686091c",
+   "originalTaskSha256": "bad2ee7d47f42e5756527e02e77f614072d1366cd583aebd0113c32e75754858",
+   "originalFieldSha256": {
+    "prompt": "ab6ff02181a7cae1aceca92dfc571377cd946feced1daaef10ce651a40792f28",
+    "hint": "c956540b8173ecb31f29e5bebf90ebfaaa00854a026774cab6ec3034590c6cce",
+    "answer": "b3e0e6de77160bf55efbf26a7209524a90cec430a6ae7ead9906eae42015aa61"
+   },
+   "originalAnswerFragment": "products.stream().map(product -> String.valueOf(product.price())).collect(Collectors.joining(\",\"));",
+   "originalAnswerFragmentSha256": "b3e0e6de77160bf55efbf26a7209524a90cec430a6ae7ead9906eae42015aa61",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "expression",
+   "answerBound": "products.stream().map(product -> String.valueOf(product.price())).collect(Collectors.joining(\",\"))",
+   "answerProvenance": "raw",
+   "anchorKey": "String csv",
+   "anchorLine": "        String csv = products.stream()",
+   "anchorPrimarySourceLine": 16,
+   "contextInsertionPlan": "Replace both product mapping and joining, or add separate priceCsv.",
+   "prerequisitesCompletenessGaps": "Replacing collector alone preserves wrong name:price mapping.",
+   "inventoryRequiredAssertions": "Exact3,12,25 with commas and no spaces/edge commas; empty string for empty.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 1971,
+    "code_field_line": 1981,
+    "tasks_line": 2008,
+    "task_field_lines": {
+     "prompt": 2009,
+     "hint": 2009,
+     "answer": 2009
+    },
+    "block_sha256": "259f3df5a02c1727e00917062eb8d2a54efd09b228b329333033e770f2d2dccd",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3391,
+     "task": 3405,
+     "prompt": 3407,
+     "hint": 3408,
+     "answer": 3409
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 72151,
+     "task": 72188,
+     "prompt": 72190,
+     "hint": 72191,
+     "answer": 72192
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"trimmed=\" + trimmed);\n",
+     "new": "        System.out.println(\"trimmed=\" + trimmed);\n        String priceCsv = products.stream().map(product -> String.valueOf(product.price())).collect(Collectors.joining(\",\"));\n        System.out.println(\"priceCsv=\" + priceCsv);\n        require(priceCsv.equals(\"3,12,25\"), \"exercise149 exactly 3,12,25 with commas and no spaces\");\n        require(!priceCsv.startsWith(\",\") && !priceCsv.endsWith(\",\"), \"exercise149 no edge commas\");\n        require(priceCsv.split(\",\").length == 3, \"exercise149 exactly three prices\");\n        String emptyCsv = List.<Product>of().stream().map(product -> String.valueOf(product.price())).collect(Collectors.joining(\",\"));\n        require(emptyCsv.isEmpty(), \"exercise149 an empty stream joins to an empty string\");\n"
+    }
+   ],
+   "assertions": [
+    "The joined prices are exactly 3,12,25.",
+    "The separator is a comma with no spaces and no edge commas.",
+    "The joined string holds three fields.",
+    "An empty stream joins to an empty string."
+   ],
+   "expectedStdout": "penbookbag\npen, book, bag\n[pen, book, bag]\npen+book+bag\ncsv={pen:3;book:12;bag:25}\ntrimmed=pen\npriceCsv=3,12,25\n",
+   "decisions": [
+    "The case adds priceCsv instead of rewriting the legacy csv line.",
+    "The gap warns that replacing only the collector keeps the name:price mapping, so the whole map step is written."
+   ],
+   "taskWordingRepairs": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-150",
+   "topicId": "java-tutorial-150",
+   "topicIndex": 150,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-150/Main.java",
+   "sourceSha256": "e0a22e7eb36793499e51bcd6ced80afe4c29ad35c7e4d06eaf937ddf622d2a41",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.List;\nimport java.util.stream.Collectors;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> values = List.of(3, 1, 2);\n        List<Integer> immutable = values.stream().sorted().toList();\n        System.out.println(\"immutable=\" + immutable);\n        List<Integer> collected = values.stream().sorted().collect(Collectors.toList());\n        collected.add(99);\n        System.out.println(\"collected=\" + collected);\n        List<Integer> copy = new ArrayList<>(immutable);\n        copy.add(0, 100);\n        System.out.println(\"copy=\" + copy);\n        try {\n            immutable.add(4);\n        } catch (UnsupportedOperationException e) {\n            System.out.println(\"immutableRejected=true\");\n        }\n        System.out.println(\"original=\" + values);\n    }\n}",
+   "originalPrimarySourceSha256": "e4cd63ba6ad97f9f71e19d8d8a7f777ecb63df5fa018ae4a21cd2a9b25e45e8f",
+   "originalTaskSha256": "8a2d52091c71cebc37cb3aa1b42c33c9f1fe4a2aa7abc3a87e853025ffb3afb9",
+   "originalFieldSha256": {
+    "prompt": "f2311f5e288a0855d0d834ac32bcb8a7a2dc2f9e5849a5494f4eeb0c5bb0ba35",
+    "hint": "baa84e74a51e8964fb9e6eaa6313965449ab3217595be1449fd1909059135b61",
+    "answer": "d60b34ca8e331861a152ea32a8f7403005e35b8bd767e10b8846ac0c8ddc3f9e"
+   },
+   "originalAnswerFragment": "List<Integer> result = new ArrayList<>(values.stream().filter(v -> v > 1).toList());",
+   "originalAnswerFragmentSha256": "d60b34ca8e331861a152ea32a8f7403005e35b8bd767e10b8846ac0c8ddc3f9e",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "statement",
+   "answerBound": "List<Integer> result = new ArrayList<>(values.stream().filter(v -> v > 1).toList());",
+   "answerProvenance": "raw",
+   "anchorKey": "List<Integer> values",
+   "anchorLine": "        List<Integer> values = List.of(3, 1, 2);",
+   "anchorPrimarySourceLine": 7,
+   "contextInsertionPlan": "Add mutable filtered result in main.",
+   "prerequisitesCompletenessGaps": "Preserve input order; do not accidentally sort.",
+   "inventoryRequiredAssertions": "Initially3,2; append succeeds; original3,1,2 unchanged.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 2013,
+    "code_field_line": 2023,
+    "tasks_line": 2048,
+    "task_field_lines": {
+     "prompt": 2049,
+     "hint": 2049,
+     "answer": 2049
+    },
+    "block_sha256": "45e8799c862c054a30498772868a9d5b35da05743a9dd1853093287e0553eeb1",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3414,
+     "task": 3428,
+     "prompt": 3430,
+     "hint": 3431,
+     "answer": 3432
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 72199,
+     "task": 72236,
+     "prompt": 72238,
+     "hint": 72239,
+     "answer": 72240
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"original=\" + values);\n",
+     "new": "        System.out.println(\"original=\" + values);\n        List<Integer> result = new ArrayList<>(values.stream().filter(v -> v > 1).toList());\n        require(result.equals(List.of(3, 2)), \"exercise150 filtered result keeps encounter order 3, 2 and is not sorted\");\n        result.add(7);\n        require(result.equals(List.of(3, 2, 7)), \"exercise150 the copy accepts an append\");\n        require(values.equals(List.of(3, 1, 2)), \"exercise150 the original list is unchanged\");\n"
+    }
+   ],
+   "assertions": [
+    "The filtered result is 3, 2 in encounter order and is not sorted.",
+    "Appending to the copy succeeds.",
+    "The original list stays 3, 1, 2."
+   ],
+   "expectedStdout": "immutable=[1, 2, 3]\ncollected=[1, 2, 3, 99]\ncopy=[100, 1, 2, 3]\nimmutableRejected=true\noriginal=[3, 1, 2]\n",
+   "decisions": [
+    "The case keeps input order by filtering without sorted, as the gap requires.",
+    "The answer statement is used verbatim, including the ArrayList copy."
+   ],
+   "taskWordingRepairs": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-151",
+   "topicId": "java-tutorial-151",
+   "topicIndex": 151,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-151/Main.java",
+   "sourceSha256": "6e7033ba48403e0e7e9728e3424ae202b5dedc2f3c4e814322eb1a026d7fcc6f",
+   "originalPrimarySource": "import java.util.Optional;\n\npublic class Main {\n    static String expensive(String tag) {\n        System.out.println(\"computed \" + tag);\n        return tag;\n    }\n\n    public static void main(String[] args) {\n        Optional<String> present = Optional.of(\"java\");\n        Optional<String> empty = Optional.empty();\n        System.out.println(\"mapped=\" + present.map(String::length).orElse(0));\n        System.out.println(\"chained=\" + empty.map(String::length).map(length -> length * 2).orElse(-1));\n        System.out.println(\"withOrElse=\" + present.orElse(expensive(\"fallback\")));\n        System.out.println(\"withOrElseGet=\" + present.orElseGet(() -> expensive(\"supplier\")));\n        System.out.println(\"emptyOrElseGet=\" + empty.orElseGet(() -> expensive(\"onlyWhenEmpty\")));\n    }\n}",
+   "originalPrimarySourceSha256": "ba98dcfc74113a73cc3d2821f3affa2a48c4846105d8727d722b89f2b1d85830",
+   "originalTaskSha256": "eb0dcab85421f69685b3b4265f405a4d673daafe0e6c7ee9689d8fbad0fa5c87",
+   "originalFieldSha256": {
+    "prompt": "78861f7b9b22b528a17c678cbdade8df0c42ddbe224519d29d61822a92b69364",
+    "hint": "3e0ce8344436fd9f4e9ca62472556b62a4a36da36643c30f62dc559e26adf4ac",
+    "answer": "3663b753710b976506f71c2d4d003c358b767fe84c5a1b59b5fcf505c3feee90"
+   },
+   "originalAnswerFragment": "Optional.ofNullable(list).orElseGet(ArrayList::new);",
+   "originalAnswerFragmentSha256": "3663b753710b976506f71c2d4d003c358b767fe84c5a1b59b5fcf505c3feee90",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "expression",
+   "answerBound": "Optional.ofNullable(list).orElseGet(ArrayList::new)",
+   "answerProvenance": "raw",
+   "anchorKey": "Optional<String> present",
+   "anchorLine": "        Optional<String> present = Optional.of(\"java\");",
+   "anchorPrimarySourceLine": 10,
+   "contextInsertionPlan": "Add nullable List fixture and lazy fallback helper.",
+   "prerequisitesCompletenessGaps": "list absent; ArrayList/List imports needed; current Optional<String> incompatible.",
+   "inventoryRequiredAssertions": "Present list reused with supplier uncalled; null creates empty mutable list exactly once.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 2053,
+    "code_field_line": 2063,
+    "tasks_line": 2083,
+    "task_field_lines": {
+     "prompt": 2084,
+     "hint": 2084,
+     "answer": 2084
+    },
+    "block_sha256": "9f5a280235032083ba3abdb55333c5e133998b3f0a58de58470f4c90e5784524",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3437,
+     "task": 3451,
+     "prompt": 3453,
+     "hint": 3454,
+     "answer": 3455
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 72247,
+     "task": 72284,
+     "prompt": 72286,
+     "hint": 72287,
+     "answer": 72288
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "import java.util.Optional;\n",
+     "new": "import java.util.ArrayList;\nimport java.util.List;\nimport java.util.Optional;\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n    static int memoryCalls;\n    static int diskCalls;\n\n    static Optional<String> memoryProbe() {\n        memoryCalls++;\n        return Optional.of(\"mem\");\n    }\n\n    static Optional<String> diskProbe() {\n        diskCalls++;\n        return Optional.empty();\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"emptyOrElseGet=\" + empty.orElseGet(() -> expensive(\"onlyWhenEmpty\")));\n",
+     "new": "        System.out.println(\"emptyOrElseGet=\" + empty.orElseGet(() -> expensive(\"onlyWhenEmpty\")));\n        List<String> list = new ArrayList<>(List.of(\"a\"));\n        List<String> fallback = Optional.ofNullable(list).orElseGet(ArrayList::new);\n        require(fallback == list, \"exercise151 a present list is returned as the same instance\");\n        require(fallback.equals(List.of(\"a\")), \"exercise151 the returned list keeps its element\");\n        List<String> created = Optional.<List<String>>ofNullable(null).orElseGet(ArrayList::new);\n        require(created.isEmpty(), \"exercise151 a null value creates an empty list\");\n        created.add(\"x\");\n        require(created.equals(List.of(\"x\")), \"exercise151 the created fallback is mutable, unlike List.of()\");\n        String probed = memoryProbe().or(Main::diskProbe).or(() -> Optional.of(\"default\")).orElse(\"none\");\n        require(probed.equals(\"mem\"), \"exercise151 a present value short-circuits the chain\");\n        require(memoryCalls == 1 && diskCalls == 0, \"exercise151 a present value never calls the fallback supplier\");\n        String missed = Optional.<String>empty().or(Main::diskProbe).or(() -> Optional.of(\"default\")).orElse(\"none\");\n        require(missed.equals(\"default\"), \"exercise151 an empty source falls through to the default\");\n        require(diskCalls == 1, \"exercise151 the fallback supplier runs exactly once\");\n"
+    }
+   ],
+   "assertions": [
+    "A present list is returned as the same instance.",
+    "A null value creates an empty list through the ArrayList::new supplier.",
+    "The created fallback is mutable, unlike List.of().",
+    "A present value short-circuits the chain, so the supplier is not called.",
+    "An empty source falls through to the default and the supplier runs once."
+   ],
+   "expectedStdout": "mapped=4\nchained=-1\ncomputed fallback\nwithOrElse=java\nwithOrElseGet=java\ncomputed onlyWhenEmpty\nemptyOrElseGet=onlyWhenEmpty\n",
+   "decisions": [
+    "The answer statement is kept verbatim as the fallback assignment.",
+    "Call counts come from probe methods, so the legacy print lines stay unchanged."
+   ],
+   "taskWordingRepairs": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-153",
+   "topicId": "java-tutorial-153",
+   "topicIndex": 153,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-153/Main.java",
+   "sourceSha256": "e9b64b6324425ccf356c875ba206e86017df5f149f629a538b39085b1f671dc5",
+   "originalPrimarySource": "import java.util.OptionalDouble;\nimport java.util.OptionalInt;\nimport java.util.stream.IntStream;\n\npublic class Main {\n    public static void main(String[] args) {\n        OptionalInt max = IntStream.of(4, 8, 15, 16, 23, 42).max();\n        System.out.println(\"max=\" + max.getAsInt());\n        OptionalInt emptyMax = IntStream.empty().max();\n        System.out.println(\"emptyMax=\" + emptyMax.orElse(-1));\n        System.out.println(\"emptyPresent=\" + emptyMax.isPresent());\n        OptionalDouble average = IntStream.rangeClosed(1, 4).average();\n        System.out.println(\"average=\" + average.getAsDouble());\n        System.out.println(\"averageOr=\" + IntStream.empty().average().orElse(0.0));\n        System.out.println(\"boxed=\" + IntStream.of(2, 4).boxed().map(value -> value + 1).toList());\n    }\n}",
+   "originalPrimarySourceSha256": "c1715978a8bf30ea955f036b8f357fc7276fa828ae86ba7635acc371286c2ee9",
+   "originalTaskSha256": "89d0472f1274228145e79a80d8bf92831b29c319fedb8e780f0d059d73011518",
+   "originalFieldSha256": {
+    "prompt": "95700b52d93e034018479fc1aa4c878ebf095e940750c269faa376f0e2592318",
+    "hint": "4a65d281dc5ddf4840a9154b0bfbf2b544140503b8a6b7b6aa3e7bc502a82716",
+    "answer": "a1a29315ef3dec7bae95b96fdeaec5724fc9ac72e10c63d580f0898c32283bd4"
+   },
+   "originalAnswerFragment": "int max = java.util.Arrays.stream(values).max().orElse(0);",
+   "originalAnswerFragmentSha256": "a1a29315ef3dec7bae95b96fdeaec5724fc9ac72e10c63d580f0898c32283bd4",
+   "correctedAnswerFragment": "int maxValue = java.util.Arrays.stream(values).max().orElse(0);",
+   "correctedAnswerFragmentSha256": "2be2b909754dc5e3f8c1bb44cc480a87f1952f70f2849b8c158f90f7cd085050",
+   "candidateTaskRepairs": {
+    "answer": "int maxValue = java.util.Arrays.stream(values).max().orElse(0);",
+    "changedFields": [
+     "answer"
+    ],
+    "reason": "The raw answer declares int max, which collides with the existing OptionalInt max and cannot compile in that scope.",
+    "originalAnswer": "int max = java.util.Arrays.stream(values).max().orElse(0);",
+    "originalAnswerSha256": "a1a29315ef3dec7bae95b96fdeaec5724fc9ac72e10c63d580f0898c32283bd4",
+    "candidateAnswerSha256": "2be2b909754dc5e3f8c1bb44cc480a87f1952f70f2849b8c158f90f7cd085050",
+    "appliedToCore": false
+   },
+   "answerForm": "statement",
+   "answerBound": "int maxValue = java.util.Arrays.stream(values).max().orElse(0);",
+   "answerProvenance": "corrected",
+   "anchorKey": "OptionalInt max",
+   "anchorLine": "        OptionalInt max = IntStream.of(4, 8, 15, 16, 23, 42).max();",
+   "anchorPrimarySourceLine": 7,
+   "contextInsertionPlan": "Use independent method/local with int[] values and unique max name.",
+   "prerequisitesCompletenessGaps": "values absent; existing max is OptionalInt declaration collision.",
+   "inventoryRequiredAssertions": "Empty0; negative-only maximum stays negative; ordinary42.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 2132,
+    "code_field_line": 2143,
+    "tasks_line": 2162,
+    "task_field_lines": {
+     "prompt": 2163,
+     "hint": 2163,
+     "answer": 2163
+    },
+    "block_sha256": "676793139e09db155aa3d3302a449f256d42096882aa5339717c594954ebd221",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3483,
+     "task": 3497,
+     "prompt": 3499,
+     "hint": 3500,
+     "answer": 3501
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 72343,
+     "task": 72380,
+     "prompt": 72382,
+     "hint": 72383,
+     "answer": 72384
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        OptionalInt max = IntStream.of(4, 8, 15, 16, 23, 42).max();\n",
+     "new": "        OptionalInt max = IntStream.of(4, 8, 15, 16, 23, 42).max();\n        int[] values = {4, 8, 15, 16, 23, 42};\n        int maxValue = java.util.Arrays.stream(values).max().orElse(0);\n        require(maxValue == 42, \"exercise153 a non-empty array keeps its maximum\");\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"boxed=\" + IntStream.of(2, 4).boxed().map(value -> value + 1).toList());\n",
+     "new": "        System.out.println(\"boxed=\" + IntStream.of(2, 4).boxed().map(value -> value + 1).toList());\n        values = new int[0];\n        require(java.util.Arrays.stream(values).max().orElse(0) == 0, \"exercise153 an empty array returns the 0 fallback\");\n        values = new int[] {-5, -2, -9};\n        require(java.util.Arrays.stream(values).max().orElse(0) == -2, \"exercise153 a negative-only array keeps a negative maximum\");\n        require(maxValue == 42, \"exercise153 maxValue keeps the first result\");\n"
+    }
+   ],
+   "assertions": [
+    "The corrected answer declares maxValue, so OptionalInt max still compiles in the same main scope.",
+    "The ordinary maximum of 4, 8, 15, 16, 23, 42 is 42.",
+    "An empty array returns the 0 fallback.",
+    "A negative-only array keeps a negative maximum, so 0 is not a clamp.",
+    "maxValue keeps the first result after values is reassigned."
+   ],
+   "expectedStdout": "max=42\nemptyMax=-1\nemptyPresent=false\naverage=2.5\naverageOr=0.0\nboxed=[3, 5]\n",
+   "decisions": [
+    "The raw answer declares int max, which collides with the existing OptionalInt max in the same main scope.",
+    "The corrected answer renames the local to maxValue and runs in the original main scope, so OptionalInt max stays in scope.",
+    "The empty and negative probes reassign values after the answer line, so the answer line runs once and the probes stay separate."
+   ],
+   "taskWordingRepairs": [
+    "原答案声明 int max。源码已有 OptionalInt max。同一作用域重名无法编译。候选答案把局部变量改名为 maxValue。候选答案仍在原 main 作用域。OptionalInt max 保持可见。本批断言普通、空数组与全负三种情形。"
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-154",
+   "topicId": "java-tutorial-154",
+   "topicIndex": 154,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-154/Main.java",
+   "sourceSha256": "932032f4f6b16cf39fadb9171b2da11c6fd26dd66d7f42161286a40ff9888afd",
+   "originalPrimarySource": "import java.util.List;\nimport java.util.Optional;\n\npublic class Main {\n    static final List<String> CACHE = List.of(\"cached\");\n    static final List<String> DISK = List.of();\n\n    static Optional<String> fromCache() {\n        System.out.println(\"try cache\");\n        return CACHE.stream().findFirst();\n    }\n\n    static Optional<String> fromDisk() {\n        System.out.println(\"try disk\");\n        return DISK.stream().findFirst();\n    }\n\n    static Optional<String> fromNetwork() {\n        System.out.println(\"try network\");\n        return Optional.of(\"generated\");\n    }\n\n    public static void main(String[] args) {\n        String value = fromCache()\n            .or(Main::fromDisk)\n            .or(Main::fromNetwork)\n            .orElseThrow(() -> new IllegalStateException(\"no source\"));\n        System.out.println(\"value=\" + value);\n        Optional<String> first = Optional.of(\"hit\")\n            .or(Main::fromNetwork);\n        System.out.println(\"lazyHit=\" + first.get());\n        try {\n            Optional.empty().or(Main::fromDisk).orElseThrow(() -> new IllegalStateException(\"all empty\"));\n        } catch (IllegalStateException e) {\n            System.out.println(\"error=\" + e.getMessage());\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "dc1ad2f66ae9262e81a6cdda91d1a6e5dd1b1c07b9f5bded4a469d3f023fa1ae",
+   "originalTaskSha256": "932b0b2cd448da0bb74265f5d449185fd0a45a0a454a43a8e53151814cf130ab",
+   "originalFieldSha256": {
+    "prompt": "3acb54fc0387ed0eacc07578741e75d7a4309d8f1352ca8105a99156351a1c82",
+    "hint": "c2796e40d0372e0dfa404edf2fcf8087db4b5d30655bd9974a8ede18427b5ed9",
+    "answer": "57933a32bf87237bf9ab494226a4980be6445ba80b3ac8d245d5af14f8208e04"
+   },
+   "originalAnswerFragment": "fromMemory().or(Main::fromDisk).or(() -> Optional.of(\"default\")).orElse(\"none\");",
+   "originalAnswerFragmentSha256": "57933a32bf87237bf9ab494226a4980be6445ba80b3ac8d245d5af14f8208e04",
+   "correctedAnswerFragment": "fromCache().or(Main::fromDisk).or(() -> Optional.of(\"default\")).orElse(\"none\");",
+   "correctedAnswerFragmentSha256": "ab514c484041e13b44f8394808c2a12943f6707838c98629a24f02539d6ca68c",
+   "candidateTaskRepairs": {
+    "answer": "fromCache().or(Main::fromDisk).or(() -> Optional.of(\"default\")).orElse(\"none\");",
+    "changedFields": [
+     "answer"
+    ],
+    "reason": "The raw answer calls fromMemory, which the primary source does not define; fromCache is the existing method.",
+    "originalAnswer": "fromMemory().or(Main::fromDisk).or(() -> Optional.of(\"default\")).orElse(\"none\");",
+    "originalAnswerSha256": "57933a32bf87237bf9ab494226a4980be6445ba80b3ac8d245d5af14f8208e04",
+    "candidateAnswerSha256": "ab514c484041e13b44f8394808c2a12943f6707838c98629a24f02539d6ca68c",
+    "appliedToCore": false
+   },
+   "answerForm": "expression",
+   "answerBound": "fromCache().or(Main::fromDisk).or(() -> Optional.of(\"default\")).orElse(\"none\")",
+   "answerProvenance": "corrected",
+   "anchorKey": "static Optional<String> fromCache",
+   "anchorLine": "    static Optional<String> fromCache() {",
+   "anchorPrimarySourceLine": 8,
+   "contextInsertionPlan": "Adapt fromMemory to existing fromCache or add explicit alias.",
+   "prerequisitesCompletenessGaps": "fromMemory absent; fromDisk exists; do not invoke source fromNetwork as part of requested chain.",
+   "inventoryRequiredAssertions": "Memory hit skips disk; disk fallback; both empty returns default; call-order assertions.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 2167,
+    "code_field_line": 2177,
+    "tasks_line": 2217,
+    "task_field_lines": {
+     "prompt": 2218,
+     "hint": 2218,
+     "answer": 2218
+    },
+    "block_sha256": "896dfa50c673bd6580c0764c04931a3f0af74b8a2cb2006eacfe12748380f942",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3506,
+     "task": 3520,
+     "prompt": 3522,
+     "hint": 3523,
+     "answer": 3524
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 72391,
+     "task": 72428,
+     "prompt": 72430,
+     "hint": 72431,
+     "answer": 72432
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n    static int memoryCalls;\n    static int diskCalls;\n\n    static Optional<String> memoryProbe() {\n        memoryCalls++;\n        return Optional.of(\"mem\");\n    }\n\n    static Optional<String> diskProbe() {\n        diskCalls++;\n        return Optional.empty();\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            System.out.println(\"error=\" + e.getMessage());\n        }\n    }\n}",
+     "new": "            System.out.println(\"error=\" + e.getMessage());\n        }\n        String chained = fromCache().or(Main::fromDisk).or(() -> Optional.of(\"default\")).orElse(\"none\");\n        require(chained.equals(\"cached\"), \"exercise154 a memory hit wins the chain\");\n        String probed = memoryProbe().or(Main::diskProbe).or(() -> Optional.of(\"default\")).orElse(\"none\");\n        require(probed.equals(\"mem\"), \"exercise154 a present memory value is kept\");\n        require(memoryCalls == 1 && diskCalls == 0, \"exercise154 a memory hit never consults disk\");\n        String missed = Optional.<String>empty().or(Main::diskProbe).or(() -> Optional.of(\"default\")).orElse(\"none\");\n        require(missed.equals(\"default\"), \"exercise154 an empty disk falls through to the default\");\n        require(diskCalls == 1, \"exercise154 disk is consulted exactly once\");\n        String none = Optional.<String>empty().or(() -> Optional.<String>empty()).orElse(\"none\");\n        require(none.equals(\"none\"), \"exercise154 orElse supplies the last resort when every source is empty\");\n    }\n}"
+    }
+   ],
+   "assertions": [
+    "A memory hit wins the chain, so disk is never consulted.",
+    "A present memory value is kept and the disk probe is not called.",
+    "An empty disk falls through to the default value.",
+    "orElse supplies the last resort only when every source is empty.",
+    "The corrected chain calls the existing fromCache, with no fabricated alias."
+   ],
+   "expectedStdout": "try cache\nvalue=cached\nlazyHit=hit\ntry disk\nerror=all empty\ntry cache\n",
+   "decisions": [
+    "The raw answer calls fromMemory, which the primary source does not define, so it cannot compile against the shipped program.",
+    "The corrected answer calls the existing fromCache, and the fabricated alias is removed.",
+    "The chain tail orElse is unreachable because or always supplies a value, and the case asserts that separately."
+   ],
+   "taskWordingRepairs": [
+    "原答案调用 fromMemory。源码只有 fromCache。候选答案改用 fromCache。本批删除伪造别名。链尾 orElse 不会执行。默认值由 or 提供。"
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-155",
+   "topicId": "java-tutorial-155",
+   "topicIndex": 155,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-155/Main.java",
+   "sourceSha256": "a00e69cfda8f933a54d48e4d6fe25313a18bf415cd8e2976c62209fb63f48660",
+   "originalPrimarySource": "import java.util.Arrays;\nimport java.util.Comparator;\n\npublic class Main {\n    record Book(String title, int pages) {}\n\n    public static void main(String[] args) {\n        Book[] books = {\n            new Book(\"beta\", 300),\n            new Book(\"alpha\", 120),\n            new Book(\"gamma\", 300),\n            new Book(\"delta\", 80)\n        };\n        Arrays.sort(books, Comparator.comparingInt(Book::pages).thenComparing(Book::title));\n        for (Book book : books) {\n            System.out.println(book.title() + \" \" + book.pages());\n        }\n        int[] numbers = {9, 4, 7, 1, 5};\n        Arrays.sort(numbers);\n        System.out.println(\"sortedNumbers=\" + Arrays.toString(numbers));\n        System.out.println(\"index5=\" + Arrays.binarySearch(numbers, 5));\n        System.out.println(\"index6=\" + Arrays.binarySearch(numbers, 6));\n        System.out.println(\"min=\" + books[0].title());\n    }\n}",
+   "originalPrimarySourceSha256": "64538947dd90227bfd34d0fcd2dbf676d48df1734de7b1298de4ab280afa5fc9",
+   "originalTaskSha256": "7655e6773be5305e08b267fab1a6b6c8aac4b944e2ef4635f781fd5ec0378b3b",
+   "originalFieldSha256": {
+    "prompt": "14e7248f39807dc7a91241de61a03bcfb5ef9521c94eb5fc4e178a8a4ff6ce37",
+    "hint": "3c3164fd66546c87e53020d85b86befe6705c25df81eb7638d1f9818041617d9",
+    "answer": "79351677153fdf4629b4ab08d34f2def5fb262e7bf4b177362d8d5dbe7bb0ede"
+   },
+   "originalAnswerFragment": "Arrays.sort(books, Comparator.comparingInt(Book::pages).reversed().thenComparing(Book::title));",
+   "originalAnswerFragmentSha256": "79351677153fdf4629b4ab08d34f2def5fb262e7bf4b177362d8d5dbe7bb0ede",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "statement",
+   "answerBound": "Arrays.sort(books, Comparator.comparingInt(Book::pages).reversed().thenComparing(Book::title));",
+   "answerProvenance": "raw",
+   "anchorKey": "Arrays.sort(books",
+   "anchorLine": "        Arrays.sort(books, Comparator.comparingInt(Book::pages).thenComparing(Book::title));",
+   "anchorPrimarySourceLine": 14,
+   "contextInsertionPlan": "Replace Book sort comparator.",
+   "prerequisitesCompletenessGaps": "Existing min label no longer describes books[0]; adjust historic assertions.",
+   "inventoryRequiredAssertions": "beta300,gamma300,alpha120,delta80; title tie; resulting first beta.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 2222,
+    "code_field_line": 2232,
+    "tasks_line": 2259,
+    "task_field_lines": {
+     "prompt": 2260,
+     "hint": 2260,
+     "answer": 2260
+    },
+    "block_sha256": "297cbbbcd45e0e362a12cb421d20a66af729b74100a0c0bd537bd1c3221b9ad5",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3529,
+     "task": 3543,
+     "prompt": 3545,
+     "hint": 3546,
+     "answer": 3547
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 72439,
+     "task": 72476,
+     "prompt": 72478,
+     "hint": 72479,
+     "answer": 72480
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        Arrays.sort(books, Comparator.comparingInt(Book::pages).thenComparing(Book::title));\n",
+     "new": "        Arrays.sort(books, Comparator.comparingInt(Book::pages).reversed().thenComparing(Book::title));\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"min=\" + books[0].title());\n",
+     "new": "        System.out.println(\"first=\" + books[0].title());\n        require(books[0].pages() == 300 && books[0].title().equals(\"beta\"), \"exercise155 the first book is the 300-page beta\");\n        require(books[1].title().equals(\"gamma\") && books[1].pages() == 300, \"exercise155 equal pages fall back to title ascending\");\n        require(books[2].title().equals(\"alpha\") && books[3].title().equals(\"delta\"), \"exercise155 the remaining order is alpha then delta\");\n        require(books[2].pages() == 120 && books[3].pages() == 80, \"exercise155 pages descend after the tie\");\n"
+    }
+   ],
+   "assertions": [
+    "The first book is beta with 300 pages.",
+    "gamma also has 300 pages and follows beta, so the tie falls back to title ascending.",
+    "alpha with 120 pages comes before delta with 80 pages.",
+    "The historic min label no longer describes books[0], so it is renamed to first."
+   ],
+   "expectedStdout": "beta 300\ngamma 300\nalpha 120\ndelta 80\nsortedNumbers=[1, 4, 5, 7, 9]\nindex5=2\nindex6=-4\nfirst=beta\n",
+   "decisions": [
+    "The comparator is replaced by the answer, so the printed book order changes by design.",
+    "books[0] becomes the largest page count, so the old min label is renamed.",
+    "The first label is the documented expected semantics for books[0] and stays.",
+    "The int[] sort and binary search lines are untouched."
+   ],
+   "taskWordingRepairs": [
+    "答案改为页数降序。books[0] 由最小页改为最大页。旧标签 min 不再描述首项。本批把标签改为 first。断言改为首项与并列次序。"
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  }
+ ]
+}

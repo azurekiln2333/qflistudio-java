@@ -88,19 +88,13 @@ app.*.map.json
 /.workbuddy-ai/
 /.zcode/
 
-# Local Trellis/agent runtime metadata. Committed task artifacts remain visible.
-/.agents/
+# Local agent runtime metadata. Portable Trellis knowledge remains visible.
+/.agents/.runtime/
 /.dsh/
-/.trellis/.gitignore
 /.trellis/.template-hashes.json
 /.trellis/.version
-/.trellis/agents/
-/.trellis/config.yaml
-/.trellis/scripts/
-/.trellis/spec/
-/.trellis/tasks/00-bootstrap-guidelines/
-/.trellis/workflow.md
-/.trellis/workspace/
+# .trellis/.gitignore scopes identity, sessions, private data and generated evidence.
+# Track .trellis workflow/config, agents, scripts, specs, tasks, research and journals.
 
 # Local diagnostic exports and shell inspection fragments
 /_*.txt
@@ -116,9 +110,7 @@ app.*.map.json
 /.gs.txt
 /.st.txt
 
-# Trellis/AI-agent working files: task research artifacts (screenshot and
-# source snapshots are large and reproducible) and local agent configuration.
-/.trellis/**/research/
+# Local agent configuration; never blanket-ignore durable task research.
 /.codex/
 /.trae/
 
@@ -127,3 +119,49 @@ app.*.map.json
 /herdr-autoapprove.log.old
 /done[0-9]
 /sent[0-9]
+
+# Credentials and machine-specific dependency settings
+.env
+.env.*
+!.env.example
+!**/.env.example
+**/local.properties
+**/key.properties
+**/pubspec_overrides.yaml
+*.jks
+*.keystore
+*.pfx
+*.p12
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Generated native/package-manager state and compiled outputs
+**/.gradle/
+**/.cxx/
+**/.hvigor/
+**/oh_modules/
+**/node_modules/
+**/Pods/
+**/CMakeFiles/
+*.o
+*.obj
+*.so
+*.dll
+*.dylib
+*.a
+*.lib
+*.pdb
+*.exe
+*.apk
+*.aab
+*.hap
+*.ipa
+*.dmg
+*.msi
+*.msix
+*.appx
+
+# Raw private device evidence; must never be published.
+/output/device-bg/

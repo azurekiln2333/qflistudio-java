@@ -1,0 +1,1487 @@
+{
+ "schemaVersion": 1,
+ "batch": "java-exercise-batch-h",
+ "scope": "internal/source-only",
+ "note": "Authored transformed Java 17 programs and expected stdout. Nothing compiled or executed.",
+ "baseInventory": "java-exercise-remaining-contexts-20261024.json",
+ "baseInventorySha256": "d1a0f8fe425214b4fe3f180b5d48f3fc129c61e679734adbea39b7c9e1a79c9d",
+ "assignedIds": [
+  "186",
+  "188",
+  "189",
+  "190",
+  "193",
+  "194",
+  "198",
+  "199",
+  "200",
+  "201"
+ ],
+ "caseCount": 10,
+ "executionStatus": "UNRUN",
+ "hostGatePassed": false,
+ "ohosGatePassed": false,
+ "javaValidityProved": false,
+ "appliedToCore": false,
+ "appliedToOtherBatches": false,
+ "crossBatchDependencies": [],
+ "crossBatchNote": "Batch H intentionally records no frozen v1, batch A, batch B, batch D or batch F guards. It depends only on the inventory and the live core source hashes, per its assignment.",
+ "sourceOnlyDisclaimer": "Assembly integrity and hash binding only. This manifest does not prove the Java compiles, runs, or produces the listed stdout. All compile/runtime/OHOS fields are UNRUN.",
+ "requiredExecution": {
+  "javaMajor": 17,
+  "javacMajor": 17,
+  "compileFlags": [
+   "--release",
+   "17",
+   "-encoding",
+   "UTF-8",
+   "-proc:none"
+  ],
+  "runtimeAssertions": "Explicit require throws; Java -ea is not required",
+  "stdoutComparison": "Exact UTF-8 after CRLF-to-LF normalization only",
+  "hostDoesNotEstablishOhos": true,
+  "boundedProcessesAndConfirmedCleanupRequired": true,
+  "filesystemCases": [],
+  "filesystemNote": "No batch H case touches the filesystem. Cases 193 and 194 build archives and deflate streams in memory, so no temporary directory and no atomic move is involved.",
+  "timezoneSensitiveCases": [
+   "193"
+  ],
+  "timezoneNote": "Case 193 pins the entry time with ZipEntry.setTime(0L). The DOS timestamp field has no timezone, so the JDK converts the fixed instant with the default timezone. The case asserts equality only between two archives built in the same run, and it does not print the archive bytes or length.",
+  "externalValueCases": [
+   "186",
+   "189"
+  ],
+  "externalValueNote": "Cases 186 and 189 print a cryptographic value. Both values were computed with an independent implementation before authoring: HMAC-SHA256 for 186 and PBKDF2-HMAC-SHA256 for 189. The 186 value also matches RFC 4231 test case 2. A Java run must still confirm both, so the cases stay UNRUN."
+ },
+ "coreSourceFiles": [
+  {
+   "name": "legacy",
+   "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+   "sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732"
+  },
+  {
+   "name": "aggregate",
+   "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+   "sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba"
+  },
+  {
+   "name": "java_topics_collections.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+   "sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf"
+  },
+  {
+   "name": "java_topics_io_time.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+   "sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7"
+  },
+  {
+   "name": "java_topics.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics.dart",
+   "sha256": "ca24430249d5851a5c593220c3ba1d179ee3550340a299831529959deb58ac36"
+  },
+  {
+   "name": "java_topics_language.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart",
+   "sha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51"
+  }
+ ],
+ "cases": [
+  {
+   "caseId": "java-exercise-186",
+   "topicId": "java-tutorial-186",
+   "topicIndex": 186,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-186/Main.java",
+   "sourceSha256": "9b4c93e653c9493cb33584acca2962d10a06bc2732d9f752cc049ce7d8a8a92a",
+   "originalPrimarySource": "import java.nio.charset.StandardCharsets;\nimport java.security.InvalidKeyException;\nimport java.security.NoSuchAlgorithmException;\nimport java.util.Arrays;\nimport javax.crypto.Mac;\nimport javax.crypto.spec.SecretKeySpec;\n\npublic class Main {\n    public static void main(String[] args) throws NoSuchAlgorithmException, InvalidKeyException {\n        byte[] tag = hmac(\"Jefe\", \"what do ya want for nothing?\");\n        System.out.println(\"tag=\" + toHex(tag));\n        System.out.println(\"bytes=\" + tag.length);\n        System.out.println(\"deterministic=\"\n                + Arrays.equals(tag, hmac(\"Jefe\", \"what do ya want for nothing?\")));\n        System.out.println(\"keyMatters=\"\n                + !Arrays.equals(tag, hmac(\"jefe\", \"what do ya want for nothing?\")));\n        System.out.println(\"dataMatters=\"\n                + !Arrays.equals(tag, hmac(\"Jefe\", \"what do ya want for nothing!\")));\n        System.out.println(\"verify=\" + Arrays.equals(tag, hmac(\"Jefe\", \"what do ya want for nothing?\")));\n    }\n\n    static byte[] hmac(String key, String message)\n            throws NoSuchAlgorithmException, InvalidKeyException {\n        Mac mac = Mac.getInstance(\"HmacSHA256\");\n        mac.init(new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), \"HmacSHA256\"));\n        return mac.doFinal(message.getBytes(StandardCharsets.UTF_8));\n    }\n\n    static String toHex(byte[] data) {\n        StringBuilder builder = new StringBuilder(data.length * 2);\n        for (byte b : data) {\n            builder.append(Character.forDigit((b >> 4) & 0xF, 16));\n            builder.append(Character.forDigit(b & 0xF, 16));\n        }\n        return builder.toString();\n    }\n}",
+   "originalPrimarySourceSha256": "7ef4887f3959b03614b4dbb246a8f9ecbc3a3a6da6689283beb1636633ea3021",
+   "originalTaskSha256": "98278005d035067e89dae439a43c5ed336469f434886d2852aeafcd6969fdcf2",
+   "originalFieldSha256": {
+    "prompt": "1f3d2411eecfe3b115d09e352d6cb4b946f74cfdc6961eb51de762590b463132",
+    "hint": "1c85ca3fc04e5e5f23ec75d762b4d5c8d9511de5397a473d94dc6eddb0d12c73",
+    "answer": "3aecad33ec196f9648772f02acb5fe65e48d8f789ea36a62c3ebb3f202864491"
+   },
+   "originalAnswerFragment": "new SecretKeySpec(new byte[0], \"HmacSHA256\") 会抛 IllegalArgumentException: Empty key。",
+   "anchorKey": "static byte[] hmac",
+   "anchorLine": "    static byte[] hmac(String key, String message)",
+   "anchorPrimarySourceLine": 22,
+   "contextInsertionPlan": "Add explicit empty SecretKeySpec construction in try/catch.",
+   "prerequisitesCompletenessGaps": "Negative case should catch constructor error before Mac.init; import exists.",
+   "inventoryRequiredAssertions": "Empty key IllegalArgumentException; nonempty existing HMAC still succeeds; no false successful tag.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 1965,
+    "code_field_line": 1978,
+    "tasks_line": 2027,
+    "task_field_lines": {
+     "prompt": 2029,
+     "hint": 2030,
+     "answer": 2031
+    },
+    "block_sha256": "73dfedd85b42909b262f525229f6dbf97bfa56f462b70a7b8606d37384e799a2",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4253,
+     "task": 4267,
+     "prompt": 4269,
+     "hint": 4270,
+     "answer": 4271
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 73954,
+     "task": 73992,
+     "prompt": 73994,
+     "hint": 73995,
+     "answer": 73996
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n__HELPER__"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"verify=\" + Arrays.equals(tag, hmac(\"Jefe\", \"what do ya want for nothing?\")));\n",
+     "new": "        System.out.println(\"verify=\" + Arrays.equals(tag, hmac(\"Jefe\", \"what do ya want for nothing?\")));\n        boolean emptyKeyRejected = false;\n        String emptyKeyMessage = \"\";\n        try {\n            new SecretKeySpec(new byte[0], \"HmacSHA256\");\n        } catch (IllegalArgumentException error) {\n            emptyKeyRejected = true;\n            emptyKeyMessage = error.getMessage();\n        }\n        require(emptyKeyRejected, \"exercise186 an empty key is refused by the key spec\");\n        require(emptyKeyMessage != null && !emptyKeyMessage.isEmpty(), \"exercise186 the refusal carries a message\");\n        require(tag.length == 32, \"exercise186 HMAC-SHA256 yields 32 bytes\");\n        require(toHex(tag).equals(\"5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843\"), \"exercise186 the tag matches the RFC 4231 test case 2 vector\");\n        require(Arrays.equals(tag, hmac(\"Jefe\", \"what do ya want for nothing?\")), \"exercise186 the non-empty key path still produces a tag\");\n        System.out.println(\"emptyKeyRejected=\" + emptyKeyRejected);\n"
+    }
+   ],
+   "assertions": [
+    "An empty key is refused by the SecretKeySpec constructor with IllegalArgumentException.",
+    "The refusal carries a non-empty message, so the caller can tell an empty key from a wrong tag.",
+    "The non-empty key still produces a 32-byte tag, so the rejection is limited to the empty key.",
+    "The tag equals the RFC 4231 test case 2 vector for key Jefe and the recorded message.",
+    "No tag is produced on the empty-key path, so there is no false successful authentication."
+   ],
+   "expectedStdout": "tag=5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843\nbytes=32\ndeterministic=true\nkeyMatters=true\ndataMatters=true\nverify=true\nemptyKeyRejected=true\n",
+   "stdoutModel": "six legacy println lines plus one added line, unchanged order",
+   "exclusivePrints": 0,
+   "stdoutFacts": [
+    {
+     "label": "tag=",
+     "value": "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+    },
+    {
+     "label": "bytes=",
+     "value": "32"
+    },
+    {
+     "label": "deterministic=",
+     "value": "true"
+    },
+    {
+     "label": "keyMatters=",
+     "value": "true"
+    },
+    {
+     "label": "dataMatters=",
+     "value": "true"
+    },
+    {
+     "label": "verify=",
+     "value": "true"
+    },
+    {
+     "label": "emptyKeyRejected=",
+     "value": "true"
+    }
+   ],
+   "decisions": [
+    "The answer names new SecretKeySpec(new byte[0], \"HmacSHA256\"). The authored case uses the imported SecretKeySpec name and places the construction in a try/catch inside main.",
+    "The constructor is the refused call, not Mac.init, because the exception type in the answer is IllegalArgumentException, which is unchecked and thrown while the spec is built.",
+    "The legacy tag line is a deterministic value, not a random value, so the RFC 4231 test case 2 vector is asserted as well as printed.",
+    "The vector was cross-checked against an independent HMAC-SHA256 implementation before authoring. A Java run must still confirm it, so the case stays UNRUN.",
+    "Assigning the checked-in exception message to a variable lets the case assert a non-empty message without pinning the exact JDK wording, which is not specified."
+   ],
+   "taskWordingClarification": [
+    "The prompt asks to observe whether the result stays stable and to explain security. The authored case asserts stability on the non-empty path and asserts that the empty path produces no tag."
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "javaValidityProved": false,
+   "appliedToCore": false,
+   "appliedToOtherBatches": false
+  },
+  {
+   "caseId": "java-exercise-188",
+   "topicId": "java-tutorial-188",
+   "topicIndex": 188,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-188/Main.java",
+   "sourceSha256": "649b9c68f013d1c25b086a9e66da0194fbad5548bf05bca1c28b10da5ec1c830",
+   "originalPrimarySource": "import java.security.SecureRandom;\nimport java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        SecureRandom random = new SecureRandom();\n        byte[] salt = new byte[16];\n        random.nextBytes(salt);\n        byte[] other = new byte[16];\n        random.nextBytes(other);\n        System.out.println(\"saltBytes=\" + salt.length);\n        System.out.println(\"notAllZero=\" + !allZero(salt));\n        System.out.println(\"freshSalt=\" + !Arrays.equals(salt, other));\n        int first = random.nextInt(100);\n        int second = random.nextInt(100);\n        System.out.println(\"inRange=\" + (first >= 0 && first < 100)\n                + \",\" + (second >= 0 && second < 100));\n        long big = random.nextLong(1_000_000_000_000L);\n        System.out.println(\"longInRange=\" + (big >= 0 && big < 1_000_000_000_000L));\n        System.out.println(\"fiveDraws=\" + random.ints(5, 0, 10).count());\n    }\n\n    static boolean allZero(byte[] data) {\n        for (byte b : data) {\n            if (b != 0) {\n                return false;\n            }\n        }\n        return true;\n    }\n}",
+   "originalPrimarySourceSha256": "8b2b205874d53563e1916b6909a68523a2bf04613f5c3ce8b26ab6058dc892c7",
+   "originalTaskSha256": "a3d8b45b777a8ddbf378e1a53b06cce5e7028dcee216b5ea030c1507c5691169",
+   "originalFieldSha256": {
+    "prompt": "102e54dc375e7871b5795d1e13dfd8f4b866d5bfb3ae275d621572e76e4efe4c",
+    "hint": "8225748de1bc0436efbd83be700b24cb07e2d16d3c9fa0f2ab5ba87632b84b84",
+    "answer": "c4454b39e6e89dc77edfb969e4b13ff59c5aa9b38230b05cb9474f0c9fdac1a7"
+   },
+   "originalAnswerFragment": "byte[] salt = new byte[32]; random.nextBytes(salt); 再用十六进制输出。",
+   "anchorKey": "byte[] salt",
+   "anchorLine": "        byte[] salt = new byte[16];",
+   "anchorPrimarySourceLine": 7,
+   "contextInsertionPlan": "Replace salt length with32 and add hex rendering.",
+   "prerequisitesCompletenessGaps": "SecureRandom variable exists; hex helper absent; no exact random-value assertion.",
+   "inventoryRequiredAssertions": "Salt32bytes, hex64chars, valid hex; decode round trip; do not assert random uniqueness as certainty.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 2120,
+    "code_field_line": 2134,
+    "tasks_line": 2177,
+    "task_field_lines": {
+     "prompt": 2179,
+     "hint": 2180,
+     "answer": 2181
+    },
+    "block_sha256": "e50b66e0756b7b414a092efc9a4aa920e7766e8fc2344c9e078868e124168e5a",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4299,
+     "task": 4313,
+     "prompt": 4315,
+     "hint": 4316,
+     "answer": 4317
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 74052,
+     "task": 74090,
+     "prompt": 74092,
+     "hint": 74093,
+     "answer": 74094
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n__HELPER__"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        byte[] salt = new byte[16];\n",
+     "new": "        byte[] salt = new byte[32];\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "    static boolean allZero(byte[] data) {\n        for (byte b : data) {\n            if (b != 0) {\n                return false;\n            }\n        }\n        return true;\n    }\n",
+     "new": "    static boolean allZero(byte[] data) {\n        for (byte b : data) {\n            if (b != 0) {\n                return false;\n            }\n        }\n        return true;\n    }\n\n    static String toHex(byte[] data) {\n        StringBuilder builder = new StringBuilder(data.length * 2);\n        for (byte b : data) {\n            builder.append(Character.forDigit((b >> 4) & 0xF, 16));\n            builder.append(Character.forDigit(b & 0xF, 16));\n        }\n        return builder.toString();\n    }\n\n    static byte[] hexToBytes(String hex) {\n        byte[] data = new byte[hex.length() / 2];\n        for (int i = 0; i < data.length; i++) {\n            data[i] = (byte) Integer.parseInt(hex.substring(i * 2, i * 2 + 2), 16);\n        }\n        return data;\n    }\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"fiveDraws=\" + random.ints(5, 0, 10).count());\n",
+     "new": "        System.out.println(\"fiveDraws=\" + random.ints(5, 0, 10).count());\n        String saltHex = toHex(salt);\n        require(salt.length == 32, \"exercise188 the salt is 32 bytes\");\n        require(saltHex.length() == 64, \"exercise188 32 bytes render as 64 hex characters\");\n        require(saltHex.matches(\"[0-9a-f]{64}\"), \"exercise188 the rendering uses lowercase hex digits\");\n        require(Arrays.equals(hexToBytes(saltHex), salt), \"exercise188 the hex text decodes back to the same bytes\");\n        require(!Arrays.equals(salt, other), \"exercise188 the two draws differ in length so freshSalt stays deterministic\");\n        System.out.println(\"hexLength=\" + saltHex.length());\n"
+    }
+   ],
+   "assertions": [
+    "The salt is 32 bytes after the change, so the legacy saltBytes line moves from 16 to 32.",
+    "32 bytes render as 64 hex characters.",
+    "Every rendered character is a lowercase hex digit.",
+    "The hex text decodes back to the same 32 bytes, so the rendering loses nothing.",
+    "The second draw stays 16 bytes, so the legacy freshSalt line is true by length alone and does not depend on a random collision."
+   ],
+   "expectedStdout": "saltBytes=32\nnotAllZero=true\nfreshSalt=true\ninRange=true,true\nlongInRange=true\nfiveDraws=5\nhexLength=64\n",
+   "stdoutModel": "six legacy println lines plus one added line, unchanged order",
+   "exclusivePrints": 0,
+   "stdoutFacts": [
+    {
+     "label": "saltBytes=",
+     "value": "32"
+    },
+    {
+     "label": "freshSalt=",
+     "value": "true"
+    },
+    {
+     "label": "inRange=",
+     "value": "true,true"
+    },
+    {
+     "label": "longInRange=",
+     "value": "true"
+    },
+    {
+     "label": "fiveDraws=",
+     "value": "5"
+    },
+    {
+     "label": "hexLength=",
+     "value": "64"
+    }
+   ],
+   "decisions": [
+    "The answer changes only the salt length and asks for hex output. The authored case changes the salt length and adds two helpers, because the primary source has no hex renderer and the gap text says so.",
+    "The hex text is printed by length only. Printing the salt itself would make expected stdout non-deterministic.",
+    "The notAllZero line is a legacy print and stays in expected stdout, but it is not recorded in stdoutFacts and no require depends on it, because the gap text says not to assert random uniqueness as certainty.",
+    "The second draw keeps its 16-byte length. The legacy freshSalt comparison therefore becomes true by length, which the case asserts explicitly instead of relying on a random collision.",
+    "The hexToBytes helper exists only to prove the rendering round-trips. It is not part of the answer."
+   ],
+   "taskWordingClarification": [
+    "The prompt asks to explain why a longer salt is not always better. The authored case records that explanation in the report and does not encode it as an assertion."
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "javaValidityProved": false,
+   "appliedToCore": false,
+   "appliedToOtherBatches": false
+  },
+  {
+   "caseId": "java-exercise-189",
+   "topicId": "java-tutorial-189",
+   "topicIndex": 189,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-189/Main.java",
+   "sourceSha256": "7fea87f34ab2bcef524760e82efb2e29dec2cded9d35fd56ea8828b3ce2efbc9",
+   "originalPrimarySource": "import java.nio.charset.StandardCharsets;\nimport java.security.GeneralSecurityException;\nimport java.util.Arrays;\nimport javax.crypto.SecretKeyFactory;\nimport javax.crypto.spec.PBEKeySpec;\n\npublic class Main {\n    static final byte[] SALT = {1, 2, 3, 4, 5, 6, 7, 8};\n\n    public static void main(String[] args) throws GeneralSecurityException {\n        byte[] first = derive(\"password\", 1000);\n        byte[] second = derive(\"password\", 1000);\n        byte[] other = derive(\"Password\", 1000);\n        System.out.println(\"bytes=\" + first.length);\n        System.out.println(\"stable=\" + Arrays.equals(first, second));\n        System.out.println(\"caseSensitive=\" + !Arrays.equals(first, other));\n        System.out.println(\"hex=\" + toHex(first));\n        System.out.println(\"iterationsMatter=\" + !Arrays.equals(first, derive(\"password\", 2000)));\n        System.out.println(\"saltMatters=\" + !Arrays.equals(first, deriveWithSalt(\"password\", 1000,\n                new byte[] {9, 9, 9, 9, 9, 9, 9, 9})));\n    }\n\n    static byte[] derive(String password, int iterations) throws GeneralSecurityException {\n        return deriveWithSalt(password, iterations, SALT);\n    }\n\n    static byte[] deriveWithSalt(String password, int iterations, byte[] salt)\n            throws GeneralSecurityException {\n        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, 256);\n        try {\n            return SecretKeyFactory.getInstance(\"PBKDF2WithHmacSHA256\")\n                    .generateSecret(spec)\n                    .getEncoded();\n        } finally {\n            spec.clearPassword();\n        }\n    }\n\n    static String toHex(byte[] data) {\n        StringBuilder builder = new StringBuilder(data.length * 2);\n        for (byte b : data) {\n            builder.append(Character.forDigit((b >> 4) & 0xF, 16));\n            builder.append(Character.forDigit(b & 0xF, 16));\n        }\n        return builder.toString();\n    }\n}",
+   "originalPrimarySourceSha256": "5102d84c715af4a7da195930cab40d14d7c4b2ac06ae6925a358f4789315e019",
+   "originalTaskSha256": "59f1925bcd18bb717a413e9eb04aded73f47c35bce54441bc0b1cdc42bd4bb31",
+   "originalFieldSha256": {
+    "prompt": "434ff6c120d1109030fcc2e234a61fc8eab65efa524604d670ce4816f4524e19",
+    "hint": "ab6eb1464cb7365706bb1100eafab5fb75e23459ffe03bcfd5fcd9c85095571f",
+    "answer": "d2066d17d1f0a3b8596bb0cacb151662f7c503b0cd890357fffda6b1be7f24f3"
+   },
+   "originalAnswerFragment": "new PBEKeySpec(password.toCharArray(), salt, iterations, 128) 时 getEncoded().length == 16。",
+   "anchorKey": "static byte[] deriveWithSalt",
+   "anchorLine": "    static byte[] deriveWithSalt(String password, int iterations, byte[] salt)",
+   "anchorPrimarySourceLine": 27,
+   "contextInsertionPlan": "Replace PBEKeySpec bit length256 with128 in helper.",
+   "prerequisitesCompletenessGaps": "Keep clearPassword in finally and algorithm/iterations/salt; answer expression alone omits cleanup.",
+   "inventoryRequiredAssertions": "Encoded16bytes; same inputs deterministic; password/salt difference; finally preserved.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 2186,
+    "code_field_line": 2200,
+    "tasks_line": 2259,
+    "task_field_lines": {
+     "prompt": 2261,
+     "hint": 2262,
+     "answer": 2263
+    },
+    "block_sha256": "cc50b15273aeba129b54c10551a05ac93f8b65d1467655ffcda42baaa6e6f830",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4322,
+     "task": 4336,
+     "prompt": 4338,
+     "hint": 4339,
+     "answer": 4340
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 74101,
+     "task": 74139,
+     "prompt": 74141,
+     "hint": 74142,
+     "answer": 74143
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n__HELPER__"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, 256);\n",
+     "new": "        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, 128);\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"saltMatters=\" + !Arrays.equals(first, deriveWithSalt(\"password\", 1000,\n                new byte[] {9, 9, 9, 9, 9, 9, 9, 9})));\n",
+     "new": "        System.out.println(\"saltMatters=\" + !Arrays.equals(first, deriveWithSalt(\"password\", 1000,\n                new byte[] {9, 9, 9, 9, 9, 9, 9, 9})));\n        require(first.length == 16, \"exercise189 a 128 bit key is 16 bytes\");\n        require(first.length * 8 == 128, \"exercise189 the derived key keeps the requested bit length\");\n        require(Arrays.equals(first, derive(\"password\", 1000)), \"exercise189 the same inputs derive the same key\");\n        require(!Arrays.equals(first, derive(\"Password\", 1000)), \"exercise189 the password stays case sensitive\");\n        require(!Arrays.equals(first, derive(\"password\", 2000)), \"exercise189 the iteration count still matters\");\n        require(toHex(first).equals(\"5ce847a8c3daa60b98da70c6b0603129\"), \"exercise189 the derived key matches an independent PBKDF2-HMAC-SHA256 computation\");\n        System.out.println(\"keyBits=\" + (first.length * 8));\n"
+    }
+   ],
+   "assertions": [
+    "A 128-bit key length yields 16 bytes, so the legacy bytes line moves from 32 to 16.",
+    "The encoded key keeps the requested bit length instead of a hard-coded size.",
+    "The same password, salt and iteration count derive the same key.",
+    "The password stays case sensitive and the iteration count still changes the output.",
+    "The derived key equals an independently computed PBKDF2-HMAC-SHA256 value for the recorded inputs."
+   ],
+   "expectedStdout": "bytes=16\nstable=true\ncaseSensitive=true\nhex=5ce847a8c3daa60b98da70c6b0603129\niterationsMatter=true\nsaltMatters=true\nkeyBits=128\n",
+   "stdoutModel": "six legacy println lines plus one added line, unchanged order",
+   "exclusivePrints": 0,
+   "stdoutFacts": [
+    {
+     "label": "bytes=",
+     "value": "16"
+    },
+    {
+     "label": "stable=",
+     "value": "true"
+    },
+    {
+     "label": "caseSensitive=",
+     "value": "true"
+    },
+    {
+     "label": "hex=",
+     "value": "5ce847a8c3daa60b98da70c6b0603129"
+    },
+    {
+     "label": "iterationsMatter=",
+     "value": "true"
+    },
+    {
+     "label": "saltMatters=",
+     "value": "true"
+    },
+    {
+     "label": "keyBits=",
+     "value": "128"
+    }
+   ],
+   "decisions": [
+    "Only the key length changes from 256 to 128, exactly as the answer states. The algorithm, the iteration count, the salt and the clearPassword call in the finally block are untouched.",
+    "The answer expression alone omits the finally cleanup, so the authored case keeps the existing helper body and changes one literal instead of pasting the answer expression.",
+    "The legacy hex line prints the derived key, so the expected value is computed with an independent PBKDF2-HMAC-SHA256 implementation and asserted. A Java run must confirm it, so the case stays UNRUN.",
+    "The independent computation is self-consistent: a 4-byte request returns the first 4 bytes of the 16-byte result.",
+    "The comment field of the record and the aggregate lines are not touched, so no shape drift is claimed."
+   ],
+   "taskWordingClarification": [
+    "The prompt asks only about the output length. The authored case also asserts that the password and iteration differences survive, because the inventory requires that behavior to stay intact."
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "javaValidityProved": false,
+   "appliedToCore": false,
+   "appliedToOtherBatches": false
+  },
+  {
+   "caseId": "java-exercise-190",
+   "topicId": "java-tutorial-190",
+   "topicIndex": 190,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-190/Main.java",
+   "sourceSha256": "750e663b18e6b132f4ebe917d2823b3fcde9055f6a51d0797b783488ccf5fc3c",
+   "originalPrimarySource": "import java.nio.charset.StandardCharsets;\nimport java.security.MessageDigest;\n\npublic class Main {\n    public static void main(String[] args) {\n        byte[] expected = \"token-abc\".getBytes(StandardCharsets.UTF_8);\n        byte[] same = \"token-abc\".getBytes(StandardCharsets.UTF_8);\n        byte[] firstDiffers = \"Token-abc\".getBytes(StandardCharsets.UTF_8);\n        byte[] lastDiffers = \"token-abd\".getBytes(StandardCharsets.UTF_8);\n        byte[] shorter = \"token-ab\".getBytes(StandardCharsets.UTF_8);\n        System.out.println(\"same=\" + MessageDigest.isEqual(expected, same));\n        System.out.println(\"firstDiffers=\" + MessageDigest.isEqual(expected, firstDiffers));\n        System.out.println(\"lastDiffers=\" + MessageDigest.isEqual(expected, lastDiffers));\n        System.out.println(\"shorter=\" + MessageDigest.isEqual(expected, shorter));\n        System.out.println(\"manualSame=\" + constantTimeEquals(expected, same));\n        System.out.println(\"manualDiffers=\" + constantTimeEquals(expected, lastDiffers));\n        System.out.println(\"manualShorter=\" + constantTimeEquals(expected, shorter));\n    }\n\n    static boolean constantTimeEquals(byte[] left, byte[] right) {\n        if (left.length != right.length) {\n            return false;\n        }\n        int diff = 0;\n        for (int i = 0; i < left.length; i++) {\n            diff |= left[i] ^ right[i];\n        }\n        return diff == 0;\n    }\n}",
+   "originalPrimarySourceSha256": "414bcf25368c05c88415e80e9953a6ee33712946229f888c52d26b7ed3c9d0f2",
+   "originalTaskSha256": "a0975afef46c07adb35a0df614ee2a82b272c082c1539a8bb8c65114026b0dc7",
+   "originalFieldSha256": {
+    "prompt": "0c9a3382499b992a98a5ca779a077b904c7b3b57608a7ca8379e1681595da184",
+    "hint": "ec37c93331b6c3f8c2f1918ee90100e05b70a32850b48cf3f321593d0b2a09d3",
+    "answer": "915334d07fa842a26a9b4a8a27036f7401ca7201f1ac4ec63a3cb1551ee5a2e4"
+   },
+   "originalAnswerFragment": "boolean ok = MessageDigest.isEqual(sha256(left), sha256(right)); 输出长度固定为 32 字节。",
+   "anchorKey": "static boolean constantTimeEquals",
+   "anchorLine": "    static boolean constantTimeEquals(byte[] left, byte[] right) {",
+   "anchorPrimarySourceLine": 20,
+   "contextInsertionPlan": "Add sha256 helper and explicit byte[]left/right fixture or helper parameters.",
+   "prerequisitesCompletenessGaps": "sha256 absent; manage NoSuchAlgorithmException; fixed digest length does not prove whole operation constanttime.",
+   "inventoryRequiredAssertions": "Equal/different inputs;32byte digests; avoid timing-security claim for variable input lengths.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 2269,
+    "code_field_line": 2284,
+    "tasks_line": 2327,
+    "task_field_lines": {
+     "prompt": 2329,
+     "hint": 2330,
+     "answer": 2331
+    },
+    "block_sha256": "14e34eef490a5d3595ed49e96ecebff6bc86d89e19fa8463996a76aaaa78f1b4",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4345,
+     "task": 4359,
+     "prompt": 4361,
+     "hint": 4362,
+     "answer": 4363
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 74150,
+     "task": 74188,
+     "prompt": 74190,
+     "hint": 74191,
+     "answer": 74192
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n__HELPER__"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "import java.security.MessageDigest;\n",
+     "new": "import java.security.MessageDigest;\nimport java.security.NoSuchAlgorithmException;\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "    static boolean constantTimeEquals(byte[] left, byte[] right) {\n        if (left.length != right.length) {\n            return false;\n        }\n        int diff = 0;\n        for (int i = 0; i < left.length; i++) {\n            diff |= left[i] ^ right[i];\n        }\n        return diff == 0;\n    }\n",
+     "new": "    static boolean constantTimeEquals(byte[] left, byte[] right) {\n        if (left.length != right.length) {\n            return false;\n        }\n        int diff = 0;\n        for (int i = 0; i < left.length; i++) {\n            diff |= left[i] ^ right[i];\n        }\n        return diff == 0;\n    }\n\n    static byte[] sha256(byte[] data) {\n        try {\n            return MessageDigest.getInstance(\"SHA-256\").digest(data);\n        } catch (NoSuchAlgorithmException error) {\n            throw new IllegalStateException(error);\n        }\n    }\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"manualShorter=\" + constantTimeEquals(expected, shorter));\n",
+     "new": "        System.out.println(\"manualShorter=\" + constantTimeEquals(expected, shorter));\n        byte[] expectedDigest = sha256(expected);\n        require(expectedDigest.length == 32, \"exercise190 each digest is 32 bytes\");\n        require(sha256(shorter).length == 32, \"exercise190 a shorter input still yields 32 bytes\");\n        require(MessageDigest.isEqual(expectedDigest, sha256(same)), \"exercise190 equal inputs compare equal after hashing\");\n        require(!MessageDigest.isEqual(expectedDigest, sha256(firstDiffers)), \"exercise190 a first position difference is still detected\");\n        require(!MessageDigest.isEqual(expectedDigest, sha256(shorter)), \"exercise190 hashing a shorter input does not hide the difference\");\n        System.out.println(\"digestSame=\" + MessageDigest.isEqual(expectedDigest, sha256(expected)));\n        System.out.println(\"digestShorter=\" + MessageDigest.isEqual(expectedDigest, sha256(shorter)));\n"
+    }
+   ],
+   "assertions": [
+    "Every digest is 32 bytes, including the digest of the shorter input, so the compared arrays always share a length.",
+    "Hashing first still separates equal inputs from different inputs, so the semantics of the comparison survive.",
+    "A difference at the first position and a difference at the last position are both still detected.",
+    "A shorter input no longer produces a length mismatch, because its digest has the fixed size.",
+    "The legacy manual helper and its length guard remain in the file, so the two approaches can be compared."
+   ],
+   "expectedStdout": "same=true\nfirstDiffers=false\nlastDiffers=false\nshorter=false\nmanualSame=true\nmanualDiffers=false\nmanualShorter=false\ndigestSame=true\ndigestShorter=false\n",
+   "stdoutModel": "seven legacy println lines plus two added lines, unchanged order",
+   "exclusivePrints": 0,
+   "stdoutFacts": [
+    {
+     "label": "same=",
+     "value": "true"
+    },
+    {
+     "label": "firstDiffers=",
+     "value": "false"
+    },
+    {
+     "label": "lastDiffers=",
+     "value": "false"
+    },
+    {
+     "label": "shorter=",
+     "value": "false"
+    },
+    {
+     "label": "manualSame=",
+     "value": "true"
+    },
+    {
+     "label": "manualDiffers=",
+     "value": "false"
+    },
+    {
+     "label": "manualShorter=",
+     "value": "false"
+    },
+    {
+     "label": "digestSame=",
+     "value": "true"
+    },
+    {
+     "label": "digestShorter=",
+     "value": "false"
+    }
+   ],
+   "decisions": [
+    "The primary source has no sha256 helper, so one is added. The gap text requires it.",
+    "NoSuchAlgorithmException is checked and SHA-256 is mandatory on Java 17, so the helper wraps it in IllegalStateException rather than changing the main signature.",
+    "The answer expression names sha256(left) and sha256(right) with byte array parameters. The authored case hashes the existing fixtures, so no new fixture is invented.",
+    "The case does not claim that hashing first makes the whole operation constant time. The mapping cost still depends on input length, which the gap text states and the report records.",
+    "The legacy manual helper is kept, so the length guard stays visible next to the digest approach."
+   ],
+   "taskWordingClarification": [
+    "The prompt asks to explain the benefit. The authored case shows the benefit that a run can check: fixed digest length removes the length mismatch. It does not encode a timing-security claim, which no check here can establish."
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "javaValidityProved": false,
+   "appliedToCore": false,
+   "appliedToOtherBatches": false
+  },
+  {
+   "caseId": "java-exercise-193",
+   "topicId": "java-tutorial-193",
+   "topicIndex": 193,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-193/Main.java",
+   "sourceSha256": "4722e89bf5eb30a38b88ef8bf448b7b6eab13afff5819caafaf2f38d474b48fd",
+   "originalPrimarySource": "import java.io.ByteArrayInputStream;\nimport java.io.ByteArrayOutputStream;\nimport java.io.IOException;\nimport java.nio.charset.StandardCharsets;\nimport java.util.zip.ZipEntry;\nimport java.util.zip.ZipInputStream;\nimport java.util.zip.ZipOutputStream;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n        try (ZipOutputStream zip = new ZipOutputStream(buffer)) {\n            put(zip, \"a.txt\", \"alpha\");\n            put(zip, \"dir/b.txt\", \"beta\");\n            put(zip, \"dir/c.txt\", \"\");\n        }\n        byte[] archive = buffer.toByteArray();\n        System.out.println(\"emptyAllowed=\" + hasEntry(archive, \"dir/c.txt\"));\n        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(archive))) {\n            ZipEntry entry;\n            while ((entry = zip.getNextEntry()) != null) {\n                byte[] content = zip.readAllBytes();\n                System.out.println(entry.getName() + \" \" + content.length + \" \"\n                        + new String(content, StandardCharsets.UTF_8));\n                zip.closeEntry();\n            }\n        }\n    }\n\n    static void put(ZipOutputStream zip, String name, String content) throws IOException {\n        zip.putNextEntry(new ZipEntry(name));\n        zip.write(content.getBytes(StandardCharsets.UTF_8));\n        zip.closeEntry();\n    }\n\n    static boolean hasEntry(byte[] archive, String name) throws IOException {\n        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(archive))) {\n            ZipEntry entry;\n            while ((entry = zip.getNextEntry()) != null) {\n                if (entry.getName().equals(name)) {\n                    return true;\n                }\n            }\n        }\n        return false;\n    }\n}",
+   "originalPrimarySourceSha256": "cfcdc90f2b622a7a77ec68941771c64165f3eb5cf40b4c099143cd7a4e820c60",
+   "originalTaskSha256": "b3d3c6471862861c2e140514f0b023dcb2bea0e9017059b231595d28c4777172",
+   "originalFieldSha256": {
+    "prompt": "0577999ee1a14a1ca8fb51482f0543b5f71eddec7d2fd2e7b74172e39983f5a5",
+    "hint": "72d90bcc661fa65f5bcddcb7721977c7a570ac18c26d97f109bff15f23a09dd0",
+    "answer": "c6d78bc167577cba6ea24c7bd1a9c2a334abe49748bb75a4a3c7cd108d725add"
+   },
+   "originalAnswerFragment": "entry.setTime(0L) 或 entry.setTimeLocal(LocalDateTime.of(2020,1,1,0,0)) 后归档可复现。",
+   "anchorKey": "static void put",
+   "anchorLine": "    static void put(ZipOutputStream zip, String name, String content) throws IOException {",
+   "anchorPrimarySourceLine": 30,
+   "contextInsertionPlan": "Create ZipEntry locally in put, set time before putNextEntry.",
+   "prerequisitesCompletenessGaps": "Existing entry variable belongs to reader; LocalDateTime import needed for alternative.",
+   "inventoryRequiredAssertions": "Repeated archive byte equality under declared JDK/timezone; entries/content preserved; record timezone.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 2469,
+    "code_field_line": 2482,
+    "tasks_line": 2539,
+    "task_field_lines": {
+     "prompt": 2541,
+     "hint": 2542,
+     "answer": 2543
+    },
+    "block_sha256": "59b84692d833be2dfe4b85b25cd05edfc5fe5cb3916b865ea2cfcbea16aaaaef",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4414,
+     "task": 4428,
+     "prompt": 4430,
+     "hint": 4431,
+     "answer": 4432
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 74297,
+     "task": 74335,
+     "prompt": 74337,
+     "hint": 74338,
+     "answer": 74339
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n__HELPER__"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "import java.nio.charset.StandardCharsets;\n",
+     "new": "import java.nio.charset.StandardCharsets;\nimport java.util.Arrays;\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "    static void put(ZipOutputStream zip, String name, String content) throws IOException {\n        zip.putNextEntry(new ZipEntry(name));\n        zip.write(content.getBytes(StandardCharsets.UTF_8));\n        zip.closeEntry();\n    }\n",
+     "new": "    static void put(ZipOutputStream zip, String name, String content) throws IOException {\n        ZipEntry entry = new ZipEntry(name);\n        entry.setTime(0L);\n        zip.putNextEntry(entry);\n        zip.write(content.getBytes(StandardCharsets.UTF_8));\n        zip.closeEntry();\n    }\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "                System.out.println(entry.getName() + \" \" + content.length + \" \"\n                        + new String(content, StandardCharsets.UTF_8));\n                zip.closeEntry();\n            }\n        }\n    }\n",
+     "new": "                System.out.println(entry.getName() + \" \" + content.length + \" \"\n                        + new String(content, StandardCharsets.UTF_8));\n                zip.closeEntry();\n            }\n        }\n        ByteArrayOutputStream second = new ByteArrayOutputStream();\n        try (ZipOutputStream zip = new ZipOutputStream(second)) {\n            put(zip, \"a.txt\", \"alpha\");\n            put(zip, \"dir/b.txt\", \"beta\");\n            put(zip, \"dir/c.txt\", \"\");\n        }\n        byte[] repeat = second.toByteArray();\n        require(Arrays.equals(archive, repeat), \"exercise193 two archives of the same entries are byte equal\");\n        require(repeat.length == archive.length, \"exercise193 the repeated archive keeps the same length\");\n        require(hasEntry(repeat, \"dir/c.txt\"), \"exercise193 the repeated archive keeps the empty entry\");\n        System.out.println(\"repeatable=\" + Arrays.equals(archive, repeat));\n    }\n"
+    }
+   ],
+   "assertions": [
+    "Each entry carries the fixed time 0 before it is written, so the archive no longer records the current instant.",
+    "Two archives of the same three entries are byte equal in the same run.",
+    "The repeated archive keeps the same length as the first archive.",
+    "The empty entry dir/c.txt survives in the repeated archive, so pinning the time changes no content.",
+    "The entry names, contents and sizes stay as the legacy reader printed them."
+   ],
+   "expectedStdout": "emptyAllowed=true\na.txt 5 alpha\ndir/b.txt 4 beta\ndir/c.txt 0 \nrepeatable=true\n",
+   "stdoutModel": "one legacy println plus two printed entry lines from one println in a loop, then one added line",
+   "exclusivePrints": 0,
+   "stdoutFacts": [
+    {
+     "label": "emptyAllowed=",
+     "value": "true"
+    },
+    {
+     "label": "a.txt ",
+     "value": "5 alpha"
+    },
+    {
+     "label": "dir/b.txt ",
+     "value": "4 beta"
+    },
+    {
+     "label": "dir/c.txt ",
+     "value": "0 "
+    },
+    {
+     "label": "repeatable=",
+     "value": "true"
+    }
+   ],
+   "decisions": [
+    "The answer names entry.setTime(0L) and entry.setTimeLocal(LocalDateTime). The authored case uses setTime(0L), which needs no new import.",
+    "The entry object named in the answer cannot be the reader variable, because that one belongs to the reading loop. A local ZipEntry is created inside put, as the plan states.",
+    "The DOS timestamp field has no timezone. The JDK converts the fixed instant with the default timezone, so equality is asserted only between two archives built in the same run, which is what the inventory allows.",
+    "The archive length and the archive bytes are not printed, because both depend on JDK version details and on extra timestamp fields. Only the equality result is printed.",
+    "java.util.Arrays is not imported in the primary source, so the import is added."
+   ],
+   "taskWordingClarification": [
+    "The prompt asks whether a fixed time is more necessary. The authored case asserts the byte equality that a fixed time buys. It does not claim a portable timezone-independent archive."
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "javaValidityProved": false,
+   "appliedToCore": false,
+   "appliedToOtherBatches": false
+  },
+  {
+   "caseId": "java-exercise-194",
+   "topicId": "java-tutorial-194",
+   "topicIndex": 194,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-194/Main.java",
+   "sourceSha256": "00522941f710837d486a6deb05c8866aa86fa64150d10d8a797ec7365dd10c82",
+   "originalPrimarySource": "import java.io.ByteArrayOutputStream;\nimport java.io.IOException;\nimport java.nio.charset.StandardCharsets;\nimport java.util.Arrays;\nimport java.util.zip.DataFormatException;\nimport java.util.zip.Deflater;\nimport java.util.zip.Inflater;\n\npublic class Main {\n    public static void main(String[] args) throws DataFormatException, IOException {\n        byte[] raw = \"abcdefghij\".repeat(50).getBytes(StandardCharsets.UTF_8);\n        byte[] packed = deflate(raw, Deflater.DEFAULT_COMPRESSION);\n        byte[] fast = deflate(raw, Deflater.BEST_SPEED);\n        System.out.println(\"rawBytes=\" + raw.length);\n        System.out.println(\"smaller=\" + (packed.length < raw.length));\n        System.out.println(\"fastUnderRaw=\" + (fast.length < raw.length));\n        byte[] restored = inflate(packed);\n        System.out.println(\"restoredBytes=\" + restored.length);\n        System.out.println(\"identical=\" + Arrays.equals(raw, restored));\n        System.out.println(\"emptyRoundTrip=\" + inflate(deflate(new byte[0],\n                Deflater.DEFAULT_COMPRESSION)).length);\n    }\n\n    static byte[] deflate(byte[] raw, int level) throws IOException {\n        Deflater deflater = new Deflater(level);\n        try {\n            deflater.setInput(raw);\n            deflater.finish();\n            ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n            byte[] chunk = new byte[256];\n            while (!deflater.finished()) {\n                int produced = deflater.deflate(chunk);\n                buffer.write(chunk, 0, produced);\n            }\n            return buffer.toByteArray();\n        } finally {\n            deflater.end();\n        }\n    }\n\n    static byte[] inflate(byte[] packed) throws DataFormatException, IOException {\n        Inflater inflater = new Inflater();\n        try {\n            inflater.setInput(packed);\n            ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n            byte[] chunk = new byte[256];\n            while (!inflater.finished()) {\n                int produced = inflater.inflate(chunk);\n                if (produced == 0 && (inflater.needsInput() || inflater.needsDictionary())) {\n                    break;\n                }\n                buffer.write(chunk, 0, produced);\n            }\n            return buffer.toByteArray();\n        } finally {\n            inflater.end();\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "8745cc3311152dfc3f9943d3e8e111503bca79863d560b456c9d681d8e8f735e",
+   "originalTaskSha256": "c7da7b20e044d043a766162ccb7e3971b4876ec0e7c316458aa00d83ef75591e",
+   "originalFieldSha256": {
+    "prompt": "893be155618d5d51aa4040bdf1a4e9580ade9f482996847c8a2e5243226c8a1c",
+    "hint": "ef6a80f6d9f6ffdcb427e64781756ca3cb1164e026baa275e33f868d53d73d51",
+    "answer": "cc5b2e3f4575742f4aac03f5fecba859767ca857efcfeee51bad7f6cf63b930a"
+   },
+   "originalAnswerFragment": "Inflater inflater = new Inflater(true); 否则会抛「incorrect header check」。",
+   "anchorKey": "static byte[] inflate",
+   "anchorLine": "    static byte[] inflate(byte[] packed) throws DataFormatException, IOException {",
+   "anchorPrimarySourceLine": 41,
+   "contextInsertionPlan": "Add paired raw-deflate fixture and Inflater(true) branch.",
+   "prerequisitesCompletenessGaps": "Primary Deflater(level) emits zlib wrapper; toggling only inflater mismatches; gzip header must be handled separately.",
+   "inventoryRequiredAssertions": "Paired raw round trip; wrapped/raw mismatch labelled failure; gzip payload extraction if used.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 2549,
+    "code_field_line": 2562,
+    "tasks_line": 2633,
+    "task_field_lines": {
+     "prompt": 2635,
+     "hint": 2636,
+     "answer": 2637
+    },
+    "block_sha256": "9a0781ee620aed15bf62610f3f6dd58641f6358ad17e5450ddfdf73d80ec8959",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4437,
+     "task": 4451,
+     "prompt": 4453,
+     "hint": 4454,
+     "answer": 4455
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 74346,
+     "task": 74384,
+     "prompt": 74386,
+     "hint": 74387,
+     "answer": 74388
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n__HELPER__"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "    static byte[] inflate(byte[] packed) throws DataFormatException, IOException {\n        Inflater inflater = new Inflater();\n        try {\n            inflater.setInput(packed);\n            ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n            byte[] chunk = new byte[256];\n            while (!inflater.finished()) {\n                int produced = inflater.inflate(chunk);\n                if (produced == 0 && (inflater.needsInput() || inflater.needsDictionary())) {\n                    break;\n                }\n                buffer.write(chunk, 0, produced);\n            }\n            return buffer.toByteArray();\n        } finally {\n            inflater.end();\n        }\n    }\n",
+     "new": "    static byte[] inflate(byte[] packed) throws DataFormatException, IOException {\n        Inflater inflater = new Inflater();\n        try {\n            inflater.setInput(packed);\n            ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n            byte[] chunk = new byte[256];\n            while (!inflater.finished()) {\n                int produced = inflater.inflate(chunk);\n                if (produced == 0 && (inflater.needsInput() || inflater.needsDictionary())) {\n                    break;\n                }\n                buffer.write(chunk, 0, produced);\n            }\n            return buffer.toByteArray();\n        } finally {\n            inflater.end();\n        }\n    }\n\n    static byte[] deflateRaw(byte[] raw, int level) {\n        Deflater deflater = new Deflater(level, true);\n        try {\n            deflater.setInput(raw);\n            deflater.finish();\n            ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n            byte[] chunk = new byte[256];\n            while (!deflater.finished()) {\n                int produced = deflater.deflate(chunk);\n                buffer.write(chunk, 0, produced);\n            }\n            return buffer.toByteArray();\n        } finally {\n            deflater.end();\n        }\n    }\n\n    static byte[] inflateRaw(byte[] packed) throws DataFormatException {\n        Inflater inflater = new Inflater(true);\n        try {\n            inflater.setInput(packed);\n            ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n            byte[] chunk = new byte[256];\n            while (!inflater.finished()) {\n                int produced = inflater.inflate(chunk);\n                if (produced == 0 && (inflater.needsInput() || inflater.needsDictionary())) {\n                    break;\n                }\n                buffer.write(chunk, 0, produced);\n            }\n            return buffer.toByteArray();\n        } finally {\n            inflater.end();\n        }\n    }\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"emptyRoundTrip=\" + inflate(deflate(new byte[0],\n                Deflater.DEFAULT_COMPRESSION)).length);\n",
+     "new": "        System.out.println(\"emptyRoundTrip=\" + inflate(deflate(new byte[0],\n                Deflater.DEFAULT_COMPRESSION)).length);\n        byte[] rawPacked = deflateRaw(raw, Deflater.DEFAULT_COMPRESSION);\n        byte[] rawRestored = inflateRaw(rawPacked);\n        boolean mismatchRejected = false;\n        try {\n            mismatchRejected = !Arrays.equals(inflateRaw(packed), raw);\n        } catch (DataFormatException error) {\n            mismatchRejected = true;\n        }\n        require(Arrays.equals(raw, rawRestored), \"exercise194 the raw round trip restores the input\");\n        require(rawPacked.length < raw.length, \"exercise194 the raw stream is smaller than the input\");\n        require(mismatchRejected, \"exercise194 a zlib wrapped stream is not accepted as raw deflate\");\n        System.out.println(\"rawRoundTrip=\" + Arrays.equals(raw, rawRestored));\n        System.out.println(\"rawMismatchRejected=\" + mismatchRejected);\n"
+    }
+   ],
+   "assertions": [
+    "The raw deflate stream and the raw inflater agree, so the paired round trip restores the 500-byte input.",
+    "The raw stream is smaller than the input, so the raw pair really compresses.",
+    "Feeding the zlib wrapped stream to the raw inflater is labelled a failure, either by an exception or by different output.",
+    "The legacy wrapped round trip still restores the input, so the wrapped path is untouched.",
+    "The empty input still round-trips to zero bytes."
+   ],
+   "expectedStdout": "rawBytes=500\nsmaller=true\nfastUnderRaw=true\nrestoredBytes=500\nidentical=true\nemptyRoundTrip=0\nrawRoundTrip=true\nrawMismatchRejected=true\n",
+   "stdoutModel": "six legacy println lines plus two added lines, unchanged order",
+   "exclusivePrints": 0,
+   "stdoutFacts": [
+    {
+     "label": "rawBytes=",
+     "value": "500"
+    },
+    {
+     "label": "smaller=",
+     "value": "true"
+    },
+    {
+     "label": "fastUnderRaw=",
+     "value": "true"
+    },
+    {
+     "label": "restoredBytes=",
+     "value": "500"
+    },
+    {
+     "label": "identical=",
+     "value": "true"
+    },
+    {
+     "label": "emptyRoundTrip=",
+     "value": "0"
+    },
+    {
+     "label": "rawRoundTrip=",
+     "value": "true"
+    },
+    {
+     "label": "rawMismatchRejected=",
+     "value": "true"
+    }
+   ],
+   "decisions": [
+    "The answer names only new Inflater(true). The gap text states that the primary deflater emits a zlib wrapper, so toggling the inflater alone would mismatch. The authored case therefore adds a paired raw deflater with nowrap=true.",
+    "The wrapped and raw writers are kept apart, so the legacy wrapped round trip keeps working and the mismatch is a labelled failure rather than a crash.",
+    "The mismatch check accepts either an exception or different output, because the exception message for a wrapped stream read as raw is not specified.",
+    "No gzip header is handled. The gap text marks gzip payload extraction as optional, so the case uses only the raw deflate pair.",
+    "The case does not print the compressed size, because deflate output size depends on the zlib implementation while the inequality does not."
+   ],
+   "taskWordingClarification": [
+    "The prompt asks to explain the nowrap parameter by inflating gzip payloads. The authored case shows the raw pair directly and records that a real gzip container needs its header handled separately."
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "javaValidityProved": false,
+   "appliedToCore": false,
+   "appliedToOtherBatches": false
+  },
+  {
+   "caseId": "java-exercise-198",
+   "topicId": "java-tutorial-198",
+   "topicIndex": 198,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-198/Main.java",
+   "sourceSha256": "98e7f1e519a6160e6273bfcbb530d574c2b91283b8585b6a2c942097aa65bc1f",
+   "originalPrimarySource": "import java.io.ByteArrayInputStream;\nimport java.io.ByteArrayOutputStream;\nimport java.io.IOException;\nimport java.io.InvalidClassException;\nimport java.io.ObjectInputFilter;\nimport java.io.ObjectInputStream;\nimport java.io.ObjectOutputStream;\nimport java.io.Serializable;\n\npublic class Main {\n    static class Safe implements Serializable {\n        private static final long serialVersionUID = 1L;\n        private final String label = \"safe\";\n    }\n\n    static class Forbidden implements Serializable {\n        private static final long serialVersionUID = 1L;\n        private final String label = \"forbidden\";\n    }\n\n    public static void main(String[] args) throws IOException, ClassNotFoundException {\n        ObjectInputFilter filter = ObjectInputFilter.Config.createFilter(\n                \"Main$Safe;!*\");\n        byte[] safe = write(new Safe());\n        byte[] forbidden = write(new Forbidden());\n        System.out.println(\"safeAccepted=\" + (read(safe, filter) instanceof Safe));\n        try {\n            read(forbidden, filter);\n            System.out.println(\"forbidden=accepted\");\n        } catch (InvalidClassException error) {\n            System.out.println(\"forbidden=rejected\");\n        }\n        try {\n            read(forbidden, null);\n            System.out.println(\"withoutFilter=accepted\");\n        } catch (InvalidClassException error) {\n            System.out.println(\"withoutFilter=rejected\");\n        }\n        ObjectInputFilter tiny = ObjectInputFilter.Config.createFilter(\n                \"Main$*;maxbytes=8\");\n        try {\n            read(safe, tiny);\n            System.out.println(\"maxbytesLimited=accepted\");\n        } catch (InvalidClassException error) {\n            System.out.println(\"maxbytesLimited=rejected\");\n        }\n    }\n\n    static byte[] write(Object value) throws IOException {\n        ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n        try (ObjectOutputStream out = new ObjectOutputStream(buffer)) {\n            out.writeObject(value);\n        }\n        return buffer.toByteArray();\n    }\n\n    static Object read(byte[] data, ObjectInputFilter filter)\n            throws IOException, ClassNotFoundException {\n        try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(data))) {\n            if (filter != null) {\n                in.setObjectInputFilter(filter);\n            }\n            return in.readObject();\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "938ae4467286f60a47ad12aabf4d078d4764d750a0f9bfb363086536d9e1d7f6",
+   "originalTaskSha256": "d37d761c2ae7aae48e70759ca7277a58d583cfa8a473438740c34ddd8bb7e153",
+   "originalFieldSha256": {
+    "prompt": "dfaa781434d6929a4af173ed9ad775c3f534922c7835935d6b93c00c4b1a126d",
+    "hint": "43ea70f8ff2f6ef1b49a69a497237d05c1aa1343f82835d4dbd657337195b651",
+    "answer": "8953f44b05dc3952287cef154714f615506a4f64215f11aa9513baadf1072259"
+   },
+   "originalAnswerFragment": "ObjectInputFilter.Config.createFilter(\"Main$*;maxbytes=64\")，超限时抛 InvalidClassException。",
+   "anchorKey": "static Object read",
+   "anchorLine": "    static Object read(byte[] data, ObjectInputFilter filter)",
+   "anchorPrimarySourceLine": 57,
+   "contextInsertionPlan": "Install specified filter with callback-triggering oversize fixture.",
+   "prerequisitesCompletenessGaps": "maxbytes checks occur at callbacks; total archive length alone does not prove strict whole-stream cap.",
+   "inventoryRequiredAssertions": "Known allowed small object; rejecting oversize graph/array with observed InvalidClassException; preserve class-policy intent.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 2915,
+    "code_field_line": 2936,
+    "tasks_line": 3012,
+    "task_field_lines": {
+     "prompt": 3014,
+     "hint": 3015,
+     "answer": 3016
+    },
+    "block_sha256": "1d098989afb5fc2964dcf468e30f30a94c0dee6950c574e11fbdebff0a6fd558",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4529,
+     "task": 4543,
+     "prompt": 4545,
+     "hint": 4546,
+     "answer": 4547
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 74542,
+     "task": 74580,
+     "prompt": 74582,
+     "hint": 74583,
+     "answer": 74584
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n__HELPER__"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "    static class Forbidden implements Serializable {\n        private static final long serialVersionUID = 1L;\n        private final String label = \"forbidden\";\n    }\n",
+     "new": "    static class Forbidden implements Serializable {\n        private static final long serialVersionUID = 1L;\n        private final String label = \"forbidden\";\n    }\n\n    static class Bulk implements Serializable {\n        private static final long serialVersionUID = 1L;\n        private final byte[] payload = new byte[4096];\n    }\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            System.out.println(\"maxbytesLimited=rejected\");\n        }\n    }\n",
+     "new": "            System.out.println(\"maxbytesLimited=rejected\");\n        }\n        ObjectInputFilter roomy = ObjectInputFilter.Config.createFilter(\"Main$*;maxbytes=1000000\");\n        ObjectInputFilter capped = ObjectInputFilter.Config.createFilter(\"Main$*;maxbytes=64\");\n        byte[] bulk = write(new Bulk());\n        boolean roomySmall = read(write(new Safe()), roomy) instanceof Safe;\n        boolean roomyOversize = read(bulk, roomy) instanceof Bulk;\n        require(roomySmall, \"exercise198 the known small object passes the roomy cap\");\n        require(roomyOversize, \"exercise198 the oversize object passes the roomy cap\");\n        boolean oversizeRejected = false;\n        try {\n            read(bulk, capped);\n        } catch (InvalidClassException error) {\n            oversizeRejected = true;\n        }\n        require(oversizeRejected, \"exercise198 the 64 byte cap rejects the oversize object\");\n        System.out.println(\"roomySmall=\" + roomySmall);\n        System.out.println(\"roomyOversize=\" + roomyOversize);\n        System.out.println(\"cappedRejected=\" + oversizeRejected);\n    }\n"
+    }
+   ],
+   "assertions": [
+    "The known small object passes the roomy cap, so the class policy still admits it.",
+    "The oversize object passes the same roomy cap, so the class pattern alone does not reject it.",
+    "The same oversize bytes are rejected under the 64-byte cap, so the rejection is attributable to maxbytes and not to the class pattern.",
+    "The legacy class policy, the unfiltered read and the 8-byte cap keep their legacy results.",
+    "The rejection surfaces as InvalidClassException, as the answer states."
+   ],
+   "expectedStdout": "safeAccepted=true\nforbidden=rejected\nwithoutFilter=accepted\nmaxbytesLimited=rejected\nroomySmall=true\nroomyOversize=true\ncappedRejected=true\n",
+   "stdoutModel": "four legacy println lines where three pairs are mutually exclusive, plus three added lines",
+   "exclusivePrints": 3,
+   "stdoutFacts": [
+    {
+     "label": "safeAccepted=",
+     "value": "true"
+    },
+    {
+     "label": "forbidden=",
+     "value": "rejected"
+    },
+    {
+     "label": "withoutFilter=",
+     "value": "accepted"
+    },
+    {
+     "label": "maxbytesLimited=",
+     "value": "rejected"
+    },
+    {
+     "label": "roomySmall=",
+     "value": "true"
+    },
+    {
+     "label": "roomyOversize=",
+     "value": "true"
+    },
+    {
+     "label": "cappedRejected=",
+     "value": "true"
+    }
+   ],
+   "decisions": [
+    "The answer names the filter string Main$*;maxbytes=64. The authored case adds that filter next to a roomy cap so the rejection has an isolated cause.",
+    "A Bulk fixture with a 4096-byte array is added because the existing Safe object may already exceed 64 bytes, which would make the allowed case ambiguous.",
+    "The roomy cap uses maxbytes=1000000 rather than no cap, so both reads go through the same maxbytes machinery and only the limit differs.",
+    "The gap text says maxbytes is enforced at filter checkpoints and that the total archive length alone does not prove a strict whole-stream cap. The case therefore asserts only the observed rejection and the isolated cause.",
+    "The class pattern Main$* keeps its intent: every serialized class in the case is a nested class of Main."
+   ],
+   "taskWordingClarification": [
+    "The prompt asks to observe whether a large object is rejected. The authored case pins both directions: the same bytes pass a bigger cap and fail the 64-byte cap."
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "javaValidityProved": false,
+   "appliedToCore": false,
+   "appliedToOtherBatches": false
+  },
+  {
+   "caseId": "java-exercise-199",
+   "topicId": "java-tutorial-199",
+   "topicIndex": 199,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-199/Main.java",
+   "sourceSha256": "c2019e8f217031a084699b3317622cb0579ef7fba209e1753cebb2299ea6f08f",
+   "originalPrimarySource": "import java.io.ByteArrayInputStream;\nimport java.io.ByteArrayOutputStream;\nimport java.io.IOException;\nimport java.io.ObjectInputStream;\nimport java.io.ObjectOutputStream;\nimport java.io.Serializable;\n\npublic class Main {\n    record User(String name, int level) implements Serializable {\n    }\n\n    record Score(int value) implements Serializable {\n        Score {\n            if (value < 0 || value > 100) {\n                throw new IllegalArgumentException(\"out of range: \" + value);\n            }\n        }\n    }\n\n    public static void main(String[] args) throws IOException, ClassNotFoundException {\n        User user = new User(\"lichengyu\", 7);\n        byte[] bytes = write(user);\n        User restored = (User) read(bytes);\n        System.out.println(\"restored=\" + restored);\n        System.out.println(\"equals=\" + restored.equals(user));\n        System.out.println(\"isRecord=\" + restored.getClass().isRecord());\n        System.out.println(\"components=\" + restored.getClass().getRecordComponents().length);\n        System.out.println(\"scoreRoundTrip=\" + read(write(new Score(50))));\n        try {\n            new Score(200);\n            System.out.println(\"rangeCheck=missing\");\n        } catch (IllegalArgumentException error) {\n            System.out.println(\"rangeCheck=IllegalArgumentException\");\n        }\n    }\n\n    static byte[] write(Object value) throws IOException {\n        ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n        try (ObjectOutputStream out = new ObjectOutputStream(buffer)) {\n            out.writeObject(value);\n        }\n        return buffer.toByteArray();\n    }\n\n    static Object read(byte[] data) throws IOException, ClassNotFoundException {\n        try (ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(data))) {\n            return in.readObject();\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "8a71b7a055ae47e34aba5b3df97a3ee1be088ddb24487318f42608cd59bcb6c4",
+   "originalTaskSha256": "5f1a9524ef464a08cbd0d80a0b600cd72696a4e97579fb122e00493cf5b1052a",
+   "originalFieldSha256": {
+    "prompt": "d8f8b3bf63f77c0f5764e3f45ec068ec33020dd0c0e67654aeacf63afb7b3706",
+    "hint": "3fa2cc471f06fad5598eb768432a6d83763ed0d15ffe784d2f6ad10156d01362",
+    "answer": "92ab7b863f2faecae6c14543f354d950bea8dc55759bae5956a2b167be0fe031"
+   },
+   "originalAnswerFragment": "record User(String name, int level, String email) 后 components 变为 3。",
+   "anchorKey": "record User",
+   "anchorLine": "    record User(String name, int level) implements Serializable {",
+   "anchorPrimarySourceLine": 9,
+   "contextInsertionPlan": "Add email component while preserving implements Serializable; update all constructors.",
+   "prerequisitesCompletenessGaps": "Answer skeleton omits serializable marker/body; readback casts/calls must stay coherent.",
+   "inventoryRequiredAssertions": "Componentcount3; email round trip; existing name/level retained; serializable path succeeds.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 3022,
+    "code_field_line": 3036,
+    "tasks_line": 3098,
+    "task_field_lines": {
+     "prompt": 3100,
+     "hint": 3101,
+     "answer": 3102
+    },
+    "block_sha256": "75e23a4779c07286f604c9eba9fad0ecbb459033e54da03f15e4c3438bc6a3fd",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4552,
+     "task": 4566,
+     "prompt": 4568,
+     "hint": 4569,
+     "answer": 4570
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 74591,
+     "task": 74629,
+     "prompt": 74631,
+     "hint": 74632,
+     "answer": 74633
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n__HELPER__"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "    record User(String name, int level) implements Serializable {\n",
+     "new": "    record User(String name, int level, String email) implements Serializable {\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        User user = new User(\"lichengyu\", 7);\n",
+     "new": "        User user = new User(\"lichengyu\", 7, \"lichengyu@example.com\");\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            System.out.println(\"rangeCheck=IllegalArgumentException\");\n        }\n    }\n",
+     "new": "            System.out.println(\"rangeCheck=IllegalArgumentException\");\n        }\n        require(restored.getClass().getRecordComponents().length == 3, \"exercise199 the record has three components\");\n        require(\"lichengyu@example.com\".equals(restored.email()), \"exercise199 the email component round trips through serialization\");\n        require(restored.name().equals(\"lichengyu\"), \"exercise199 the name component is retained\");\n        require(restored.level() == 7, \"exercise199 the level component is retained\");\n        System.out.println(\"emailRoundTrip=\" + \"lichengyu@example.com\".equals(restored.email()));\n    }\n"
+    }
+   ],
+   "assertions": [
+    "The record reports three components after the email component is added, so the legacy components line moves from 2 to 3.",
+    "The email value survives the write and read pair.",
+    "The existing name and level components keep their values, so only the new value is new.",
+    "The record still implements Serializable, so the serialization path succeeds without a marker change.",
+    "The canonical constructor keeps its range check, so the legacy range check line still reports IllegalArgumentException."
+   ],
+   "expectedStdout": "restored=User[name=lichengyu, level=7, email=lichengyu@example.com]\nequals=true\nisRecord=true\ncomponents=3\nscoreRoundTrip=Score[value=50]\nrangeCheck=IllegalArgumentException\nemailRoundTrip=true\n",
+   "stdoutModel": "six legacy println lines where one pair is mutually exclusive, plus one added line",
+   "exclusivePrints": 1,
+   "stdoutFacts": [
+    {
+     "label": "restored=",
+     "value": "User[name=lichengyu, level=7, email=lichengyu@example.com]"
+    },
+    {
+     "label": "equals=",
+     "value": "true"
+    },
+    {
+     "label": "isRecord=",
+     "value": "true"
+    },
+    {
+     "label": "components=",
+     "value": "3"
+    },
+    {
+     "label": "scoreRoundTrip=",
+     "value": "Score[value=50]"
+    },
+    {
+     "label": "rangeCheck=",
+     "value": "IllegalArgumentException"
+    },
+    {
+     "label": "emailRoundTrip=",
+     "value": "true"
+    }
+   ],
+   "decisions": [
+    "The answer skeleton shows only the record header and omits implements Serializable and the body. The authored case keeps the marker and the empty body, as the gap text requires.",
+    "Every construction of User is updated, so the readback cast and the accessor calls stay coherent.",
+    "The restored line prints the record toString, which the JDK derives from the components. Its exact text is asserted, so a component rename would be caught.",
+    "The Score record and its range check are untouched, so the serialization round trip of a validating record stays visible.",
+    "The email value is a literal in the fixture, not a user detail read from the environment."
+   ],
+   "taskWordingClarification": [
+    "The prompt says to observe how components and output change. The authored case pins both: three components and the extended toString."
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "javaValidityProved": false,
+   "appliedToCore": false,
+   "appliedToOtherBatches": false
+  },
+  {
+   "caseId": "java-exercise-200",
+   "topicId": "java-tutorial-200",
+   "topicIndex": 200,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-200/Main.java",
+   "sourceSha256": "dbad148fdf1d70c58a81e2efa727c343078972e999307e9023db089d0c51d3ae",
+   "originalPrimarySource": "import java.io.ObjectStreamClass;\nimport java.io.ObjectStreamField;\nimport java.io.Serializable;\n\npublic class Main {\n    static class WithUid implements Serializable {\n        private static final long serialVersionUID = 42L;\n        private int count;\n        private String name;\n        private transient String cache;\n    }\n\n    static class WithoutUid implements Serializable {\n        private int count;\n        private String[] tags;\n    }\n\n    public static void main(String[] args) {\n        ObjectStreamClass declared = ObjectStreamClass.lookup(WithUid.class);\n        System.out.println(\"declaredUid=\" + declared.getSerialVersionUID());\n        System.out.println(\"declaredFields=\" + declared.getFields().length);\n        System.out.println(\"declaredTransientSkipped=\"\n                + !hasField(declared, \"cache\"));\n        ObjectStreamClass computed = ObjectStreamClass.lookup(WithoutUid.class);\n        System.out.println(\"computedNonZero=\" + (computed.getSerialVersionUID() != 0L));\n        System.out.println(\"computedStable=\" + (computed.getSerialVersionUID()\n                == ObjectStreamClass.lookup(WithoutUid.class).getSerialVersionUID()));\n        System.out.println(\"computedFields=\" + computed.getFields().length);\n        System.out.println(\"simpleName=\" + computed.getName().endsWith(\"WithoutUid\"));\n    }\n\n    static boolean hasField(ObjectStreamClass descriptor, String name) {\n        for (ObjectStreamField field : descriptor.getFields()) {\n            if (field.getName().equals(name)) {\n                return true;\n            }\n        }\n        return false;\n    }\n}",
+   "originalPrimarySourceSha256": "6583f54b781b0773cde67d6e0f34cdb848f2f72b1cc3baf8f93e137cbfa0a5e4",
+   "originalTaskSha256": "282c3be1e71b5317d0559253124e979b43852081c7cfe9121298d246fa294a44",
+   "originalFieldSha256": {
+    "prompt": "ecb8bbd90ccf8e50077a45ed5c561b4c9eaa98c1470e4d16eb49732571097baf",
+    "hint": "cdb70cbc84d86d7a224d507405eafd39c1b5263649740a0b7b64d361c7b5e613",
+    "answer": "164b57c98a167bb38c9fb94e68848d7eb2ccc162b121614a24a8ce96f3bd78e0"
+   },
+   "originalAnswerFragment": "增加 private long stamp; 后 getSerialVersionUID() 返回不同的值。",
+   "anchorKey": "static class WithoutUid",
+   "anchorLine": "    static class WithoutUid implements Serializable {",
+   "anchorPrimarySourceLine": 13,
+   "contextInsertionPlan": "Add private long stamp to WithoutUid in separate variant source.",
+   "prerequisitesCompletenessGaps": "Compare baseline/variant via isolated compilations/loaders; never define duplicate Main in one loader.",
+   "inventoryRequiredAssertions": "Default UID changes; explicit WithUid42 unchanged; serialized fieldcount3 in changed class.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 3108,
+    "code_field_line": 3124,
+    "tasks_line": 3177,
+    "task_field_lines": {
+     "prompt": 3179,
+     "hint": 3180,
+     "answer": 3181
+    },
+    "block_sha256": "571479716323e29f8ed0d3a8e5435117960f89e3b0bf913965b9ac3474ab3bf8",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4575,
+     "task": 4589,
+     "prompt": 4591,
+     "hint": 4592,
+     "answer": 4593
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 74640,
+     "task": 74678,
+     "prompt": 74680,
+     "hint": 74681,
+     "answer": 74682
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n__HELPER__"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "    static class WithoutUid implements Serializable {\n        private int count;\n        private String[] tags;\n    }\n",
+     "new": "    static class WithoutUid implements Serializable {\n        private int count;\n        private String[] tags;\n        private long stamp;\n    }\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"simpleName=\" + computed.getName().endsWith(\"WithoutUid\"));\n",
+     "new": "        System.out.println(\"simpleName=\" + computed.getName().endsWith(\"WithoutUid\"));\n        require(declared.getSerialVersionUID() == 42L, \"exercise200 the explicit serial version uid stays 42\");\n        require(hasField(computed, \"stamp\"), \"exercise200 the added field appears in the descriptor\");\n        require(computed.getFields().length == 3, \"exercise200 the changed class serializes three fields\");\n        require(computed.getSerialVersionUID() != 0L, \"exercise200 the default uid is computed\");\n        require(computed.getSerialVersionUID() == ObjectStreamClass.lookup(WithoutUid.class).getSerialVersionUID(), \"exercise200 the computed uid is stable across lookups\");\n        require(!hasField(declared, \"cache\"), \"exercise200 the transient field stays out of the descriptor\");\n        System.out.println(\"stampPresent=\" + hasField(computed, \"stamp\"));\n"
+    }
+   ],
+   "assertions": [
+    "The added field appears in the serialization descriptor, so the change reached the stream shape.",
+    "The changed class serializes three fields, so the legacy computedFields line moves from 2 to 3.",
+    "The class with an explicit serialVersionUID keeps 42, so the explicit contract is unaffected.",
+    "The default uid is still computed and is stable across two lookups.",
+    "The transient field is still excluded from the descriptor."
+   ],
+   "expectedStdout": "declaredUid=42\ndeclaredFields=2\ndeclaredTransientSkipped=true\ncomputedNonZero=true\ncomputedStable=true\ncomputedFields=3\nsimpleName=true\nstampPresent=true\n",
+   "stdoutModel": "seven legacy println lines plus one added line, unchanged order",
+   "exclusivePrints": 0,
+   "stdoutFacts": [
+    {
+     "label": "declaredUid=",
+     "value": "42"
+    },
+    {
+     "label": "declaredFields=",
+     "value": "2"
+    },
+    {
+     "label": "declaredTransientSkipped=",
+     "value": "true"
+    },
+    {
+     "label": "computedNonZero=",
+     "value": "true"
+    },
+    {
+     "label": "computedStable=",
+     "value": "true"
+    },
+    {
+     "label": "computedFields=",
+     "value": "3"
+    },
+    {
+     "label": "simpleName=",
+     "value": "true"
+    },
+    {
+     "label": "stampPresent=",
+     "value": "true"
+    }
+   ],
+   "decisions": [
+    "The answer adds private long stamp to WithoutUid. The authored case adds exactly that field and nothing else.",
+    "HONEST GAP: the required assertion that the default uid changes cannot be proved by a single-file case. The computed value depends on the class shape, and the gap text itself requires isolated compilations or loaders, which one Main class cannot provide. The case therefore asserts the causes it can observe: the field is in the descriptor, the field count grows to 3, and the uid stays non-zero and stable. The report records this as an unmet acceptance point instead of claiming it.",
+    "Comparing two nested classes would not prove the point, because the class name is part of the computed uid, so any two differently named classes differ regardless of fields.",
+    "The class with an explicit serialVersionUID is the control: it keeps 42 while the default uid is computed for the other class.",
+    "The transient exclusion is asserted again, so the descriptor view is checked from both directions."
+   ],
+   "taskWordingClarification": [
+    "The prompt says adding a field necessarily changes the computed uid. The authored case records that claim as expected behaviour but cannot verify it in one JVM, and says so."
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "javaValidityProved": false,
+   "appliedToCore": false,
+   "appliedToOtherBatches": false
+  },
+  {
+   "caseId": "java-exercise-201",
+   "topicId": "java-tutorial-201",
+   "topicIndex": 201,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-201/Main.java",
+   "sourceSha256": "e308474c32fde4294ca869bdd6512a7189089f4d928e865fee8679ab27b75e10",
+   "originalPrimarySource": "import java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        Pattern date = Pattern.compile(\"(\\\\d{4})-(\\\\d{2})-(\\\\d{2})\");\n        Matcher matcher = date.matcher(\"2024-10-22\");\n        System.out.println(\"groupCount=\" + matcher.groupCount());\n        if (matcher.matches()) {\n            System.out.println(\"year=\" + matcher.group(1));\n            System.out.println(\"month=\" + matcher.group(2));\n            System.out.println(\"day=\" + matcher.group(3));\n            System.out.println(\"whole=\" + matcher.group());\n        }\n        Pattern pair = Pattern.compile(\"(?<key>[a-z]+)=(?<value>\\\\d+)\");\n        Matcher keyValue = pair.matcher(\"port=8080;timeout=30\");\n        while (keyValue.find()) {\n            System.out.println(\"kv=\" + keyValue.group(\"key\") + \":\"\n                    + keyValue.group(\"value\") + \"@\" + keyValue.start());\n        }\n        System.out.println(\"findCount=\" + count(pair, \"a=1 b=2 c=3\"));\n    }\n\n    static int count(Pattern pattern, String input) {\n        Matcher matcher = pattern.matcher(input);\n        int total = 0;\n        while (matcher.find()) {\n            total++;\n        }\n        return total;\n    }\n}",
+   "originalPrimarySourceSha256": "2ac0b7ae98b0dde2dd2be67c01b5811fa32b9183701f38da8a643b9125c08466",
+   "originalTaskSha256": "e0c41d3716049011ad4072a79b5033935c69872bf16ee535fee3a60604a390e1",
+   "originalFieldSha256": {
+    "prompt": "4005e5d336dc020cd864649aec60ea09814411cce0feb1dbaebc8ce604423e98",
+    "hint": "c8e011cac0b4225875aba64a8a4e702f81b725be2cae9fdda9d317511a33b7ba",
+    "answer": "fdf88e2e4328378ecf3e58b69d5d3fbdd26047842248609c41aa535b3460d4eb"
+   },
+   "originalAnswerFragment": "Pattern.compile(\"(?<year>\\\\d{4})-(?<month>\\\\d{2})-(?<day>\\\\d{2})\") 后用 group(\"year\")。",
+   "anchorKey": "public static void main",
+   "anchorLine": "    public static void main(String[] args) {",
+   "anchorPrimarySourceLine": 5,
+   "contextInsertionPlan": "Add date Pattern and named matcher with checked find.",
+   "prerequisitesCompletenessGaps": "Capture valid2024-10-22 fixture; decoded Java regex escapes already correct.",
+   "inventoryRequiredAssertions": "Named year2024/month10/day22; groupcount3; no-match branch explicit.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 3186,
+    "code_field_line": 3199,
+    "tasks_line": 3245,
+    "task_field_lines": {
+     "prompt": 3247,
+     "hint": 3248,
+     "answer": 3249
+    },
+    "block_sha256": "1347872b4688162bb2e6c279eb1af6305037b4ff0e72fd0683e098c653d8deaf",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4604,
+     "task": 4618,
+     "prompt": 4620,
+     "hint": 4621,
+     "answer": 4622
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 74689,
+     "task": 74727,
+     "prompt": 74729,
+     "hint": 74730,
+     "answer": 74731
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n__HELPER__"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        Pattern date = Pattern.compile(\"(\\\\d{4})-(\\\\d{2})-(\\\\d{2})\");\n",
+     "new": "        Pattern date = Pattern.compile(\"(?<year>\\\\d{4})-(?<month>\\\\d{2})-(?<day>\\\\d{2})\");\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"findCount=\" + count(pair, \"a=1 b=2 c=3\"));\n",
+     "new": "        System.out.println(\"findCount=\" + count(pair, \"a=1 b=2 c=3\"));\n        require(matcher.group(\"year\").equals(\"2024\"), \"exercise201 the named year group reads 2024\");\n        require(matcher.group(\"month\").equals(\"10\"), \"exercise201 the named month group reads 10\");\n        require(matcher.group(\"day\").equals(\"22\"), \"exercise201 the named day group reads 22\");\n        require(matcher.groupCount() == 3, \"exercise201 three capture groups remain after the rename\");\n        Matcher shortInput = date.matcher(\"2024-10\");\n        boolean noMatch = !shortInput.matches();\n        require(noMatch, \"exercise201 a short input does not match the date pattern\");\n        boolean namedGroupRefused = false;\n        try {\n            shortInput.group(\"year\");\n        } catch (IllegalStateException error) {\n            namedGroupRefused = true;\n        }\n        require(namedGroupRefused, \"exercise201 a named group is unavailable before a successful match\");\n        System.out.println(\"namedYear=\" + matcher.group(\"year\"));\n        System.out.println(\"noMatch=\" + noMatch);\n        System.out.println(\"staleGroupRefused=\" + namedGroupRefused);\n"
+    }
+   ],
+   "assertions": [
+    "The named year, month and day groups read 2024, 10 and 22 from the recorded fixture.",
+    "The capture group count stays 3, so the names replace the numbering without adding groups.",
+    "A short input does not match the pattern, so the no-match branch is explicit.",
+    "Reading a named group before a successful match throws IllegalStateException, which the case catches and asserts.",
+    "The legacy numbered reads still work, so the renamed pattern keeps the numbering."
+   ],
+   "expectedStdout": "groupCount=3\nyear=2024\nmonth=10\nday=22\nwhole=2024-10-22\nkv=port:8080@0\nkv=timeout:30@10\nfindCount=3\nnamedYear=2024\nnoMatch=true\nstaleGroupRefused=true\n",
+   "stdoutModel": "eight legacy println lines, four of which sit behind one match guard, plus three added lines",
+   "exclusivePrints": 0,
+   "stdoutFacts": [
+    {
+     "label": "groupCount=",
+     "value": "3"
+    },
+    {
+     "label": "year=",
+     "value": "2024"
+    },
+    {
+     "label": "month=",
+     "value": "10"
+    },
+    {
+     "label": "day=",
+     "value": "22"
+    },
+    {
+     "label": "whole=",
+     "value": "2024-10-22"
+    },
+    {
+     "label": "findCount=",
+     "value": "3"
+    },
+    {
+     "label": "namedYear=",
+     "value": "2024"
+    },
+    {
+     "label": "noMatch=",
+     "value": "true"
+    },
+    {
+     "label": "staleGroupRefused=",
+     "value": "true"
+    }
+   ],
+   "decisions": [
+    "The answer wraps the date pattern in named groups. The authored case renames the three groups and keeps the numbered reads, so the legacy lines still print 2024, 10 and 22.",
+    "The regex escapes in the inventory are already decoded for Java source, so the pattern literal is copied as recorded and not unescaped again.",
+    "The kv lines use the existing pair pattern, which already has named groups. Their start offsets are 0 and 10 because the semicolon sits at index 9.",
+    "The no-match branch asserts that a named group is unavailable before a successful match, which is the documented Matcher state rule rather than a timing or platform fact.",
+    "The fixture 2024-10-22 is the recorded one, so no new input is invented."
+   ],
+   "taskWordingClarification": [
+    "The prompt asks only for the named year read. The authored case also asserts the month and day names and the unchanged group count, because the rename touches all three groups."
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "javaValidityProved": false,
+   "appliedToCore": false,
+   "appliedToOtherBatches": false
+  }
+ ]
+}

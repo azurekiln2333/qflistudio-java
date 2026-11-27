@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "httpTestsUseProductRunner": false,
+  "formatPaths": [],
+  "tests": {
+    "config": ["test/java_web_project_test.dart"],
+    "bundle": ["test/spring_boot_bundle_test.dart"],
+    "launcher": ["test/javaee_container_launcher_test.dart"],
+    "ui": ["test/java_web_environment_page_test.dart"],
+    "template": ["test/java_web_templates_test.dart"],
+    "tools": ["test/java_tools_wiring_test.dart"],
+    "http": [],
+    "additional": []
+  }
+}

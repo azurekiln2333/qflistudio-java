@@ -1,0 +1,443 @@
+{
+  "module": "tool/java_content/java_topics_language.dart",
+  "author": "C",
+  "idRange": "221..280",
+  "generatedAt": "2026-10-22T02:56:58.664680Z",
+  "jdkHome": "D:\\ProgramFiles\\Java\\jdk-24",
+  "javacVersion": "javac 24.0.2",
+  "javaVersion": "java version \"24.0.2\" 2025-07-15",
+  "releaseTarget": "17",
+  "classFileMajorVersion": "61.0",
+  "topicCount": 60,
+  "baselineTopicCount": 100,
+  "overlapWithBaseline": {
+    "titles": 0,
+    "ids": 0,
+    "codeBodies": 0
+  },
+  "runPassed": 60,
+  "runFailed": 0,
+  "ruleProblems": [],
+  "results": [
+    {
+      "id": 221,
+      "title": "Java 221：equals 与 hashCode 契约",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 65
+    },
+    {
+      "id": 222,
+      "title": "Java 222：compareTo 与 equals 一致性",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 84
+    },
+    {
+      "id": 223,
+      "title": "Java 223：防御性复制",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 84
+    },
+    {
+      "id": 224,
+      "title": "Java 224：不可变对象设计",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 73
+    },
+    {
+      "id": 225,
+      "title": "Java 225：== 与 equals 的边界",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 108
+    },
+    {
+      "id": 226,
+      "title": "Java 226：哈希冲突的代价",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 78
+    },
+    {
+      "id": 227,
+      "title": "Java 227：Comparator 链式比较",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 95
+    },
+    {
+      "id": 228,
+      "title": "Java 228：继承下的 equals 对称性",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 66
+    },
+    {
+      "id": 229,
+      "title": "Java 229：有界类型参数",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 51
+    },
+    {
+      "id": 230,
+      "title": "Java 230：PECS 通配符",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 62
+    },
+    {
+      "id": 231,
+      "title": "Java 231：泛型方法的类型推断",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 65
+    },
+    {
+      "id": 232,
+      "title": "Java 232：递归泛型边界",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 39
+    },
+    {
+      "id": 233,
+      "title": "Java 233：类型擦除与桥方法",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 54
+    },
+    {
+      "id": 234,
+      "title": "Java 234：堆污染与 @SafeVarargs",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 57
+    },
+    {
+      "id": 235,
+      "title": "Java 235：泛型数组的替代方案",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 123
+    },
+    {
+      "id": 236,
+      "title": "Java 236：自类型泛型构建器",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 43
+    },
+    {
+      "id": 237,
+      "title": "Java 237：Class 元数据枚举",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 101
+    },
+    {
+      "id": 238,
+      "title": "Java 238：反射创建实例与调用私有方法",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 70
+    },
+    {
+      "id": 239,
+      "title": "Java 239：反射读写字段与修饰符",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 72
+    },
+    {
+      "id": 240,
+      "title": "Java 240：动态代理",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 67
+    },
+    {
+      "id": 241,
+      "title": "Java 241：反射读取泛型签名",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 141
+    },
+    {
+      "id": 242,
+      "title": "Java 242：反射与 record",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 123
+    },
+    {
+      "id": 243,
+      "title": "Java 243：自定义注解入门",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 54
+    },
+    {
+      "id": 244,
+      "title": "Java 244：注解元素的类型与默认值",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 95
+    },
+    {
+      "id": 245,
+      "title": "Java 245：注解驱动的校验框架",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 53
+    },
+    {
+      "id": 246,
+      "title": "Java 246：可重复注解",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 44
+    },
+    {
+      "id": 247,
+      "title": "Java 247：@Inherited 的继承规则",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 102
+    },
+    {
+      "id": 248,
+      "title": "Java 248：注解保留策略的差异",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 76
+    },
+    {
+      "id": 249,
+      "title": "Java 249：record 紧凑构造器",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 73
+    },
+    {
+      "id": 250,
+      "title": "Java 250：record 的自定义访问器",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 65
+    },
+    {
+      "id": 251,
+      "title": "Java 251：record 实现接口",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 51
+    },
+    {
+      "id": 252,
+      "title": "Java 252：密封接口 + record 实现",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 65
+    },
+    {
+      "id": 253,
+      "title": "Java 253：non-sealed 打开扩展",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 75
+    },
+    {
+      "id": 254,
+      "title": "Java 254：record 作为 Map 键",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 199
+    },
+    {
+      "id": 255,
+      "title": "Java 255：模板方法模式",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 59
+    },
+    {
+      "id": 256,
+      "title": "Java 256：装饰器模式",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 43
+    },
+    {
+      "id": 257,
+      "title": "Java 257：适配器模式",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 36
+    },
+    {
+      "id": 258,
+      "title": "Java 258：命令模式与撤销",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 56
+    },
+    {
+      "id": 259,
+      "title": "Java 259：状态模式",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 69
+    },
+    {
+      "id": 260,
+      "title": "Java 260：访问者模式",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 48
+    },
+    {
+      "id": 261,
+      "title": "Java 261：责任链模式",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 74
+    },
+    {
+      "id": 262,
+      "title": "Java 262：原型模式与深拷贝",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 49
+    },
+    {
+      "id": 263,
+      "title": "Java 263：享元模式",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 65
+    },
+    {
+      "id": 264,
+      "title": "Java 264：虚拟代理",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 64
+    },
+    {
+      "id": 265,
+      "title": "Java 265：组合模式",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 57
+    },
+    {
+      "id": 266,
+      "title": "Java 266：桥接模式",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 52
+    },
+    {
+      "id": 267,
+      "title": "Java 267：迭代器模式",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 55
+    },
+    {
+      "id": 268,
+      "title": "Java 268：空对象模式",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 71
+    },
+    {
+      "id": 269,
+      "title": "Java 269：反射驱动的依赖注入",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 56
+    },
+    {
+      "id": 270,
+      "title": "Java 270：规格模式",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 123
+    },
+    {
+      "id": 271,
+      "title": "Java 271：快速排序与分区",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 136
+    },
+    {
+      "id": 272,
+      "title": "Java 272：归并排序与合并",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 113
+    },
+    {
+      "id": 273,
+      "title": "Java 273：堆与 Top-K",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 50
+    },
+    {
+      "id": 274,
+      "title": "Java 274：二分查找的上下界",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 165
+    },
+    {
+      "id": 275,
+      "title": "Java 275：链表反转与快慢指针",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 99
+    },
+    {
+      "id": 276,
+      "title": "Java 276：LRU 缓存实现",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 71
+    },
+    {
+      "id": 277,
+      "title": "Java 277：并查集",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 82
+    },
+    {
+      "id": 278,
+      "title": "Java 278：Dijkstra 最短路径",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 34
+    },
+    {
+      "id": 279,
+      "title": "Java 279：回溯法与剪枝",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 85
+    },
+    {
+      "id": 280,
+      "title": "Java 280：编辑距离与最长递增子序列",
+      "level": "advanced",
+      "status": "ok",
+      "stdoutBytes": 49
+    }
+  ]
+}

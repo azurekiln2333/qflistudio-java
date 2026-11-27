@@ -1,0 +1,32 @@
+{
+  "module": "tool/java_content/java_topics_io_time.dart",
+  "symbol": "javaIoTimeTopics",
+  "topics": 60,
+  "firstId": 161,
+  "lastId": 220,
+  "uniqueIds": 60,
+  "uniqueTitles": 60,
+  "uniqueCodeBodies": 60,
+  "uniqueOutputs": 60,
+  "baselineTopics": 100,
+  "idOverlapWithBaseline": 0,
+  "titleOverlapWithBaseline": 0,
+  "codeOverlapWithBaseline": 0,
+  "levels": [
+    "advanced",
+    "beginner",
+    "intermediate"
+  ],
+  "minPitfalls": 3,
+  "allHaveTasks": true,
+  "hasTbd": false,
+  "tempCleanup": {
+    "policy": "every program removes its temp files and directory in a finally block",
+    "topic172": "mapping released (helper scope + System.gc) before delete; DELETE_ON_CLOSE on the channel; deleteOnExit fallback",
+    "linuxLeftovers": 0,
+    "windowsLeftovers": 0,
+    "windowsRunsPerTopic": 2,
+    "checkedTopics": [161, 162, 163, 164, 165, 166, 167, 168, 169, 172, 220]
+  },
+  "problems": []
+}

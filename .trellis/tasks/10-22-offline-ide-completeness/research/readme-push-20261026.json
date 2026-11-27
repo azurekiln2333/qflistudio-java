@@ -1,0 +1,22 @@
+[
+  {
+    "remote": "gitee",
+    "exitCode": 0,
+    "commit": "e72da2edef19be24eccc3cc6fe5758836346e9ea"
+  },
+  {
+    "remote": "gitcode",
+    "exitCode": 0,
+    "commit": "e72da2edef19be24eccc3cc6fe5758836346e9ea"
+  },
+  {
+    "remote": "cnb",
+    "exitCode": 0,
+    "commit": "e72da2edef19be24eccc3cc6fe5758836346e9ea"
+  },
+  {
+    "remote": "gitlab",
+    "exitCode": 0,
+    "commit": "e72da2edef19be24eccc3cc6fe5758836346e9ea"
+  }
+]

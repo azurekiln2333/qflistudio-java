@@ -1,0 +1,3 @@
+{"file": ".trellis/spec/guides/cloud-only-delivery.md", "reason": "Cloud-only verification and current publication/preservation rules override legacy local recipes."}
+{"file": ".trellis/tasks/11-17-app-package-ci/research/sibling-app-ci.md", "reason": "Sibling app package CI recipes"}
+{"file": ".trellis/spec/backend/native-ci.md", "reason": "Native CI contract and artifact layout"}

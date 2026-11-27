@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "task": ".trellis/tasks/10-22-offline-ide-completeness",
+  "date": "2026-10-24",
+  "status": "SOURCE_READY_UNRUN",
+  "scope": "Three Java exercise defects: 147, 171, 181. Source-only; no core or v1 writes.",
+  "frozenSnapshot": "java-exercise-remaining-contexts-20261024.json",
+  "frozenSnapshotSha256": "d1a0f8fe425214b4fe3f180b5d48f3fc129c61e679734adbea39b7c9e1a79c9d",
+  "coreCheckout": "D:/MyNewProjects/qfli_studio_core",
+  "observedCoreFileSha256": {
+    "assets/tutorials/java.json": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "assets/content/tutorials.json": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "tool/java_content/java_topics_collections.dart": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "tool/java_content/java_topics_io_time.dart": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7"
+  },
+  "recordedGuardSourceObservationSha256": {
+    "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics.dart": "ca24430249d5851a5c593220c3ba1d179ee3550340a299831529959deb58ac36",
+    "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51"
+  },
+  "corrections": [
+    {
+      "topicId": "java-tutorial-147",
+      "taskIndex": 0,
+      "title": "Java 147：mapMulti 一对一与一对多",
+      "reason": "prompt did not name an observable input; answer predicate %2 == 1 drops negative odd values",
+      "observedCoreFileSha256": {
+        "assets/tutorials/java.json": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+        "assets/content/tutorials.json": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+        "tool/java_content/java_topics_collections.dart": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf"
+      },
+      "oldPrimarySourceSha256": "731ce6a5601b539dd7a5d1d79b560dc33e0e9c7a8369086a3588cfa0600a1f06",
+      "oldTaskSha256": "fd132b9e99cc027f515686adf96f0cee074e3d21a95ba74682d7e92516929d4f",
+      "oldFieldSha256": {
+        "prompt": "963b691c1af63ecd7722e984b35c45b358d0dd21e66fa24449dd47a146af01d0",
+        "hint": "5745102cdcd870771b992c40788373a26cc4387817722a908e48265d9ce11df3",
+        "answer": "c41903e900732c1b7c6d9f4a73db93550bd39906a4af65048c7fad5a2cf44149"
+      },
+      "oldAuthoringBlockSha256": "18b450fcfdf844aea6a7d7a64bc58c8c8a8722681218f3d28ec1be6ba0d4766c",
+      "oldTask": {
+        "prompt": "把奇数替换成它的平方，偶数直接丢弃，用 mapMulti 实现。",
+        "hint": "条件里只对奇数调用下游接收器。",
+        "answer": "values.stream().<Integer>mapMulti((value, out) -> { if (value % 2 == 1) { out.accept(value * value); } }).collect(Collectors.toList());"
+      },
+      "correctedTask": {
+        "prompt": "把输入改成 `List.of(-3, -2, -1, 0, 1)`。保留奇数。计算奇数的平方。",
+        "hint": "条件里只对奇数调用下游接收器。",
+        "answer": "values.stream().<Integer>mapMulti((value, out) -> { if (value % 2 != 0) { out.accept(value * value); } }).collect(Collectors.toList());"
+      },
+      "correctedTaskSha256": "484ca0a2d76156835f45b0f05a5e07cc736246f83a1fd8e09622782a00cd003d",
+      "replacements": [
+        {
+          "field": "prompt",
+          "old": "把奇数替换成它的平方，偶数直接丢弃，用 mapMulti 实现。",
+          "oldSha256": "963b691c1af63ecd7722e984b35c45b358d0dd21e66fa24449dd47a146af01d0",
+          "new": "把输入改成 `List.of(-3, -2, -1, 0, 1)`。保留奇数。计算奇数的平方。",
+          "newSha256": "f99f2e47d25ba4f5d8b2477f05f179dd8ecf01431e0eff03bca6e63c1de626f0"
+        },
+        {
+          "field": "answer",
+          "old": "values.stream().<Integer>mapMulti((value, out) -> { if (value % 2 == 1) { out.accept(value * value); } }).collect(Collectors.toList());",
+          "oldSha256": "c41903e900732c1b7c6d9f4a73db93550bd39906a4af65048c7fad5a2cf44149",
+          "new": "values.stream().<Integer>mapMulti((value, out) -> { if (value % 2 != 0) { out.accept(value * value); } }).collect(Collectors.toList());",
+          "newSha256": "ea492f5801885e21e880b669ce0a4c024fcefd723d9f20fac96a27c15b9a59d5"
+        }
+      ],
+      "changedFieldCount": 2,
+      "sourceAnchor": {
+        "exact_line": "        List<Integer> values = List.of(1, 2, 3, 4, 5, 6);",
+        "primary_source_line": 7,
+        "unique_stripped_line_occurrences": 1,
+        "key_fallback_used": false,
+        "authoring_line": 1901,
+        "semantics": "context locator only; not an authored transformed-program patch"
+      },
+      "legacyLines": {
+        "topic": 3345,
+        "task": 3359,
+        "prompt": 3361,
+        "hint": 3362,
+        "answer": 3363
+      },
+      "aggregateLines": {
+        "topic": 72055,
+        "task": 72092,
+        "prompt": 72094,
+        "hint": 72095,
+        "answer": 72096
+      }
+    },
+    {
+      "topicId": "java-tutorial-171",
+      "taskIndex": 0,
+      "title": "Java 171：ByteBuffer 视图与字节序",
+      "reason": "capacity-only edit to 10 overflows three putInt writes before flip",
+      "observedCoreFileSha256": {
+        "assets/tutorials/java.json": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+        "assets/content/tutorials.json": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+        "tool/java_content/java_topics_io_time.dart": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7"
+      },
+      "oldPrimarySourceSha256": "5252f6ad36affd6da76850e7246a5221616a2544c5c4b2ed35c33314cbd2da2c",
+      "oldTaskSha256": "6b0ae14d81e53c7e0b1dad161c2cf530c2caa18519badd5b90d7bd6321845191",
+      "oldFieldSha256": {
+        "prompt": "f3eb1a6e32a2c4d5eb768dcf33fec295ac6c10feeb9815d729775bdeb5d34dc0",
+        "hint": "8bc2aab68f9f7106471aceb8d18c07b0ea11b341426421574919affa9cb73419",
+        "answer": "77513382e76ba7138e468199bbe2fddc4d482f89336b91c9ba0671ea0f5c8bdc"
+      },
+      "oldAuthoringBlockSha256": "f5a0452560e07b4b5ce855717228e0086a6f9187e85ef6ec3d7552ed33ff5464",
+      "oldTask": {
+        "prompt": "把 12 字节缓冲区的字节数改成 10，观察 viewLimit 变成多少。",
+        "hint": "10 / 4 向下取整为 2。",
+        "answer": "ByteBuffer.allocate(10) 时 asIntBuffer().limit() == 2。"
+      },
+      "correctedTask": {
+        "prompt": "把 numbers 缓冲区改成 10 字节。写入 7 和 9。再写两个填充字节。调用 flip。创建 IntBuffer 视图。观察 position 和 remaining。观察 viewLimit 和 firstTwo。确认尾部两字节不在视图内。",
+        "hint": "先写满 10 字节。再调用 flip。IntBuffer 的 limit 是剩余字节数除以 4 向下取整。最后两字节不进入视图。",
+        "answer": "ByteBuffer numbers = ByteBuffer.allocate(10).order(ByteOrder.BIG_ENDIAN);\nnumbers.putInt(7).putInt(9).put((byte) 0).put((byte) 0);\nSystem.out.println(\"position=\" + numbers.position());\nnumbers.flip();\nSystem.out.println(\"remaining=\" + numbers.remaining());\nIntBuffer view = numbers.asIntBuffer();\nSystem.out.println(\"viewLimit=\" + view.limit());\nSystem.out.println(\"firstTwo=\" + view.get() + \",\" + view.get());\nSystem.out.println(\"tail=\" + numbers.get(8) + \",\" + numbers.get(9));"
+      },
+      "correctedTaskSha256": "a43b4ecbf6d79065da6c3aa514920a6fa22d7205917dab6584dc35dd27ef97da",
+      "replacements": [
+        {
+          "field": "prompt",
+          "old": "把 12 字节缓冲区的字节数改成 10，观察 viewLimit 变成多少。",
+          "oldSha256": "f3eb1a6e32a2c4d5eb768dcf33fec295ac6c10feeb9815d729775bdeb5d34dc0",
+          "new": "把 numbers 缓冲区改成 10 字节。写入 7 和 9。再写两个填充字节。调用 flip。创建 IntBuffer 视图。观察 position 和 remaining。观察 viewLimit 和 firstTwo。确认尾部两字节不在视图内。",
+          "newSha256": "68162db830474d24e41be451d30b6eb2fc78f36a22339aece0abde90ae428f64"
+        },
+        {
+          "field": "hint",
+          "old": "10 / 4 向下取整为 2。",
+          "oldSha256": "8bc2aab68f9f7106471aceb8d18c07b0ea11b341426421574919affa9cb73419",
+          "new": "先写满 10 字节。再调用 flip。IntBuffer 的 limit 是剩余字节数除以 4 向下取整。最后两字节不进入视图。",
+          "newSha256": "4c83b4e41b17e771b30041a88808978b24e593881c966df17c8880bea52cfe7b"
+        },
+        {
+          "field": "answer",
+          "old": "ByteBuffer.allocate(10) 时 asIntBuffer().limit() == 2。",
+          "oldSha256": "77513382e76ba7138e468199bbe2fddc4d482f89336b91c9ba0671ea0f5c8bdc",
+          "new": "ByteBuffer numbers = ByteBuffer.allocate(10).order(ByteOrder.BIG_ENDIAN);\nnumbers.putInt(7).putInt(9).put((byte) 0).put((byte) 0);\nSystem.out.println(\"position=\" + numbers.position());\nnumbers.flip();\nSystem.out.println(\"remaining=\" + numbers.remaining());\nIntBuffer view = numbers.asIntBuffer();\nSystem.out.println(\"viewLimit=\" + view.limit());\nSystem.out.println(\"firstTwo=\" + view.get() + \",\" + view.get());\nSystem.out.println(\"tail=\" + numbers.get(8) + \",\" + numbers.get(9));",
+          "newSha256": "ebc09fe0559b564b9a42fa21e193ef9892818a636fa99144e82e4ea79e197575"
+        }
+      ],
+      "changedFieldCount": 3,
+      "sourceAnchor": {
+        "exact_line": "        ByteBuffer numbers = ByteBuffer.allocate(12).order(ByteOrder.BIG_ENDIAN);",
+        "primary_source_line": 23,
+        "unique_stripped_line_occurrences": 1,
+        "key_fallback_used": false,
+        "authoring_line": 868,
+        "semantics": "context locator only; not an authored transformed-program patch"
+      },
+      "legacyLines": {
+        "topic": 3902,
+        "task": 3916,
+        "prompt": 3918,
+        "hint": 3919,
+        "answer": 3920
+      },
+      "aggregateLines": {
+        "topic": 73219,
+        "task": 73257,
+        "prompt": 73259,
+        "hint": 73260,
+        "answer": 73261
+      }
+    },
+    {
+      "topicId": "java-tutorial-181",
+      "taskIndex": 0,
+      "title": "Java 181：手写十六进制编解码",
+      "reason": "answer contains unresolved builder.append(...) and cannot compile",
+      "observedCoreFileSha256": {
+        "assets/tutorials/java.json": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+        "assets/content/tutorials.json": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+        "tool/java_content/java_topics_io_time.dart": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7"
+      },
+      "oldPrimarySourceSha256": "35fea6234998e01c91d42e6dc0c436cac3440838cbdf091aa8562001404bfc1c",
+      "oldTaskSha256": "6595f5086818fa3a68e187f40e22d5c81060b7535b3f3d3f4de985cec85980b3",
+      "oldFieldSha256": {
+        "prompt": "1205dffc51c74f643e340db0b3bc1148769388506d425480651e9ca4327b8ea6",
+        "hint": "fd8b63920d4ba16e8a0ba21a42b21022f09b0b81cbc6d821851a698d263e3661",
+        "answer": "dc075cfcefc243ce92e04b143b01543cb8f8a89d0a3e310ff3216b0ea6d13a66"
+      },
+      "oldAuthoringBlockSha256": "df55a9ab2022b7f4a0506175e1ffd21f1c5e8c42b781275ecabd8bb81a95a470",
+      "oldTask": {
+        "prompt": "增加一个带分隔符的输出格式，例如 \"51 46 4c 49\"。",
+        "hint": "在循环里追加空格，注意不要留下结尾空格。",
+        "answer": "for (int i = 0; i < data.length; i++) { if (i > 0) builder.append(' '); builder.append(...); }"
+      },
+      "correctedTask": {
+        "prompt": "增加独立的 toHexSpaced(byte[] data) 方法。输出格式类似 \"51 46 4c 49\"。保留原来的紧凑十六进制编解码。",
+        "hint": "按下标处理每个字节。第一个字节之后先追加一个空格。用 Character.forDigit 追加高位字符。再追加低位字符。",
+        "answer": "static String toHexSpaced(byte[] data) {\n    StringBuilder builder = new StringBuilder();\n    for (int i = 0; i < data.length; i++) {\n        if (i > 0) builder.append(' ');\n        int value = data[i] & 0xFF;\n        builder.append(Character.forDigit((value >>> 4) & 0xF, 16));\n        builder.append(Character.forDigit(value & 0xF, 16));\n    }\n    return builder.toString();\n}"
+      },
+      "correctedTaskSha256": "7f7611ffd33e0b6d38399e7a8764fb4706201dcfe56f3c886474690d2febd3f2",
+      "replacements": [
+        {
+          "field": "prompt",
+          "old": "增加一个带分隔符的输出格式，例如 \"51 46 4c 49\"。",
+          "oldSha256": "1205dffc51c74f643e340db0b3bc1148769388506d425480651e9ca4327b8ea6",
+          "new": "增加独立的 toHexSpaced(byte[] data) 方法。输出格式类似 \"51 46 4c 49\"。保留原来的紧凑十六进制编解码。",
+          "newSha256": "0da127bef5d9595640a6e2c39d9da1fe61dc742b039461c5f556920c157c0634"
+        },
+        {
+          "field": "hint",
+          "old": "在循环里追加空格，注意不要留下结尾空格。",
+          "oldSha256": "fd8b63920d4ba16e8a0ba21a42b21022f09b0b81cbc6d821851a698d263e3661",
+          "new": "按下标处理每个字节。第一个字节之后先追加一个空格。用 Character.forDigit 追加高位字符。再追加低位字符。",
+          "newSha256": "e778a5feb3940293bd1549b4398815229a7a2b3b78039a59c0e3184c4fc3fe82"
+        },
+        {
+          "field": "answer",
+          "old": "for (int i = 0; i < data.length; i++) { if (i > 0) builder.append(' '); builder.append(...); }",
+          "oldSha256": "dc075cfcefc243ce92e04b143b01543cb8f8a89d0a3e310ff3216b0ea6d13a66",
+          "new": "static String toHexSpaced(byte[] data) {\n    StringBuilder builder = new StringBuilder();\n    for (int i = 0; i < data.length; i++) {\n        if (i > 0) builder.append(' ');\n        int value = data[i] & 0xFF;\n        builder.append(Character.forDigit((value >>> 4) & 0xF, 16));\n        builder.append(Character.forDigit(value & 0xF, 16));\n    }\n    return builder.toString();\n}",
+          "newSha256": "ef26d6e111cfca9d14751ea7190c2ecf0a8e73574b9f5b4350eabd50d7922784"
+        }
+      ],
+      "changedFieldCount": 3,
+      "sourceAnchor": {
+        "exact_line": "    static String toHex(byte[] data) {",
+        "primary_source_line": 26,
+        "unique_stripped_line_occurrences": 1,
+        "key_fallback_used": false,
+        "authoring_line": 1665,
+        "semantics": "context locator only; not an authored transformed-program patch"
+      },
+      "legacyLines": {
+        "topic": 4138,
+        "task": 4152,
+        "prompt": 4154,
+        "hint": 4155,
+        "answer": 4156
+      },
+      "aggregateLines": {
+        "topic": 73709,
+        "task": 73747,
+        "prompt": 73749,
+        "hint": 73750,
+        "answer": 73751
+      }
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 # Native GitHub build results
 
+Historical record: the results, local downloads and cleanup actions below were
+recorded before the 2026-11-27 cloud-only migration policy. They are not current
+workstation instructions or fresh CI acceptance. Keep future verification and
+artifact restore on GitHub-hosted runners; do not download artifacts locally.
+
 Status recorded on 2026-11-17. All four native cloud build jobs passed. Android
 artifacts passed independent local verification. Both OHOS artifacts passed
 independent verification on GitHub.

@@ -98,7 +98,8 @@ dependency selection/integrity/cache, non-overwriting scaffolds, UI navigation,
 concurrent starts, port conflicts, failure cleanup and output tails.
 
 `test/java_web_http_test.dart` is an opt-in host integration suite. Enable
-`QFLI_JAVAEE_HTTP_TESTS=1` only in its dedicated host gate. It must use the real
+`QFLI_JAVAEE_HTTP_TESTS=1` only in its dedicated GitHub-hosted gate. Never run
+this integration suite or dependency preparation locally. It must use the real
 product runner, real compiler/processes and real packaged dependencies. Verify
 Boot JSON/form/resources plus Servlet/JSP/JSTL/static assets and Stop/restart.
 Skipped tests cannot count as acceptance. Actual Java17 and installed OHOS

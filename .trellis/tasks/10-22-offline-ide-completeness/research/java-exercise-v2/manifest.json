@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "task": ".trellis/tasks/10-22-offline-ide-completeness",
+  "date": "2026-10-24",
+  "status": "SOURCE_READY_UNRUN",
+  "executionStatus": "UNRUN",
+  "hostGatePassed": false,
+  "ohosGatePassed": false,
+  "expectedPositiveCases": 3,
+  "expectedCompileNegativeCases": 0,
+  "negativeControlCount": 1,
+  "requiredExecution": {
+    "javaMajor": 17,
+    "javacMajor": 17,
+    "compileFlags": [
+      "--release",
+      "17",
+      "-encoding",
+      "UTF-8",
+      "-proc:none"
+    ],
+    "runtimeAssertions": "Explicit require throws AssertionError; -ea is not required",
+    "stdoutComparison": "Exact UTF-8 after CRLF-to-LF normalization only",
+    "hostDoesNotEstablishOhos": true,
+    "boundedProcessesAndConfirmedCleanupRequired": true
+  },
+  "corrections": "corrections.json",
+  "correctionsSha256": "fe91b0e5af51c0f00b3a46677403f9674fa45546b6394208cbde7c1869635143",
+  "cases": [
+    {
+      "caseId": "java-exercise-v2-147",
+      "topicId": "java-tutorial-147",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-v2-147/Main.java",
+      "sourceSha256": "a426876a603503eb5dd1e15e6a2f31c3ffa9c7eb2299937d5c0976591f16bdfa",
+      "originalPrimarySourceSha256": "731ce6a5601b539dd7a5d1d79b560dc33e0e9c7a8369086a3588cfa0600a1f06",
+      "originalTaskSha256": "fd132b9e99cc027f515686adf96f0cee074e3d21a95ba74682d7e92516929d4f",
+      "correctedTaskSha256": "484ca0a2d76156835f45b0f05a5e07cc736246f83a1fd8e09622782a00cd003d",
+      "solutionFragmentSha256": "ea492f5801885e21e880b669ce0a4c024fcefd723d9f20fac96a27c15b9a59d5",
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "        System.out.println(\"viaStream=\" + Stream.of(1, 2, 3).mapMulti((Integer value, java.util.function.Consumer<Integer> out) -> out.accept(value * 2)).collect(Collectors.toList()));\n    }",
+          "new": "        System.out.println(\"viaStream=\" + Stream.of(1, 2, 3).mapMulti((Integer value, java.util.function.Consumer<Integer> out) -> out.accept(value * 2)).collect(Collectors.toList()));\n        values = List.of(-3, -2, -1, 0, 1);\n        List<Integer> squares = values.stream().<Integer>mapMulti((value, out) -> { if (value % 2 != 0) { out.accept(value * value); } }).collect(Collectors.toList());\n        require(squares.equals(List.of(9, 1, 1)), \"exercise147 negative odd squares\");\n        System.out.println(\"squares=\" + squares);\n        System.out.println(\"exercise147=OK\");\n    }"
+        }
+      ],
+      "assertions": [
+        "the original primary program still prints repeated, pairs, count and viaStream",
+        "values [-3,-2,-1,0,1] maps to [9, 1, 1] with %2 != 0",
+        "the old %2 == 1 predicate would drop negative odds"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "repeated=[2, 20, 4, 40, 6, 60]\npairs=[v1, v2, v3, v4, v5, big5, v6, big6]\ncount=8\nviaStream=[2, 4, 6]\nsquares=[9, 1, 1]\nexercise147=OK\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-v2-171",
+      "topicId": "java-tutorial-171",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-v2-171/Main.java",
+      "sourceSha256": "c64da50a02e04e53599845ff27cd2dbc31253712b5aa21fe836300a17c49efa3",
+      "originalPrimarySourceSha256": "5252f6ad36affd6da76850e7246a5221616a2544c5c4b2ed35c33314cbd2da2c",
+      "originalTaskSha256": "6b0ae14d81e53c7e0b1dad161c2cf530c2caa18519badd5b90d7bd6321845191",
+      "correctedTaskSha256": "a43b4ecbf6d79065da6c3aa514920a6fa22d7205917dab6584dc35dd27ef97da",
+      "solutionFragmentSha256": null,
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "        ByteBuffer numbers = ByteBuffer.allocate(12).order(ByteOrder.BIG_ENDIAN);\n        numbers.putInt(7).putInt(9).putInt(11);\n        numbers.flip();\n        IntBuffer view = numbers.asIntBuffer();\n        System.out.println(\"viewLimit=\" + view.limit());\n        System.out.println(\"firstTwo=\" + view.get() + \",\" + view.get());\n        System.out.println(\"viewPosition=\" + view.position());",
+          "new": "        ByteBuffer numbers = ByteBuffer.allocate(10).order(ByteOrder.BIG_ENDIAN);\n        numbers.putInt(7).putInt(9).put((byte) 0).put((byte) 0);\n        require(numbers.position() == 10, \"position before flip\");\n        System.out.println(\"position=\" + numbers.position());\n        numbers.flip();\n        require(numbers.remaining() == 10, \"remaining after flip\");\n        System.out.println(\"remaining=\" + numbers.remaining());\n        IntBuffer view = numbers.asIntBuffer();\n        require(view.limit() == 2, \"view limit\");\n        System.out.println(\"viewLimit=\" + view.limit());\n        int first = view.get();\n        int second = view.get();\n        require(first == 7 && second == 9, \"view values\");\n        System.out.println(\"firstTwo=\" + first + \",\" + second);\n        require(!view.hasRemaining(), \"view exhausted\");\n        require(numbers.remaining() - view.limit() * Integer.BYTES == 2, \"two tail bytes outside view\");\n        require(numbers.get(8) == 0 && numbers.get(9) == 0, \"tail bytes\");\n        System.out.println(\"tail=\" + numbers.get(8) + \",\" + numbers.get(9));\n        System.out.println(\"exercise171=OK\");"
+        }
+      ],
+      "assertions": [
+        "position is 10 before flip, so no overflow happened",
+        "remaining is 10 after flip",
+        "IntBuffer limit is 2, so only two ints are addressable",
+        "view reads 7 then 9 and then exhausts",
+        "two trailing filler bytes stay outside the IntBuffer view"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "big=01020304\nlittle=04030201\nposition=10\nremaining=10\nviewLimit=2\nfirstTwo=7,9\ntail=0,0\nexercise171=OK\n",
+      "runtimeExecutionAllowed": true
+    },
+    {
+      "caseId": "java-exercise-v2-181",
+      "topicId": "java-tutorial-181",
+      "taskIndex": 0,
+      "kind": "positive-runtime",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-v2-181/Main.java",
+      "sourceSha256": "ee005f96809793f40284959502cb03baec50c85ee26e3bba34ffe2e258288ba7",
+      "originalPrimarySourceSha256": "35fea6234998e01c91d42e6dc0c436cac3440838cbdf091aa8562001404bfc1c",
+      "originalTaskSha256": "6595f5086818fa3a68e187f40e22d5c81060b7535b3f3d3f4de985cec85980b3",
+      "correctedTaskSha256": "7f7611ffd33e0b6d38399e7a8764fb4706201dcfe56f3c886474690d2febd3f2",
+      "solutionFragmentSha256": "ef26d6e111cfca9d14751ea7190c2ecf0a8e73574b9f5b4350eabd50d7922784",
+      "assembly": [
+        {
+          "operation": "unique-exact-replacement",
+          "old": "public class Main {",
+          "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "    static byte[] fromHex(String text) {",
+          "new": "    static String toHexSpaced(byte[] data) {\n        StringBuilder builder = new StringBuilder();\n        for (int i = 0; i < data.length; i++) {\n            if (i > 0) builder.append(' ');\n            int value = data[i] & 0xFF;\n            builder.append(Character.forDigit((value >>> 4) & 0xF, 16));\n            builder.append(Character.forDigit(value & 0xF, 16));\n        }\n        return builder.toString();\n    }\n\n    static byte[] fromHex(String text) {"
+        },
+        {
+          "operation": "unique-exact-replacement",
+          "old": "            System.out.println(\"bad=IllegalArgumentException\");\n        }\n    }",
+          "new": "            System.out.println(\"bad=IllegalArgumentException\");\n        }\n        require(toHexSpaced(new byte[0]).isEmpty(), \"empty input\");\n        require(toHexSpaced(new byte[] {0}).equals(\"00\"), \"leading zero byte\");\n        require(toHexSpaced(new byte[] {(byte) 0xFF}).equals(\"ff\"), \"negative byte\");\n        String spaced = toHexSpaced(data);\n        require(spaced.equals(\"51 46 4c 49\"), \"spaced QFLI\");\n        require(!spaced.startsWith(\" \") && !spaced.endsWith(\" \"), \"no edge spaces\");\n        require(new String(fromHex(toHex(data)), StandardCharsets.UTF_8).equals(\"QFLI\"), \"compact roundtrip\");\n        System.out.println(\"exercise181=OK\");\n    }"
+        }
+      ],
+      "assertions": [
+        "empty input returns an empty string",
+        "leading-zero byte 0 renders as 00",
+        "negative byte -1 renders as ff",
+        "QFLI renders as 51 46 4c 49 with no leading or trailing space",
+        "the compact toHex/fromHex round trip still returns QFLI"
+      ],
+      "expectedCompileExit": 0,
+      "expectedCompilerCode": null,
+      "compilerDiagnosticMode": null,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "hex=51464c49\nupper=51464C49\ndecoded=QFLI\nbyteLen=4 hexLen=8\nchineseHex=e4b8ad\nodd=IllegalArgumentException\nbad=IllegalArgumentException\nexercise181=OK\n",
+      "runtimeExecutionAllowed": true
+    }
+  ],
+  "negativeControls": [
+    {
+      "caseId": "java-exercise-v2-171-negative",
+      "topicId": "java-tutorial-171",
+      "kind": "negative-runtime",
+      "purpose": "Show that the old three putInt writes into allocate(10) overflow before flip.",
+      "executionStatus": "UNRUN",
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStdout": null,
+      "actualStderr": null,
+      "source": "java-exercise-v2-171-negative/Main.java",
+      "sourceSha256": "23c133d2106f5016a813032e5e74bcb12b49064ffc681bf083d0e155fcab65a3",
+      "assertions": [
+        "the third putInt throws BufferOverflowException before flip",
+        "two ints fill eight bytes and the failed write does not advance position",
+        "the buffer limit stays at capacity 10"
+      ],
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "overflow=BufferOverflowException\npositionAtThrow=8\nexercise171negative=OK\n",
+      "runtimeExecutionAllowed": true
+    }
+  ]
+}

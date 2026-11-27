@@ -1,0 +1,28 @@
+{
+  "baseHead": "36697b04836a9dc6178f96071eca010f1685218c",
+  "scope": "Java-only review candidate; no staging/commit",
+  "files": {
+    "assets/content/tutorials.json": {
+      "beforeSha256": "5d1e6342519fcc646e8e63c724e3787dc4c8677279acc0fb8a0a0be9eb64192e",
+      "candidateSha256": "1cc0a26391675484a56c317111482bc377f165494484e46547f2156d2e86b0b1",
+      "javaWorktreeMatchesCandidate": true
+    },
+    "assets/tutorials/java.json": {
+      "beforeSha256": "95be7d1144b651cd37555c8c4c4d8cd9132d7988233fd815111cfce128f72712",
+      "candidateSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "javaWorktreeMatchesCandidate": true
+    },
+    "tool/java_content/java_topics_collections.dart": {
+      "worktreeSha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf"
+    },
+    "tool/java_content/java_topics_io_time.dart": {
+      "worktreeSha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7"
+    },
+    "test/java_content_test.dart": {
+      "worktreeSha256": "1649c41edb0733bd3dea841ad3acdd9c7fe72d4afa0d73eb8746baf38a30db9f"
+    }
+  },
+  "patchSha256": "747811258b83fcab93fe8596df7d3b59357f4375c6b7b6dd181cdc63e0e8d76b",
+  "indexUntouched": true,
+  "runtimeValidation": "PENDING; review candidate is not a test or publication attestation"
+}

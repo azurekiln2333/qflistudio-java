@@ -1,0 +1,4261 @@
+{
+ "kind": "java-open-ended-task-audit",
+ "date": "2026-10-26",
+ "task": ".trellis/tasks/10-22-offline-ide-completeness",
+ "basis": "source and editorial review only; no javac, no JVM, no runtime, no SDK, no WSL, no device, no build",
+ "gates": {
+  "compile": "UNRUN",
+  "runtime": "UNRUN",
+  "OHOS": "UNRUN"
+ },
+ "scope": {
+  "openEndedRows": 99,
+  "ids": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   50,
+   51,
+   52,
+   53,
+   54,
+   55,
+   56,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   70,
+   71,
+   72,
+   73,
+   74,
+   75,
+   76,
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100
+  ],
+  "idRange": "2..100",
+  "selection": "all280Topics where category equals generated_open_ended_instruction",
+  "notAudited": "ids 1 and 101..280, including the 60 rows (161..220) that also carry no authored task but sit in other categories",
+  "readOnlyOn": [
+   "assets/tutorials/java.json",
+   "assets/content/tutorials.json",
+   "tool/java_content/*.dart",
+   "tool/generate_java_content.dart",
+   "all research files"
+  ]
+ },
+ "inputs": {
+  "inventory": {
+   "path": "research/java-exercise-remaining-contexts-20261024.json",
+   "sha256": "d1a0f8fe425214b4fe3f180b5d48f3fc129c61e679734adbea39b7c9e1a79c9d"
+  },
+  "coverageAudit": {
+   "path": "research/java-contextual-coverage-20261026.json",
+   "sha256": "2a02fc8853cb89f325a1fa2db497664302102482c6a19fbdec589bfe7b9cf602"
+  },
+  "aggregate": {
+   "path": "assets/content/tutorials.json",
+   "sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba"
+  },
+  "legacyBundle": {
+   "path": "assets/tutorials/java.json",
+   "sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732"
+  },
+  "generator": {
+   "path": "tool/generate_java_content.dart",
+   "sha256": "73a273bc083906e8b89eacb10dcd00ee5368aeb3c56018ba8eaf76ebffcd1c18"
+  },
+  "dartContent": [
+   {
+    "path": "java_topics.dart",
+    "sha256": "ca24430249d5851a5c593220c3ba1d179ee3550340a299831529959deb58ac36"
+   },
+   {
+    "path": "java_topics_collections.dart",
+    "sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf"
+   },
+   {
+    "path": "java_topics_io_time.dart",
+    "sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7"
+   },
+   {
+    "path": "java_topics_language.dart",
+    "sha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51"
+   }
+  ]
+ },
+ "generatorFallback": {
+  "function": "_tasksFor",
+  "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+  "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+  "answerTemplate": "把 ${concepts.first} 相关的一处取值改成你自己的数据后重新运行。",
+  "condition": "applies when JavaTopic.tasks is empty"
+ },
+ "counts": {
+  "rows": 99,
+  "byConceptClass": {
+   "feature-or-keyword": 62,
+   "type-or-method": 23,
+   "data-value": 14,
+   "unclassified": 0
+  },
+  "conceptAppearsAsIdentifierInCode": 44,
+  "conceptContainsChinese": 51,
+  "runtimeRiskRows": 11,
+  "rowsWithInputChannel": 0,
+  "answersWithCodeMarkers": 0,
+  "authoredTasksAmong99": 0,
+  "distinctPrompts": 1,
+  "distinctHints": 1,
+  "distinctAnswers": 90,
+  "bySeverity": {
+   "high": 6,
+   "medium": 5,
+   "none": 1
+  },
+  "manuallyReadRows": 17
+ },
+ "conceptClassMeaning": {
+  "data-value": "the program holds a value of this kind, so one value can be located and changed.",
+  "type-or-method": "the concept names a class, interface, method or API. A value exists, but the name is not the value.",
+  "feature-or-keyword": "the concept names a modifier, declaration form, control form, pattern, failure mode or topic tag. No value of that name exists in the program.",
+  "unclassified": "the concept did not match the curated sets and needs a hand decision."
+ },
+ "manualReview": {
+  "readIndividually": [
+   2,
+   3,
+   4,
+   21,
+   23,
+   24,
+   50,
+   52,
+   70,
+   74,
+   76,
+   77,
+   80,
+   83,
+   84,
+   97,
+   100
+  ],
+  "note": "These 17 rows were opened and read in full, including code, output and all three task fields. The remaining rows were judged from the curated concept class plus the mechanical flags.",
+  "conclusions": {
+   "21": "abstract is a modifier. The only changeable data is the body string.",
+   "23": "static is a modifier. The changeable data is how many Counter objects are built.",
+   "24": "nested class is a declaration form. The changeable data is the data string passed to run.",
+   "50": "Files is a class. The changeable data is the text written to the temp file.",
+   "52": "Path is a path value, so a value can be changed, but the row also needs a writable temp directory.",
+   "70": "parallel stream is a feature. The changeable data is the range bound.",
+   "74": "Files.lines is a method. The changeable data is the file text.",
+   "84": "the program avoids the deadlock, and transferBA locks A before B, so the name contradicts the body.",
+   "97": "args is not supplied by the runner, so the only path is editing the guest literal.",
+   "100": "comprehensive is a topic tag. The changeable data is the task list entries."
+  }
+ },
+ "partition": {
+  "feature-or-keyword": [
+   3,
+   4,
+   6,
+   7,
+   8,
+   9,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   27,
+   28,
+   29,
+   30,
+   40,
+   41,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49,
+   55,
+   56,
+   58,
+   59,
+   60,
+   61,
+   63,
+   70,
+   73,
+   75,
+   77,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100
+  ],
+  "type-or-method": [
+   26,
+   39,
+   43,
+   50,
+   51,
+   53,
+   54,
+   57,
+   62,
+   64,
+   65,
+   66,
+   67,
+   68,
+   69,
+   71,
+   74,
+   76,
+   78,
+   79,
+   80,
+   81,
+   82
+  ],
+  "data-value": [
+   2,
+   5,
+   10,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   42,
+   52,
+   72
+  ],
+  "unclassified": []
+ },
+ "findings": [
+  {
+   "code": "NO_INPUT_CHANNEL",
+   "severity": "high",
+   "kind": "editorial-source",
+   "rows": 99,
+   "statement": "The shared prompt asks the learner to make the result reflect a new input. No input channel exists for these rows.",
+   "evidence": {
+    "rowsWithInputField": 0,
+    "topicsWithInputFieldOutOf280": 0,
+    "rowsReadingStdin": 0,
+    "catalogFixturesNote": "inputFixtures is an empty object for these tutorials and examples."
+   }
+  },
+  {
+   "code": "TEMPLATE_PROMPT_AND_HINT",
+   "severity": "high",
+   "kind": "editorial-source",
+   "rows": 99,
+   "statement": "All 99 rows share one prompt and one hint. Only the answer varies, and only by the first concept name.",
+   "evidence": {
+    "distinctPrompts": 1,
+    "distinctHints": 1,
+    "distinctAnswers": 90,
+    "distinctConceptStrings": 90,
+    "generatorComment": "tool/generate_java_content.dart claims a concrete per-topic exercise derived from the topic own code.",
+    "generatorReality": "the fallback reads only t.concepts.first and never the code"
+   }
+  },
+  {
+   "code": "UNEXECUTABLE_TARGET",
+   "severity": "high",
+   "kind": "editorial-source",
+   "rows": 62,
+   "statement": "The answer asks to change a value related to a concept that is a modifier, keyword, declaration form, pattern, failure mode or topic tag, so no such value exists in the program.",
+   "evidence": {
+    "ids": [
+     3,
+     4,
+     6,
+     7,
+     8,
+     9,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     27,
+     28,
+     29,
+     30,
+     40,
+     41,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     55,
+     56,
+     58,
+     59,
+     60,
+     61,
+     63,
+     70,
+     73,
+     75,
+     77,
+     83,
+     84,
+     85,
+     86,
+     87,
+     88,
+     89,
+     90,
+     91,
+     92,
+     93,
+     94,
+     95,
+     96,
+     97,
+     98,
+     99,
+     100
+    ],
+    "examples": {
+     "21": "abstract is a modifier",
+     "23": "static is a modifier",
+     "50": "Files is a class",
+     "74": "Files.lines is a method reference",
+     "84": "death lock is a failure mode the program avoids",
+     "100": "comprehensive is a topic tag"
+    }
+   }
+  },
+  {
+   "code": "NO_EXPECTED_OUTPUT",
+   "severity": "high",
+   "kind": "editorial-source",
+   "rows": 99,
+   "statement": "The prompt asks to observe the output, but no field states what the changed output should be, so the learner cannot self-check.",
+   "evidence": {
+    "hintNamesTarget": false,
+    "answerNamesExpectedResult": false
+   }
+  },
+  {
+   "code": "PLACEHOLDER_TARGET",
+   "severity": "medium",
+   "kind": "editorial-source",
+   "rows": 99,
+   "statement": "The answer tells the learner to substitute your own data, which is not a checkable instruction and not part of any accepted answer."
+  },
+  {
+   "code": "MISCLASSIFIED_CLOSED_ENDED",
+   "severity": "medium",
+   "kind": "editorial-source",
+   "rows": 99,
+   "statement": "The category is generated open ended instruction, but the task asks one determinate edit with one determinate effect, which is closed ended.",
+   "evidence": {
+    "category": "generated_open_ended_instruction",
+    "categoryCountFromCoverageAudit": 99
+   }
+  },
+  {
+   "code": "AUTHORED_VS_GENERATED_DRIFT",
+   "severity": "high",
+   "kind": "editorial-source",
+   "rows": 99,
+   "statement": "The authored Dart topics for these ids carry no tasks at all. The task exists only in the generated aggregate asset, so a content fix in the Dart source alone does not remove it.",
+   "evidence": {
+    "authoredTasksPresent": 0,
+    "fallbackFunction": "_tasksFor in tool/generate_java_content.dart",
+    "aggregateTaskParityWithInventory": 99
+   }
+  },
+  {
+   "code": "RUNTIME_RISK",
+   "severity": "medium",
+   "kind": "runtime-unproven",
+   "rows": 11,
+   "statement": "For these rows the instruction to run the example and observe the output depends on thread scheduling or on a writable temporary directory.",
+   "evidence": {
+    "ids": [
+     50,
+     52,
+     74,
+     76,
+     77,
+     78,
+     80,
+     81,
+     82,
+     83,
+     84
+    ],
+    "notes": {
+     "50": "writes and deletes a temp file",
+     "52": "creates and recursively deletes a temp directory",
+     "74": "reads a temp file through Files.lines",
+     "76": "starts a thread and joins it",
+     "77": "four threads share a counter",
+     "78": "threads update an AtomicInteger",
+     "80": "sleep(500) raced against a 100 ms timeout",
+     "81": "concurrent collection updated by threads",
+     "82": "threads count down a latch",
+     "83": "busy-wait thread plus sleep(100)",
+     "84": "two threads lock two shared monitors"
+    }
+   }
+  },
+  {
+   "code": "NAME_BODY_CONTRADICTION",
+   "severity": "medium",
+   "kind": "editorial-source",
+   "rows": 1,
+   "statement": "In topic 084 the method transferBA locks LOCK_A before LOCK_B, so the name contradicts the body and the topic titled death lock avoidance never shows a deadlock.",
+   "evidence": {
+    "ids": [
+     84
+    ]
+   }
+  },
+  {
+   "code": "TOOLCHAIN_ARGS",
+   "severity": "medium",
+   "kind": "toolchain-source",
+   "rows": 1,
+   "statement": "Topic 097 asks the learner to change a command line argument, but the runner passes no program arguments and the catalog has no argument fixture, so the only path is editing the literal fallback.",
+   "evidence": {
+    "ids": [
+     97
+    ],
+    "observedOutput": "Hello, guest and count=0"
+   }
+  },
+  {
+   "code": "NO_HIDDEN_CLOSED_CODE_ANSWER",
+   "severity": "none",
+   "kind": "negative-finding",
+   "rows": 99,
+   "statement": "No audited answer contains code. Searched for semicolon, braces, parentheses, equals, System., import, class and new.",
+   "evidence": {
+    "answersWithCodeMarkers": 0,
+    "contrast": "topic 001, outside this scope, does carry a code answer"
+   }
+  }
+ ],
+ "perRow": [
+  {
+   "topic": 2,
+   "tutorialId": "java-tutorial-002",
+   "exampleId": "java-example-002",
+   "title": "Java 002：变量与基本类型",
+   "concepts": [
+    "变量",
+    "基本类型",
+    "字面量"
+   ],
+   "conceptFirst": "变量",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 变量 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "f08dae53bc3a604464f3a8bfdf910317f1be68aa1a89b7780aee7c3c9ec1dd03",
+   "aggregateTaskParity": true,
+   "outputLineCount": 4,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 3,
+   "tutorialId": "java-tutorial-003",
+   "exampleId": "java-example-003",
+   "title": "Java 003：算术与运算符",
+   "concepts": [
+    "算术运算符",
+    "整数除法",
+    "取余",
+    "优先级"
+   ],
+   "conceptFirst": "算术运算符",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 算术运算符 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "78f0d2b0a5b4040083f84886a74a805031053790afe72d47b23d3b940031f560",
+   "aggregateTaskParity": true,
+   "outputLineCount": 4,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 4,
+   "tutorialId": "java-tutorial-004",
+   "exampleId": "java-example-004",
+   "title": "Java 004：类型转换",
+   "concepts": [
+    "自动类型提升",
+    "强制转换",
+    "精度丢失"
+   ],
+   "conceptFirst": "自动类型提升",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 自动类型提升 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "5ceb612007c85340f29d8edd2d33e451ebb0fc64120491c109df8b61409812ac",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 5,
+   "tutorialId": "java-tutorial-005",
+   "exampleId": "java-example-005",
+   "title": "Java 005：字符串基础",
+   "concepts": [
+    "String",
+    "不可变",
+    "字符串方法"
+   ],
+   "conceptFirst": "String",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 String 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "79bd7cb3febd25c381e91a62ff68edd891087b4998c458138c9dd0dbdba5c0bd",
+   "aggregateTaskParity": true,
+   "outputLineCount": 4,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 6,
+   "tutorialId": "java-tutorial-006",
+   "exampleId": "java-example-006",
+   "title": "Java 006：条件判断",
+   "concepts": [
+    "if",
+    "else if",
+    "比较运算符"
+   ],
+   "conceptFirst": "if",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 if 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "e92adb0a71eb9cc4f5d0a0f1158010d03af8d184d35569c507c6154f47b33b8d",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 7,
+   "tutorialId": "java-tutorial-007",
+   "exampleId": "java-example-007",
+   "title": "Java 007：switch 分支",
+   "concepts": [
+    "switch",
+    "case",
+    "箭头语法"
+   ],
+   "conceptFirst": "switch",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 switch 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "a2a9e98ca1e8ef3b9b519db9999da42775c42e293b8501bb5d10f03e0cd2e1bd",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 8,
+   "tutorialId": "java-tutorial-008",
+   "exampleId": "java-example-008",
+   "title": "Java 008：for 循环",
+   "concepts": [
+    "for",
+    "循环变量",
+    "累加"
+   ],
+   "conceptFirst": "for",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 for 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "b46aa10359c6d30b3471dbd55ed83ef385e778b75b689cc7c199569ca1bd025b",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 9,
+   "tutorialId": "java-tutorial-009",
+   "exampleId": "java-example-009",
+   "title": "Java 009：while 与 do-while",
+   "concepts": [
+    "while",
+    "do-while",
+    "循环控制"
+   ],
+   "conceptFirst": "while",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 while 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "10faf7857f44b118fc2f17dd06aa2a64f5b2ffad70972c8183d0f9b4a3652d94",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 10,
+   "tutorialId": "java-tutorial-010",
+   "exampleId": "java-example-010",
+   "title": "Java 010：数组",
+   "concepts": [
+    "数组",
+    "下标",
+    "遍历"
+   ],
+   "conceptFirst": "数组",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 数组 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "34aa6d6dae4d7c9e4769e9f2779e334a6762d18724bb25e6394c2620f7ef2fdb",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 11,
+   "tutorialId": "java-tutorial-011",
+   "exampleId": "java-example-011",
+   "title": "Java 011：方法定义与调用",
+   "concepts": [
+    "方法",
+    "参数",
+    "return"
+   ],
+   "conceptFirst": "方法",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 方法 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "f31dfd651595b9c4a9f412863405cd8adeefac2701470d0b638b3323ec8a9175",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 12,
+   "tutorialId": "java-tutorial-012",
+   "exampleId": "java-example-012",
+   "title": "Java 012：递归",
+   "concepts": [
+    "递归",
+    "终止条件",
+    "调用栈"
+   ],
+   "conceptFirst": "递归",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 递归 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "481cd0b97d76e4d6c4722a8a7a4e6fd801c1055ed8ab9461205b882ba8fe1383",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 13,
+   "tutorialId": "java-tutorial-013",
+   "exampleId": "java-example-013",
+   "title": "Java 013：可变参数与重载",
+   "concepts": [
+    "可变参数",
+    "方法重载",
+    "签名"
+   ],
+   "conceptFirst": "可变参数",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 可变参数 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "b011ab26339843bc60caa353a4b67c1677eb9608d9fe6e100877926884f9ebd4",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 14,
+   "tutorialId": "java-tutorial-014",
+   "exampleId": "java-example-014",
+   "title": "Java 014：枚举入门",
+   "concepts": [
+    "enum",
+    "常量",
+    "字段"
+   ],
+   "conceptFirst": "enum",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 enum 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "79194517fd03052b0ec97485ef80760e43a5a3b35830395c3fa935a16c2ed18b",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 15,
+   "tutorialId": "java-tutorial-015",
+   "exampleId": "java-example-015",
+   "title": "Java 015：综合练习：成绩统计",
+   "concepts": [
+    "综合",
+    "循环累加",
+    "方法复用"
+   ],
+   "conceptFirst": "综合",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 综合 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "3f5a497024c49e3d9446d97eb2b06769d58506234d17a2d0483c1644df19ed56",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 16,
+   "tutorialId": "java-tutorial-016",
+   "exampleId": "java-example-016",
+   "title": "Java 016：类与对象",
+   "concepts": [
+    "类",
+    "对象",
+    "new",
+    "字段",
+    "方法"
+   ],
+   "conceptFirst": "类",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 类 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "09f139089ae3819b728bffce03420f373feca09eaf88188773e902d97fa4edc7",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 17,
+   "tutorialId": "java-tutorial-017",
+   "exampleId": "java-example-017",
+   "title": "Java 017：构造方法与 this",
+   "concepts": [
+    "构造方法",
+    "this",
+    "初始化"
+   ],
+   "conceptFirst": "构造方法",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 构造方法 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "c48610f7509a4663dbc637d633bbb2a5be249f887f982525e3bd400d47ad4e10",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 18,
+   "tutorialId": "java-tutorial-018",
+   "exampleId": "java-example-018",
+   "title": "Java 018：封装与访问控制",
+   "concepts": [
+    "封装",
+    "private",
+    "getter",
+    "setter"
+   ],
+   "conceptFirst": "封装",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 封装 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "ff470c1d3aeeb8712a2cf08dc881a43390582a0e61bfe93f1d8c30f38fd10268",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 19,
+   "tutorialId": "java-tutorial-019",
+   "exampleId": "java-example-019",
+   "title": "Java 019：继承与 super",
+   "concepts": [
+    "继承",
+    "extends",
+    "super",
+    "方法覆盖"
+   ],
+   "conceptFirst": "继承",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 继承 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "8b4e8a64263e634a353b4c1305cfc654eee5315e4ac3cc4b1bbf860e3b130b70",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 20,
+   "tutorialId": "java-tutorial-020",
+   "exampleId": "java-example-020",
+   "title": "Java 020：多态与动态绑定",
+   "concepts": [
+    "多态",
+    "向上转型",
+    "动态绑定"
+   ],
+   "conceptFirst": "多态",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 多态 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "f2c29831837468067a8407c86a8afcd8f64f5482fd4e98458367243877196010",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 21,
+   "tutorialId": "java-tutorial-021",
+   "exampleId": "java-example-021",
+   "title": "Java 021：抽象类",
+   "concepts": [
+    "abstract",
+    "抽象方法",
+    "模板方法"
+   ],
+   "conceptFirst": "abstract",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 abstract 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "5f33bd4e448e33a085f49bf479b055b1039a53061a8cd17500fbcd494572a1f9",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 22,
+   "tutorialId": "java-tutorial-022",
+   "exampleId": "java-example-022",
+   "title": "Java 022：接口与默认方法",
+   "concepts": [
+    "接口",
+    "implements",
+    "default 方法"
+   ],
+   "conceptFirst": "接口",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 接口 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "c6bf5cefbd6a648776f5f46203b967a7c5b3e634042f1fe7ccecc8c26be2f81f",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 23,
+   "tutorialId": "java-tutorial-023",
+   "exampleId": "java-example-023",
+   "title": "Java 023：静态成员",
+   "concepts": [
+    "static",
+    "类变量",
+    "静态方法"
+   ],
+   "conceptFirst": "static",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 static 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "0156f742e0fe7815db51e61b31b64f538f42ecc15dd32961b2f6d3f3a4a38e09",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 24,
+   "tutorialId": "java-tutorial-024",
+   "exampleId": "java-example-024",
+   "title": "Java 024：内部类与匿名类",
+   "concepts": [
+    "嵌套类",
+    "匿名类",
+    "作用域"
+   ],
+   "conceptFirst": "嵌套类",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 嵌套类 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "45ac6e1c68788d24a8f6e42331d7b0008d778d6ff27dba6e6d088ef47960ac6a",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 25,
+   "tutorialId": "java-tutorial-025",
+   "exampleId": "java-example-025",
+   "title": "Java 025：record 记录类",
+   "concepts": [
+    "record",
+    "不可变",
+    "自动生成方法"
+   ],
+   "conceptFirst": "record",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 record 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "135acad7fb4c4854d347aeb71102176776ca15d0431034fc7831dd1dd8a8e048",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 26,
+   "tutorialId": "java-tutorial-026",
+   "exampleId": "java-example-026",
+   "title": "Java 026：equals 与 hashCode",
+   "concepts": [
+    "equals",
+    "hashCode",
+    "契约"
+   ],
+   "conceptFirst": "equals",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 equals 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "6487a8bc33d7b1b1bb9f34f9dd24aa89437298a0f298dd55341bc0657820770f",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 27,
+   "tutorialId": "java-tutorial-027",
+   "exampleId": "java-example-027",
+   "title": "Java 027：枚举进阶",
+   "concepts": [
+    "枚举",
+    "抽象方法",
+    "策略"
+   ],
+   "conceptFirst": "枚举",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 枚举 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "2b613fa9acc71993c6d95212b085444aa760be8d37671c321731a8f86b321ae0",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 28,
+   "tutorialId": "java-tutorial-028",
+   "exampleId": "java-example-028",
+   "title": "Java 028：接口继承与多接口组合",
+   "concepts": [
+    "接口继承",
+    "多接口",
+    "能力组合"
+   ],
+   "conceptFirst": "接口继承",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 接口继承 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "cc1df9ccf381799a90ca53ca3113010e7b2bdda2963b02999245d7c1a2855f79",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 29,
+   "tutorialId": "java-tutorial-029",
+   "exampleId": "java-example-029",
+   "title": "Java 029：包装类与自动装箱",
+   "concepts": [
+    "包装类",
+    "自动装箱",
+    "缓存"
+   ],
+   "conceptFirst": "包装类",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 包装类 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "d608b9c01541ec94d175fafb9dad0b5c3e8672bb0ab0d38bbf3de50909267f22",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 30,
+   "tutorialId": "java-tutorial-030",
+   "exampleId": "java-example-030",
+   "title": "Java 030：综合练习：简易银行账户",
+   "concepts": [
+    "综合",
+    "封装",
+    "枚举",
+    "异常"
+   ],
+   "conceptFirst": "综合",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 综合 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "3f5a497024c49e3d9446d97eb2b06769d58506234d17a2d0483c1644df19ed56",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 31,
+   "tutorialId": "java-tutorial-031",
+   "exampleId": "java-example-031",
+   "title": "Java 031：StringBuilder 高效拼接",
+   "concepts": [
+    "StringBuilder",
+    "可变字符串",
+    "性能"
+   ],
+   "conceptFirst": "StringBuilder",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 StringBuilder 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "fc779859e79f78cbac1fb6fe3d34742c63d89a071adb99c0800bcc250f138b93",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 32,
+   "tutorialId": "java-tutorial-032",
+   "exampleId": "java-example-032",
+   "title": "Java 032：正则表达式",
+   "concepts": [
+    "正则",
+    "Pattern",
+    "Matcher",
+    "分组"
+   ],
+   "conceptFirst": "正则",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 正则 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "e88955dd138626299ff44a53c5a0c01311c8c5e5a68ea247bbbffda85f045338",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 33,
+   "tutorialId": "java-tutorial-033",
+   "exampleId": "java-example-033",
+   "title": "Java 033：BigDecimal 精确计算",
+   "concepts": [
+    "BigDecimal",
+    "精度",
+    "舍入"
+   ],
+   "conceptFirst": "BigDecimal",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 BigDecimal 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "ba2ef667324b87d4172142ae1bf24f639696dda127b6bd60983b14e2b62cf67d",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 34,
+   "tutorialId": "java-tutorial-034",
+   "exampleId": "java-example-034",
+   "title": "Java 034：java.time 日期时间",
+   "concepts": [
+    "java.time",
+    "LocalDate",
+    "DateTimeFormatter"
+   ],
+   "conceptFirst": "java.time",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 java.time 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "9bd1fef5ebccedf2d513b53673dde3e96356f6ebfaf31822c61619d3c3ae8108",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 35,
+   "tutorialId": "java-tutorial-035",
+   "exampleId": "java-example-035",
+   "title": "Java 035：Optional 处理可能为空",
+   "concepts": [
+    "Optional",
+    "null 安全",
+    "链式"
+   ],
+   "conceptFirst": "Optional",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Optional 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "80ddeccb89406656a67af8abc4f033aa516897f38c1ba07bb608634674536d19",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 36,
+   "tutorialId": "java-tutorial-036",
+   "exampleId": "java-example-036",
+   "title": "Java 036：List 与 ArrayList",
+   "concepts": [
+    "List",
+    "ArrayList",
+    "集合"
+   ],
+   "conceptFirst": "List",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 List 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "24b79841d1d4e0bf23bb21d835bcee5ede22c1f0522c25402e8798bf4d0cc3c4",
+   "aggregateTaskParity": true,
+   "outputLineCount": 4,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 37,
+   "tutorialId": "java-tutorial-037",
+   "exampleId": "java-example-037",
+   "title": "Java 037：HashSet 去重",
+   "concepts": [
+    "Set",
+    "HashSet",
+    "去重"
+   ],
+   "conceptFirst": "Set",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Set 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "843e599452442d6b6f59b5cd4e2baea73f5473cd6e8cf70a9acf15b77cfa7d96",
+   "aggregateTaskParity": true,
+   "outputLineCount": 4,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 38,
+   "tutorialId": "java-tutorial-038",
+   "exampleId": "java-example-038",
+   "title": "Java 038：HashMap 键值映射",
+   "concepts": [
+    "Map",
+    "HashMap",
+    "TreeMap",
+    "entrySet"
+   ],
+   "conceptFirst": "Map",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Map 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "b578e5b61321ea4b4be3ec4f78f8c09dfe1c4213cbac66731450a81af05adeac",
+   "aggregateTaskParity": true,
+   "outputLineCount": 4,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 39,
+   "tutorialId": "java-tutorial-039",
+   "exampleId": "java-example-039",
+   "title": "Java 039：Comparable 与 Comparator",
+   "concepts": [
+    "Comparable",
+    "Comparator",
+    "排序"
+   ],
+   "conceptFirst": "Comparable",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Comparable 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "5ec8cc3297c685a09f648cb987c4c1a432ebe693653744aa85d44aaf21a19983",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 40,
+   "tutorialId": "java-tutorial-040",
+   "exampleId": "java-example-040",
+   "title": "Java 040：泛型方法",
+   "concepts": [
+    "泛型",
+    "类型参数",
+    "类型安全"
+   ],
+   "conceptFirst": "泛型",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 泛型 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "31a7c761d0badc62ad1210914c2c72645e7b84f2f1709f556c94dc5545217d8a",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 41,
+   "tutorialId": "java-tutorial-041",
+   "exampleId": "java-example-041",
+   "title": "Java 041：泛型通配符",
+   "concepts": [
+    "通配符",
+    "上界",
+    "下界",
+    "PECS"
+   ],
+   "conceptFirst": "通配符",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 通配符 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "be96266e55ca40deb4288c5a1db972ef99aab69c99876f79aab87a6ecc9bcf7d",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 42,
+   "tutorialId": "java-tutorial-042",
+   "exampleId": "java-example-042",
+   "title": "Java 042：Arrays 实用方法",
+   "concepts": [
+    "Arrays",
+    "排序",
+    "二分查找"
+   ],
+   "conceptFirst": "Arrays",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Arrays 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "7360b903a59167667e35fe91d07a9c28294b09d1cff178d10a8e37e1f51043dd",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 43,
+   "tutorialId": "java-tutorial-043",
+   "exampleId": "java-example-043",
+   "title": "Java 043：迭代器与增强 for",
+   "concepts": [
+    "Iterator",
+    "遍历",
+    "remove"
+   ],
+   "conceptFirst": "Iterator",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Iterator 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "62cce79bd78b1d6672a1dd994df0067057c707074dd6dbed0fbe21d642899c5d",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 44,
+   "tutorialId": "java-tutorial-044",
+   "exampleId": "java-example-044",
+   "title": "Java 044：对象数组与 varargs 结合",
+   "concepts": [
+    "泛型",
+    "可变参数",
+    "比较"
+   ],
+   "conceptFirst": "泛型",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 泛型 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "31a7c761d0badc62ad1210914c2c72645e7b84f2f1709f556c94dc5545217d8a",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 45,
+   "tutorialId": "java-tutorial-045",
+   "exampleId": "java-example-045",
+   "title": "Java 045：综合练习：词频统计",
+   "concepts": [
+    "综合",
+    "Map",
+    "正则",
+    "排序"
+   ],
+   "conceptFirst": "综合",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 综合 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "3f5a497024c49e3d9446d97eb2b06769d58506234d17a2d0483c1644df19ed56",
+   "aggregateTaskParity": true,
+   "outputLineCount": 5,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 46,
+   "tutorialId": "java-tutorial-046",
+   "exampleId": "java-example-046",
+   "title": "Java 046：受检与非受检异常",
+   "concepts": [
+    "异常",
+    "checked",
+    "unchecked",
+    "throws"
+   ],
+   "conceptFirst": "异常",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 异常 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "a668ddc14f22dd4bacef75265a18ea4baef8b1492d3df3915d64876468928385",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 47,
+   "tutorialId": "java-tutorial-047",
+   "exampleId": "java-example-047",
+   "title": "Java 047：try/catch/finally 与多捕获",
+   "concepts": [
+    "try",
+    "catch",
+    "finally",
+    "多捕获"
+   ],
+   "conceptFirst": "try",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 try 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "f82542aae40c81de3d78604db132f0e13d7ccbcb4fce38a335389f80c3db776c",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 48,
+   "tutorialId": "java-tutorial-048",
+   "exampleId": "java-example-048",
+   "title": "Java 048：try-with-resources",
+   "concepts": [
+    "try-with-resources",
+    "AutoCloseable",
+    "资源管理"
+   ],
+   "conceptFirst": "try-with-resources",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 try-with-resources 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "64620897803646477082b345e0fa9cae24b2a3c80239367470644600547fa9d8",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 49,
+   "tutorialId": "java-tutorial-049",
+   "exampleId": "java-example-049",
+   "title": "Java 049：自定义异常",
+   "concepts": [
+    "自定义异常",
+    "继承",
+    "上下文"
+   ],
+   "conceptFirst": "自定义异常",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 自定义异常 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "71329809fcee780f68772c51349fc334bccf49a748edddd550a618ab509d50ed",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 50,
+   "tutorialId": "java-tutorial-050",
+   "exampleId": "java-example-050",
+   "title": "Java 050：Files 读写文本",
+   "concepts": [
+    "Files",
+    "java.nio",
+    "UTF-8",
+    "Path"
+   ],
+   "conceptFirst": "Files",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Files 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "fc64cba00989dcf3dec1da8a913ecb311909c3e3156932ac05dd75d1036c92d6",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [
+    "Files."
+   ],
+   "runtimeRiskNote": "writes and deletes a temp file",
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "RUNTIME_RISK"
+   ]
+  },
+  {
+   "topic": 51,
+   "tutorialId": "java-tutorial-051",
+   "exampleId": "java-example-051",
+   "title": "Java 051：按行读取与写入",
+   "concepts": [
+    "BufferedReader",
+    "BufferedWriter",
+    "流"
+   ],
+   "conceptFirst": "BufferedReader",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 BufferedReader 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "7bf83742119ab9e35e102b59a235b43877e3e34a6e7edb57b8f3b8fea3e4a39f",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 52,
+   "tutorialId": "java-tutorial-052",
+   "exampleId": "java-example-052",
+   "title": "Java 052：路径与目录操作",
+   "concepts": [
+    "Path",
+    "目录",
+    "Files"
+   ],
+   "conceptFirst": "Path",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Path 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "f2f45194deb44e7dae0bc3ef65fe3b47c6898221c2cc02e2659e97d0a6ab4eae",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [
+    "Files."
+   ],
+   "runtimeRiskNote": "creates and recursively deletes a temp directory",
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "RUNTIME_RISK"
+   ]
+  },
+  {
+   "topic": 53,
+   "tutorialId": "java-tutorial-053",
+   "exampleId": "java-example-053",
+   "title": "Java 053：字节流与字符流",
+   "concepts": [
+    "InputStream",
+    "Reader",
+    "字节",
+    "字符"
+   ],
+   "conceptFirst": "InputStream",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 InputStream 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "9b0fed287f32635ec65fc65aa0bf5a2eaef98c05a07b4e77d5ca9c0463b7ee8f",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 54,
+   "tutorialId": "java-tutorial-054",
+   "exampleId": "java-example-054",
+   "title": "Java 054：序列化基础",
+   "concepts": [
+    "Serializable",
+    "序列化",
+    "往返"
+   ],
+   "conceptFirst": "Serializable",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Serializable 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "496415f8ca651fd666122e9bf5348b55e352eb53e257c5928edc1bcd7120260b",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 55,
+   "tutorialId": "java-tutorial-055",
+   "exampleId": "java-example-055",
+   "title": "Java 055：字符编码与乱码",
+   "concepts": [
+    "编码",
+    "解码",
+    "UTF-8",
+    "乱码"
+   ],
+   "conceptFirst": "编码",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 编码 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "d1f73141aad3f8095617f07662c06df59c65ae3665033bd15b59396e9f3d75c9",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 56,
+   "tutorialId": "java-tutorial-056",
+   "exampleId": "java-example-056",
+   "title": "Java 056：解析简单文本格式",
+   "concepts": [
+    "解析",
+    "Map",
+    "字符串处理"
+   ],
+   "conceptFirst": "解析",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 解析 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "1c8fc6bb6d46d29e922b98e271c2d369cd84ce3e8013b797390f76f79baff667",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 57,
+   "tutorialId": "java-tutorial-057",
+   "exampleId": "java-example-057",
+   "title": "Java 057：生成器与 Iterable",
+   "concepts": [
+    "Iterable",
+    "Iterator",
+    "自定义遍历"
+   ],
+   "conceptFirst": "Iterable",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Iterable 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "22e93d0b9b248431654827279dda74b68d0564ad56c6aac81ef7c7ad034b5968",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 58,
+   "tutorialId": "java-tutorial-058",
+   "exampleId": "java-example-058",
+   "title": "Java 058：资源泄漏与关闭顺序",
+   "concepts": [
+    "资源",
+    "关闭顺序",
+    "异常抑制"
+   ],
+   "conceptFirst": "资源",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 资源 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "a573a59b9adcd512ffc2061c166608e925f959730cd74710a58930afbc83f4eb",
+   "aggregateTaskParity": true,
+   "outputLineCount": 4,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 59,
+   "tutorialId": "java-tutorial-059",
+   "exampleId": "java-example-059",
+   "title": "Java 059：断言与防御式编程",
+   "concepts": [
+    "防御式编程",
+    "校验",
+    "assert"
+   ],
+   "conceptFirst": "防御式编程",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 防御式编程 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "be1c24aba3590cf8b7f373877af65d3e5ac03414d0b58d58da724994ee84a81e",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 60,
+   "tutorialId": "java-tutorial-060",
+   "exampleId": "java-example-060",
+   "title": "Java 060：综合练习：日志分析器",
+   "concepts": [
+    "综合",
+    "IO",
+    "异常",
+    "统计"
+   ],
+   "conceptFirst": "综合",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 综合 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "3f5a497024c49e3d9446d97eb2b06769d58506234d17a2d0483c1644df19ed56",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 61,
+   "tutorialId": "java-tutorial-061",
+   "exampleId": "java-example-061",
+   "title": "Java 061：Lambda 入门",
+   "concepts": [
+    "lambda",
+    "函数式接口",
+    "箭头"
+   ],
+   "conceptFirst": "lambda",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 lambda 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "5f78c2759889e75b9b8315df7e657d849f7e8ce5790b39f889566b5783a46222",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 62,
+   "tutorialId": "java-tutorial-062",
+   "exampleId": "java-example-062",
+   "title": "Java 062：内置函数式接口",
+   "concepts": [
+    "Function",
+    "Predicate",
+    "Consumer",
+    "Supplier"
+   ],
+   "conceptFirst": "Function",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Function 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "19a129fa82d4db1d4bf167f6fb8f76c05c78a86f1fd91b2284b9320ffa53f34c",
+   "aggregateTaskParity": true,
+   "outputLineCount": 4,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 63,
+   "tutorialId": "java-tutorial-063",
+   "exampleId": "java-example-063",
+   "title": "Java 063：方法引用",
+   "concepts": [
+    "方法引用",
+    "::",
+    "可读性"
+   ],
+   "conceptFirst": "方法引用",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 方法引用 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "2e835ec77a10ca25efc298ff833c728346ac52d02888cc6faaf1db343152d43e",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 64,
+   "tutorialId": "java-tutorial-064",
+   "exampleId": "java-example-064",
+   "title": "Java 064：Stream 的 map/filter",
+   "concepts": [
+    "Stream",
+    "map",
+    "filter",
+    "链式"
+   ],
+   "conceptFirst": "Stream",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Stream 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "9a35356988c7b65083c9638693d0d96f3d4fba51e78a4550ea0565003340161d",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 65,
+   "tutorialId": "java-tutorial-065",
+   "exampleId": "java-example-065",
+   "title": "Java 065：Stream 的 reduce 与聚合",
+   "concepts": [
+    "reduce",
+    "聚合",
+    "Optional"
+   ],
+   "conceptFirst": "reduce",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 reduce 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "886f79e2a5444adbae127da5b53b2ff7d3faafd767ff63d5894ac85d25ab4664",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 66,
+   "tutorialId": "java-tutorial-066",
+   "exampleId": "java-example-066",
+   "title": "Java 066：Collectors 分组与统计",
+   "concepts": [
+    "Collectors",
+    "groupingBy",
+    "joining"
+   ],
+   "conceptFirst": "Collectors",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Collectors 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "9307f2bfa045b55d82a4aa6edfcc7a1db0de94de15c47ba07a8b3e89f68042d1",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 67,
+   "tutorialId": "java-tutorial-067",
+   "exampleId": "java-example-067",
+   "title": "Java 067：Stream 的 flatMap",
+   "concepts": [
+    "flatMap",
+    "展平",
+    "嵌套集合"
+   ],
+   "conceptFirst": "flatMap",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 flatMap 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "2e3f4f035844b04dc81d05b857187550946f27bed85e254dc0c7916c6673ab5b",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 68,
+   "tutorialId": "java-tutorial-068",
+   "exampleId": "java-example-068",
+   "title": "Java 068：Stream 的排序与去重",
+   "concepts": [
+    "sorted",
+    "distinct",
+    "limit",
+    "skip"
+   ],
+   "conceptFirst": "sorted",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 sorted 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "7bb64ebe7e0ddb9cfc7f747fd6ca54300319d1c13510b791254aa0462a8ec6f4",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 69,
+   "tutorialId": "java-tutorial-069",
+   "exampleId": "java-example-069",
+   "title": "Java 069：流与副作用",
+   "concepts": [
+    "forEach",
+    "peek",
+    "副作用"
+   ],
+   "conceptFirst": "forEach",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 forEach 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "44e18ddc1c365f18e649c050ccbfec02ffff53d49ce3ab2401c00e167cbdc454",
+   "aggregateTaskParity": true,
+   "outputLineCount": 5,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 70,
+   "tutorialId": "java-tutorial-070",
+   "exampleId": "java-example-070",
+   "title": "Java 070：并行流",
+   "concepts": [
+    "并行流",
+    "parallel",
+    "线程安全"
+   ],
+   "conceptFirst": "并行流",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 并行流 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "5d89fb95ff48fbfe3794ea26996df11f1ea3f8a0eed290ddd67649160f4a88bd",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 71,
+   "tutorialId": "java-tutorial-071",
+   "exampleId": "java-example-071",
+   "title": "Java 071：CompletableFuture 异步组合",
+   "concepts": [
+    "CompletableFuture",
+    "异步",
+    "thenApply"
+   ],
+   "conceptFirst": "CompletableFuture",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 CompletableFuture 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "f7e99a93b50cf56c536081c3e47b5f6941ed442f169151b0ef782339cd3d77be",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 72,
+   "tutorialId": "java-tutorial-072",
+   "exampleId": "java-example-072",
+   "title": "Java 072：Optional 与 Stream 结合",
+   "concepts": [
+    "Optional",
+    "Stream",
+    "findFirst"
+   ],
+   "conceptFirst": "Optional",
+   "conceptClass": "data-value",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Optional 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "80ddeccb89406656a67af8abc4f033aa516897f38c1ba07bb608634674536d19",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 73,
+   "tutorialId": "java-tutorial-073",
+   "exampleId": "java-example-073",
+   "title": "Java 073：函数式管道综合",
+   "concepts": [
+    "管道",
+    "综合",
+    "Stream"
+   ],
+   "conceptFirst": "管道",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 管道 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "780331a6edee26900b269291e028c1d5ac2df6cfbcc3b33532df2e74ea67ada6",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 74,
+   "tutorialId": "java-tutorial-074",
+   "exampleId": "java-example-074",
+   "title": "Java 074：Stream 与 IO 结合",
+   "concepts": [
+    "Files.lines",
+    "Stream",
+    "IO"
+   ],
+   "conceptFirst": "Files.lines",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Files.lines 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "04b2d5f33db4eaafb52f41bd27ee33f7fd1f88ba1c19538bebcbc4cab759b516",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [
+    "Files."
+   ],
+   "runtimeRiskNote": "reads a temp file through Files.lines",
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "RUNTIME_RISK"
+   ]
+  },
+  {
+   "topic": 75,
+   "tutorialId": "java-tutorial-075",
+   "exampleId": "java-example-075",
+   "title": "Java 075：综合练习：排行榜",
+   "concepts": [
+    "综合",
+    "Stream",
+    "collect",
+    "排序"
+   ],
+   "conceptFirst": "综合",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 综合 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "3f5a497024c49e3d9446d97eb2b06769d58506234d17a2d0483c1644df19ed56",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 76,
+   "tutorialId": "java-tutorial-076",
+   "exampleId": "java-example-076",
+   "title": "Java 076：创建线程",
+   "concepts": [
+    "Thread",
+    "Runnable",
+    "start"
+   ],
+   "conceptFirst": "Thread",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Thread 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "f9519302334a3d44603954197daa5181c1db9fb60423528d03b2bc46de9aaadb",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [
+    "Thread"
+   ],
+   "runtimeRiskNote": "starts a thread and joins it",
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "RUNTIME_RISK"
+   ]
+  },
+  {
+   "topic": 77,
+   "tutorialId": "java-tutorial-077",
+   "exampleId": "java-example-077",
+   "title": "Java 077：竞态条件与 synchronized",
+   "concepts": [
+    "竞态",
+    "synchronized",
+    "原子性"
+   ],
+   "conceptFirst": "竞态",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 竞态 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "012cc76e44b3212a1763c5cbd3a153761dd78b0e3810250a9fe5a3217ab69bbf",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [
+    "Thread"
+   ],
+   "runtimeRiskNote": "four threads share a counter",
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET",
+    "RUNTIME_RISK"
+   ]
+  },
+  {
+   "topic": 78,
+   "tutorialId": "java-tutorial-078",
+   "exampleId": "java-example-078",
+   "title": "Java 078：Atomic 原子类",
+   "concepts": [
+    "AtomicInteger",
+    "CAS",
+    "无锁"
+   ],
+   "conceptFirst": "AtomicInteger",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 AtomicInteger 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "ac103f03ca29d1a541ca7add9ec5d3d6e8c1383b6528ea801e0c0f5aeb58c00d",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [
+    "Thread"
+   ],
+   "runtimeRiskNote": "threads update an AtomicInteger",
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "RUNTIME_RISK"
+   ]
+  },
+  {
+   "topic": 79,
+   "tutorialId": "java-tutorial-079",
+   "exampleId": "java-example-079",
+   "title": "Java 079：线程池 ExecutorService",
+   "concepts": [
+    "ExecutorService",
+    "线程池",
+    "Future"
+   ],
+   "conceptFirst": "ExecutorService",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 ExecutorService 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "c2260829c8b1e1212dbba214ad37a3360a1d30f2b8aa35289eb3bfca997da1d0",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE"
+   ]
+  },
+  {
+   "topic": 80,
+   "tutorialId": "java-tutorial-080",
+   "exampleId": "java-example-080",
+   "title": "Java 080：Callable 与超时",
+   "concepts": [
+    "Callable",
+    "超时",
+    "Future"
+   ],
+   "conceptFirst": "Callable",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 Callable 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "a40aecd94c71e42da72809a3aa148c5894b2c0e2935440ad0d81c66cd60af13d",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [
+    "Thread",
+    "sleep"
+   ],
+   "runtimeRiskNote": "sleep(500) raced against a 100 ms timeout",
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "RUNTIME_RISK"
+   ]
+  },
+  {
+   "topic": 81,
+   "tutorialId": "java-tutorial-081",
+   "exampleId": "java-example-081",
+   "title": "Java 081：并发集合",
+   "concepts": [
+    "ConcurrentHashMap",
+    "并发集合",
+    "分段锁"
+   ],
+   "conceptFirst": "ConcurrentHashMap",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 ConcurrentHashMap 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "10139aed15ec9408515c96181b7e3230c1ab0eec0449640fccbc620f3daf2bde",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [
+    "Thread"
+   ],
+   "runtimeRiskNote": "concurrent collection updated by threads",
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "RUNTIME_RISK"
+   ]
+  },
+  {
+   "topic": 82,
+   "tutorialId": "java-tutorial-082",
+   "exampleId": "java-example-082",
+   "title": "Java 082：CountDownLatch 协调",
+   "concepts": [
+    "CountDownLatch",
+    "同步",
+    "等待"
+   ],
+   "conceptFirst": "CountDownLatch",
+   "conceptClass": "type-or-method",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 CountDownLatch 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "0a5c67ff00182059709a2e5ba182a0be9be0b43226f0168cdea959f81fda066f",
+   "aggregateTaskParity": true,
+   "outputLineCount": 4,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [
+    "Thread"
+   ],
+   "runtimeRiskNote": "threads count down a latch",
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "RUNTIME_RISK"
+   ]
+  },
+  {
+   "topic": 83,
+   "tutorialId": "java-tutorial-083",
+   "exampleId": "java-example-083",
+   "title": "Java 083：volatile 可见性",
+   "concepts": [
+    "volatile",
+    "可见性",
+    "内存模型"
+   ],
+   "conceptFirst": "volatile",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 volatile 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "111957b0288f43f178e4014c02beedd97576c90df7985f3644d2ef80782d46bc",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [
+    "Thread",
+    "sleep"
+   ],
+   "runtimeRiskNote": "busy-wait thread plus sleep(100)",
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET",
+    "RUNTIME_RISK"
+   ]
+  },
+  {
+   "topic": 84,
+   "tutorialId": "java-tutorial-084",
+   "exampleId": "java-example-084",
+   "title": "Java 084：死锁与避免",
+   "concepts": [
+    "死锁",
+    "锁顺序",
+    "synchronized"
+   ],
+   "conceptFirst": "死锁",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 死锁 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "de2127e3ba90e0790c4693511e823fadd759745c2d70a1d62bd2d9c707eafefb",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [
+    "Thread"
+   ],
+   "runtimeRiskNote": "two threads lock two shared monitors",
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET",
+    "RUNTIME_RISK",
+    "NAME_BODY_CONTRADICTION"
+   ]
+  },
+  {
+   "topic": 85,
+   "tutorialId": "java-tutorial-085",
+   "exampleId": "java-example-085",
+   "title": "Java 085：综合练习：并发下载模拟",
+   "concepts": [
+    "综合",
+    "线程池",
+    "Future"
+   ],
+   "conceptFirst": "综合",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 综合 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "3f5a497024c49e3d9446d97eb2b06769d58506234d17a2d0483c1644df19ed56",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 86,
+   "tutorialId": "java-tutorial-086",
+   "exampleId": "java-example-086",
+   "title": "Java 086：单例模式",
+   "concepts": [
+    "单例",
+    "设计模式",
+    "线程安全"
+   ],
+   "conceptFirst": "单例",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 单例 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "401970770fd840c223c524d3123926d0b6efd5ba7c331769b2b9f42ffdaec7ea",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 87,
+   "tutorialId": "java-tutorial-087",
+   "exampleId": "java-example-087",
+   "title": "Java 087：工厂模式",
+   "concepts": [
+    "工厂",
+    "多态",
+    "解耦"
+   ],
+   "conceptFirst": "工厂",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 工厂 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "0d5cbbba864b8b2e6cbe00a4b2b4b7a130cda6ed37e1a4b9aa195a9c984b48ec",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 88,
+   "tutorialId": "java-tutorial-088",
+   "exampleId": "java-example-088",
+   "title": "Java 088：建造者模式",
+   "concepts": [
+    "建造者",
+    "链式调用",
+    "可读性"
+   ],
+   "conceptFirst": "建造者",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 建造者 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "ce3d1cb0df6c12bf0a6ebd24f22e6176957e2c27748cc783cb75181a869182f6",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 89,
+   "tutorialId": "java-tutorial-089",
+   "exampleId": "java-example-089",
+   "title": "Java 089：策略模式",
+   "concepts": [
+    "策略",
+    "多态",
+    "可扩展"
+   ],
+   "conceptFirst": "策略",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 策略 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "cf0aa57fefd24535bd4620cef6a3098cd86a264179847da9f4ff48a3957ffb9b",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 90,
+   "tutorialId": "java-tutorial-090",
+   "exampleId": "java-example-090",
+   "title": "Java 090：观察者模式",
+   "concepts": [
+    "观察者",
+    "订阅",
+    "解耦"
+   ],
+   "conceptFirst": "观察者",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 观察者 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "6fced93ee2f0219d26589ea1e56ebd1c69526ab86f9193b558be8f9ea2ae1d3d",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 91,
+   "tutorialId": "java-tutorial-091",
+   "exampleId": "java-example-091",
+   "title": "Java 091：冒泡排序与二分查找",
+   "concepts": [
+    "排序",
+    "二分查找",
+    "复杂度"
+   ],
+   "conceptFirst": "排序",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 排序 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "ad1ea06939536ec2f1c2670be517ece906bb8b64a1d1ff7b3607faaf9c93244c",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 92,
+   "tutorialId": "java-tutorial-092",
+   "exampleId": "java-example-092",
+   "title": "Java 092：递归与动态规划",
+   "concepts": [
+    "动态规划",
+    "记忆化",
+    "递归"
+   ],
+   "conceptFirst": "动态规划",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 动态规划 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "3211040e434f80ba6847d63dc15af4dee525fa252570b1e101f7d7167b204964",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 93,
+   "tutorialId": "java-tutorial-093",
+   "exampleId": "java-example-093",
+   "title": "Java 093：图遍历 DFS/BFS",
+   "concepts": [
+    "图",
+    "DFS",
+    "BFS",
+    "访问标记"
+   ],
+   "conceptFirst": "图",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 图 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "bd9a3d356e82d43dc78269efc8a5d0862bf07b0124f8f784e54c28e12625367f",
+   "aggregateTaskParity": true,
+   "outputLineCount": 1,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 94,
+   "tutorialId": "java-tutorial-094",
+   "exampleId": "java-example-094",
+   "title": "Java 094：不可变对象设计",
+   "concepts": [
+    "不可变",
+    "final",
+    "防御性拷贝"
+   ],
+   "conceptFirst": "不可变",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 不可变 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "e972129e04bce15367049bc53d8756cc6844f0585d027c2ed59d1fa4d2f0a919",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 95,
+   "tutorialId": "java-tutorial-095",
+   "exampleId": "java-example-095",
+   "title": "Java 095：密封类型与 instanceof 模式匹配",
+   "concepts": [
+    "sealed",
+    "instanceof 模式匹配",
+    "permits",
+    "类型安全"
+   ],
+   "conceptFirst": "sealed",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 sealed 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "e49f150f1a3f2c230ee07b27193bc3e737853d8fb1348edfd5d2126048743754",
+   "aggregateTaskParity": true,
+   "outputLineCount": 4,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 96,
+   "tutorialId": "java-tutorial-096",
+   "exampleId": "java-example-096",
+   "title": "Java 096：手写 JSON 解析",
+   "concepts": [
+    "解析",
+    "状态机",
+    "字符串"
+   ],
+   "conceptFirst": "解析",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 解析 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "1c8fc6bb6d46d29e922b98e271c2d369cd84ce3e8013b797390f76f79baff667",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 97,
+   "tutorialId": "java-tutorial-097",
+   "exampleId": "java-example-097",
+   "title": "Java 097：命令行参数与输入",
+   "concepts": [
+    "args",
+    "参数校验",
+    "默认值"
+   ],
+   "conceptFirst": "args",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": true,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 args 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "2a2cb641bf567f7048ab02ad3f82cf1138a7b5d2ac3b1f7f59c6668dd00649a9",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET",
+    "TOOLCHAIN_ARGS"
+   ]
+  },
+  {
+   "topic": 98,
+   "tutorialId": "java-tutorial-098",
+   "exampleId": "java-example-098",
+   "title": "Java 098：分层设计：控制台 MVC",
+   "concepts": [
+    "分层",
+    "MVC",
+    "职责分离"
+   ],
+   "conceptFirst": "分层",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 分层 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "8eaaf6cb961465c2f7317f9800286724ed7b849ab5ba5b13bee47a8a50f5849b",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 99,
+   "tutorialId": "java-tutorial-099",
+   "exampleId": "java-example-099",
+   "title": "Java 099：性能与复杂度基础",
+   "concepts": [
+    "复杂度",
+    "大O",
+    "性能"
+   ],
+   "conceptFirst": "复杂度",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 复杂度 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "c39f4148a031c70190459096a73696feb781f25c9e52c301726562ce3695c585",
+   "aggregateTaskParity": true,
+   "outputLineCount": 2,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": false,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  },
+  {
+   "topic": 100,
+   "tutorialId": "java-tutorial-100",
+   "exampleId": "java-example-100",
+   "title": "Java 100：综合项目：迷你任务清单",
+   "concepts": [
+    "综合",
+    "Stream",
+    "分层",
+    "异常"
+   ],
+   "conceptFirst": "综合",
+   "conceptClass": "feature-or-keyword",
+   "conceptAppearsAsIdentifierInCode": false,
+   "authoredTasksInDartSource": 0,
+   "task": {
+    "prompt": "运行示例，观察输出，然后修改程序让结果体现一个新的输入。",
+    "hint": "改动示例中的常量或数据，重新编译运行，确认输出随之改变。",
+    "answer": "把 综合 相关的一处取值改成你自己的数据后重新运行。"
+   },
+   "taskSource": "generator fallback _tasksFor, not authored Dart tasks",
+   "catalogTaskSha256": "3f5a497024c49e3d9446d97eb2b06769d58506234d17a2d0483c1644df19ed56",
+   "aggregateTaskParity": true,
+   "outputLineCount": 3,
+   "hasInputField": false,
+   "readsStdin": false,
+   "nondeterministicApis": [],
+   "runtimeRiskNote": null,
+   "manuallyRead": true,
+   "flags": [
+    "NO_INPUT_CHANNEL",
+    "TEMPLATE_PROMPT_AND_HINT",
+    "PLACEHOLDER_TARGET",
+    "NO_EXPECTED_OUTPUT",
+    "NOT_DERIVED_FROM_CODE",
+    "UNEXECUTABLE_TARGET"
+   ]
+  }
+ ],
+ "honestLimits": [
+  "Nothing was compiled or run. Every compile, runtime and OHOS field stays UNRUN.",
+  "Runtime risk notes are read from the source code. They are not observed behaviour.",
+  "The concept-in-code test is an ASCII identifier search. It cannot judge whether a Chinese concept name maps to a construct, so every such row was read by hand.",
+  "The audit covers the 99 generated rows only. The 60 no-task rows in other categories belong to other owners."
+ ]
+}

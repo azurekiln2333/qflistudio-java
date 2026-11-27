@@ -78,13 +78,15 @@ Preparation writes `NATIVE_SDK_DIR` through `GITHUB_ENV` for the next step.
 ## 6. Required checks
 
 Run actionlint, bash -n for changed shell files, Python syntax checks and
-git diff --check. For input-bundle changes verify package/source hashes,
-archive inventory, repeatability and rejection of corrupted cache bytes.
+git diff --check on GitHub-hosted runners only. Never run these checks locally.
+For input-bundle changes verify package/source hashes, archive inventory,
+repeatability and rejection of corrupted cache bytes on those runners.
 Observe the real GitHub run; inspect target conclusions and artifact inventories.
 Do not substitute YAML validation for a cloud compilation result.
 
 `verify-native-artifacts.yml` and `scripts/verify-ohos-artifact.py` independently
-download existing OHOS artifacts without rebuilding. Use read-only Actions and
+download existing OHOS artifacts on GitHub-hosted runners without rebuilding.
+Do not download them to a migration workspace. Use read-only Actions and
 contents access. Select exact runtime artifacts from a successful native run,
 verify API size/digest and internal checksums, then inspect all ELF architectures,
 image/staged consistency, legal notices and OHOS mirrors. Do not forward tokens

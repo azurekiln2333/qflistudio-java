@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "kind": "family-evidence-refresh",
+  "date": "2026-10-26",
+  "timezone": "Asia/Shanghai",
+  "observationCutoff": {
+    "channel": "qfli-core-release-sync",
+    "scope": "global",
+    "lastSeq": 600,
+    "lastTsUtc": "2026-10-25T17:51:23Z",
+    "lastTsLocal": "2026-10-26T01:51:23+08:00",
+    "eventsInspected": 74,
+    "seqRange": [527, 600],
+    "readCommand": "trellis channel messages qfli-core-release-sync --scope global --raw --since 526"
+  },
+  "actionsPerformed": {
+    "readOnlyCoordination": true,
+    "readOnlyLocalGit": true,
+    "readOnlyReportInspection": true,
+    "flutterDartJdkPythonTestRuns": false,
+    "wslBuildDeviceJobs": false,
+    "stagingCommitPush": false,
+    "hostOrDeviceReservation": false,
+    "filesWritten": [
+      ".trellis/tasks/10-22-offline-ide-completeness/research/family-evidence-refresh-20261026.md",
+      ".trellis/tasks/10-22-offline-ide-completeness/research/family-evidence-refresh-20261026.json"
+    ]
+  },
+  "evidenceLabels": {
+    "inspectedReport": "structured result file opened by this researcher; proves only its captured source, scope and phases",
+    "inspectedCommit": "local Git object resolved in the named repository; does not prove remote state",
+    "ownerReport": "coordination message or product ledger; attributed, not executed here",
+    "authoredSource": "implementation exists without execution"
+  },
+  "repositories": [
+    { "repo": "qfli_studio_core", "branch": "main", "head": "2f9039a3ba95449679b17257b0313c1ee3644a2c", "headShort": "2f9039a", "tree": "d21ffcdc7ac9c834e0b788b21178e9f80768a519", "dirtyFiles": 42, "subject": "feat(workspace): enable standalone named sessions and refresh retained metadata", "localVerified": true },
+    { "repo": "qfli_c", "branch": "main", "head": "e561d1215edacff45be9b85d22fd5ae49fb977a6", "headShort": "e561d12", "dirtyFiles": 37, "subject": "docs(readme): add controlled Chinese and English guides", "localVerified": true },
+    { "repo": "qfli_dart", "branch": "feat/offline-ide-completeness", "head": "da820b41fb80bfc1bd89153a6f90698c8ce2ad09", "headShort": "da820b4", "dirtyFiles": 141, "subject": "fix(ohos): reject external URL actions in offline Dart app", "localVerified": true },
+    { "repo": "qfli_go", "branch": "feat/go-offline-ide", "head": "e5eb5d631639a65c31da0e8fad964ec631de7771", "headShort": "e5eb5d6", "dirtyFiles": 201, "subject": "docs(readme): rewrite guides in three languages", "localVerified": true },
+    { "repo": "qfli_java", "branch": "main", "head": "acb3d5a22e53a70e3e7180131026f3e901cf7e99", "headShort": "acb3d5a", "dirtyFiles": 39, "dirtyDetail": { "modified": 27, "untracked": 12 }, "subject": "fix(java): refuse remote OHOS entry routes in standalone app", "localVerified": true },
+    { "repo": "qfli_json", "branch": "feat/offline-json-workbench", "head": "af1440053411eaea9eeee4eca0cae8269f28baff", "headShort": "af14400", "dirtyFiles": 11, "subject": "docs(json): rewrite README in three languages", "localVerified": true },
+    { "repo": "qfli_lua", "branch": "main", "head": "327b7c54d04bc184e03171f52da942c2157083b1", "headShort": "327b7c5", "dirtyFiles": 89, "subject": "docs(trellis): record Lua mirror push verification", "localVerified": true },
+    { "repo": "qfli_note", "branch": "main", "head": "640c8f18394a9f83d9f47675b1557a22793ce6e9", "headShort": "640c8f1", "dirtyFiles": 29, "subject": "docs(note): rewrite README in three languages", "localVerified": true },
+    { "repo": "qfli_python", "branch": "release/python-storefront-20261015", "head": "bd789c3a6feb47769b0de8b6ae077ba2bf3f256b", "headShort": "bd789c3", "dirtyFiles": 97, "subject": "fix(python): enforce native offline platform policy", "localVerified": true },
+    { "repo": "qfli_rust", "branch": "feat/rust-offline-ide-20261022", "head": "dd3343bf1d77413719c8759cefd3d8979ab6394a", "headShort": "dd3343b", "dirtyFiles": 114, "subject": "docs: add trilingual README and controlled Chinese checks", "localVerified": true },
+    { "repo": "qfli_sql", "branch": "main", "head": "55c7252d8daeb79bba9dc9b4efa68c01e19b9801", "headShort": "55c7252", "dirtyFiles": 142, "subject": "docs(sql): record native policy and workspace failures", "localVerified": true },
+    { "repo": "qfli_web", "branch": "feat/offline-web-ide", "head": "842878bf806581b8647bbc4b51220583c061e10d", "headShort": "842878b", "dirtyFiles": 308, "subject": "docs(readme): rewrite guides in simplified Chinese, traditional Chinese and English", "localVerified": true }
+  ],
+  "coordinationTimeline": [
+    { "seq": 527, "owner": "sql", "kind": "device", "fact": "Device122/216 reconciled read-only; no reachable assigned OHOS target; identity/API/ABI/signing unavailable; deferred to Python124 then Rust128" },
+    { "seq": 531, "owner": "lua", "kind": "terminal", "fact": "Bounded gate failed; run.json status=failed exitCode=1, source phase passed with drift1, suite exit0 drift0 status failed; released to Go509" },
+    { "seq": 537, "owner": "c", "kind": "terminal", "fact": "Five owned jobs exit0, all jobs empty, elapsed 14.737s; released to Go509" },
+    { "seq": 549, "owner": "web", "kind": "terminal", "fact": "repair10 format0/test0/analyze0, source drift0, elapsed 48.57s; released to Note511" },
+    { "seq": 551, "owner": "note", "kind": "terminal", "fact": "resolve-offline/format-owned/analyze/content/python/build-failure-injection PASS, android FAIL_OR_INCONCLUSIVE; released to C" },
+    { "seq": 555, "owner": "c", "kind": "terminal", "fact": "Seven owned jobs exit0, all jobs empty, elapsed 16.646s; commits 5c7bae3 and 9c185b3 exist locally" },
+    { "seq": 558, "owner": "rust", "kind": "terminal", "fact": "Pre-launch failure in 0.7259s; PowerShell Get-Command python returned Python313 plus WindowsApps alias; native NOT started; released to Java535" },
+    { "seq": 563, "owner": "java", "kind": "defer", "fact": "Java deferred the release because the user paused the goal; no Java window consumed; handoff returned to C" },
+    { "seq": 580, "owner": "c", "kind": "grant", "fact": "Named grant C580-Go180-20261025 for Go, successor c-coordinator" },
+    { "seq": 585, "owner": "go", "kind": "terminal", "fact": "Controls PASS 0.227s; native NOT started because inter-tool delay reached 105.262s; parent end-to-end 225.377s over 180s budget; released to C" },
+    { "seq": 586, "owner": "c", "kind": "grant", "fact": "Named grant C586-SQL110-20261026 for SQL, successor c-coordinator" },
+    { "seq": 590, "owner": "sql", "kind": "terminal", "fact": "Analyze exit1 on one lint info; three focused cases UNRUN; runner 10.018s; end-to-end 315.430s over 110s budget; released to C" },
+    { "seq": 592, "owner": "rust", "kind": "readiness", "fact": "Source-only readiness; ownership controls not integrated; requested defer" },
+    { "seq": 593, "owner": "c", "kind": "grant", "fact": "Named grant C591-Dart240-20261026 for Dart after Rust defer" },
+    { "seq": 597, "owner": "dart", "kind": "terminal", "fact": "NO LAUNCH; preparation and runner inspection exceeded 240s; controls, 58 exercises, analyze and full suite ALL UNRUN; released to C" },
+    { "seq": 599, "owner": "c", "kind": "grant", "fact": "Named grant C599-Note110-20261026; frozen command and source hashes required before ACCEPT; successor c-coordinator" },
+    { "seq": 600, "owner": "sql", "kind": "source", "fact": "Own test brace fix; new test SHA a9352253...; other three focused hashes and core unchanged; cases remain UNRUN" }
+  ],
+  "terminalGates": [
+    { "slot": "C537", "owner": "c", "budgetSeconds": 35, "elapsedSeconds": 14.737, "phases": "5 owned jobs exit0", "allOwnedJobsEmpty": true, "verdict": "pass", "reportPath": "D:/MyNewProjects/qfli_c/build/c-editor-analysis-tests.log" },
+    { "slot": "C555", "owner": "c", "budgetSeconds": 55, "elapsedSeconds": 16.646, "phases": "7 owned jobs exit0", "allOwnedJobsEmpty": true, "verdict": "pass", "reportPath": "D:/MyNewProjects/qfli_c/build/c-content-fixture-20261024-c546-stdin-tests.log" },
+    { "slot": "Web548", "owner": "web", "budgetSeconds": 110, "elapsedSeconds": 48.57, "phases": "format0 test0 analyze0 drift0", "allOwnedJobsEmpty": true, "verdict": "pass" },
+    { "slot": "Note551", "owner": "note", "budgetSeconds": 110, "elapsedSeconds": null, "phases": "android FAIL_OR_INCONCLUSIVE, other phases PASS", "allOwnedJobsEmpty": true, "verdict": "failed-phase", "reportPath": "D:/MyNewProjects/qfli_note/build/note-audit/repair-20261024T062703Z-0c423bda/process-handle-report.json" },
+    { "slot": "Rust558", "owner": "rust", "budgetSeconds": 90, "elapsedSeconds": 0.7259186, "phases": "pre-launch failure, native NOT run", "allOwnedJobsEmpty": true, "verdict": "no-execution" },
+    { "slot": "Go585", "owner": "go", "budgetSeconds": 180, "elapsedSeconds": 225.3771807, "phases": "controls PASS 0.227s, native NOT started", "allOwnedJobsEmpty": true, "verdict": "budget-breached", "reportPath": "D:/MyNewProjects/qfli_go/.trellis/tasks/10-22-go-offline-ide/research/c580-go-20261026-controls/report.json" },
+    { "slot": "SQL590", "owner": "sql", "budgetSeconds": 110, "elapsedSeconds": 315.43, "runnerElapsedSeconds": 10.018, "phases": "controls PASS, format0, analyze1, three cases UNRUN", "allOwnedJobsEmpty": true, "verdict": "failed-budget-breached", "reportPath": "D:/MyNewProjects/qfli_sql/build/offline-ide-check/workspace/retry-20261026-011554-73252/final.json" },
+    { "slot": "Dart597", "owner": "dart", "budgetSeconds": 240, "elapsedSeconds": null, "phases": "NO LAUNCH, all phases UNRUN", "allOwnedJobsEmpty": true, "verdict": "deferred-no-launch" }
+  ],
+  "inspectedReports": [
+    { "path": "D:/MyNewProjects/qfli_go/.trellis/tasks/10-22-go-offline-ide/research/c580-go-20261026-controls/report.json", "key": "Go585", "fields": { "mode": "CONTROL_ONLY", "result": "PASS", "release": "RELEASE", "releaseScope": "CONTROL_PROCESSES_ONLY", "wrapperPid": 70572, "elapsedSeconds": 0.227, "phases": ["control-normal exit0 pass", "control-root-exit-child-live exit0 pass"], "toolDrift": [] } },
+    { "path": "D:/MyNewProjects/qfli_sql/build/offline-ide-check/workspace/retry-20261026-011554-73252/final.json", "key": "SQL590", "fields": { "slotId": "C586-SQL110-20261026", "wrapperPid": 73252, "exitCode": 1, "status": "HOST_GATE_FAILED", "elapsedSeconds": 10.018, "controlsPassed": true, "allValidationJobsTerminalAndEmpty": true, "allOwnedJobsTerminalAndEmpty": true, "sourcesStable": { "sqlAfterFormat": true, "core": true }, "analyzeExit": 1, "deviceExecuted": false } },
+    { "path": "D:/MyNewProjects/qfli_lua/build/offline-ide-audit/final-verification/20261024T040653841Z-2a56c314a50a4ff0970427cd6c3a0641/run.json", "key": "Lua531", "fields": { "status": "failed", "exitCode": 1, "sourcePhase": "passed drift1 treeEmpty", "suitePhase": "exit0 drift0 status failed treeEmpty" } },
+    { "path": "D:/MyNewProjects/qfli_note/build/note-audit/repair-20261024T062703Z-0c423bda/process-handle-report.json", "key": "Note551", "fields": { "exists": true } },
+    { "path": "D:/MyNewProjects/qfli_json/.trellis/tasks/10-22-offline-json-ide/research/release-20261024T034923Z", "key": "JSON519/522", "fields": { "exists": true, "scope": "host only, no HAP or device" } },
+    { "path": "D:/MyNewProjects/qfli_rust/build/offline-ide-audit/readiness-20261026.json", "key": "Rust592", "fields": { "exists": true, "scope": "source-only readiness" } },
+    { "path": "D:/MyNewProjects/qfli_web/.trellis/tasks/10-22-standalone-offline-ide/research/ohos-481-final.json", "key": "Web historical", "fields": { "exists": true, "results": 481, "pass": 474, "fail": 7 } },
+    { "path": "D:/MyNewProjects/qfli_note/.trellis/tasks/10-22-offline-note-completeness/research/note-android-gate-review-20261026.md", "key": "Note newer review", "fields": { "verdict": "conditional source review pass", "mediumIssues": 3, "runtimeGate": "not executed" } }
+  ],
+  "localCommitsVerified": [
+    { "repo": "qfli_c", "commit": "10832c1", "subject": "test(editor): cover unsaved C diagnostics in the actual page" },
+    { "repo": "qfli_c", "commit": "6aaf5a5", "subject": "docs(ide): preserve C editor analysis verification evidence" },
+    { "repo": "qfli_c", "commit": "5c7bae3", "subject": "fix(content): preserve tutorial stdin fixtures for editor imports" },
+    { "repo": "qfli_c", "commit": "9c185b3", "subject": "docs(content): record exact tutorial fixture validation evidence" },
+    { "repo": "qfli_c", "commit": "e561d12", "subject": "docs(readme): add controlled Chinese and English guides" },
+    { "repo": "qfli_web", "commit": "842878b", "subject": "docs(readme): rewrite guides in simplified Chinese, traditional Chinese and English" },
+    { "repo": "qfli_json", "commit": "af14400", "subject": "docs(json): rewrite README in three languages" },
+    { "repo": "qfli_note", "commit": "640c8f1", "subject": "docs(note): rewrite README in three languages" },
+    { "repo": "qfli_go", "commit": "e5eb5d6", "subject": "docs(readme): rewrite guides in three languages" },
+    { "repo": "qfli_rust", "commit": "dd3343b", "subject": "docs: add trilingual README and controlled Chinese checks" }
+  ],
+  "pushClaims": {
+    "status": "owner-reported only",
+    "remoteQueryRun": false,
+    "notes": "C587 reports e561d12 on five remotes; C562 reports 9c185b3 on five remotes; Web595 reports 842878b on five remotes. No remote was queried by this researcher."
+  },
+  "products": [
+    { "product": "C/C++", "repo": "qfli_c", "inspectedEvidence": "Verified local commits 10832c1, 6aaf5a5, 5c7bae3, 9c185b3, e561d12; C537 and C555 terminal gates; core tree d21ffcdc", "terminalVerdicts": ["C537 pass", "C555 pass"], "openGates": ["R2 packaged OHOS 200", "R10 own headers and cross-source", "R12 packaged native policy", "R3 +160", "R13 source batch publication"], "nextOwnerGate": "C reconciles Note/Web queue, then root common-core baseline; native/device needs a new named window" },
+    { "product": "Dart", "repo": "qfli_dart", "inspectedEvidence": "C591/C597 no-launch defer; prior 341 release with VM startup OOM; older 116-suite host pass predates current runtime work", "terminalVerdicts": ["Dart597 deferred-no-launch"], "openGates": ["R2 current-policy OHOS 240", "R3 +180 unpromoted", "R12 packaged policy"], "nextOwnerGate": "Dart freezes reviewed runnable command and source identities before requesting a new grant" },
+    { "product": "Go", "repo": "qfli_go", "inspectedEvidence": "c580-go-20261026-controls/report.json CONTROL_ONLY PASS, 2 controls, tool identities stable; native NOT started; historical native85731 exit1 retained", "terminalVerdicts": ["Go585 budget-breached, native UNRUN"], "openGates": ["R2 current OHOS corpus", "R6-R8 debugger and panels", "R12 native policy", "R3 160 drafts not installed"], "nextOwnerGate": "Go requests a new named native window with controls already integrated" },
+    { "product": "Java", "repo": "qfli_java", "inspectedEvidence": "HEAD acb3d5a; Java581 resumed goal, requests not granted; no heavy process; trilingual README uncommitted", "terminalVerdicts": ["Java563 defer (user pause)", "no Java gate after resume"], "openGates": ["R6-R8 changed-device debugger and diagnostics", "R12 native routes", "R13 commit and push"], "nextOwnerGate": "Java awaits an explicit new named grant for the prepared <=110s integration retry" },
+    { "product": "JSON", "repo": "qfli_json", "inspectedEvidence": "Owner-reported 519/522 full host gate exit0 with drift0; evidence directory exists; historical OHOS 340/340 captured snapshot", "terminalVerdicts": ["JSON519/522 host pass (owner-reported)"], "openGates": ["R7 current named workspace", "R2 device", "R13 remote proof"], "nextOwnerGate": "JSON runs one full host gate against published core; keep historical OHOS scope separate" },
+    { "product": "Lua/Script", "repo": "qfli_lua", "inspectedEvidence": "run.json failed exit1, source drift1, suite exit0 drift0 failed; owner 544 full suite 345/345 with overall failure from own-job descendant sampling", "terminalVerdicts": ["Lua531 failed"], "openGates": ["R2 current target programs", "R6/R8 diagnostics and debugger", "R12 native offline", "R13 push"], "nextOwnerGate": "Lua lands orchestration retirement repair and controls, then requests a new <=330s acceptance window" },
+    { "product": "Note", "repo": "qfli_note", "inspectedEvidence": "Note551 phase table with android FAIL_OR_INCONCLUSIVE; full285 and clean analysis/content/Python33 remain dated; newer note-android-gate-review-20261026.md finds 3 medium items", "terminalVerdicts": ["Note551 failed-phase"], "openGates": ["R2 device rendering and persistence", "R7 named workspace on device", "R12 offline", "R13 remote"], "nextOwnerGate": "Note answers C599 with frozen hashes or an explicit defer; reconcile the newer review's medium items" },
+    { "product": "Python", "repo": "qfli_python", "inspectedEvidence": "582 reports four workspace Pi active on native provenance and process controls; no heavy run; historical 1158 host PASS with deviceGatePassed false", "terminalVerdicts": [], "openGates": ["R2 installed OHOS", "R8 debugger", "R11 sandbox modules and local package management", "R12"], "nextOwnerGate": "Python finishes provenance and control sources, then requests a new named host window" },
+    { "product": "Rust", "repo": "qfli_rust", "inspectedEvidence": "Rust558 pre-launch failure with no native execution; 592 source-only readiness with frozen hashes and snapshots; controls not integrated", "terminalVerdicts": ["Rust558 no-execution"], "openGates": ["R2 native ABIs and target332", "R8 debugger", "R12 confinement", "R3 +180"], "nextOwnerGate": "Rust integrates ownership/orphan controls into the gate commands, then requests a fresh native grant" },
+    { "product": "SQL", "repo": "qfli_sql", "inspectedEvidence": "final.json wrapper73252 exit1, analyze exit1, three controls pass, all owned jobs terminal and empty, sources stable, three cases UNRUN; 600 new test SHA after brace fix", "terminalVerdicts": ["SQL590 failed-budget-breached"], "openGates": ["R2 current OHOS 372 scripts", "R7 workspace cases", "R12 policy", "R13 push"], "nextOwnerGate": "SQL requests a new named <=110s gate with the corrected test file" },
+    { "product": "Web", "repo": "qfli_web", "inspectedEvidence": "Web548 repair10 pass 48.57s; 572 CSP repair across five files source-only and UNRUN; verified commit 842878b is docs-only", "terminalVerdicts": ["Web548 pass"], "openGates": ["R2 current OHOS 481 with seven retained failures", "R5-R8 tools and debug", "R12 routes", "R13 push of later source"], "nextOwnerGate": "Web re-freezes app source, then accepts a new full-app 180s grant" }
+  ],
+  "requirements": [
+    { "id": "R1", "state": "C is sole common-core writer; core 2f9039a published; per-product exclusivity held", "openGate": "keep per-product staging, forbid sibling edits" },
+    { "id": "R2", "state": "Java and JSON hold historical device scopes; Web has 481 results with seven failures; no other current device run", "openGate": "current packaged run per product against current source" },
+    { "id": "R3", "state": "Java +180 done with historical evidence; Lua +240 authored; Dart/Go/SQL drafts unpromoted; C/Python/Rust open", "openGate": "promote drafts with installed proof" },
+    { "id": "R4", "state": "C-owned implementation with earlier reports", "openGate": "actual page behavior on current source" },
+    { "id": "R5", "state": "all eleven profiles wire a tools builder", "openGate": "meaningful per-product tool evidence" },
+    { "id": "R6", "state": "all eleven wire an analyzer; frozen core API exists", "openGate": "exact dirty ranges on current integrated source" },
+    { "id": "R7", "state": "core 2f9039a exposes standalone named workspaces; product case evidence partial or unrun", "openGate": "real-profile save/reopen per product" },
+    { "id": "R8", "state": "shared panels exist; Go native, Rust, Python and Java shared debugger unaccepted", "openGate": "real lifecycle evidence per product" },
+    { "id": "R9", "state": "shared owner implementations with earlier reports", "openGate": "current composed coverage" },
+    { "id": "R10", "state": "host baseline only", "openGate": "packaged OHOS user-header and cross-source acceptance" },
+    { "id": "R11", "state": "historical host/native evidence with deviceGatePassed false", "openGate": "installed sandbox modules and local package management" },
+    { "id": "R12", "state": "every profile declares offline; native policy sources exist; Rust confinement failure retained", "openGate": "current packaged route evidence per product" },
+    { "id": "R13", "state": "several owner-reported pushes; only local commits verified here", "openGate": "current-source checks, narrow commits and verified remotes per product" }
+  ],
+  "deviceState": {
+    "assignedOhosTarget": "none reachable",
+    "lastDeviceReconciliation": { "seq": 527, "owner": "sql", "detail": "identity/API/ABI/signing unavailable; visibility is not a grant" },
+    "physicalArm64": "open for all products",
+    "installedCurrentSourceAcceptance": "open for all products",
+    "historicalScopeRule": "historical device results cover only their captured source and platform"
+  },
+  "currentOutstandingGrants": [
+    { "slot": "C599-Note110-20261026", "seq": 599, "owner": "note", "status": "opened, no acceptance observed", "successor": "c-coordinator" }
+  ],
+  "consumedGrants": ["C580-Go180-20261025", "C586-SQL110-20261026", "C591-Dart240-20261026", "C537", "C555", "Web548", "Note551", "Rust558"],
+  "notReusableGrants": ["Java442", "Java535", "Java333/334", "Dart340", "Python329", "Rust205/C211", "C263/main264", "SQL273/274", "Web219", "C297"],
+  "caveats": [
+    "cutoff is seq600; C599 acceptance and later Note/Web/SQL results are unobserved",
+    "push and mirror claims are owner-reported; no remote was queried",
+    "dirty-tree counts are a snapshot, not a diff review",
+    "this report grants no host, JDK, build or device window and closes no requirement"
+  ]
+}

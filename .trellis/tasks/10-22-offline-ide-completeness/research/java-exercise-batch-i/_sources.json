@@ -1,0 +1,866 @@
+{
+  "203": {
+    "topic": 203,
+    "id": "java-tutorial-203",
+    "title": "Java 203：零宽断言",
+    "task": {
+      "prompt": "提取所有「数字 + 空格 + 单位」，但只保留单位为大写三字母的情况。",
+      "hint": "用 \\d+(?=\\s[A-Z]{3}) 做前瞻。",
+      "answer": "Pattern.compile(\"\\\\d+(?=\\\\s[A-Z]{3})\") 会匹配 100 和 250。"
+    },
+    "primary_source": "import java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        String text = \"price 100 USD, cost 250 CNY\";\n        print(\"cny\", \"\\\\d+(?= CNY)\", text);\n        print(\"price\", \"(?<=price )\\\\d+\", text);\n        print(\"notUsd\", \"\\\\b(?!USD\\\\b)\\\\w+\\\\b\", \"USD RMB EUR\");\n        print(\"word\", \"\\\\bc\\\\w*\\\\b\", \"cat cut ct ac\");\n        print(\"varLookbehind\", \"(?<=ab+)c\", \"abbc\");\n        System.out.println(\"badRange=\" + compile(\"[z-a]\"));\n    }\n\n    static void print(String label, String regex, String input) {\n        Matcher matcher = Pattern.compile(regex).matcher(input);\n        while (matcher.find()) {\n            System.out.println(label + \"=\" + matcher.group());\n        }\n    }\n\n    static boolean compile(String regex) {\n        try {\n            Pattern.compile(regex);\n            return true;\n        } catch (RuntimeException error) {\n            return false;\n        }\n    }\n}",
+    "primary_source_sha256": "4a117d364d3c0ed7acc43e399bf9980bb14758f21dd4e0c5e658f6cebc15d485",
+    "task_sha256": "d4efc77eeaae885b31a540089e4630f9bec98b4d5008e4480f1282455b0e28bf",
+    "field_sha256": {
+      "prompt": "c44177868a97eb1ac4dfcb515af5a1805a822d3b5a2572f06bd9361b60581add",
+      "hint": "dde116686aea204b23c174f99fb0d76dd3168e9608d903548e7390d361db740d",
+      "answer": "a683434612a3a94392b62496dcf07f52e78745bb989cb00594a8a4621ea854e6"
+    },
+    "legacy": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+      "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "lines": {
+        "topic": 4650,
+        "task": 4664,
+        "prompt": 4666,
+        "hint": 4667,
+        "answer": 4668
+      }
+    },
+    "aggregate": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+      "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "lines": {
+        "topic": 74787,
+        "task": 74825,
+        "prompt": 74827,
+        "hint": 74828,
+        "answer": 74829
+      },
+      "exact_task_parity": true
+    },
+    "authoring": {
+      "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+      "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+      "topic_line": 3316,
+      "code_field_line": 3331,
+      "tasks_line": 3376,
+      "task_field_lines": {
+        "prompt": 3378,
+        "hint": 3379,
+        "answer": 3380
+      },
+      "block_sha256": "1ada2d2b2d3efb18ef4f7900317aa40084b749100b6e5b0eccc33e8d2c705d2d",
+      "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+    },
+    "existing_source_context_anchor": {
+      "exact_line": "        String text = \"price 100 USD, cost 250 CNY\";",
+      "primary_source_line": 6,
+      "unique_stripped_line_occurrences": 1,
+      "key_fallback_used": false,
+      "authoring_line": 3336,
+      "semantics": "context locator only; not an authored transformed-program patch"
+    },
+    "anchor_key": "String text",
+    "context_insertion_plan": "Add Pattern fixture and capture number matches.",
+    "prerequisites_completeness_gaps": "Exactly3-letter whole-unit boundary ambiguous; longerUSDX is clarification case, not proven acceptance defect.",
+    "required_assertions": "Current100,250; lowercase/two-letter controls; decide USDX semantics before boundary repair.",
+    "execution": {
+      "compile": "UNRUN",
+      "runtime": "UNRUN",
+      "OHOS": "UNRUN"
+    }
+  },
+  "205": {
+    "topic": 205,
+    "id": "java-tutorial-205",
+    "title": "Java 205：split 的 limit 参数",
+    "task": {
+      "prompt": "用 split(\"\\.\") 解析 \"1.2.3\"，再改为 split(\".\") 观察结果。",
+      "hint": "点号在正则里表示任意字符。",
+      "answer": "split(\"\\\\.\") 得到 [1, 2, 3]；split(\".\") 返回空数组。"
+    },
+    "primary_source": "import java.util.Arrays;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"all=\" + Arrays.toString(\"a,b,,c\".split(\",\")));\n        System.out.println(\"limit2=\" + Arrays.toString(\"a,b,,c\".split(\",\", 2)));\n        System.out.println(\"limitNeg=\" + Arrays.toString(\"a,b,,c\".split(\",\", -1)));\n        System.out.println(\"trailing=\" + Arrays.toString(\"a,b,,\".split(\",\")));\n        System.out.println(\"trailingNeg=\" + Arrays.toString(\"a,b,,\".split(\",\", -1)));\n        System.out.println(\"trimmed=\" + Arrays.toString(\"  a  b  \".split(\"\\\\s+\")));\n        System.out.println(\"digits=\" + Arrays.toString(Pattern.compile(\"\\\\d+\")\n                .split(\"a1b22c333\")));\n        System.out.println(\"fields=\" + \"id,,3\".split(\",\", -1).length);\n    }\n}",
+    "primary_source_sha256": "76c811dff886f59ed092f714663df8dd48014d485a111ad247b6a357c269ab81",
+    "task_sha256": "b090db4c0d933fde15462e3abde89e097a5ecf33306d3a9f48bd3c93696f1f9b",
+    "field_sha256": {
+      "prompt": "ec9a3128f4bac2a8768ec4a3c54535e6285af3ab1643a9ef3a28fe89b08583d9",
+      "hint": "fd9cdcb9f638479637d495b735798dcdfc7230b61edeed2a226e8b771a76a19d",
+      "answer": "a4faa4986dc90fc32cb4abb01daf043be32fb08ce02feac4289bbd791cca925b"
+    },
+    "legacy": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+      "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "lines": {
+        "topic": 4696,
+        "task": 4710,
+        "prompt": 4712,
+        "hint": 4713,
+        "answer": 4714
+      }
+    },
+    "aggregate": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+      "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "lines": {
+        "topic": 74885,
+        "task": 74923,
+        "prompt": 74925,
+        "hint": 74926,
+        "answer": 74927
+      },
+      "exact_task_parity": true
+    },
+    "authoring": {
+      "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+      "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+      "topic_line": 3458,
+      "code_field_line": 3471,
+      "tasks_line": 3501,
+      "task_field_lines": {
+        "prompt": 3503,
+        "hint": 3504,
+        "answer": 3505
+      },
+      "block_sha256": "1e510f091b5dedded36fa4794f5642a75716bf1b46891f295a36c7ad3d088f2a",
+      "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+    },
+    "existing_source_context_anchor": {
+      "exact_line": "    public static void main(String[] args) {",
+      "primary_source_line": 5,
+      "unique_stripped_line_occurrences": 1,
+      "key_fallback_used": false,
+      "authoring_line": 3475,
+      "semantics": "context locator only; not an authored transformed-program patch"
+    },
+    "anchor_key": "public static void main",
+    "context_insertion_plan": "Add version splitting comparison with correctly escaped Java literal.",
+    "prerequisites_completeness_gaps": "Prompt has illegal singlebackslash beforedot; answer has correcttwo; avoid changing correct answer escape.",
+    "required_assertions": "1.2.3 escaped-dot gives[1,2,3]; wildcard split empty; trailing behavior labelled.",
+    "execution": {
+      "compile": "UNRUN",
+      "runtime": "UNRUN",
+      "OHOS": "UNRUN"
+    }
+  },
+  "206": {
+    "topic": 206,
+    "id": "java-tutorial-206",
+    "title": "Java 206：Pattern 标志位",
+    "task": {
+      "prompt": "同时开启 MULTILINE 与 DOTALL，用 \"^a.*b$\" 匹配两行文本。",
+      "hint": "Pattern.MULTILINE | Pattern.DOTALL。",
+      "answer": "Pattern.compile(\"^a.*b$\", Pattern.MULTILINE | Pattern.DOTALL).matcher(\"a\\nx\\nb\").find() 返回 true。"
+    },
+    "primary_source": "import java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        String lines = \"a\\nb\\nb\";\n        System.out.println(\"plain=\" + count(Pattern.compile(\"^b\"), lines));\n        System.out.println(\"multiline=\" + count(\n                Pattern.compile(\"^b\", Pattern.MULTILINE), lines));\n        System.out.println(\"dotAll=\" + Pattern.compile(\"a.b\").matcher(\"a\\nb\").find());\n        System.out.println(\"dotAllFlag=\" + Pattern.compile(\"a.b\", Pattern.DOTALL)\n                .matcher(\"a\\nb\").find());\n        System.out.println(\"ignoreCase=\" + Pattern.compile(\"qfli\", Pattern.CASE_INSENSITIVE)\n                .matcher(\"QFLI\").find());\n        System.out.println(\"caseSensitive=\" + Pattern.compile(\"qfli\").matcher(\"QFLI\").find());\n        System.out.println(\"comments=\" + Pattern.compile(\"a # 中间注释\\n b\", Pattern.COMMENTS)\n                .matcher(\"ab\").find());\n        System.out.println(\"literal=\" + Pattern.compile(\"a.b\", Pattern.LITERAL)\n                .matcher(\"a.b\").find());\n        System.out.println(\"inline=\" + Pattern.compile(\"(?im)^qfli$\").matcher(\"QFLI\").find());\n    }\n\n    static int count(Pattern pattern, String input) {\n        Matcher matcher = pattern.matcher(input);\n        int total = 0;\n        while (matcher.find()) {\n            total++;\n        }\n        return total;\n    }\n}",
+    "primary_source_sha256": "29ec724aade22bfd97567123259961a99be695b828ee84928b95319e045ec89d",
+    "task_sha256": "6b143e84c569349b867969b758798df6936dba2939149d4f63f3a2ca3b67d5a7",
+    "field_sha256": {
+      "prompt": "4d9dddd1c4a0386ced2202d9931d919da4ad5a79075d2c7f60d693512cc7ca49",
+      "hint": "268425e99a395fac22ec6af5235f6bd5167906d4cb6adaa6847f6a47d7b44887",
+      "answer": "38991e587e52c5628315e0b944e418084e580869e4d25cd906d5d505991c2f8f"
+    },
+    "legacy": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+      "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "lines": {
+        "topic": 4719,
+        "task": 4733,
+        "prompt": 4735,
+        "hint": 4736,
+        "answer": 4737
+      }
+    },
+    "aggregate": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+      "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "lines": {
+        "topic": 74934,
+        "task": 74972,
+        "prompt": 74974,
+        "hint": 74975,
+        "answer": 74976
+      },
+      "exact_task_parity": true
+    },
+    "authoring": {
+      "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+      "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+      "topic_line": 3510,
+      "code_field_line": 3524,
+      "tasks_line": 3570,
+      "task_field_lines": {
+        "prompt": 3572,
+        "hint": 3573,
+        "answer": 3574
+      },
+      "block_sha256": "2f0c692db111a6751f6920f82a9f0c2c7541a5dfd2ed2d8d1e9505b9452dbfbb",
+      "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+    },
+    "existing_source_context_anchor": {
+      "exact_line": "        String lines = \"a\\nb\\nb\";",
+      "primary_source_line": 6,
+      "unique_stripped_line_occurrences": 1,
+      "key_fallback_used": false,
+      "authoring_line": 3529,
+      "semantics": "context locator only; not an authored transformed-program patch"
+    },
+    "anchor_key": "String lines",
+    "context_insertion_plan": "Add regex flag combination with actual3line fixture.",
+    "prerequisites_completeness_gaps": "Answer's newline escapes correct; prompt loosely calls it2lines; preserve both flags in Java context.",
+    "required_assertions": "a newline x newline b matches; withoutDOTALL false; separate MULTILINE anchors case.",
+    "execution": {
+      "compile": "UNRUN",
+      "runtime": "UNRUN",
+      "OHOS": "UNRUN"
+    }
+  },
+  "208": {
+    "topic": 208,
+    "id": "java-tutorial-208",
+    "title": "Java 208：Instant 与 Duration",
+    "task": {
+      "prompt": "计算 2024-10-22T08:00:00Z 到 2025-01-01T00:00:00Z 之间的小时数。",
+      "hint": "Duration.between(...).toHours()。",
+      "answer": "Duration.between(Instant.parse(\"2024-10-22T08:00:00Z\"), Instant.parse(\"2025-01-01T00:00:00Z\")).toHours()"
+    },
+    "primary_source": "import java.time.Duration;\nimport java.time.Instant;\n\npublic class Main {\n    public static void main(String[] args) {\n        Instant start = Instant.parse(\"2024-10-22T08:00:00Z\");\n        Instant end = start.plus(Duration.ofMinutes(95));\n        System.out.println(\"end=\" + end);\n        System.out.println(\"totalMinutes=\" + Duration.between(start, end).toMinutes());\n        System.out.println(\"minusThirty=\" + end.minusSeconds(30));\n        System.out.println(\"roundTrip=\" + Instant.ofEpochMilli(start.toEpochMilli()).equals(start));\n        System.out.println(\"nano=\" + start.getNano());\n        Duration span = Duration.ofSeconds(3661);\n        System.out.println(\"parts=\" + span.toHours() + \"h\"\n                + span.toMinutesPart() + \"m\" + span.toSecondsPart() + \"s\");\n        System.out.println(\"negative=\" + Duration.ofSeconds(-1).isNegative());\n        System.out.println(\"compared=\" + Duration.ofSeconds(60).compareTo(Duration.ofMinutes(1)));\n        System.out.println(\"totalSeconds=\" + span.toSeconds());\n    }\n}",
+    "primary_source_sha256": "347821acacaaf204924c97048f51d4e3976e3aa32b70218f0512d0f52fe9f778",
+    "task_sha256": "79525f42fe69a46f8a2f0e21c279fdb4115262202710cc83f003fd723ae94f8d",
+    "field_sha256": {
+      "prompt": "f4e9e89b40cec8fce6d78900178700a0bbff3ab8fdaf15971aa01cbbfd346935",
+      "hint": "63aa3bd3f01ff5fcdba6f1065039ee4dc5986d736c8318ec99f4f753259f3b78",
+      "answer": "d06b67972fcb4567dffc538e53ceb0e5d7b129784539d285e1b24974e387ccc1"
+    },
+    "legacy": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+      "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "lines": {
+        "topic": 4765,
+        "task": 4779,
+        "prompt": 4781,
+        "hint": 4782,
+        "answer": 4783
+      }
+    },
+    "aggregate": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+      "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "lines": {
+        "topic": 75032,
+        "task": 75070,
+        "prompt": 75072,
+        "hint": 75073,
+        "answer": 75074
+      },
+      "exact_task_parity": true
+    },
+    "authoring": {
+      "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+      "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+      "topic_line": 3635,
+      "code_field_line": 3649,
+      "tasks_line": 3684,
+      "task_field_lines": {
+        "prompt": 3686,
+        "hint": 3687,
+        "answer": 3688
+      },
+      "block_sha256": "6262c7505a15d04e927c461cda59dff1841d3a74793405f506b827267a77dd90",
+      "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+    },
+    "existing_source_context_anchor": {
+      "exact_line": "        Instant end = start.plus(Duration.ofMinutes(95));",
+      "primary_source_line": 7,
+      "unique_stripped_line_occurrences": 1,
+      "key_fallback_used": false,
+      "authoring_line": 3655,
+      "semantics": "context locator only; not an authored transformed-program patch"
+    },
+    "anchor_key": "Instant end",
+    "context_insertion_plan": "Add hours expression and print/assert after Instant imports.",
+    "prerequisites_completeness_gaps": "Capture returned long; UTC instants deterministic.",
+    "required_assertions": "1696hours from2024-10-22T08Z to2025-01-01T00Z; direction reversal negative.",
+    "execution": {
+      "compile": "UNRUN",
+      "runtime": "UNRUN",
+      "OHOS": "UNRUN"
+    }
+  },
+  "209": {
+    "topic": 209,
+    "id": "java-tutorial-209",
+    "title": "Java 209：LocalDate、Period 与 ChronoUnit",
+    "task": {
+      "prompt": "计算 2024 年有多少个周一。",
+      "hint": "从 1 月 1 日开始按周推进，或用 ChronoUnit.WEEKS 结合当天星期。",
+      "answer": "LocalDate.of(2024,1,1).datesUntil(LocalDate.of(2025,1,1)).filter(d -> d.getDayOfWeek() == DayOfWeek.MONDAY).count() == 53"
+    },
+    "primary_source": "import java.time.LocalDate;\nimport java.time.Period;\nimport java.time.temporal.ChronoUnit;\n\npublic class Main {\n    public static void main(String[] args) {\n        LocalDate start = LocalDate.of(2024, 1, 31);\n        System.out.println(\"plusMonth=\" + start.plusMonths(1));\n        LocalDate leapDay = start.plusDays(29);\n        System.out.println(\"plusDays=\" + leapDay);\n        System.out.println(\"leapYear=\" + leapDay.isLeapYear());\n        LocalDate from = LocalDate.of(2020, 2, 29);\n        LocalDate to = LocalDate.of(2024, 3, 1);\n        System.out.println(\"period=\" + Period.between(from, to));\n        System.out.println(\"totalDays=\" + ChronoUnit.DAYS.between(from, to));\n        System.out.println(\"totalMonths=\" + ChronoUnit.MONTHS.between(from, to));\n        System.out.println(\"isBefore=\" + start.isBefore(leapDay));\n        System.out.println(\"dayOfWeek=\" + LocalDate.of(2024, 10, 22).getDayOfWeek());\n        System.out.println(\"lengthOfMonth=\" + LocalDate.of(2024, 2, 1).lengthOfMonth());\n        System.out.println(\"withDay=\" + start.withDayOfMonth(30));\n    }\n}",
+    "primary_source_sha256": "882138e66f1d6c9597babaf4cf4b153ddc58d3f7cf26911af00cdc2e15235db3",
+    "task_sha256": "f69c839194ca989615fd3c717dab1440cb4c9fee8fb32303794c78f7b5d9c928",
+    "field_sha256": {
+      "prompt": "ae46f952d958395c4a6b1638f16fb89137b21dd0e03f620126294179c0f93d79",
+      "hint": "b82cefe85a3c2c41b9038bfc0119c526fd25bea75fcb44d24238778ff3f91158",
+      "answer": "65da299f6a6507fefea9beea51f08fd412cca07bb9bce5e0e808ab0c483dbdf1"
+    },
+    "legacy": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+      "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "lines": {
+        "topic": 4788,
+        "task": 4802,
+        "prompt": 4804,
+        "hint": 4805,
+        "answer": 4806
+      }
+    },
+    "aggregate": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+      "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "lines": {
+        "topic": 75081,
+        "task": 75119,
+        "prompt": 75121,
+        "hint": 75122,
+        "answer": 75123
+      },
+      "exact_task_parity": true
+    },
+    "authoring": {
+      "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+      "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+      "topic_line": 3694,
+      "code_field_line": 3707,
+      "tasks_line": 3745,
+      "task_field_lines": {
+        "prompt": 3747,
+        "hint": 3748,
+        "answer": 3749
+      },
+      "block_sha256": "e8989f38447ade75c3443d46049a6b37a33967dff55dd31e07c927d66fd5b65c",
+      "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+    },
+    "existing_source_context_anchor": {
+      "exact_line": "        LocalDate start = LocalDate.of(2024, 1, 31);",
+      "primary_source_line": 7,
+      "unique_stripped_line_occurrences": 1,
+      "key_fallback_used": false,
+      "authoring_line": 3713,
+      "semantics": "context locator only; not an authored transformed-program patch"
+    },
+    "anchor_key": "LocalDate start",
+    "context_insertion_plan": "Add Monday-count expression and import DayOfWeek.",
+    "prerequisites_completeness_gaps": "DayOfWeek absent; datesUntil end-exclusive.",
+    "required_assertions": "2024has53Mondays and2023has52; boundaryMonday included; no2025-01-01.",
+    "execution": {
+      "compile": "UNRUN",
+      "runtime": "UNRUN",
+      "OHOS": "UNRUN"
+    }
+  },
+  "210": {
+    "topic": 210,
+    "id": "java-tutorial-210",
+    "title": "Java 210：时区转换与夏令时空洞",
+    "task": {
+      "prompt": "把日期换成 2024-11-03（美国夏令时结束），观察 01:30 的两个可能偏移。",
+      "hint": "重叠时刻默认取较早偏移，可用 withLaterOffsetAtOverlap 取另一个。",
+      "answer": "ZonedDateTime.of(LocalDateTime.of(2024,11,3,1,30), newYork) 默认 -04:00，withLaterOffsetAtOverlap() 得到 -05:00。"
+    },
+    "primary_source": "import java.time.LocalDateTime;\nimport java.time.ZoneId;\nimport java.time.ZonedDateTime;\n\npublic class Main {\n    public static void main(String[] args) {\n        ZoneId newYork = ZoneId.of(\"America/New_York\");\n        LocalDateTime local = LocalDateTime.of(2024, 3, 10, 1, 30);\n        ZonedDateTime beforeGap = ZonedDateTime.of(local, newYork);\n        System.out.println(\"beforeGap=\" + beforeGap.toLocalTime()\n                + \" offset=\" + beforeGap.getOffset());\n        ZonedDateTime afterGap = ZonedDateTime.of(local.plusHours(1), newYork);\n        System.out.println(\"afterGap=\" + afterGap.toLocalTime()\n                + \" offset=\" + afterGap.getOffset());\n        System.out.println(\"utcInstant=\" + afterGap.toInstant());\n        System.out.println(\"shanghaiLocal=\"\n                + afterGap.withZoneSameInstant(ZoneId.of(\"Asia/Shanghai\")).toLocalDateTime());\n        System.out.println(\"beforeUtc=\" + beforeGap.toInstant());\n        System.out.println(\"hoursBetween=\" + java.time.Duration\n                .between(beforeGap.toInstant(), afterGap.toInstant()).toMinutes());\n    }\n}",
+    "primary_source_sha256": "87cb43411642f5c5bf9dba9410e920a4f0bcba6eded837a2e8bce7a93b4d5dec",
+    "task_sha256": "43e112fe4cc180ba5a4a92d8dbf46b1e2a5404f6a3ae1b099afef0dbde6694cb",
+    "field_sha256": {
+      "prompt": "87efd49fa367a628fd1c5fc5cae29e1cbe794edce421b51d7ae64d911177ee92",
+      "hint": "6aac803fe79b314cccbd2a0f39a208d90679437d596d4bd5a6bcd1ed65626834",
+      "answer": "dc68e3f98c22ac19cebc25ea8d858c73d89102e492f2224e47b92e1d6cd9cbf3"
+    },
+    "legacy": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+      "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "lines": {
+        "topic": 4811,
+        "task": 4825,
+        "prompt": 4827,
+        "hint": 4828,
+        "answer": 4829
+      }
+    },
+    "aggregate": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+      "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "lines": {
+        "topic": 75130,
+        "task": 75168,
+        "prompt": 75170,
+        "hint": 75171,
+        "answer": 75172
+      },
+      "exact_task_parity": true
+    },
+    "authoring": {
+      "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+      "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+      "topic_line": 3755,
+      "code_field_line": 3770,
+      "tasks_line": 3804,
+      "task_field_lines": {
+        "prompt": 3806,
+        "hint": 3807,
+        "answer": 3808
+      },
+      "block_sha256": "827f2e1460bd73d25dccf3ce106d2d0b57d8b57a811dc3cde5e6ecbfb7f49dea",
+      "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+    },
+    "existing_source_context_anchor": {
+      "exact_line": "    public static void main(String[] args) {",
+      "primary_source_line": 6,
+      "unique_stripped_line_occurrences": 1,
+      "key_fallback_used": false,
+      "authoring_line": 3775,
+      "semantics": "context locator only; not an authored transformed-program patch"
+    },
+    "anchor_key": "public static void main",
+    "context_insertion_plan": "Add overlap LocalDateTime and earlier/later ZonedDateTime.",
+    "prerequisites_completeness_gaps": "Existing newYork variable/imports available; record target TZDB version for actual run.",
+    "required_assertions": "Same01:30 at-04/-05; instants1hour apart; both valid overlap offsets.",
+    "execution": {
+      "compile": "UNRUN",
+      "runtime": "UNRUN",
+      "OHOS": "UNRUN"
+    }
+  },
+  "212": {
+    "topic": 212,
+    "id": "java-tutorial-212",
+    "title": "Java 212：TemporalAdjusters 常用调整",
+    "task": {
+      "prompt": "计算 2024 年 10 月的最后一个工作日（周一到周五）。",
+      "hint": "从 lastDayOfMonth 往前退，遇到周末继续退。",
+      "answer": "LocalDate last = date.with(TemporalAdjusters.lastDayOfMonth()); while (last.getDayOfWeek() == DayOfWeek.SATURDAY || last.getDayOfWeek() == DayOfWeek.SUNDAY) { last = last.minusDays(1); }"
+    },
+    "primary_source": "import java.time.DayOfWeek;\nimport java.time.LocalDate;\nimport java.time.temporal.TemporalAdjusters;\n\npublic class Main {\n    public static void main(String[] args) {\n        LocalDate friday = LocalDate.of(2024, 10, 25);\n        System.out.println(\"dayOfWeek=\" + friday.getDayOfWeek());\n        System.out.println(\"nextMonday=\" + friday.with(\n                TemporalAdjusters.next(DayOfWeek.MONDAY)));\n        System.out.println(\"nextOrSame=\" + friday.with(\n                TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY)));\n        System.out.println(\"previousFriday=\" + friday.with(\n                TemporalAdjusters.previous(DayOfWeek.FRIDAY)));\n        System.out.println(\"firstDay=\" + friday.with(TemporalAdjusters.firstDayOfMonth()));\n        System.out.println(\"lastDay=\" + friday.with(TemporalAdjusters.lastDayOfMonth()));\n        System.out.println(\"secondFriday=\" + friday.with(\n                TemporalAdjusters.dayOfWeekInMonth(2, DayOfWeek.FRIDAY)));\n        System.out.println(\"nextMonthFirst=\" + friday.with(\n                TemporalAdjusters.firstDayOfNextMonth()));\n        System.out.println(\"lastDayFeb=\" + LocalDate.of(2024, 2, 10).with(\n                TemporalAdjusters.lastDayOfMonth()));\n    }\n}",
+    "primary_source_sha256": "40d81cd657651cbebaed772aba7e19c0c496527740d84f2fa76b915dedad0d78",
+    "task_sha256": "72e5bf41d6f20dd8441cf5a9843b51fd6bb4acfbbdd17035b0aa6792ad11a374",
+    "field_sha256": {
+      "prompt": "290486054964a0435e45bec62c0d982fa99367aef8b078b621bff63af16b28e0",
+      "hint": "59269a5bbac38ef601e772845ea859ed77e39000eae2bdc8b42d014ad0fd3c82",
+      "answer": "59cfbe1aaeace0d97d5392f87b6e111491197ac6e80f0ecd3c0e18308fddb104"
+    },
+    "legacy": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+      "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "lines": {
+        "topic": 4857,
+        "task": 4871,
+        "prompt": 4873,
+        "hint": 4874,
+        "answer": 4875
+      }
+    },
+    "aggregate": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+      "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "lines": {
+        "topic": 75228,
+        "task": 75266,
+        "prompt": 75268,
+        "hint": 75269,
+        "answer": 75270
+      },
+      "exact_task_parity": true
+    },
+    "authoring": {
+      "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+      "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+      "topic_line": 3875,
+      "code_field_line": 3888,
+      "tasks_line": 3927,
+      "task_field_lines": {
+        "prompt": 3929,
+        "hint": 3930,
+        "answer": 3931
+      },
+      "block_sha256": "2e5db6549d6d964774fafd2513d452ba4642eee43a2c69f4dfc290fea88d7d2e",
+      "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+    },
+    "existing_source_context_anchor": {
+      "exact_line": "        LocalDate friday = LocalDate.of(2024, 10, 25);",
+      "primary_source_line": 7,
+      "unique_stripped_line_occurrences": 1,
+      "key_fallback_used": false,
+      "authoring_line": 3894,
+      "semantics": "context locator only; not an authored transformed-program patch"
+    },
+    "anchor_key": "LocalDate friday",
+    "context_insertion_plan": "Add date fixture or bind existing friday then answer loop.",
+    "prerequisites_completeness_gaps": "date absent; existing DayOfWeek/TemporalAdjusters imports available.",
+    "required_assertions": "Month ending weekday unchanged; weekend backs toFriday; leapFebruary.",
+    "execution": {
+      "compile": "UNRUN",
+      "runtime": "UNRUN",
+      "OHOS": "UNRUN"
+    }
+  },
+  "219": {
+    "topic": 219,
+    "id": "java-tutorial-219",
+    "title": "Java 219：浮点比较与 -0.0",
+    "task": {
+      "prompt": "用 BigDecimal 计算 1.0 减 0.9 再减 0.1，观察结果是否为零。",
+      "hint": "BigDecimal 的 subtract 保留十进制精度。",
+      "answer": "new BigDecimal(\"1.0\").subtract(new BigDecimal(\"0.9\")).subtract(new BigDecimal(\"0.1\")) 得到 0.0。"
+    },
+    "primary_source": "import java.math.BigDecimal;\nimport java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        double nan = Double.NaN;\n        System.out.println(\"nanEquals=\" + (nan == nan));\n        System.out.println(\"isNan=\" + Double.isNaN(nan));\n        System.out.println(\"zeroEquals=\" + (0.0 == -0.0));\n        System.out.println(\"zeroCompared=\" + Double.compare(0.0, -0.0));\n        System.out.println(\"pointThree=\" + (0.1 + 0.2));\n        System.out.println(\"pointThreeEquals=\" + (0.1 + 0.2 == 0.3));\n        System.out.println(\"tolerant=\" + (Math.abs(0.1 + 0.2 - 0.3) < 1e-9));\n        System.out.println(\"bigDecimal=\" + new BigDecimal(\"0.1\").add(new BigDecimal(\"0.2\")));\n        double[] values = {3.0, Double.NaN, -0.0, 0.0, 1.0};\n        Arrays.sort(values);\n        System.out.println(\"sorted=\" + Arrays.toString(values));\n        System.out.println(\"compareNaN=\" + Double.compare(1.0, Double.NaN));\n    }\n}",
+    "primary_source_sha256": "75f105ff12685f646d1b798f23af4ce7ffe358ab5e6255f5f06e0340ca3f6540",
+    "task_sha256": "8b2a985717860ab9de0ed64da6c188eb1e8184192a65c68269b381d3154117ce",
+    "field_sha256": {
+      "prompt": "7af5d76baa222a1069c95a99642876567e729db9e87118fe9e2f5833f350c487",
+      "hint": "bf48d783f9f5a70feb1df3c0a05bec8e6e29b600f957b6b00686fd418e725a0f",
+      "answer": "fd5fdc283f9f1213ec59c61ac5a03935ffd6248b65865bc958edf0f0f2ca1fb3"
+    },
+    "legacy": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+      "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "lines": {
+        "topic": 5018,
+        "task": 5032,
+        "prompt": 5034,
+        "hint": 5035,
+        "answer": 5036
+      }
+    },
+    "aggregate": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+      "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "lines": {
+        "topic": 75571,
+        "task": 75609,
+        "prompt": 75611,
+        "hint": 75612,
+        "answer": 75613
+      },
+      "exact_task_parity": true
+    },
+    "authoring": {
+      "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+      "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+      "topic_line": 4308,
+      "code_field_line": 4321,
+      "tasks_line": 4357,
+      "task_field_lines": {
+        "prompt": 4359,
+        "hint": 4360,
+        "answer": 4361
+      },
+      "block_sha256": "c8ffea280f2cb0e08a58dd214ab5ca9ea55a30236f3d04ad0e703b1f50ab3cab",
+      "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+    },
+    "existing_source_context_anchor": {
+      "exact_line": "    public static void main(String[] args) {",
+      "primary_source_line": 5,
+      "unique_stripped_line_occurrences": 1,
+      "key_fallback_used": false,
+      "authoring_line": 4325,
+      "semantics": "context locator only; not an authored transformed-program patch"
+    },
+    "anchor_key": "public static void main",
+    "context_insertion_plan": "Add BigDecimal expression with String constructors and capture.",
+    "prerequisites_completeness_gaps": "BigDecimal import/qualification needed; distinguish numeric compare from scale-sensitive equals.",
+    "required_assertions": "toPlainString0.0; compareToZERO0; no binarydouble constructor.",
+    "execution": {
+      "compile": "UNRUN",
+      "runtime": "UNRUN",
+      "OHOS": "UNRUN"
+    }
+  },
+  "227": {
+    "topic": 227,
+    "id": "java-tutorial-227",
+    "title": "Java 227：Comparator 链式比较",
+    "task": {
+      "prompt": "把第二段排序改成先按等级降序，再按分数升序。",
+      "hint": "把 comparingInt 的结果先 reversed，再接 thenComparing。",
+      "answer": "Comparator.comparingInt((Player p) -> p.level).reversed() 再 thenComparing(p -> p.score) 即可。"
+    },
+    "primary_source": "import java.util.ArrayList;\nimport java.util.Comparator;\nimport java.util.List;\n\npublic class Main {\n    static final class Player {\n        private final String name;\n        private final int score;\n        private final int level;\n\n        Player(String name, int score, int level) {\n            this.name = name;\n            this.score = score;\n            this.level = level;\n        }\n\n        @Override\n        public String toString() {\n            return name + \":\" + score + \"/\" + level;\n        }\n    }\n\n    public static void main(String[] args) {\n        List<Player> players = new ArrayList<>();\n        players.add(new Player(\"ann\", 90, 2));\n        players.add(new Player(\"bob\", 90, 1));\n        players.add(new Player(\"cid\", 95, 3));\n        players.add(new Player(\"dee\", 80, 2));\n        Comparator<Player> order = Comparator.comparingInt((Player p) -> p.score)\n                .reversed()\n                .thenComparing(p -> p.level)\n                .thenComparing(p -> p.name);\n        players.sort(order);\n        System.out.println(\"order=\" + players);\n        Comparator<Player> byLevel = Comparator.comparingInt((Player p) -> p.level)\n                .thenComparing(Comparator.comparing((Player p) -> p.name).reversed());\n        players.sort(byLevel);\n        System.out.println(\"byLevel=\" + players);\n    }\n}",
+    "primary_source_sha256": "d7f809fb26c3eca3c7ec78746e8e9a1c5130e8ceee376c957647b1b9a7cab351",
+    "task_sha256": "6d57928cb5dcafccb9b1a8c127bcc1ebce60263aba1458796f130f5d93e52dbe",
+    "field_sha256": {
+      "prompt": "d6e6d4b8a34e725d648f02dc769e9f40eec8ba46b0275992834aa18ae3e370fe",
+      "hint": "b6e760f0bfab3bab97ca9429f3e305592424704921bd3876b51a25079254d5f8",
+      "answer": "390daf3959c5be056019833db17a908bd79b749fd1ba5096ea5c38bc02151211"
+    },
+    "legacy": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+      "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "lines": {
+        "topic": 5208,
+        "task": 5222,
+        "prompt": 5224,
+        "hint": 5225,
+        "answer": 5226
+      }
+    },
+    "aggregate": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+      "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "lines": {
+        "topic": 75957,
+        "task": 75994,
+        "prompt": 75996,
+        "hint": 75997,
+        "answer": 75998
+      },
+      "exact_task_parity": true
+    },
+    "authoring": {
+      "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart",
+      "file_sha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51",
+      "topic_line": 410,
+      "code_field_line": 420,
+      "tasks_line": 466,
+      "task_field_lines": {
+        "prompt": 468,
+        "hint": 469,
+        "answer": 470
+      },
+      "block_sha256": "d96fd0aade260d749c02fcd0ba4f3c917c8f389e7c3d9a5ba7299dc39c998c97",
+      "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+    },
+    "existing_source_context_anchor": {
+      "exact_line": "        Comparator<Player> byLevel = Comparator.comparingInt((Player p) -> p.level)",
+      "primary_source_line": 35,
+      "unique_stripped_line_occurrences": 1,
+      "key_fallback_used": false,
+      "authoring_line": 454,
+      "semantics": "context locator only; not an authored transformed-program patch"
+    },
+    "anchor_key": "Comparator<Player> byLevel",
+    "context_insertion_plan": "Replace complete comparator with leveldesc then scoreasc.",
+    "prerequisites_completeness_gaps": "Answer includes prose thenComparing; build full typed comparator; preserve Player fields.",
+    "required_assertions": "Existing ordercid,dee,ann,bob; equallevel scoreascending; leveldominates score.",
+    "execution": {
+      "compile": "UNRUN",
+      "runtime": "UNRUN",
+      "OHOS": "UNRUN"
+    }
+  },
+  "232": {
+    "topic": 232,
+    "id": "java-tutorial-232",
+    "title": "Java 232：递归泛型边界",
+    "task": {
+      "prompt": "新增一个按字符串长度比较的 Weight 子类，观察 maxOf 的结果。",
+      "hint": "Weight 是 final，需要去掉 final 或另写一个实现 Comparable 的类。",
+      "answer": "另写 LengthName implements Comparable<LengthName> 后，maxOf 按长度选出最长者。"
+    },
+    "primary_source": "import java.util.List;\n\npublic class Main {\n    static <T extends Comparable<T>> T maxOf(List<T> values) {\n        T best = values.get(0);\n        for (T value : values) {\n            if (value.compareTo(best) > 0) {\n                best = value;\n            }\n        }\n        return best;\n    }\n\n    static final class Weight implements Comparable<Weight> {\n        private final int grams;\n\n        Weight(int grams) {\n            this.grams = grams;\n        }\n\n        @Override\n        public int compareTo(Weight other) {\n            return Integer.compare(grams, other.grams);\n        }\n\n        @Override\n        public String toString() {\n            return grams + \"g\";\n        }\n    }\n\n    public static void main(String[] args) {\n        System.out.println(\"maxInt=\" + maxOf(List.of(3, 8, 1)));\n        System.out.println(\"maxWeight=\" + maxOf(List.of(new Weight(120), new Weight(400))));\n        System.out.println(\"comparable=\" + (new Weight(5) instanceof Comparable));\n    }\n}",
+    "primary_source_sha256": "12e5d269285b390eb212b6d4a8dfb11f42bf88700432d6d31c32ec08373a4bb9",
+    "task_sha256": "171670163ad4efe75d0d580e370bb9c9371f312fd3f52ba8e4e5413ec70e93e4",
+    "field_sha256": {
+      "prompt": "952cc31101076b873338932dfccd31e81ae2e1bc5944e38da081fbcc33d168f3",
+      "hint": "c7356a97f5b6812d2d4cabced2e5310ee2dcf3c07b07c95afdca0d1d54b8c352",
+      "answer": "53de1f474f0e933e4091fe2c317b6dd2a157b741e904548a289c1e798d322690"
+    },
+    "legacy": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+      "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "lines": {
+        "topic": 5323,
+        "task": 5337,
+        "prompt": 5339,
+        "hint": 5340,
+        "answer": 5341
+      }
+    },
+    "aggregate": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+      "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "lines": {
+        "topic": 76197,
+        "task": 76234,
+        "prompt": 76236,
+        "hint": 76237,
+        "answer": 76238
+      },
+      "exact_task_parity": true
+    },
+    "authoring": {
+      "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart",
+      "file_sha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51",
+      "topic_line": 714,
+      "code_field_line": 724,
+      "tasks_line": 766,
+      "task_field_lines": {
+        "prompt": 768,
+        "hint": 769,
+        "answer": 770
+      },
+      "block_sha256": "91814f7b3b36c49f3a990ec81d79c55842222209094172d0d2b056dbd144c3a7",
+      "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+    },
+    "existing_source_context_anchor": {
+      "exact_line": "    static final class Weight implements Comparable<Weight> {",
+      "primary_source_line": 14,
+      "unique_stripped_line_occurrences": 1,
+      "key_fallback_used": false,
+      "authoring_line": 737,
+      "semantics": "context locator only; not an authored transformed-program patch"
+    },
+    "anchor_key": "static final class Weight",
+    "context_insertion_plan": "Add independent LengthName implements Comparable<LengthName>.",
+    "prerequisites_completeness_gaps": "Skeleton lacks value field/constructor/compareTo/toString; Weight is final and unrelated.",
+    "required_assertions": "maxOf selects longest; tie policy explicit; empty-list existing contract; compile recursive bound.",
+    "execution": {
+      "compile": "UNRUN",
+      "runtime": "UNRUN",
+      "OHOS": "UNRUN"
+    }
+  },
+  "240": {
+    "topic": 240,
+    "id": "java-tutorial-240",
+    "title": "Java 240：动态代理",
+    "task": {
+      "prompt": "在 handler 里对 name 为空的情况返回 unknown，并测试空串调用。",
+      "hint": "在拼接前判断 name 是否 isEmpty。",
+      "answer": "greet(\"\") 返回 hello unknown，同时 log 里仍记录一次 greet。"
+    },
+    "primary_source": "import java.lang.reflect.InvocationHandler;\nimport java.lang.reflect.Method;\nimport java.lang.reflect.Proxy;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    interface Greeter {\n        String greet(String name);\n    }\n\n    public static void main(String[] args) {\n        List<String> log = new ArrayList<>();\n        InvocationHandler handler = (Object proxy, Method method, Object[] methodArgs) -> {\n            log.add(method.getName());\n            String name = (String) methodArgs[0];\n            return \"hello \" + name;\n        };\n        Greeter greeter = (Greeter) Proxy.newProxyInstance(\n                Greeter.class.getClassLoader(),\n                new Class<?>[] {Greeter.class},\n                handler);\n        System.out.println(\"result=\" + greeter.greet(\"ada\"));\n        System.out.println(\"second=\" + greeter.greet(\"lin\"));\n        System.out.println(\"calls=\" + log);\n        System.out.println(\"isProxy=\" + Proxy.isProxyClass(greeter.getClass()));\n    }\n}",
+    "primary_source_sha256": "ca9026ae360658612441a8f77c7eb8ddc0a39fb7fcf02e549d11a2bbb4cf2fe4",
+    "task_sha256": "fb7cf9af02975f8c629ddb6ddd71aca81e2766b07cf82e73213bbd3165e20438",
+    "field_sha256": {
+      "prompt": "f55b5d5e2e9567b2c590a168ce2ce491f056cfabd403641d6b4727f62c53afae",
+      "hint": "815b413634f30e44156f07a3d4f056e9ac0423bbdc1e4637814a685d3ac72a83",
+      "answer": "f05c1cb6550554be96b8cb16f7c9b78e68f747893b2fea9e8337f40b4834c5b5"
+    },
+    "legacy": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+      "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "lines": {
+        "topic": 5507,
+        "task": 5521,
+        "prompt": 5523,
+        "hint": 5524,
+        "answer": 5525
+      }
+    },
+    "aggregate": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+      "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "lines": {
+        "topic": 76581,
+        "task": 76618,
+        "prompt": 76620,
+        "hint": 76621,
+        "answer": 76622
+      },
+      "exact_task_parity": true
+    },
+    "authoring": {
+      "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart",
+      "file_sha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51",
+      "topic_line": 1223,
+      "code_field_line": 1233,
+      "tasks_line": 1267,
+      "task_field_lines": {
+        "prompt": 1269,
+        "hint": 1270,
+        "answer": 1271
+      },
+      "block_sha256": "0c0bc2b87d7d0ef4da377abe865e4452107570203b251792eab70e99b914bfe4",
+      "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+    },
+    "existing_source_context_anchor": {
+      "exact_line": "            String name = (String) methodArgs[0];",
+      "primary_source_line": 16,
+      "unique_stripped_line_occurrences": 1,
+      "key_fallback_used": false,
+      "authoring_line": 1248,
+      "semantics": "context locator only; not an authored transformed-program patch"
+    },
+    "anchor_key": "String name =",
+    "context_insertion_plan": "Add empty-name handler branch in InvocationHandler; invoke greeter.greet.",
+    "prerequisites_completeness_gaps": "Existing proxy branch lacks empty handling; log must happen once before branch.",
+    "required_assertions": "greet empty returnshello unknown; logone greet; normal ann behavior retained.",
+    "execution": {
+      "compile": "UNRUN",
+      "runtime": "UNRUN",
+      "OHOS": "UNRUN"
+    }
+  },
+  "267": {
+    "topic": 267,
+    "id": "java-tutorial-267",
+    "title": "Java 267：迭代器模式",
+    "task": {
+      "prompt": "让 Range 支持反向遍历，新增一个 descending() 方法返回 Iterable。",
+      "hint": "返回 lambda 形式的 Iterable，内部 current 从 end-1 递减。",
+      "answer": "for (int v : range.descending()) 依次输出 4、3、2，说明 Iterable 可自定义方向。"
+    },
+    "primary_source": "import java.util.Iterator;\nimport java.util.NoSuchElementException;\n\npublic class Main {\n    static final class Range implements Iterable<Integer> {\n        private final int start;\n        private final int end;\n\n        Range(int start, int end) {\n            this.start = start;\n            this.end = end;\n        }\n\n        @Override\n        public Iterator<Integer> iterator() {\n            return new Iterator<Integer>() {\n                private int current = start;\n\n                @Override\n                public boolean hasNext() {\n                    return current < end;\n                }\n\n                @Override\n                public Integer next() {\n                    if (!hasNext()) {\n                        throw new NoSuchElementException();\n                    }\n                    return current++;\n                }\n            };\n        }\n    }\n\n    public static void main(String[] args) {\n        Range range = new Range(2, 5);\n        StringBuilder builder = new StringBuilder();\n        for (int value : range) {\n            builder.append(value).append(\";\");\n        }\n        int sum = 0;\n        for (int value : range) {\n            sum += value;\n        }\n        System.out.println(\"values=\" + builder);\n        System.out.println(\"sum=\" + sum);\n        Iterator<Integer> iterator = range.iterator();\n        while (iterator.hasNext()) {\n            System.out.println(\"next=\" + iterator.next());\n        }\n        try {\n            new Range(5, 5).iterator().next();\n        } catch (NoSuchElementException error) {\n            System.out.println(\"exhausted=true\");\n        }\n    }\n}",
+    "primary_source_sha256": "2d5e9624ea35bb01aa55b1d89ed902c89d3cc3076f2b8e6459f3324f6a488d88",
+    "task_sha256": "373e752311645b8d36d400760b3f2a91a6c24bcc6682a23107a63e6fa41bdab7",
+    "field_sha256": {
+      "prompt": "62fb68f748238bf33a95cd9695fe4f859f65e3e6aa54701bd8172337560499c2",
+      "hint": "26afcf75b96558aef30574fac723ebebd262cb713ae3c8cc03bc47172de07bfa",
+      "answer": "d9cb2edcb58d6da9407166ffc27cbfe364d5424aded32e257592993b44bab039"
+    },
+    "legacy": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+      "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "lines": {
+        "topic": 6140,
+        "task": 6154,
+        "prompt": 6156,
+        "hint": 6157,
+        "answer": 6158
+      }
+    },
+    "aggregate": {
+      "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+      "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "lines": {
+        "topic": 77877,
+        "task": 77914,
+        "prompt": 77916,
+        "hint": 77917,
+        "answer": 77918
+      },
+      "exact_task_parity": true
+    },
+    "authoring": {
+      "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart",
+      "file_sha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51",
+      "topic_line": 3128,
+      "code_field_line": 3138,
+      "tasks_line": 3201,
+      "task_field_lines": {
+        "prompt": 3203,
+        "hint": 3204,
+        "answer": 3205
+      },
+      "block_sha256": "0c8e15bbaf7d5a58c82592209bf0c9a0255402436369a8a5ac3bc2900c2efdb6",
+      "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+    },
+    "existing_source_context_anchor": {
+      "exact_line": "    static final class Range implements Iterable<Integer> {",
+      "primary_source_line": 5,
+      "unique_stripped_line_occurrences": 1,
+      "key_fallback_used": false,
+      "authoring_line": 3142,
+      "semantics": "context locator only; not an authored transformed-program patch"
+    },
+    "anchor_key": "static final class Range",
+    "context_insertion_plan": "Add descending method returning fresh Iterable/Iterator.",
+    "prerequisites_completeness_gaps": "Method absent; implement current=end-1,hasNext>=start,next exhaustion; independent iteration state.",
+    "required_assertions": "Range2..5 yields4,3,2; two iterations independent; empty/exhaustion contract.",
+    "execution": {
+      "compile": "UNRUN",
+      "runtime": "UNRUN",
+      "OHOS": "UNRUN"
+    }
+  }
+}

@@ -1,5 +1,16 @@
 # Implement: Spring Boot Support on HarmonyOS
 
+## Execution policy update - 2026-11-27
+
+Run all remaining preparation, dependency retrieval, compilation, probes,
+analysis, tests and packaging on GitHub-hosted runners only. References below
+to a host mean a CI runner, not this workstation. Historical local SDK paths
+and device commands are not active execution permission. Do not start a local
+device/emulator/WSL probe. Keep Stage 2 and runtime acceptance open unless an
+authorized cloud route supplies real device evidence. Keep artifacts on GitHub.
+The older rollback/delete recipe below is historical; preserve files and ask
+the coordinator to review a non-destructive rollback instead.
+
 Ordered checklist. Stages are gated: do not start a stage before the previous
 stage's validation passes.
 
@@ -106,7 +117,7 @@ Only after Gate 2 passes. Read `.trellis/spec/backend/mobile-jdk.md` and
 Gate 2 is the project's decision point. Everything before it is measurement;
 everything after it is only justified by its numbers.
 
-## Validation Commands
+## Historical validation recipes (GitHub-hosted execution only)
 
 ```powershell
 # Stage 1

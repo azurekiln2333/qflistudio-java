@@ -18,15 +18,19 @@
 - [ ] Dispatch an independent Trellis check of the actual task delta and evidence; fix actionable findings within explicit ownership.
 - [ ] Update the editor-terminal executable contract; review task-only changes and follow the finish workflow without staging unrelated baseline changes.
 
-## Validation
+## Validation - cloud-only since 2026-11-27
 
-Use `D:/ProgramFiles/flutter_ohos/bin/flutter.bat` and its bundled Dart executable. Run Flutter commands sequentially across workspaces to avoid shared SDK-lock interference. Existing baseline tests are regression evidence, not proof that reported commands already work.
+Run this entire validation checklist on GitHub-hosted runners with the pinned
+CI Flutter/Dart toolchain and coordinated `qflistudio-core` checkout. Never run
+local formatting, analysis, tests, rendering, dependency restore or device
+probes. Existing baseline tests remain historical regression evidence, not a
+current cloud pass. Keep generated images/logs on GitHub, not in this checkout.
 
-1. Format/analyze only changed Dart files with `D:/ProgramFiles/flutter_ohos/bin/cache/dart-sdk/bin/dart.exe format` and `analyze`.
+1. Format/analyze only changed Dart files in the GitHub job using its pinned toolchain.
 2. In the shared core, run `flutter test --no-pub --reporter expanded test/terminal_pane_test.dart test/editor_run_test.dart` plus the newly added focused shell-command suite.
 3. Command checks use temporary real directories/files: `ls` and normal flags, quoted Unicode/spaced paths, `cd` persistence and failure, `pwd`, `cat`, `echo`, creation/removal, clear, unsupported options, and shell-operator routing. Verify mobile built-ins independently of spawning a host shell; test real desktop external output/cancellation separately.
 4. Widget checks exercise public gestures: blank/output canvas taps, long-press/double-click selection, dragging the scrollbar, switching sessions, reading old output during an active stream, shrinking to collapsed state, dragging upward to reopen, preferred-height restoration, tiny/keyboard-shrunken viewport, and clearing without state loss. Preserve lifecycle/disposal coverage.
-5. Render the actual widgets, including several tabs and a real scrollbar, at phone and desktop widths in both themes and at short heights. Inspect images for clipping, hit areas, caret gutter, tab distinction, and prompt placement. Store new render artifacts in this task's `research/` directory.
+5. Render the actual widgets, including several tabs and a real scrollbar, at phone and desktop widths in both themes and at short heights. Inspect images for clipping, hit areas, caret gutter, tab distinction, and prompt placement. Keep render artifacts in GitHub Actions; record the run ID and curated conclusions in this task's `research/` directory.
 6. In `qfli_java`, run `flutter test --no-pub --reporter expanded` and analyze the app against the changed core dependency. Reuse existing real JDK Main -> Main2 -> Main validation.
 7. Run task-scoped whitespace checks and compare against captured baseline files. Broaden/repeat testing only for new changes, failures, or a concrete unresolved concern.
 

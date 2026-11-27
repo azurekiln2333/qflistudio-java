@@ -1,0 +1,441 @@
+{
+  "generatedAt": "2026-10-09T15:15:31.071368Z",
+  "hostJavac": "D:\\ProgramFiles\\Java\\jdk-25\\bin\\javac.exe",
+  "hostJava": "D:\\ProgramFiles\\Java\\jdk-25\\bin\\java.exe",
+  "javacVersion": "javac 25",
+  "javaVersion": "java version \"25\" 2025-09-16 LTS",
+  "releaseTarget": "17",
+  "topicSource": "6a9a1fbf",
+  "tutorialAsset": {
+    "path": "D:\\MyNewProjects\\qfli_studio_core\\assets/content/tutorials.json",
+    "bytes": 3560384,
+    "fingerprint": "59af90be",
+    "schemaVersion": 1,
+    "totalEntries": 1600,
+    "javaEntries": 100,
+    "chapters": null
+  },
+  "exampleAsset": {
+    "path": "D:\\MyNewProjects\\qfli_studio_core\\assets/content/examples.json",
+    "bytes": 1692144,
+    "fingerprint": "366344ad",
+    "schemaVersion": 1,
+    "totalEntries": 1600,
+    "javaEntries": 100,
+    "chapters": null
+  },
+  "legacyAsset": {
+    "path": "D:\\MyNewProjects\\qfli_studio_core\\assets/tutorials/java.json",
+    "bytes": 249035,
+    "fingerprint": "5bc5372b",
+    "schemaVersion": 2,
+    "totalEntries": null,
+    "javaEntries": null,
+    "chapters": 5
+  },
+  "total": 100,
+  "passed": 100,
+  "failed": 0,
+  "results": [
+    {
+      "id": "java-example-001",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-002",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-003",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-004",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-005",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-006",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-007",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-008",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-009",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-010",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-011",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-012",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-013",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-014",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-015",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-016",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-017",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-018",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-019",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-020",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-021",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-022",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-023",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-024",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-025",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-026",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-027",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-028",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-029",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-030",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-031",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-032",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-033",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-034",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-035",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-036",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-037",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-038",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-039",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-040",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-041",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-042",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-043",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-044",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-045",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-046",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-047",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-048",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-049",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-050",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-051",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-052",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-053",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-054",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-055",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-056",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-057",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-058",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-059",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-060",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-061",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-062",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-063",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-064",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-065",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-066",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-067",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-068",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-069",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-070",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-071",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-072",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-073",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-074",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-075",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-076",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-077",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-078",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-079",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-080",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-081",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-082",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-083",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-084",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-085",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-086",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-087",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-088",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-089",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-090",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-091",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-092",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-093",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-094",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-095",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-096",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-097",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-098",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-099",
+      "status": "ok"
+    },
+    {
+      "id": "java-example-100",
+      "status": "ok"
+    }
+  ]
+}

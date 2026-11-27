@@ -89,6 +89,10 @@ toolchains do not inherit a cached mobile layout or this default.
 
 ## 6. Required Verification
 
+Run the verification in this section on GitHub-hosted runners only. Do not
+start local builds, tests, analyzers, WSL or device/emulator probes. Device gates
+remain open unless an authorized cloud route supplies actual runtime evidence.
+
 `flutter test` covers desktop compilation and the OHOS transport's fragmented
 UTF-8, final stream drainage, stdin path, cancellation, and exit status.
 Include failed cancel/poll followed by retry with a separate acknowledgement and
@@ -100,8 +104,9 @@ cached-layout recovery, Java/javac option ordering, desktop isolation and real
 also checks the property for normal, module-compiler and JDI helper launches.
 `tools/jdk_smoke.dart` must run inside the app for each available target ABI.
 Require `QFLI_JDK_SMOKE` with all eight checks and `ok:true`. ARM64 packaging
-success on Windows is not physical-device runtime evidence. Rebuild and install
-the normal app after the smoke entry. Keep generated runtime assets out of Git.
+success on a GitHub Windows runner is not physical-device runtime evidence.
+Any authorized cloud device route must restore the normal app after the smoke
+entry. Keep generated runtime assets out of Git and off migration workspaces.
 
 ## 7. Wrong And Correct
 

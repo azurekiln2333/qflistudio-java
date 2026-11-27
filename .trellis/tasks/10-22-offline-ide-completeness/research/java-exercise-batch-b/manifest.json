@@ -1,0 +1,1115 @@
+{
+ "schemaVersion": 1,
+ "batch": "java-exercise-batch-b",
+ "scope": "internal/source-only",
+ "note": "Authored transformed Java 17 programs and expected stdout. Nothing compiled or executed.",
+ "baseInventory": "java-exercise-remaining-contexts-20261024.json",
+ "baseInventorySha256": "d1a0f8fe425214b4fe3f180b5d48f3fc129c61e679734adbea39b7c9e1a79c9d",
+ "assignedIds": [
+  "111",
+  "113",
+  "114",
+  "116",
+  "117",
+  "118",
+  "119",
+  "120",
+  "121",
+  "122"
+ ],
+ "caseCount": 10,
+ "executionStatus": "UNRUN",
+ "hostGatePassed": false,
+ "ohosGatePassed": false,
+ "javaValidityProved": false,
+ "appliedToCore": false,
+ "sourceOnlyDisclaimer": "Assembly integrity and hash binding only. This manifest does not prove the Java compiles, runs, or produces the listed stdout. All compile/runtime/OHOS fields are UNRUN.",
+ "requiredExecution": {
+  "javaMajor": 17,
+  "javacMajor": 17,
+  "compileFlags": [
+   "--release",
+   "17",
+   "-encoding",
+   "UTF-8",
+   "-proc:none"
+  ],
+  "runtimeAssertions": "Explicit require throws; Java -ea is not required",
+  "stdoutComparison": "Exact UTF-8 after CRLF-to-LF normalization only",
+  "hostDoesNotEstablishOhos": true,
+  "boundedProcessesAndConfirmedCleanupRequired": true
+ },
+ "coreSourceFiles": [
+  {
+   "name": "legacy",
+   "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+   "sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732"
+  },
+  {
+   "name": "aggregate",
+   "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+   "sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba"
+  },
+  {
+   "name": "java_topics.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics.dart",
+   "sha256": "ca24430249d5851a5c593220c3ba1d179ee3550340a299831529959deb58ac36"
+  },
+  {
+   "name": "java_topics_collections.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+   "sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf"
+  },
+  {
+   "name": "java_topics_io_time.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+   "sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7"
+  },
+  {
+   "name": "java_topics_language.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart",
+   "sha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51"
+  }
+ ],
+ "frozenV1": {
+  "manifest.json": "9a4933f43ca756709ab32668bfb6ac8aa107ab2404e623de1dbd28d323eaf270",
+  "java-exercise-semantic-cases/java-exercise-107/Main.java": "2c3c16aa22c6f42766d7c270c7a7f784911cf24dd9f50548be38eb1d4d778301",
+  "java-exercise-semantic-cases/java-exercise-112/Main.java": "ca6537cebd9e8e7fac0d6c31a0aa6b05628a445b19177bffb59736dc78755df4",
+  "java-exercise-semantic-cases/java-exercise-115/Main.java": "4d81c801ae0c0ae54d13a026b4bfdcb9706b4cfff62ff834fa3fc6b6bbd931ad",
+  "java-exercise-semantic-cases/java-exercise-130/Main.java": "b6f006a616925194b982a1fae55677056fb5f766370c8abee8de519138b7e9ae",
+  "java-exercise-semantic-cases/java-exercise-152/Main.java": "d2c7c091f2f993096a9ccc85694f3e92e432336c05d849b424d49147f45ef0fd",
+  "java-exercise-semantic-cases/java-exercise-161/Main.java": "39610524405e278c9fda3608db361618cf91e98f12bd05a27eaaedd1bfa9d837",
+  "java-exercise-semantic-cases/java-exercise-187/Main.java": "552c6c6f5d99c72965d9edce3407e15d58902b7d7203f4fd5d2c22e551df3ff1",
+  "java-exercise-semantic-cases/java-exercise-207/Main.java": "c333e8e7b08363540cfe553144456bc8280706ea65a0df7ee2853fdd38f1f278",
+  "java-exercise-semantic-cases/java-exercise-220/Main.java": "342fc45396d3a5a9e1b9fd243fdb4261ffd84334a8befde723c9336578ec2326",
+  "java-exercise-semantic-cases/java-exercise-252/Main.java": "b22d2baf39339c6b62b11963df8810be6e91fc9548bf907b143f15875ffb9f0e",
+  "java-exercise-semantic-cases/java-exercise-252-missing-return/Main.java": "f2e434930600389ce2f31abbc2f67a80e48b965424689b1d9dc8b7e1545fe691",
+  "java-exercise-semantic-cases/java-exercise-273/Main.java": "574ee7658fc566aa17edb5428d43d8721f0a92cf3ca184540bed069ec76ace7c",
+  "java-exercise-semantic-cases/java-exercise-276/Main.java": "8083fb97000426e430e023990f095b99b69e8b59250bee3d7e40eb3809760d44",
+  "java-exercise-semantic-cases/java-exercise-277/Main.java": "bc88ba559297ece24c01b8c2bd1dd490adb695eb65297b9774224f8e7c10e5a4"
+ },
+ "frozenBatchA": {
+  "manifest.json": "c93745f10f5206d8296fd771921812d0ee8098f2e3753e6c31eea10669c49a8b",
+  "batch-a/cases/java-exercise-001/Main.java": "6f105d32158eea86de7d174a61fea16cc746b5a0882abbaa2e74a6b08658ede9",
+  "batch-a/cases/java-exercise-101/Main.java": "06b28920572d8801118f9a7a3df907d3a5764d8917ec98c49d6517d39131604d",
+  "batch-a/cases/java-exercise-102/Main.java": "e0206744d2a291919de6bee3917b73b6786ab4c28d68f62c01a902325e14e314",
+  "batch-a/cases/java-exercise-103/Main.java": "983fe882d24a33d8dbe15a20fd051f34ad2b70622bbd7be0ec221f5aebd5d9bd",
+  "batch-a/cases/java-exercise-104/Main.java": "111b6beadd60c1b61fc3292188aded28d2705640a67f1a96049d8707bd30bc1c",
+  "batch-a/cases/java-exercise-105/Main.java": "4b6f3e501b60e028dfe0f9000d2034112614855e72b8a245d1c98ff08d6bba19",
+  "batch-a/cases/java-exercise-106/Main.java": "62809f5d79f16e146ea463fa1bb99042bef8799c1e31d4ae67b37df9f9b91806",
+  "batch-a/cases/java-exercise-108/Main.java": "43f86f53ea49683f4ff0eec315927e7c5094c80d76bd0f8eef79c417531d142f",
+  "batch-a/cases/java-exercise-109/Main.java": "0c8047d96e9bbb3968da9c8a4b362798f9384573fb1d8c92fb49b0f0c3b4e37c",
+  "batch-a/cases/java-exercise-110/Main.java": "e3bc15da6afe04c44d5da8e49b2ffbaa56ad0d5c2fab4a35876444596b779ee3"
+ },
+ "frozenBatchAContext": {
+  "note": "Batch A is p3-owned and is not edited here. These guards were refreshed to the repaired actual batch A bytes after the authorized D1-D4 repairs changed A's manifest and cases 001, 101 and 104. The last refresh was taken at the latest stable batch A state, whose validator reported 306 checks and passed. The guard is neither weakened nor removed.",
+  "aValidatorChecks": 306,
+  "aValidatorResult": "ALL INTEGRITY CHECKS PASSED",
+  "aRepairedCaseIds": [
+   "001",
+   "101",
+   "104"
+  ],
+  "aRepairedManifest": true,
+  "aUnrunUnchanged": true
+ },
+ "cases": [
+  {
+   "caseId": "java-exercise-111",
+   "topicId": "java-tutorial-111",
+   "topicIndex": 111,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-111/Main.java",
+   "sourceSha256": "471e618ee607fe876e7dff21c9e977a8f3df725ce23c40d422631102f631915a",
+   "originalPrimarySource": "public class Main {\n    static boolean isPalindrome(String text) {\n        int left = 0;\n        int right = text.length() - 1;\n        while (left < right) {\n            char a = text.charAt(left);\n            char b = text.charAt(right);\n            if (!Character.isLetterOrDigit(a)) {\n                left++;\n            } else if (!Character.isLetterOrDigit(b)) {\n                right--;\n            } else if (Character.toLowerCase(a) != Character.toLowerCase(b)) {\n                return false;\n            } else {\n                left++;\n                right--;\n            }\n        }\n        return true;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(\"plain=\" + isPalindrome(\"noon\"));\n        System.out.println(\"sentence=\" + isPalindrome(\"A man, a plan, a canal: Panama\"));\n        System.out.println(\"negative=\" + isPalindrome(\"java\"));\n        System.out.println(\"single=\" + isPalindrome(\"x\"));\n        System.out.println(\"empty=\" + isPalindrome(\"\"));\n    }\n}",
+   "originalPrimarySourceSha256": "fda4facb86a26d0f50f684f6dfa0bdebeb95a07f6acfcc92dd8985a348b6dc7f",
+   "originalTaskSha256": "e59ab43717e48f60863af0aa8ade19fd22a4f0ed0810162378c5879a9c2fed9e",
+   "originalFieldSha256": {
+    "prompt": "bae3fc23430afd16d302cbad9a744c41bf2ba77102d7fd7cc92ecd5c4d89c094",
+    "hint": "cc8bb9799fcb88c529694636ed79b7a1bbfc9189b4dfb72c3f6f838629358b83",
+    "answer": "03dd1464af08ca26964e73f9863152f31cc9d453190fbe845a4e18ee59e205e3"
+   },
+   "originalAnswerFragment": "if (!Character.isDigit(a)) { left++; }",
+   "anchorKey": "static boolean isPalindrome",
+   "anchorLine": "    static boolean isPalindrome(String text) {",
+   "anchorPrimarySourceLine": 2,
+   "contextInsertionPlan": "Replace both nondigit skip branches in isPalindrome.",
+   "prerequisitesCompletenessGaps": "Answer only shows left branch; mirror right branch; define skip policy.",
+   "inventoryRequiredAssertions": "Nondigits on both sides; matching digits true and differing digits false.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 337,
+    "code_field_line": 347,
+    "tasks_line": 378,
+    "task_field_lines": {
+     "prompt": 379,
+     "hint": 379,
+     "answer": 379
+    },
+    "block_sha256": "0f81b0e7fdbfde56d8d883c4dddb2e1cad001d69eda8e5c9a52626d7e1d4ceb3",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2505,
+     "task": 2519,
+     "prompt": 2521,
+     "hint": 2522,
+     "answer": 2523
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70325,
+     "task": 70362,
+     "prompt": 70364,
+     "hint": 70365,
+     "answer": 70366
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            if (!Character.isLetterOrDigit(a)) {\n",
+     "new": "            if (!Character.isDigit(a)) {\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            } else if (!Character.isLetterOrDigit(b)) {\n",
+     "new": "            } else if (!Character.isDigit(b)) {\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"empty=\" + isPalindrome(\"\"));\n",
+     "new": "        System.out.println(\"empty=\" + isPalindrome(\"\"));\n        require(isPalindrome(\"12a21\"), \"exercise111 letters inside a digit string are skipped on both sides\");\n        require(isPalindrome(\"1221!\"), \"exercise111 a trailing non-digit is skipped from the right\");\n        require(isPalindrome(\"!1221\"), \"exercise111 a leading non-digit is skipped from the left\");\n        require(!isPalindrome(\"1231\"), \"exercise111 differing digits are not a palindrome\");\n        require(!isPalindrome(\"12x31\"), \"exercise111 a skipped inner character does not rescue a mismatch\");\n        require(isPalindrome(\"abc\"), \"exercise111 a string with no digits is skipped entirely under the digit-only policy\");\n        require(!Character.isDigit('a') && Character.isDigit('7'), \"exercise111 the predicate is digit-only\");\n"
+    }
+   ],
+   "assertions": [
+    "Non-digits are skipped on both sides: isPalindrome(12a21), isPalindrome(1221!) and isPalindrome(!1221) are true.",
+    "Differing digits fail: isPalindrome(1231) and isPalindrome(12x31) are false.",
+    "A string with no digits, such as abc, is skipped entirely and returns true under the digit-only policy."
+   ],
+   "expectedStdout": "plain=true\nsentence=true\nnegative=true\nsingle=true\nempty=true\n",
+   "decisions": [
+    "Both skip branches change from isLetterOrDigit to isDigit, mirroring the left branch shown in the answer.",
+    "The legacy demonstrations contain no digits, so all five legacy lines now print true. The authored digit fixtures distinguish the policy.",
+    "The skip policy is digit-only. A string with no digits is skipped on both sides and returns true; this is recorded, not silently hidden."
+   ],
+   "taskWordingClarification": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false,
+   "appliedToCore": false
+  },
+  {
+   "caseId": "java-exercise-113",
+   "topicId": "java-tutorial-113",
+   "topicIndex": 113,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-113/Main.java",
+   "sourceSha256": "2f291ad9301534f936ee9c887f0ff40573d10c3f1a15d1bc5e3c7765fbaf2342",
+   "originalPrimarySource": "import java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    static final Pattern LINE = Pattern.compile(\"(?<level>[A-Z]+) (?<time>[0-9]{2}:[0-9]{2}) (?<msg>.+)\");\n\n    static String parse(String line) {\n        Matcher matcher = LINE.matcher(line);\n        if (!matcher.matches()) {\n            return \"invalid: \" + line;\n        }\n        return matcher.group(\"level\") + \"/\" + matcher.group(\"time\") + \"/\" + matcher.group(\"msg\");\n    }\n\n    public static void main(String[] args) {\n        System.out.println(parse(\"INFO 09:30 service started\"));\n        System.out.println(parse(\"ERROR 10:01 disk full\"));\n        System.out.println(parse(\"debug 10:02 short level\"));\n        System.out.println(parse(\"INFO 9:03 bad time\"));\n        System.out.println(\"groups=\" + LINE.matcher(\"WARN 11:59 slow\").groupCount());\n    }\n}",
+   "originalPrimarySourceSha256": "1d742e7e0399bda9e82aa1c8f6c33ce39fc4471a92973c82d4247ac408cba551",
+   "originalTaskSha256": "1b58722f5c2045d324a03b64cb6e1c4602df312cb412ed583415d8f70e222619",
+   "originalFieldSha256": {
+    "prompt": "8dcfa5470a088dcf9ee102c96ef4e076f3b3fa0b24941cb5a4c22d6baaa351cc",
+    "hint": "775d330fcaf64eafdc055d59e0a010a87b0bf890729d91349c8e8c44145c6b12",
+    "answer": "422d44d367ced8ec8e6be2e3d0fd977cb88848b05b956307f085c831b5c78062"
+   },
+   "originalAnswerFragment": "Pattern.compile(\"(?<level>[A-Z]+) (?<time>[0-9]{2}:[0-9]{2}) (?<msg>.*)\")",
+   "anchorKey": "static final Pattern LINE",
+   "anchorLine": "    static final Pattern LINE = Pattern.compile(\"(?<level>[A-Z]+) (?<time>[0-9]{2}:[0-9]{2}) (?<msg>.+)\");",
+   "anchorPrimarySourceLine": 5,
+   "contextInsertionPlan": "Replace LINE pattern, retaining declaration and terminator.",
+   "prerequisitesCompletenessGaps": "Answer is Pattern expression, not whole field; parser already handles msg.",
+   "inventoryRequiredAssertions": "Empty message after required space matches; nonempty preserved; malformed level/time rejected.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 423,
+    "code_field_line": 433,
+    "tasks_line": 457,
+    "task_field_lines": {
+     "prompt": 458,
+     "hint": 458,
+     "answer": 458
+    },
+    "block_sha256": "f76092bbd241de3135691aea31b7a3aa0c4a7976a41b4faf1599e4526597e119",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2551,
+     "task": 2565,
+     "prompt": 2567,
+     "hint": 2568,
+     "answer": 2569
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70423,
+     "task": 70460,
+     "prompt": 70462,
+     "hint": 70463,
+     "answer": 70464
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "    static final Pattern LINE = Pattern.compile(\"(?<level>[A-Z]+) (?<time>[0-9]{2}:[0-9]{2}) (?<msg>.+)\");\n",
+     "new": "    static final Pattern LINE = Pattern.compile(\"(?<level>[A-Z]+) (?<time>[0-9]{2}:[0-9]{2}) (?<msg>.*)\");\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"groups=\" + LINE.matcher(\"WARN 11:59 slow\").groupCount());\n",
+     "new": "        System.out.println(\"groups=\" + LINE.matcher(\"WARN 11:59 slow\").groupCount());\n        require(parse(\"INFO 09:30 \").equals(\"INFO/09:30/\"), \"exercise113 an empty message after the required space matches\");\n        require(parse(\"INFO 09:30\").equals(\"invalid: INFO 09:30\"), \"exercise113 the required space before the message is not optional\");\n        require(parse(\"WARN 11:59 slow\").equals(\"WARN/11:59/slow\"), \"exercise113 a nonempty message is preserved\");\n        require(parse(\"debug 10:02 short level\").startsWith(\"invalid: \"), \"exercise113 a lowercase level is rejected\");\n        require(parse(\"INFO 9:03 bad time\").startsWith(\"invalid: \"), \"exercise113 a one-digit hour is rejected\");\n        require(LINE.matcher(\"WARN 11:59 \").groupCount() == 3, \"exercise113 named groups stay three\");\n"
+    }
+   ],
+   "assertions": [
+    "Only .+ becomes .*; the level, the two-digit time and the literal separator spaces are unchanged.",
+    "An empty message still needs its separating space, so INFO 09:30 without the trailing space stays invalid.",
+    "A nonempty message is preserved and the named group count stays three."
+   ],
+   "expectedStdout": "INFO/09:30/service started\nERROR/10:01/disk full\ninvalid: debug 10:02 short level\ninvalid: INFO 9:03 bad time\ngroups=3\n",
+   "decisions": [
+    "Only the msg quantifier becomes .*, matching the answer field exactly; the declaration and terminator stay.",
+    "The empty-message fixture keeps the required separator space, so .* is not changed into an optional whole suffix."
+   ],
+   "taskWordingClarification": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false,
+   "appliedToCore": false
+  },
+  {
+   "caseId": "java-exercise-114",
+   "topicId": "java-tutorial-114",
+   "topicIndex": 114,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-114/Main.java",
+   "sourceSha256": "617958403045e24a115cad50401e8b725537ae34b59b69891483d2a802a41f78",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    static int[] prefixFunction(String pattern) {\n        int[] table = new int[pattern.length()];\n        int matched = 0;\n        for (int i = 1; i < pattern.length(); i++) {\n            while (matched > 0 && pattern.charAt(i) != pattern.charAt(matched)) {\n                matched = table[matched - 1];\n            }\n            if (pattern.charAt(i) == pattern.charAt(matched)) {\n                matched++;\n            }\n            table[i] = matched;\n        }\n        return table;\n    }\n\n    static List<Integer> search(String text, String pattern) {\n        List<Integer> hits = new ArrayList<>();\n        int[] table = prefixFunction(pattern);\n        int matched = 0;\n        for (int i = 0; i < text.length(); i++) {\n            while (matched > 0 && text.charAt(i) != pattern.charAt(matched)) {\n                matched = table[matched - 1];\n            }\n            if (text.charAt(i) == pattern.charAt(matched)) {\n                matched++;\n            }\n            if (matched == pattern.length()) {\n                hits.add(i - pattern.length() + 1);\n                matched = table[matched - 1];\n            }\n        }\n        return hits;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(java.util.Arrays.toString(prefixFunction(\"ababaca\")));\n        System.out.println(search(\"ababababaca\", \"ababaca\"));\n        System.out.println(search(\"aaaaa\", \"aa\"));\n        System.out.println(search(\"abc\", \"z\"));\n    }\n}",
+   "originalPrimarySourceSha256": "9a3e7ab72d3d4c2e090c189ba593ff1f6eda2994bd6dbe65c023817b439eb4c7",
+   "originalTaskSha256": "639e3c9c2cd0b4cc46efdfbb85218b783de547572814547e28df49ef33e1306c",
+   "originalFieldSha256": {
+    "prompt": "3002dd51e6b80b28a1fa7476f364a26858a4128ef2a987333d8a8af0211f0d8c",
+    "hint": "e82f27b9ac70b69fb7962bf9a1608f6c0770175f36fe28c506a2570e6066dd51",
+    "answer": "c8831c85508fe7c5b86a117a35ff791f26543ac7a80ae7117254b03472df88ce"
+   },
+   "originalAnswerFragment": "if (matched == pattern.length()) { return i - pattern.length() + 1; }",
+   "anchorKey": "static List<Integer> search",
+   "anchorLine": "    static List<Integer> search(String text, String pattern) {",
+   "anchorPrimarySourceLine": 20,
+   "contextInsertionPlan": "Implement a first-index variant of full search method.",
+   "prerequisitesCompletenessGaps": "Return type List<Integer> must become int; remove hits collection and add no-match -1; define empty pattern.",
+   "inventoryRequiredAssertions": "First of repeated matches only; absent -1; overlap and empty policy.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 462,
+    "code_field_line": 472,
+    "tasks_line": 519,
+    "task_field_lines": {
+     "prompt": 520,
+     "hint": 520,
+     "answer": 520
+    },
+    "block_sha256": "b76b4748a09fdaf33c71ae80bb250a146456ad43e7de35048e0766bb138f04be",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2574,
+     "task": 2588,
+     "prompt": 2590,
+     "hint": 2591,
+     "answer": 2592
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70471,
+     "task": 70508,
+     "prompt": 70510,
+     "hint": 70511,
+     "answer": 70512
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "    static List<Integer> search(String text, String pattern) {\n",
+     "new": "    static int search(String text, String pattern) {\n        if (pattern.isEmpty()) {\n            return 0;\n        }\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        List<Integer> hits = new ArrayList<>();\n",
+     "new": ""
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            if (matched == pattern.length()) {\n                hits.add(i - pattern.length() + 1);\n                matched = table[matched - 1];\n            }\n        }\n        return hits;\n    }\n",
+     "new": "            if (matched == pattern.length()) {\n                return i - pattern.length() + 1;\n            }\n        }\n        return -1;\n    }\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(search(\"abc\", \"z\"));\n",
+     "new": "        System.out.println(search(\"abc\", \"z\"));\n        require(search(\"ababababaca\", \"ababaca\") == 4, \"exercise114 the only occurrence is index 4\");\n        require(search(\"aaaaa\", \"aa\") == 0, \"exercise114 the first of repeated overlapping matches is index 0\");\n        require(search(\"abcabc\", \"cab\") == 2, \"exercise114 an interior match is found\");\n        require(search(\"abc\", \"z\") == -1, \"exercise114 an absent pattern returns -1\");\n        require(search(\"abc\", \"\") == 0, \"exercise114 an empty pattern follows the String.indexOf policy of index 0\");\n        require(search(\"\", \"a\") == -1, \"exercise114 an empty text has no nonempty pattern\");\n"
+    }
+   ],
+   "assertions": [
+    "The return type becomes int; the hits collection and the reset after a match are removed.",
+    "The method returns the first index only, so repeated and overlapping matches keep index 0.",
+    "An absent pattern returns -1, and the empty-pattern policy is index 0, matching String.indexOf.",
+    "The prefix-function demonstration is unchanged."
+   ],
+   "expectedStdout": "[0, 0, 1, 2, 3, 0, 1]\n4\n0\n-1\n",
+   "decisions": [
+    "The existing method is changed in place, not duplicated, so the int return type replaces List<Integer>.",
+    "Empty-pattern policy: return 0, matching String.indexOf(\"\") == 0. This is documented because the original would throw on an empty pattern.",
+    "The two now-unused java.util imports are left in place; unused imports are legal Java and do not change stdout."
+   ],
+   "taskWordingClarification": [
+    "The plan says the return type must become int and the no-match value is -1. The empty-pattern case is not stated in the prompt; the authored case fixes it to index 0 and records the choice."
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false,
+   "appliedToCore": false
+  },
+  {
+   "caseId": "java-exercise-116",
+   "topicId": "java-tutorial-116",
+   "topicIndex": 116,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-116/Main.java",
+   "sourceSha256": "0ea03e23fbe4127209d0cfe01a3e63e0a2131dee622dced6e9e69aaf28364799",
+   "originalPrimarySource": "public class Main {\n    static int[][] buildTable(String a, String b) {\n        int[][] dp = new int[a.length() + 1][b.length() + 1];\n        for (int i = 1; i <= a.length(); i++) {\n            for (int j = 1; j <= b.length(); j++) {\n                if (a.charAt(i - 1) == b.charAt(j - 1)) {\n                    dp[i][j] = dp[i - 1][j - 1] + 1;\n                } else {\n                    dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);\n                }\n            }\n        }\n        return dp;\n    }\n\n    static String lcs(String a, String b) {\n        int[][] dp = buildTable(a, b);\n        StringBuilder sb = new StringBuilder();\n        int i = a.length();\n        int j = b.length();\n        while (i > 0 && j > 0) {\n            if (a.charAt(i - 1) == b.charAt(j - 1)) {\n                sb.append(a.charAt(i - 1));\n                i--;\n                j--;\n            } else if (dp[i - 1][j] >= dp[i][j - 1]) {\n                i--;\n            } else {\n                j--;\n            }\n        }\n        return sb.reverse().toString();\n    }\n\n    public static void main(String[] args) {\n        System.out.println(\"length=\" + buildTable(\"AGGTAB\", \"GXTXAYB\")[6][7]);\n        System.out.println(\"lcs=\" + lcs(\"AGGTAB\", \"GXTXAYB\"));\n        System.out.println(\"none=\" + lcs(\"abc\", \"xyz\"));\n        System.out.println(\"self=\" + lcs(\"java\", \"java\"));\n    }\n}",
+   "originalPrimarySourceSha256": "180ec5e27a0db8589abfddc176101620e7f65f6f8298ce0294c1639badab8c0b",
+   "originalTaskSha256": "c1c44b26f5e3c2efb753790a9e9a873025ea28cbc8b2cf0c8dd4990dca34a637",
+   "originalFieldSha256": {
+    "prompt": "88b3bf41f0f7a0280cad0544ff1dedd033c308c094ed52ddb683fe00a3e0575f",
+    "hint": "bb017b2b6e37521532f9f1230249d4b3c12485b0e1c0c3ee8a616f713a03e72a",
+    "answer": "346bc5552112caa90c0994b478b2187088ad95faf7a397dea40ca9d1330bc82a"
+   },
+   "originalAnswerFragment": "int best = buildTable(a, new StringBuilder(a).reverse().toString())[a.length()][a.length()];",
+   "anchorKey": "static int[][] buildTable",
+   "anchorLine": "    static int[][] buildTable(String a, String b) {",
+   "anchorPrimarySourceLine": 2,
+   "contextInsertionPlan": "Add local String a fixture in main and the answer.",
+   "prerequisitesCompletenessGaps": "a exists only as method parameter elsewhere; table helper exists.",
+   "inventoryRequiredAssertions": "LPS length for nonpalindrome and empty; clarify subsequence versus substring.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 573,
+    "code_field_line": 583,
+    "tasks_line": 626,
+    "task_field_lines": {
+     "prompt": 627,
+     "hint": 627,
+     "answer": 627
+    },
+    "block_sha256": "008b5a7203d7bf7177fea0e948650ab4925e17c0dc829d4025d074ed9c9011f7",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2620,
+     "task": 2634,
+     "prompt": 2636,
+     "hint": 2637,
+     "answer": 2638
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70567,
+     "task": 70604,
+     "prompt": 70606,
+     "hint": 70607,
+     "answer": 70608
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "    public static void main(String[] args) {\n",
+     "new": "    public static void main(String[] args) {\n        String a = \"agbdba\";\n        int best = buildTable(a, new StringBuilder(a).reverse().toString())[a.length()][a.length()];\n        require(best == 5, \"exercise116 the LPS length of agbdba is 5 as a subsequence\");\n        require(buildTable(\"abcde\", \"edcba\")[5][5] == 1, \"exercise116 a distinct-character string has LPS 1\");\n        require(buildTable(\"\", \"\")[0][0] == 0, \"exercise116 the empty string has LPS 0\");\n        require(buildTable(\"aab\", \"baa\")[3][3] == 2, \"exercise116 aab has LPS 2\");\n"
+    }
+   ],
+   "assertions": [
+    "The LCS length of a and reverse(a) is the longest palindromic subsequence length.",
+    "agbdba has LPS length 5; a distinct-character string has 1; the empty string has 0; aab has 2.",
+    "Subsequence is not substring: agbdba has LPS 5 while its longest palindromic substring is bdb of length 3."
+   ],
+   "expectedStdout": "length=4\nlcs=GTAB\nnone=\nself=java\n",
+   "decisions": [
+    "A local fixture named a is added in main, as the plan requires, because a previously existed only as a method parameter.",
+    "Subsequence versus substring is stated as a discriminator: agbdba has LPS 5 and a longest palindromic substring of 3, so the two readings differ on the same fixture.",
+    "The answer is asserted, not printed, so the legacy stdout is unchanged."
+   ],
+   "taskWordingClarification": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false,
+   "appliedToCore": false
+  },
+  {
+   "caseId": "java-exercise-117",
+   "topicId": "java-tutorial-117",
+   "topicIndex": 117,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-117/Main.java",
+   "sourceSha256": "1898c9e0c53aee24804f173d1f22e0e5cf7b0dcf30906e70a55220a8975d8c06",
+   "originalPrimarySource": "public class Main {\n    static String longest(String text) {\n        int bestStart = 0;\n        int bestLength = 0;\n        for (int center = 0; center < text.length(); center++) {\n            int odd = expand(text, center, center);\n            int even = expand(text, center, center + 1);\n            int length = Math.max(odd, even);\n            if (length > bestLength) {\n                bestLength = length;\n                bestStart = center - (length - 1) / 2;\n            }\n        }\n        return text.substring(bestStart, bestStart + bestLength);\n    }\n\n    static int expand(String text, int left, int right) {\n        while (left >= 0 && right < text.length() && text.charAt(left) == text.charAt(right)) {\n            left--;\n            right++;\n        }\n        return right - left - 1;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(\"babad=\" + longest(\"babad\"));\n        System.out.println(\"cbbd=\" + longest(\"cbbd\"));\n        System.out.println(\"aba=\" + longest(\"aba\"));\n        System.out.println(\"single=\" + longest(\"x\"));\n    }\n}",
+   "originalPrimarySourceSha256": "9f332581eda100249b42f6a0c7ecb3c89df35f6ca9f73f4fdd4d5c7b5355776a",
+   "originalTaskSha256": "d41ffa56eab79231b34129d509a29ff6dae8b1ee37b31f45f6d702bd334033a1",
+   "originalFieldSha256": {
+    "prompt": "589dc77efe0486dea2673609732da87aff17144c674bb563fa4ce51bc42bfa44",
+    "hint": "7b792e8a767177d4467728f6c33a486fa0d36c4a9b32d7f70fdacbb24060b166",
+    "answer": "37989037bb55141a743eb0d55e047efbcec3b805e5f0df35d3a8c932c080371f"
+   },
+   "originalAnswerFragment": "static int longestLength(String text) { return longest(text).length(); }",
+   "anchorKey": "static String longest",
+   "anchorLine": "    static String longest(String text) {",
+   "anchorPrimarySourceLine": 2,
+   "contextInsertionPlan": "Add longestLength method at class level calling longest.",
+   "prerequisitesCompletenessGaps": "Existing longest helper available; do not nest method.",
+   "inventoryRequiredAssertions": "Empty0; odd/even palindrome lengths; no assumption about tied text.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 631,
+    "code_field_line": 641,
+    "tasks_line": 674,
+    "task_field_lines": {
+     "prompt": 675,
+     "hint": 675,
+     "answer": 675
+    },
+    "block_sha256": "f618640dc0ffc20eba0c11ee0a5ca5b8f2cd9385facbfe120c7010e1562e1ee0",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2643,
+     "task": 2657,
+     "prompt": 2659,
+     "hint": 2660,
+     "answer": 2661
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70615,
+     "task": 70652,
+     "prompt": 70654,
+     "hint": 70655,
+     "answer": 70656
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n    static int longestLength(String text) {\n        return longest(text).length();\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"single=\" + longest(\"x\"));\n",
+     "new": "        System.out.println(\"single=\" + longest(\"x\"));\n        require(longestLength(\"\") == 0, \"exercise117 the empty string has palindrome length 0\");\n        require(longestLength(\"babad\") == 3, \"exercise117 an odd palindrome has length 3\");\n        require(longestLength(\"cbbd\") == 2, \"exercise117 an even palindrome has length 2\");\n        require(longestLength(\"x\") == 1, \"exercise117 a single character has length 1\");\n        require(longestLength(\"babad\") == longest(\"babad\").length(), \"exercise117 the length wrapper agrees with the substring helper\");\n"
+    }
+   ],
+   "assertions": [
+    "The new method returns the length of the existing longest substring result.",
+    "Empty text returns 0, odd and even palindromes return their lengths, and a single character returns 1.",
+    "No assumption is made about tied text: babad has both bab and aba, so only the length is asserted."
+   ],
+   "expectedStdout": "babad=bab\ncbbd=bb\naba=aba\nsingle=x\n",
+   "decisions": [
+    "longestLength is added at class level next to the require helper, not nested inside main.",
+    "Only the length is asserted, because babad has two length-3 palindromes and the helper's tie choice is not part of the requirement."
+   ],
+   "taskWordingClarification": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false,
+   "appliedToCore": false
+  },
+  {
+   "caseId": "java-exercise-118",
+   "topicId": "java-tutorial-118",
+   "topicIndex": 118,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-118/Main.java",
+   "sourceSha256": "f47a32c5afe43bbf5e20afbba1128bf96dedee2b61954a33ab2dca0455a6fc61",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    static final long BASE = 131;\n    static final long MOD = 1000000007L;\n\n    static List<Integer> search(String text, String pattern) {\n        List<Integer> hits = new ArrayList<>();\n        int m = pattern.length();\n        if (m == 0 || m > text.length()) {\n            return hits;\n        }\n        long target = 0;\n        long window = 0;\n        long highest = 1;\n        for (int i = 0; i < m; i++) {\n            target = (target * BASE + pattern.charAt(i)) % MOD;\n            window = (window * BASE + text.charAt(i)) % MOD;\n            if (i < m - 1) {\n                highest = highest * BASE % MOD;\n            }\n        }\n        for (int start = 0; start + m <= text.length(); start++) {\n            if (window == target && text.regionMatches(start, pattern, 0, m)) {\n                hits.add(start);\n            }\n            if (start + m < text.length()) {\n                long out = text.charAt(start) * highest % MOD;\n                window = ((window - out + MOD) % MOD * BASE + text.charAt(start + m)) % MOD;\n            }\n        }\n        return hits;\n    }\n\n    public static void main(String[] args) {\n        System.out.println(search(\"abracadabra\", \"abra\"));\n        System.out.println(search(\"aaaa\", \"aa\"));\n        System.out.println(search(\"abc\", \"d\"));\n        System.out.println(search(\"abc\", \"abcd\"));\n    }\n}",
+   "originalPrimarySourceSha256": "1d9a3129a99b065004d1b67c365963d73118680b2390316a73e12c70d2f306ff",
+   "originalTaskSha256": "86d6cdb6de858014900131a7a51ac69be329049552798e69fd10f4e8c84be7ad",
+   "originalFieldSha256": {
+    "prompt": "a0cf53b204c1558e42182691b9c11b8e42b615b5c91fe45c94765257bc24b0cd",
+    "hint": "abc5d277153ebade022c3e7336da47b2651ea9976588f9ec14f13bd8a75afba6",
+    "answer": "468e0d48a43bd5b827875a9eed6b3bd0284a7c3dbc24f9c70436229221bbe6bd"
+   },
+   "originalAnswerFragment": "static final long BASE = 31;",
+   "anchorKey": "static final long BASE",
+   "anchorLine": "    static final long BASE = 131;",
+   "anchorPrimarySourceLine": 5,
+   "contextInsertionPlan": "Replace BASE field value rather than add duplicate.",
+   "prerequisitesCompletenessGaps": "Search already verifies candidate text after hash equality; MOD unchanged.",
+   "inventoryRequiredAssertions": "Same occurrence indexes with BASE31; duplicate hits and absent pattern.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 679,
+    "code_field_line": 689,
+    "tasks_line": 733,
+    "task_field_lines": {
+     "prompt": 734,
+     "hint": 734,
+     "answer": 734
+    },
+    "block_sha256": "46c76f922b7b79b5541500bf8ac6a0ab53a019d710628fd7b85221e9394a5c35",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2666,
+     "task": 2680,
+     "prompt": 2682,
+     "hint": 2683,
+     "answer": 2684
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70663,
+     "task": 70700,
+     "prompt": 70702,
+     "hint": 70703,
+     "answer": 70704
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "    static final long BASE = 131;\n",
+     "new": "    static final long BASE = 31;\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(search(\"abc\", \"abcd\"));\n",
+     "new": "        System.out.println(search(\"abc\", \"abcd\"));\n        require(BASE == 31, \"exercise118 BASE is now 31\");\n        require(search(\"abracadabra\", \"abra\").equals(List.of(0, 7)), \"exercise118 BASE 31 keeps both non-overlapping hits\");\n        require(search(\"aaaa\", \"aa\").equals(List.of(0, 1, 2)), \"exercise118 BASE 31 keeps overlapping hits\");\n        require(search(\"abc\", \"d\").isEmpty(), \"exercise118 an absent pattern has no hits\");\n        require(search(\"abc\", \"abcd\").isEmpty(), \"exercise118 a longer pattern has no hits\");\n"
+    }
+   ],
+   "assertions": [
+    "Only the BASE value changes; the MOD constant and the candidate text verification stay.",
+    "The occurrence indexes are unchanged because a hash match still requires regionMatches.",
+    "Duplicate overlapping hits and an absent pattern keep the same results."
+   ],
+   "expectedStdout": "[0, 7]\n[0, 1, 2]\n[]\n[]\n",
+   "decisions": [
+    "The existing BASE field is replaced in place rather than duplicated.",
+    "Correctness does not depend on the hash alone, so the same indexes are asserted explicitly under BASE 31."
+   ],
+   "taskWordingClarification": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false,
+   "appliedToCore": false
+  },
+  {
+   "caseId": "java-exercise-119",
+   "topicId": "java-tutorial-119",
+   "topicIndex": 119,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-119/Main.java",
+   "sourceSha256": "b8cfdc87545dc04951dfcef6afe5077df7e1226f51df2a3d986d407f1d37fc4b",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.LinkedHashMap;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.TreeMap;\n\npublic class Main {\n    static String keyOf(String word) {\n        char[] letters = word.toCharArray();\n        Arrays.sort(letters);\n        return new String(letters);\n    }\n\n    public static void main(String[] args) {\n        List<String> words = List.of(\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\");\n        Map<String, List<String>> grouped = new LinkedHashMap<>();\n        for (String word : words) {\n            grouped.computeIfAbsent(keyOf(word), key -> new ArrayList<>()).add(word);\n        }\n        System.out.println(\"groups=\" + grouped);\n        System.out.println(\"keys=\" + new TreeMap<>(grouped).keySet());\n        System.out.println(\"count=\" + grouped.size());\n        System.out.println(\"oneGroup=\" + grouped.get(\"aet\"));\n    }\n}",
+   "originalPrimarySourceSha256": "3e0d98014a1bc0e11e188fdcccd12c9449c606ee6b344265fc37cd04011dad00",
+   "originalTaskSha256": "2658ab0fff3846090fdfd36b6c0dd29d5998d0de86d842c66bc5bd91cfc6c66c",
+   "originalFieldSha256": {
+    "prompt": "baafb4e007426bc635f833a205fa02d4a6932e9d81e87634e26779da32bf3736",
+    "hint": "b7f76015589b9d78e0857020f80be43cfcf001879a06939fd61b344b6cf595cc",
+    "answer": "49b478e9963904b5c5d35210f654208e09518d953ab825563b324f91ec5ad5a3"
+   },
+   "originalAnswerFragment": "int[] count = new int[26]; for (char c : word.toCharArray()) { count[c - 97]++; }",
+   "anchorKey": "static String keyOf",
+   "anchorLine": "    static String keyOf(String word) {",
+   "anchorPrimarySourceLine": 9,
+   "contextInsertionPlan": "Replace keyOf body with complete count-key implementation.",
+   "prerequisitesCompletenessGaps": "Fragment lacks String return/key encoding; restrict a..z or support more input; avoid ambiguous count concatenation.",
+   "inventoryRequiredAssertions": "Anagrams grouped; nonanagrams separate; repeated counts10 versus1 distinguish key collision.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 738,
+    "code_field_line": 748,
+    "tasks_line": 776,
+    "task_field_lines": {
+     "prompt": 777,
+     "hint": 777,
+     "answer": 777
+    },
+    "block_sha256": "14b45a8b47d7c93585607e965caffaf15eeeeda8155dc9bfa8a1ab8a96a3bf8a",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2689,
+     "task": 2703,
+     "prompt": 2705,
+     "hint": 2706,
+     "answer": 2707
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70711,
+     "task": 70748,
+     "prompt": 70750,
+     "hint": 70751,
+     "answer": 70752
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "    static String keyOf(String word) {\n        char[] letters = word.toCharArray();\n        Arrays.sort(letters);\n        return new String(letters);\n    }\n",
+     "new": "    static String keyOf(String word) {\n        int[] count = new int[26];\n        for (char c : word.toCharArray()) {\n            count[c - 97]++;\n        }\n        StringBuilder key = new StringBuilder();\n        for (int i = 0; i < 26; i++) {\n            if (count[i] > 0) {\n                key.append((char) ('a' + i)).append(count[i]);\n            }\n        }\n        return key.toString();\n    }\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"oneGroup=\" + grouped.get(\"aet\"));\n",
+     "new": "        System.out.println(\"oneGroup=\" + grouped.get(keyOf(\"eat\")));\n        require(keyOf(\"eat\").equals(keyOf(\"tea\")), \"exercise119 the count key groups anagrams\");\n        require(!keyOf(\"eat\").equals(keyOf(\"tan\")), \"exercise119 the count key separates non-anagrams\");\n        require(!keyOf(\"a\").equals(keyOf(\"aaaaaaaaaa\")), \"exercise119 count 1 and count 10 produce different keys\");\n        require(keyOf(\"aab\").equals(keyOf(\"aba\")), \"exercise119 repeated letters are counted, not sorted\");\n        require(grouped.get(keyOf(\"eat\")).equals(List.of(\"eat\", \"tea\", \"ate\")), \"exercise119 the eat group keeps first-appearance order\");\n"
+    }
+   ],
+   "assertions": [
+    "keyOf uses a 26-slot count array and never sorts letters.",
+    "Each nonzero count is prefixed by its letter, so count 1 and count 10 produce different keys.",
+    "Anagrams still share a key and non-anagrams keep separate keys; the eat group keeps first-appearance order."
+   ],
+   "expectedStdout": "groups={a1e1t1=[eat, tea, ate], a1n1t1=[tan, nat], a1b1t1=[bat]}\nkeys=[a1b1t1, a1e1t1, a1n1t1]\ncount=3\noneGroup=[eat, tea, ate]\n",
+   "decisions": [
+    "The recorded answer fragment lacks the String return and a key encoding, so a complete key is authored.",
+    "The key encodes letter plus count for each nonzero slot, which avoids ambiguous count concatenation such as 10 versus 1.",
+    "The key domain is lowercase a..z, matching the fixed fixture; count[c - 97] would throw for any other character.",
+    "The legacy oneGroup lookup is updated from the sorted literal aet to keyOf(\"eat\"), because the key encoding changed with the method."
+   ],
+   "taskWordingClarification": [
+    "The prompt asks for a count-based key but does not define the key encoding. The authored case defines it as letter-plus-count pairs and records it."
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false,
+   "appliedToCore": false
+  },
+  {
+   "caseId": "java-exercise-120",
+   "topicId": "java-tutorial-120",
+   "topicIndex": 120,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-120/Main.java",
+   "sourceSha256": "52daf3d112c3888429749cb8edbf151dd67863d11878706696066d14615bf915",
+   "originalPrimarySource": "import java.util.LinkedHashSet;\nimport java.util.Set;\nimport java.util.TreeSet;\n\npublic class Main {\n    public static void main(String[] args) {\n        String[] visits = {\"home\", \"search\", \"home\", \"detail\", \"search\", \"home\"};\n        Set<String> ordered = new LinkedHashSet<>();\n        int repeats = 0;\n        for (String page : visits) {\n            if (!ordered.add(page)) {\n                repeats++;\n            }\n        }\n        System.out.println(\"ordered=\" + ordered);\n        System.out.println(\"repeats=\" + repeats);\n        System.out.println(\"size=\" + ordered.size());\n        System.out.println(\"sorted=\" + new TreeSet<>(ordered));\n        System.out.println(\"duplicateAdd=\" + ordered.add(\"home\"));\n    }\n}",
+   "originalPrimarySourceSha256": "c72fb7b41fbf671b8c7c9cf365e0ef2557791af67586d383862df7dc91a89eeb",
+   "originalTaskSha256": "ffa70673e48149d0d337a67da4396b62b075c820696b23c1bb9efb5c0267d064",
+   "originalFieldSha256": {
+    "prompt": "db960313b40545b1f618ed7545114246ada52b9c3faa3efe3455254789be2582",
+    "hint": "72a6bda76a1c7de48d62427cd37e6104ed49dd1df026f3fe4c59c8c2d688e64a",
+    "answer": "a42a6a594836342c4467feb31224b371abc2b233ea358dfe46ac22cfc432604a"
+   },
+   "originalAnswerFragment": "System.out.println(new java.util.ArrayList<>(ordered).subList(0, 3));",
+   "anchorKey": "Set<String> ordered",
+   "anchorLine": "        Set<String> ordered = new LinkedHashSet<>();",
+   "anchorPrimarySourceLine": 8,
+   "contextInsertionPlan": "Insert print after visit collection is complete.",
+   "prerequisitesCompletenessGaps": "subList(0,3) assumes at least3 unique items; clarify fixed fixture/domain.",
+   "inventoryRequiredAssertions": "Fixed home,search,detail order; fewer-than3 policy explicit.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 781,
+    "code_field_line": 791,
+    "tasks_line": 814,
+    "task_field_lines": {
+     "prompt": 815,
+     "hint": 815,
+     "answer": 815
+    },
+    "block_sha256": "40f088d31e42cd2a16b3784a23b8c3417bfd5c9bc5164a9a8b93e5b484cbfcd7",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2712,
+     "task": 2726,
+     "prompt": 2728,
+     "hint": 2729,
+     "answer": 2730
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70759,
+     "task": 70796,
+     "prompt": 70798,
+     "hint": 70799,
+     "answer": 70800
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"ordered=\" + ordered);\n",
+     "new": "        java.util.List<String> firstThree = new java.util.ArrayList<>(ordered).subList(0, 3);\n        System.out.println(firstThree);\n        require(firstThree.equals(java.util.List.of(\"home\", \"search\", \"detail\")), \"exercise120 the first three pages keep first-appearance order\");\n        java.util.List<String> small = new java.util.ArrayList<>(java.util.List.of(\"home\", \"search\"));\n        require(small.subList(0, Math.min(3, small.size())).equals(java.util.List.of(\"home\", \"search\")), \"exercise120 the fewer-than-three policy caps the end at the size\");\n        System.out.println(\"ordered=\" + ordered);\n"
+    }
+   ],
+   "assertions": [
+    "The first three unique pages in first-appearance order are home, search and detail.",
+    "The fixed fixture has exactly three unique pages, so subList(0, 3) is in range.",
+    "The fewer-than-three policy is explicit: the end index is capped with Math.min(3, size)."
+   ],
+   "expectedStdout": "[home, search, detail]\nordered=[home, search, detail]\nrepeats=3\nsize=3\nsorted=[detail, home, search]\nduplicateAdd=false\n",
+   "decisions": [
+    "The new print is inserted after the visit loop, as the plan requires, before the legacy ordered print.",
+    "The plan assumes at least three unique items. The case pins the fixed fixture order and adds a Math.min cap to state the fewer-than-three policy explicitly.",
+    "The legacy lines are unchanged except for the added first line."
+   ],
+   "taskWordingClarification": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false,
+   "appliedToCore": false
+  },
+  {
+   "caseId": "java-exercise-121",
+   "topicId": "java-tutorial-121",
+   "topicIndex": 121,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-121/Main.java",
+   "sourceSha256": "7763441eda3284b59b8453ccedc6f97065d33afd8886d983d40fcb50cb9316d4",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> all = new ArrayList<>(List.of(\"a\", \"b\", \"c\", \"d\", \"e\"));\n        List<String> middle = all.subList(1, 4);\n        System.out.println(\"view=\" + middle);\n        middle.set(0, \"B\");\n        System.out.println(\"afterSet=\" + all);\n        middle.remove(\"d\");\n        System.out.println(\"afterRemove=\" + all);\n        List<String> copy = new ArrayList<>(all.subList(0, 2));\n        all.add(\"f\");\n        System.out.println(\"copy=\" + copy);\n        System.out.println(\"copySize=\" + copy.size());\n    }\n}",
+   "originalPrimarySourceSha256": "4f473d56404630f711d3254bb22a7e331710e91b87e85f927ba2d43844c626f3",
+   "originalTaskSha256": "d359fca5ec215e7218a3315adfd4449b8983b9f13937058dc82b36f34fc9ce93",
+   "originalFieldSha256": {
+    "prompt": "d8cc769f0faf53e5ddd79e768268fd02f760f5c0aed6d1a5deab8745e25b6c1f",
+    "hint": "9e61a5eb00a80f66ff06706242fb6a2809f0bcbcf77617a94b995f4f6017e903",
+    "answer": "85c0e8542a4a840f80c7a23beeb7cb48629458e747b8d5875dc4328e341085d4"
+   },
+   "originalAnswerFragment": "List<String> part = new ArrayList<>(all.subList(1, 3));",
+   "anchorKey": "List<String> middle",
+   "anchorLine": "        List<String> middle = all.subList(1, 4);",
+   "anchorPrimarySourceLine": 7,
+   "contextInsertionPlan": "Add independent copied slice before destructive view mutations.",
+   "prerequisitesCompletenessGaps": "ArrayList/List imported; timing matters because original mutates all.",
+   "inventoryRequiredAssertions": "Copy contents b,c and independent later source/copy mutation.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 819,
+    "code_field_line": 829,
+    "tasks_line": 849,
+    "task_field_lines": {
+     "prompt": 850,
+     "hint": 850,
+     "answer": 850
+    },
+    "block_sha256": "f5c69dbb82d45b720de53a08390b5d471ec04fa132216be1643d08f1899053ce",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2741,
+     "task": 2755,
+     "prompt": 2757,
+     "hint": 2758,
+     "answer": 2759
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70807,
+     "task": 70844,
+     "prompt": 70846,
+     "hint": 70847,
+     "answer": 70848
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        middle.set(0, \"B\");\n",
+     "new": "        List<String> part = new ArrayList<>(all.subList(1, 3));\n        require(part.equals(List.of(\"b\", \"c\")), \"exercise121 the copied slice holds b,c before mutation\");\n        middle.set(0, \"B\");\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"copySize=\" + copy.size());\n",
+     "new": "        System.out.println(\"copySize=\" + copy.size());\n        require(part.equals(List.of(\"b\", \"c\")), \"exercise121 the copy is independent of later source mutations\");\n        part.add(\"z\");\n        require(all.indexOf(\"z\") < 0, \"exercise121 mutating the copy does not change the source list\");\n"
+    }
+   ],
+   "assertions": [
+    "The independent copy is taken before the destructive view mutations, while all is still a,b,c,d,e.",
+    "The copy keeps b,c after the source list is mutated by set, remove and add.",
+    "Mutating the copy does not change the source list."
+   ],
+   "expectedStdout": "view=[b, c, d]\nafterSet=[a, B, c, d, e]\nafterRemove=[a, B, c, e]\ncopy=[a, B]\ncopySize=2\n",
+   "decisions": [
+    "The copied slice is inserted immediately before middle.set, because timing matters once the source list is mutated.",
+    "The copy is asserted both before and after the later mutations to show independence."
+   ],
+   "taskWordingClarification": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false,
+   "appliedToCore": false
+  },
+  {
+   "caseId": "java-exercise-122",
+   "topicId": "java-tutorial-122",
+   "topicIndex": 122,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-122/Main.java",
+   "sourceSha256": "587ef341ed6ae39dac8357c5ea9e8ec6d0923fd893b0badaf1efbc546d98f3ce",
+   "originalPrimarySource": "import java.util.ArrayDeque;\nimport java.util.Deque;\nimport java.util.LinkedList;\n\npublic class Main {\n    public static void main(String[] args) {\n        Deque<String> queue = new LinkedList<>();\n        queue.offerLast(\"first\");\n        queue.offerLast(\"second\");\n        queue.offerFirst(\"zero\");\n        System.out.println(\"queue=\" + queue);\n        System.out.println(\"head=\" + queue.peekFirst());\n        System.out.println(\"polled=\" + queue.pollFirst());\n        System.out.println(\"remaining=\" + queue);\n        Deque<Integer> stack = new ArrayDeque<>();\n        stack.push(1);\n        stack.push(2);\n        stack.push(3);\n        System.out.println(\"stack=\" + stack);\n        System.out.println(\"popped=\" + stack.pop());\n        System.out.println(\"size=\" + stack.size());\n    }\n}",
+   "originalPrimarySourceSha256": "bbac491a6f00acb8a1d5dccf0f1aeb0e1b16a3f60b75dde73b1f00d05a463782",
+   "originalTaskSha256": "2599b566919ca691f3b7755c5c16fadc36a3be76ee537e17c068330f0e9abb34",
+   "originalFieldSha256": {
+    "prompt": "7864c2d30125e62b5f61cf83d42b833580fa33423b3f593bea9d54e2298b99a2",
+    "hint": "4c1b4ae5e7c03255c8c4785d414297811b295bdf09cdd664bbf2cf92f6b66a83",
+    "answer": "5984055a253b7fbbaa560497b7ce00d7711e0a948764fe50870a49aa7687afb6"
+   },
+   "originalAnswerFragment": "queue.offerLast(node); Node next = queue.pollFirst();",
+   "anchorKey": "Deque<String> queue",
+   "anchorLine": "        Deque<String> queue = new LinkedList<>();",
+   "anchorPrimarySourceLine": 7,
+   "contextInsertionPlan": "Build separate Node queue fixture or change declaration coherently.",
+   "prerequisitesCompletenessGaps": "Node, node undefined; existing queue is Deque<String>; define Node and Deque<Node>.",
+   "inventoryRequiredAssertions": "FIFO identity/order; two nodes and empty poll null.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 854,
+    "code_field_line": 864,
+    "tasks_line": 889,
+    "task_field_lines": {
+     "prompt": 890,
+     "hint": 890,
+     "answer": 890
+    },
+    "block_sha256": "7439b76c34fd2ceacb17b76ecc3bef7ebea541fd6726765233e9b16a1b02b54c",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2764,
+     "task": 2778,
+     "prompt": 2780,
+     "hint": 2781,
+     "answer": 2782
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70855,
+     "task": 70892,
+     "prompt": 70894,
+     "hint": 70895,
+     "answer": 70896
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n    static final class Node {\n        final String name;\n\n        Node(String name) {\n            this.name = name;\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"size=\" + stack.size());\n",
+     "new": "        System.out.println(\"size=\" + stack.size());\n        Deque<Node> nodes = new LinkedList<>();\n        Node first = new Node(\"first\");\n        Node second = new Node(\"second\");\n        nodes.offerLast(first);\n        nodes.offerLast(second);\n        Node next = nodes.pollFirst();\n        require(next == first, \"exercise122 pollFirst returns the identity enqueued first\");\n        require(nodes.pollFirst() == second, \"exercise122 FIFO order keeps second after first\");\n        require(nodes.pollFirst() == null, \"exercise122 an empty queue polls null\");\n"
+    }
+   ],
+   "assertions": [
+    "A Deque<Node> FIFO queue is built with offerLast and pollFirst.",
+    "The polled node is the same object identity that was enqueued first, then second.",
+    "Polling an empty queue returns null."
+   ],
+   "expectedStdout": "queue=[zero, first, second]\nhead=zero\npolled=zero\nremaining=[first, second]\nstack=[3, 2, 1]\npopped=3\nsize=2\n",
+   "decisions": [
+    "A separate Node queue fixture is built, because the existing queue is Deque<String> and the answer uses Node.",
+    "Node is added as a static nested class at class level next to the require helper.",
+    "Identity is checked with == so order and identity are both covered; the existing String queue and stack demonstrations are unchanged."
+   ],
+   "taskWordingClarification": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false,
+   "appliedToCore": false
+  }
+ ]
+}

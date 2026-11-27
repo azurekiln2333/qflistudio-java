@@ -1,0 +1,465 @@
+--- a/assets/content/tutorials.json
++++ b/assets/content/tutorials.json
+@@ -76633,7 +76633,7 @@
+           ],
+           "exercises": [
+             {
+-              "prompt": "把 42 输出成宽度 5、右侧补零的字符串。",
++              "prompt": "把 42 输出成宽度 5、左侧补零的字符串。",
+               "hint": "格式串用 %05d。",
+               "answer": "System.out.println(String.format(Locale.ROOT, \"%05d\", 42));"
+             }
+@@ -76875,9 +76875,9 @@
+           ],
+           "exercises": [
+             {
+-              "prompt": "用命名分组改写正则，取出 host 的值。",
+-              "hint": "写成 ([a-z]+) 对应的 (?<key>[a-z]+)，用 group(\"key\") 取值。",
+-              "answer": "Pattern.compile(\"(?<key>[a-z]+)=(?<value>[0-9]+)\")"
++              "prompt": "整体替换 main，使用命名分组收集给定文本中的字符串值，输出 host、整数 port 和字段数。",
++              "hint": "value 要同时接收字母和数字；Map 改为 String 值，仅在读取 port 时 parseInt。复用原有导入。",
++              "answer": "public static void main(String[] args) {\n    Pattern pattern = Pattern.compile(\"(?<key>[a-z]+)=(?<value>[a-z0-9]+)\");\n    String text = \"port=8080 host=localhost retries=3\";\n    Map<String, String> values = new LinkedHashMap<>();\n    Matcher matcher = pattern.matcher(text);\n    while (matcher.find()) {\n        values.put(matcher.group(\"key\"), matcher.group(\"value\"));\n    }\n    int port = Integer.parseInt(values.get(\"port\"));\n    System.out.println(\"host=\" + values.get(\"host\"));\n    System.out.println(\"port=\" + port);\n    System.out.println(\"count=\" + values.size());\n}"
+             }
+           ]
+         }
+@@ -77020,8 +77020,8 @@
+           "exercises": [
+             {
+               "prompt": "把插入和删除的代价改成 2，替换仍为 1。",
+-              "hint": "调整转移中的加数即可。",
+-              "answer": "current[j] = Math.min(insert + 2, Math.min(delete + 2, replace + 1));"
++              "hint": "整体替换 distance；空串边界也要乘 2，相同字符的替换代价为 0。",
++              "answer": "static int distance(String source, String target) {\n    int[] previous = new int[target.length() + 1];\n    for (int j = 0; j <= target.length(); j++) {\n        previous[j] = 2 * j;\n    }\n    for (int i = 1; i <= source.length(); i++) {\n        int[] current = new int[target.length() + 1];\n        current[0] = 2 * i;\n        for (int j = 1; j <= target.length(); j++) {\n            int insert = current[j - 1] + 2;\n            int delete = previous[j] + 2;\n            int replace = previous[j - 1]\n                    + (source.charAt(i - 1) == target.charAt(j - 1) ? 0 : 1);\n            current[j] = Math.min(insert, Math.min(delete, replace));\n        }\n        previous = current;\n    }\n    return previous[target.length()];\n}"
+             }
+           ]
+         }
+@@ -77740,8 +77740,8 @@
+           "exercises": [
+             {
+               "prompt": "增加对大括号的支持。",
+-              "hint": "在左右括号判断里加入花括号分支。",
+-              "answer": "if (c == 40 || c == 91 || c == 123) { stack.push(c); }"
++              "hint": "整体替换 check，同时补全左括号、右括号和不匹配判断三个分支。",
++              "answer": "static String check(String text) {\n    Deque<Character> stack = new ArrayDeque<>();\n    for (int i = 0; i < text.length(); i++) {\n        char c = text.charAt(i);\n        if (c == '(' || c == '[' || c == '{') {\n            stack.push(c);\n        } else if (c == ')' || c == ']' || c == '}') {\n            if (stack.isEmpty()) {\n                return \"unexpected at \" + i;\n            }\n            char open = stack.pop();\n            if ((c == ')' && open != '(') || (c == ']' && open != '[')\n                    || (c == '}' && open != '{')) {\n                return \"mismatch at \" + i;\n            }\n        }\n    }\n    return stack.isEmpty() ? \"ok\" : \"unclosed \" + stack.size();\n}"
+             }
+           ]
+         }
+@@ -78795,9 +78795,9 @@
+           ],
+           "exercises": [
+             {
+-              "prompt": "读取配置并转成整数，非法值统一返回 0。",
+-              "hint": "用 ofNullable、filter 数字校验、map 解析，最后 orElse(0)。",
+-              "answer": "Optional.ofNullable(SETTINGS.get(key)).filter(v -> v.chars().allMatch(Character::isDigit)).map(Integer::parseInt).orElse(0);"
++              "prompt": "在 Main 类中新增 intSettingOrZero(String key)：仅接受非空 ASCII 十进制非负整数；缺失、空串、空白、符号、非数字或 int 溢出统一返回 0。",
++              "hint": "先用 [0-9]+ 排除空串、空白和符号，再在 flatMap 内捕获 parseInt 的 NumberFormatException，最后 orElse(0)。",
++              "answer": "static int intSettingOrZero(String key) {\n    return Optional.ofNullable(SETTINGS.get(key))\n            .filter(value -> value.matches(\"[0-9]+\"))\n            .flatMap(value -> {\n                try {\n                    return Optional.of(Integer.parseInt(value));\n                } catch (NumberFormatException error) {\n                    return Optional.<Integer>empty();\n                }\n            })\n            .orElse(0);\n}"
+             }
+           ]
+         }
+@@ -79231,7 +79231,7 @@
+             {
+               "prompt": "在同一临时目录里再创建一个子目录，写入一个文件，然后按「先文件后目录」的顺序删除。",
+               "hint": "Files.createDirectories 创建子目录，删除顺序必须由内向外。",
+-              "answer": "Path sub = Files.createDirectories(dir.resolve(\"sub\")); Files.delete(sub);"
++              "answer": "Path sub = Files.createDirectories(dir.resolve(\"sub\")); Path child = sub.resolve(\"note.txt\"); Files.writeString(child, \"练习\", StandardCharsets.UTF_8); Files.delete(child); Files.delete(sub);"
+             }
+           ]
+         }
+@@ -80504,9 +80504,9 @@
+           ],
+           "exercises": [
+             {
+-              "prompt": "把 IV 的最后一位从 7 改成 8，观察解密是否还能成功。",
+-              "hint": "GCM 的认证覆盖 IV，IV 不同则标签校验失败。",
+-              "answer": "用错误 IV 解密会抛 AEADBadTagException，被 catch 后输出 rejected。"
++              "prompt": "保留加密与成功解密使用的 iv[11] = 7 和原密文；在成功解密之后、原有篡改测试之前，插入仅用错误 IV（最后一字节为 8）解密原密文的测试。",
++              "hint": "clone 原 IV，只修改克隆；用独立 Cipher 解密未篡改的 sealed，并单独捕获 AEADBadTagException。",
++              "answer": "byte[] wrongIv = iv.clone();\nwrongIv[11] = 8;\nCipher wrongIvDecryptor = Cipher.getInstance(\"AES/GCM/NoPadding\");\nwrongIvDecryptor.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, \"AES\"),\n        new GCMParameterSpec(128, wrongIv));\nboolean wrongIvRejected = false;\ntry {\n    wrongIvDecryptor.doFinal(sealed);\n} catch (javax.crypto.AEADBadTagException error) {\n    wrongIvRejected = true;\n}\nif (!wrongIvRejected) {\n    throw new IllegalStateException(\"wrong IV accepted\");\n}\nSystem.out.println(\"wrongIv=rejected\");"
+             }
+           ]
+         }
+@@ -81484,9 +81484,9 @@
+           ],
+           "exercises": [
+             {
+-              "prompt": "把用户输入 \"1+1\" 用 replaceAll 做字面替换成 \"2\"，观察不加 quoteReplacement 的结果。",
+-              "hint": "替换串里没有 $ 时不会出问题，可以再试 \"$1\"。",
+-              "answer": "\"1+1\".replaceAll(Pattern.quote(\"1+1\"), Matcher.quoteReplacement(\"$2\")) 得到 $2。"
++              "prompt": "把用户输入 \"1+1\" 用 replaceAll 字面替换成 \"2\"；再独立替换为字面量 \"$2\"，分别输出结果。",
++              "hint": "替换串 \"2\" 没有特殊字符；字面量 \"$2\" 要用 java.util.regex.Matcher.quoteReplacement，避免把它解释为第 2 捕获组。",
++              "answer": "String result = \"1+1\".replaceAll(Pattern.quote(\"1+1\"), \"2\");\nSystem.out.println(result);\nString literalDollar = \"1+1\".replaceAll(Pattern.quote(\"1+1\"),\n        java.util.regex.Matcher.quoteReplacement(\"$2\"));\nSystem.out.println(literalDollar);"
+             }
+           ]
+         }
+@@ -82121,9 +82121,9 @@
+           ],
+           "exercises": [
+             {
+-              "prompt": "给格式加上 4 字节魔数与 1 字节版本号，并让 decode 先校验它们。",
+-              "hint": "在写记录前 writeInt(0x51464C49) 和 writeByte(1)，读取时对应读取并比较。",
+-              "answer": "out.writeInt(0x51464C49); out.writeByte(1); 读取端 in.readInt() != 0x51464C49 时抛 IOException(\"bad magic\")。"
++              "prompt": "整体替换 encode、decode 和 corrupted：记录前增加 4 字节魔数与 1 字节版本号；decode 先校验两者，保留每条 value 的 CRC 校验；corrupted 仍应篡改首条 value。",
++              "hint": "先写/readInt 魔数 0x51464C49，再写/readUnsignedByte 版本 1；两项不符分别抛 IOException。不要继续按旧偏移篡改新头部。",
++              "answer": "static byte[] encode(Map<String, String> data) throws IOException {\n    ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n    try (DataOutputStream out = new DataOutputStream(buffer)) {\n        out.writeInt(0x51464C49);\n        out.writeByte(1);\n        for (Map.Entry<String, String> entry : data.entrySet()) {\n            byte[] key = entry.getKey().getBytes(StandardCharsets.UTF_8);\n            byte[] value = entry.getValue().getBytes(StandardCharsets.UTF_8);\n            out.writeByte(key.length);\n            out.write(key);\n            out.writeShort(value.length);\n            out.write(value);\n            CRC32 crc = new CRC32();\n            crc.update(value);\n            out.writeInt((int) crc.getValue());\n        }\n        out.writeByte(0);\n    }\n    return buffer.toByteArray();\n}\n\nstatic Map<String, String> decode(byte[] payload) throws IOException {\n    Map<String, String> result = new LinkedHashMap<>();\n    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n        if (in.readInt() != 0x51464C49) {\n            throw new IOException(\"bad magic\");\n        }\n        if (in.readUnsignedByte() != 1) {\n            throw new IOException(\"unsupported version\");\n        }\n        while (true) {\n            int keyLength = in.readUnsignedByte();\n            if (keyLength == 0) {\n                break;\n            }\n            byte[] key = new byte[keyLength];\n            in.readFully(key);\n            byte[] value = new byte[in.readUnsignedShort()];\n            in.readFully(value);\n            int expected = in.readInt();\n            CRC32 crc = new CRC32();\n            crc.update(value);\n            if ((int) crc.getValue() != expected) {\n                throw new IOException(\"checksum mismatch\");\n            }\n            result.put(new String(key, StandardCharsets.UTF_8),\n                    new String(value, StandardCharsets.UTF_8));\n        }\n    }\n    return result;\n}\n\nstatic boolean corrupted(byte[] payload) {\n    byte[] copy = payload.clone();\n    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n        in.readInt();\n        in.readUnsignedByte();\n        int keyLength = in.readUnsignedByte();\n        if (keyLength == 0) {\n            throw new IOException(\"no record to corrupt\");\n        }\n        in.skipNBytes(keyLength);\n        int valueLength = in.readUnsignedShort();\n        if (valueLength == 0) {\n            throw new IOException(\"no value to corrupt\");\n        }\n        int valueOffset = payload.length - in.available();\n        copy[valueOffset] ^= 1;\n    } catch (IOException error) {\n        return true;\n    }\n    try {\n        decode(copy);\n        return false;\n    } catch (IOException | RuntimeException error) {\n        return true;\n    }\n}"
+             }
+           ]
+         }
+@@ -83657,9 +83657,9 @@
+           ],
+           "exercises": [
+             {
+-              "prompt": "新增 Triangle(double base, double height) 实现并删掉多余的 throw。",
+-              "hint": "先改 permits 列表，再加 record 与一个 instanceof 分支。",
+-              "answer": "permitted 变成 4，第三个分支后仍需要 throw（Java 17 不做穷尽分析）。"
++              "prompt": "新增 Triangle(double base, double height)，加入 permits、record、instanceof 分支和样例；保留末尾 throw，使完整程序能在 Java 17 编译。",
++              "hint": "Java 17 不会把这个 instanceof 链作为保证返回的穷尽分支；删掉末尾 throw 是另一个预期编译失败的实验。",
++              "answer": "public class Main {\n    sealed interface Shape permits Circle, Square, Rect, Triangle {\n    }\n\n    record Circle(double radius) implements Shape {\n    }\n\n    record Square(double side) implements Shape {\n    }\n\n    record Rect(double width, double height) implements Shape {\n    }\n\n    record Triangle(double base, double height) implements Shape {\n    }\n\n    static String describe(Shape shape) {\n        if (shape instanceof Circle circle) {\n            return \"circle r=\" + circle.radius();\n        }\n        if (shape instanceof Square square) {\n            return \"square side=\" + square.side();\n        }\n        if (shape instanceof Rect rect) {\n            return \"rect \" + rect.width() + \"x\" + rect.height();\n        }\n        if (shape instanceof Triangle triangle) {\n            return \"triangle \" + triangle.base() + \"x\" + triangle.height();\n        }\n        throw new IllegalStateException(\"unreachable\");\n    }\n\n    public static void main(String[] args) {\n        Shape[] shapes = {new Circle(2), new Square(3), new Rect(4, 5), new Triangle(6, 7)};\n        for (Shape shape : shapes) {\n            System.out.println(describe(shape));\n        }\n        System.out.println(\"sealed=\" + Shape.class.isSealed());\n        System.out.println(\"permitted=\" + Shape.class.getPermittedSubclasses().length);\n    }\n}"
+             }
+           ]
+         }
+@@ -84665,9 +84665,9 @@
+           ],
+           "exercises": [
+             {
+-              "prompt": "把条件改成 heap.peek() < value 再 add，解释它与现有写法的差异。",
+-              "hint": "现有写法总是先入堆再挤出。",
+-              "answer": "先比较再入堆可以少做一次删除，结果相同，但代码多一个分支。"
++              "prompt": "整体替换 topK：k<=0 返回空列表，未满 k 时直接入堆，满后仅当 value 大于堆顶才替换；结果仍升序。解释何时省去堆操作。",
++              "hint": "先处理 k<=0 和初始填充，再读取 peek；候选替换时仍需 poll 后 add，相等或较小的值可直接跳过。",
++              "answer": "static List<Integer> topK(int[] values, int k) {\n    if (k <= 0) {\n        return List.of();\n    }\n    PriorityQueue<Integer> heap = new PriorityQueue<>();\n    for (int value : values) {\n        if (heap.size() < k) {\n            heap.add(value);\n        } else if (value > heap.peek()) {\n            heap.poll();\n            heap.add(value);\n        }\n    }\n    List<Integer> result = new ArrayList<>(heap);\n    Collections.sort(result);\n    return result;\n}"
+             }
+           ]
+         }
+@@ -84810,8 +84810,8 @@
+           "exercises": [
+             {
+               "prompt": "把容量改成 3，重新推导每一步的淘汰结果。",
+-              "hint": "容量 3 时先放 a、b、c，get a 后最久未使用的是 b。",
+-              "answer": "put d 后淘汰 b，访问顺序变为 [c, a, d]，containsB 变成 false。"
++              "hint": "保持原调用顺序：第一次 get a 在 put c 之前；containsB 的打印在 put d 之前；打印 accessA 时又访问一次 a。",
++              "answer": "容量改为 3 后，原有输出依次为：\ncontainsA=true\ncontainsB=true\norder=[b, a, c]\naccessA=1\nafterEvict=[c, a, d]\nput a、put b、get a 后顺序是 [b, a]；put c 后是 [b, a, c]，此时没有淘汰且 containsB 仍为 true。第二次 get a 后为 [b, c, a]；put d 才淘汰 b。若在 put d 后额外查询 containsKey(\"b\")，结果才是 false。"
+             }
+           ]
+         }
+@@ -84857,9 +84857,9 @@
+           ],
+           "exercises": [
+             {
+-              "prompt": "去掉路径压缩，构造 0-1-2-3-4-5 依次合并的链，数一数 find 的循环次数。",
+-              "hint": "把第二个 while 删除后再观察 parent 结构。",
+-              "answer": "去掉压缩后 find(5) 要向上追 5 次，链长随合并次数线性增长。"
++              "prompt": "只移除 find 的路径压缩，保留按大小合并；依次 union(0,1)、union(1,2)、union(2,3)、union(3,4)、union(4,5)，给出 parent 数组和 find(5) 的向上跳转次数。",
++              "hint": "整体替换 find 为只有找根循环的版本，union 保持不变；合并时参与比较的是根的 size，并非原始参数。",
++              "answer": "int find(int value) {\n    int root = value;\n    while (parent[root] != root) {\n        root = parent[root];\n    }\n    return root;\n}\n\n依次合并后的 parent 为 [0, 0, 0, 0, 0, 0]；find(5) 只沿 5 -> 0 跳转 1 次（循环体执行 1 次），根为 0。按大小合并仍在，不能仅靠移除路径压缩得到长链。"
+             }
+           ]
+         }
+--- a/assets/tutorials/java.json
++++ b/assets/tutorials/java.json
+@@ -2426,7 +2426,7 @@
+           "inputFixtures": {},
+           "tasks": [
+             {
+-              "prompt": "把 42 输出成宽度 5、右侧补零的字符串。",
++              "prompt": "把 42 输出成宽度 5、左侧补零的字符串。",
+               "hint": "格式串用 %05d。",
+               "answer": "System.out.println(String.format(Locale.ROOT, \"%05d\", 42));"
+             }
+@@ -2541,9 +2541,9 @@
+           "inputFixtures": {},
+           "tasks": [
+             {
+-              "prompt": "用命名分组改写正则，取出 host 的值。",
+-              "hint": "写成 ([a-z]+) 对应的 (?<key>[a-z]+)，用 group(\"key\") 取值。",
+-              "answer": "Pattern.compile(\"(?<key>[a-z]+)=(?<value>[0-9]+)\")"
++              "prompt": "整体替换 main，使用命名分组收集给定文本中的字符串值，输出 host、整数 port 和字段数。",
++              "hint": "value 要同时接收字母和数字；Map 改为 String 值，仅在读取 port 时 parseInt。复用原有导入。",
++              "answer": "public static void main(String[] args) {\n    Pattern pattern = Pattern.compile(\"(?<key>[a-z]+)=(?<value>[a-z0-9]+)\");\n    String text = \"port=8080 host=localhost retries=3\";\n    Map<String, String> values = new LinkedHashMap<>();\n    Matcher matcher = pattern.matcher(text);\n    while (matcher.find()) {\n        values.put(matcher.group(\"key\"), matcher.group(\"value\"));\n    }\n    int port = Integer.parseInt(values.get(\"port\"));\n    System.out.println(\"host=\" + values.get(\"host\"));\n    System.out.println(\"port=\" + port);\n    System.out.println(\"count=\" + values.size());\n}"
+             }
+           ]
+         },
+@@ -2611,8 +2611,8 @@
+           "tasks": [
+             {
+               "prompt": "把插入和删除的代价改成 2，替换仍为 1。",
+-              "hint": "调整转移中的加数即可。",
+-              "answer": "current[j] = Math.min(insert + 2, Math.min(delete + 2, replace + 1));"
++              "hint": "整体替换 distance；空串边界也要乘 2，相同字符的替换代价为 0。",
++              "answer": "static int distance(String source, String target) {\n    int[] previous = new int[target.length() + 1];\n    for (int j = 0; j <= target.length(); j++) {\n        previous[j] = 2 * j;\n    }\n    for (int i = 1; i <= source.length(); i++) {\n        int[] current = new int[target.length() + 1];\n        current[0] = 2 * i;\n        for (int j = 1; j <= target.length(); j++) {\n            int insert = current[j - 1] + 2;\n            int delete = previous[j] + 2;\n            int replace = previous[j - 1]\n                    + (source.charAt(i - 1) == target.charAt(j - 1) ? 0 : 1);\n            current[j] = Math.min(insert, Math.min(delete, replace));\n        }\n        previous = current;\n    }\n    return previous[target.length()];\n}"
+             }
+           ]
+         },
+@@ -2962,8 +2962,8 @@
+           "tasks": [
+             {
+               "prompt": "增加对大括号的支持。",
+-              "hint": "在左右括号判断里加入花括号分支。",
+-              "answer": "if (c == 40 || c == 91 || c == 123) { stack.push(c); }"
++              "hint": "整体替换 check，同时补全左括号、右括号和不匹配判断三个分支。",
++              "answer": "static String check(String text) {\n    Deque<Character> stack = new ArrayDeque<>();\n    for (int i = 0; i < text.length(); i++) {\n        char c = text.charAt(i);\n        if (c == '(' || c == '[' || c == '{') {\n            stack.push(c);\n        } else if (c == ')' || c == ']' || c == '}') {\n            if (stack.isEmpty()) {\n                return \"unexpected at \" + i;\n            }\n            char open = stack.pop();\n            if ((c == ')' && open != '(') || (c == ']' && open != '[')\n                    || (c == '}' && open != '{')) {\n                return \"mismatch at \" + i;\n            }\n        }\n    }\n    return stack.isEmpty() ? \"ok\" : \"unclosed \" + stack.size();\n}"
+             }
+           ]
+         },
+@@ -3473,9 +3473,9 @@
+           "inputFixtures": {},
+           "tasks": [
+             {
+-              "prompt": "读取配置并转成整数，非法值统一返回 0。",
+-              "hint": "用 ofNullable、filter 数字校验、map 解析，最后 orElse(0)。",
+-              "answer": "Optional.ofNullable(SETTINGS.get(key)).filter(v -> v.chars().allMatch(Character::isDigit)).map(Integer::parseInt).orElse(0);"
++              "prompt": "在 Main 类中新增 intSettingOrZero(String key)：仅接受非空 ASCII 十进制非负整数；缺失、空串、空白、符号、非数字或 int 溢出统一返回 0。",
++              "hint": "先用 [0-9]+ 排除空串、空白和符号，再在 flatMap 内捕获 parseInt 的 NumberFormatException，最后 orElse(0)。",
++              "answer": "static int intSettingOrZero(String key) {\n    return Optional.ofNullable(SETTINGS.get(key))\n            .filter(value -> value.matches(\"[0-9]+\"))\n            .flatMap(value -> {\n                try {\n                    return Optional.of(Integer.parseInt(value));\n                } catch (NumberFormatException error) {\n                    return Optional.<Integer>empty();\n                }\n            })\n            .orElse(0);\n}"
+             }
+           ]
+         },
+@@ -3688,7 +3688,7 @@
+             {
+               "prompt": "在同一临时目录里再创建一个子目录，写入一个文件，然后按「先文件后目录」的顺序删除。",
+               "hint": "Files.createDirectories 创建子目录，删除顺序必须由内向外。",
+-              "answer": "Path sub = Files.createDirectories(dir.resolve(\"sub\")); Files.delete(sub);"
++              "answer": "Path sub = Files.createDirectories(dir.resolve(\"sub\")); Path child = sub.resolve(\"note.txt\"); Files.writeString(child, \"练习\", StandardCharsets.UTF_8); Files.delete(child); Files.delete(sub);"
+             }
+           ]
+         },
+@@ -4289,9 +4289,9 @@
+           "inputFixtures": {},
+           "tasks": [
+             {
+-              "prompt": "把 IV 的最后一位从 7 改成 8，观察解密是否还能成功。",
+-              "hint": "GCM 的认证覆盖 IV，IV 不同则标签校验失败。",
+-              "answer": "用错误 IV 解密会抛 AEADBadTagException，被 catch 后输出 rejected。"
++              "prompt": "保留加密与成功解密使用的 iv[11] = 7 和原密文；在成功解密之后、原有篡改测试之前，插入仅用错误 IV（最后一字节为 8）解密原密文的测试。",
++              "hint": "clone 原 IV，只修改克隆；用独立 Cipher 解密未篡改的 sealed，并单独捕获 AEADBadTagException。",
++              "answer": "byte[] wrongIv = iv.clone();\nwrongIv[11] = 8;\nCipher wrongIvDecryptor = Cipher.getInstance(\"AES/GCM/NoPadding\");\nwrongIvDecryptor.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, \"AES\"),\n        new GCMParameterSpec(128, wrongIv));\nboolean wrongIvRejected = false;\ntry {\n    wrongIvDecryptor.doFinal(sealed);\n} catch (javax.crypto.AEADBadTagException error) {\n    wrongIvRejected = true;\n}\nif (!wrongIvRejected) {\n    throw new IllegalStateException(\"wrong IV accepted\");\n}\nSystem.out.println(\"wrongIv=rejected\");"
+             }
+           ]
+         },
+@@ -4755,9 +4755,9 @@
+           "inputFixtures": {},
+           "tasks": [
+             {
+-              "prompt": "把用户输入 \"1+1\" 用 replaceAll 做字面替换成 \"2\"，观察不加 quoteReplacement 的结果。",
+-              "hint": "替换串里没有 $ 时不会出问题，可以再试 \"$1\"。",
+-              "answer": "\"1+1\".replaceAll(Pattern.quote(\"1+1\"), Matcher.quoteReplacement(\"$2\")) 得到 $2。"
++              "prompt": "把用户输入 \"1+1\" 用 replaceAll 字面替换成 \"2\"；再独立替换为字面量 \"$2\"，分别输出结果。",
++              "hint": "替换串 \"2\" 没有特殊字符；字面量 \"$2\" 要用 java.util.regex.Matcher.quoteReplacement，避免把它解释为第 2 捕获组。",
++              "answer": "String result = \"1+1\".replaceAll(Pattern.quote(\"1+1\"), \"2\");\nSystem.out.println(result);\nString literalDollar = \"1+1\".replaceAll(Pattern.quote(\"1+1\"),\n        java.util.regex.Matcher.quoteReplacement(\"$2\"));\nSystem.out.println(literalDollar);"
+             }
+           ]
+         },
+@@ -5054,9 +5054,9 @@
+           "inputFixtures": {},
+           "tasks": [
+             {
+-              "prompt": "给格式加上 4 字节魔数与 1 字节版本号，并让 decode 先校验它们。",
+-              "hint": "在写记录前 writeInt(0x51464C49) 和 writeByte(1)，读取时对应读取并比较。",
+-              "answer": "out.writeInt(0x51464C49); out.writeByte(1); 读取端 in.readInt() != 0x51464C49 时抛 IOException(\"bad magic\")。"
++              "prompt": "整体替换 encode、decode 和 corrupted：记录前增加 4 字节魔数与 1 字节版本号；decode 先校验两者，保留每条 value 的 CRC 校验；corrupted 仍应篡改首条 value。",
++              "hint": "先写/readInt 魔数 0x51464C49，再写/readUnsignedByte 版本 1；两项不符分别抛 IOException。不要继续按旧偏移篡改新头部。",
++              "answer": "static byte[] encode(Map<String, String> data) throws IOException {\n    ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n    try (DataOutputStream out = new DataOutputStream(buffer)) {\n        out.writeInt(0x51464C49);\n        out.writeByte(1);\n        for (Map.Entry<String, String> entry : data.entrySet()) {\n            byte[] key = entry.getKey().getBytes(StandardCharsets.UTF_8);\n            byte[] value = entry.getValue().getBytes(StandardCharsets.UTF_8);\n            out.writeByte(key.length);\n            out.write(key);\n            out.writeShort(value.length);\n            out.write(value);\n            CRC32 crc = new CRC32();\n            crc.update(value);\n            out.writeInt((int) crc.getValue());\n        }\n        out.writeByte(0);\n    }\n    return buffer.toByteArray();\n}\n\nstatic Map<String, String> decode(byte[] payload) throws IOException {\n    Map<String, String> result = new LinkedHashMap<>();\n    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n        if (in.readInt() != 0x51464C49) {\n            throw new IOException(\"bad magic\");\n        }\n        if (in.readUnsignedByte() != 1) {\n            throw new IOException(\"unsupported version\");\n        }\n        while (true) {\n            int keyLength = in.readUnsignedByte();\n            if (keyLength == 0) {\n                break;\n            }\n            byte[] key = new byte[keyLength];\n            in.readFully(key);\n            byte[] value = new byte[in.readUnsignedShort()];\n            in.readFully(value);\n            int expected = in.readInt();\n            CRC32 crc = new CRC32();\n            crc.update(value);\n            if ((int) crc.getValue() != expected) {\n                throw new IOException(\"checksum mismatch\");\n            }\n            result.put(new String(key, StandardCharsets.UTF_8),\n                    new String(value, StandardCharsets.UTF_8));\n        }\n    }\n    return result;\n}\n\nstatic boolean corrupted(byte[] payload) {\n    byte[] copy = payload.clone();\n    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n        in.readInt();\n        in.readUnsignedByte();\n        int keyLength = in.readUnsignedByte();\n        if (keyLength == 0) {\n            throw new IOException(\"no record to corrupt\");\n        }\n        in.skipNBytes(keyLength);\n        int valueLength = in.readUnsignedShort();\n        if (valueLength == 0) {\n            throw new IOException(\"no value to corrupt\");\n        }\n        int valueOffset = payload.length - in.available();\n        copy[valueOffset] ^= 1;\n    } catch (IOException error) {\n        return true;\n    }\n    try {\n        decode(copy);\n        return false;\n    } catch (IOException | RuntimeException error) {\n        return true;\n    }\n}"
+             }
+           ]
+         }
+@@ -5802,9 +5802,9 @@
+           "inputFixtures": {},
+           "tasks": [
+             {
+-              "prompt": "新增 Triangle(double base, double height) 实现并删掉多余的 throw。",
+-              "hint": "先改 permits 列表，再加 record 与一个 instanceof 分支。",
+-              "answer": "permitted 变成 4，第三个分支后仍需要 throw（Java 17 不做穷尽分析）。"
++              "prompt": "新增 Triangle(double base, double height)，加入 permits、record、instanceof 分支和样例；保留末尾 throw，使完整程序能在 Java 17 编译。",
++              "hint": "Java 17 不会把这个 instanceof 链作为保证返回的穷尽分支；删掉末尾 throw 是另一个预期编译失败的实验。",
++              "answer": "public class Main {\n    sealed interface Shape permits Circle, Square, Rect, Triangle {\n    }\n\n    record Circle(double radius) implements Shape {\n    }\n\n    record Square(double side) implements Shape {\n    }\n\n    record Rect(double width, double height) implements Shape {\n    }\n\n    record Triangle(double base, double height) implements Shape {\n    }\n\n    static String describe(Shape shape) {\n        if (shape instanceof Circle circle) {\n            return \"circle r=\" + circle.radius();\n        }\n        if (shape instanceof Square square) {\n            return \"square side=\" + square.side();\n        }\n        if (shape instanceof Rect rect) {\n            return \"rect \" + rect.width() + \"x\" + rect.height();\n        }\n        if (shape instanceof Triangle triangle) {\n            return \"triangle \" + triangle.base() + \"x\" + triangle.height();\n        }\n        throw new IllegalStateException(\"unreachable\");\n    }\n\n    public static void main(String[] args) {\n        Shape[] shapes = {new Circle(2), new Square(3), new Rect(4, 5), new Triangle(6, 7)};\n        for (Shape shape : shapes) {\n            System.out.println(describe(shape));\n        }\n        System.out.println(\"sealed=\" + Shape.class.isSealed());\n        System.out.println(\"permitted=\" + Shape.class.getPermittedSubclasses().length);\n    }\n}"
+             }
+           ]
+         },
+@@ -6291,9 +6291,9 @@
+           "inputFixtures": {},
+           "tasks": [
+             {
+-              "prompt": "把条件改成 heap.peek() < value 再 add，解释它与现有写法的差异。",
+-              "hint": "现有写法总是先入堆再挤出。",
+-              "answer": "先比较再入堆可以少做一次删除，结果相同，但代码多一个分支。"
++              "prompt": "整体替换 topK：k<=0 返回空列表，未满 k 时直接入堆，满后仅当 value 大于堆顶才替换；结果仍升序。解释何时省去堆操作。",
++              "hint": "先处理 k<=0 和初始填充，再读取 peek；候选替换时仍需 poll 后 add，相等或较小的值可直接跳过。",
++              "answer": "static List<Integer> topK(int[] values, int k) {\n    if (k <= 0) {\n        return List.of();\n    }\n    PriorityQueue<Integer> heap = new PriorityQueue<>();\n    for (int value : values) {\n        if (heap.size() < k) {\n            heap.add(value);\n        } else if (value > heap.peek()) {\n            heap.poll();\n            heap.add(value);\n        }\n    }\n    List<Integer> result = new ArrayList<>(heap);\n    Collections.sort(result);\n    return result;\n}"
+             }
+           ]
+         },
+@@ -6361,8 +6361,8 @@
+           "tasks": [
+             {
+               "prompt": "把容量改成 3，重新推导每一步的淘汰结果。",
+-              "hint": "容量 3 时先放 a、b、c，get a 后最久未使用的是 b。",
+-              "answer": "put d 后淘汰 b，访问顺序变为 [c, a, d]，containsB 变成 false。"
++              "hint": "保持原调用顺序：第一次 get a 在 put c 之前；containsB 的打印在 put d 之前；打印 accessA 时又访问一次 a。",
++              "answer": "容量改为 3 后，原有输出依次为：\ncontainsA=true\ncontainsB=true\norder=[b, a, c]\naccessA=1\nafterEvict=[c, a, d]\nput a、put b、get a 后顺序是 [b, a]；put c 后是 [b, a, c]，此时没有淘汰且 containsB 仍为 true。第二次 get a 后为 [b, c, a]；put d 才淘汰 b。若在 put d 后额外查询 containsKey(\"b\")，结果才是 false。"
+             }
+           ]
+         },
+@@ -6383,9 +6383,9 @@
+           "inputFixtures": {},
+           "tasks": [
+             {
+-              "prompt": "去掉路径压缩，构造 0-1-2-3-4-5 依次合并的链，数一数 find 的循环次数。",
+-              "hint": "把第二个 while 删除后再观察 parent 结构。",
+-              "answer": "去掉压缩后 find(5) 要向上追 5 次，链长随合并次数线性增长。"
++              "prompt": "只移除 find 的路径压缩，保留按大小合并；依次 union(0,1)、union(1,2)、union(2,3)、union(3,4)、union(4,5)，给出 parent 数组和 find(5) 的向上跳转次数。",
++              "hint": "整体替换 find 为只有找根循环的版本，union 保持不变；合并时参与比较的是根的 size，并非原始参数。",
++              "answer": "int find(int value) {\n    int root = value;\n    while (parent[root] != root) {\n        root = parent[root];\n    }\n    return root;\n}\n\n依次合并后的 parent 为 [0, 0, 0, 0, 0, 0]；find(5) 只沿 5 -> 0 跳转 1 次（循环体执行 1 次），根为 0。按大小合并仍在，不能仅靠移除路径压缩得到长链。"
+             }
+           ]
+         },
+--- a/tool/java_content/java_topics_collections.dart
++++ b/tool/java_content/java_topics_collections.dart
+@@ -236,7 +236,7 @@
+     output: '[003.1]\n[ab    |]\n[    ab|]\nff-FF\n1,234,567\nid=7\n2.000',
+     pitfalls: <String>['用 %d 格式化小数会抛 IllegalFormatConversionException。', '忽略 Locale，导致小数点在某些区域变成逗号。'],
+     tasks: <JavaTask>[
+-      JavaTask(prompt: '把 42 输出成宽度 5、右侧补零的字符串。', hint: '格式串用 %05d。', answer: 'System.out.println(String.format(Locale.ROOT, "%05d", 42));'),
++      JavaTask(prompt: '把 42 输出成宽度 5、左侧补零的字符串。', hint: '格式串用 %05d。', answer: 'System.out.println(String.format(Locale.ROOT, "%05d", 42));'),
+     ],
+   ),
+   JavaTopic(
+@@ -416,7 +416,7 @@
+     output: '{port=8080, retries=3}\nport=8080\ncount=2\nfound=true group0=port=9090\nskippedHost=true',
+     pitfalls: <String>['在循环里反复调用 group(0) 却忘了先调用 find。', '在同一个表达式里先调用 find 再调用 group，若 find 返回 false 会直接抛异常。', '正则只匹配数字值，像 host=localhost 这样的键值对会被静默跳过。', '在循环内重复 compile 正则，浪费性能。'],
+     tasks: <JavaTask>[
+-      JavaTask(prompt: '用命名分组改写正则，取出 host 的值。', hint: '写成 ([a-z]+) 对应的 (?<key>[a-z]+)，用 group("key") 取值。', answer: 'Pattern.compile("(?<key>[a-z]+)=(?<value>[0-9]+)")'),
++      JavaTask(prompt: '整体替换 main，使用命名分组收集给定文本中的字符串值，输出 host、整数 port 和字段数。', hint: 'value 要同时接收字母和数字；Map 改为 String 值，仅在读取 port 时 parseInt。复用原有导入。', answer: 'public static void main(String[] args) {\n    Pattern pattern = Pattern.compile("(?<key>[a-z]+)=(?<value>[a-z0-9]+)");\n    String text = "port=8080 host=localhost retries=3";\n    Map<String, String> values = new LinkedHashMap<>();\n    Matcher matcher = pattern.matcher(text);\n    while (matcher.find()) {\n        values.put(matcher.group("key"), matcher.group("value"));\n    }\n    int port = Integer.parseInt(values.get("port"));\n    System.out.println("host=" + values.get("host"));\n    System.out.println("port=" + port);\n    System.out.println("count=" + values.size());\n}'),
+     ],
+   ),
+   JavaTopic(
+@@ -566,7 +566,7 @@
+     output: 'kitten->sitting=3\nsame=0\nempty=3\nswap=2\ncaseOnly=1',
+     pitfalls: <String>['把插入和删除的转移写反，结果仍然对称但单步过程错误。', '滚动数组里没先保存左上角旧值，替换分支用到被覆盖的数据。'],
+     tasks: <JavaTask>[
+-      JavaTask(prompt: '把插入和删除的代价改成 2，替换仍为 1。', hint: '调整转移中的加数即可。', answer: 'current[j] = Math.min(insert + 2, Math.min(delete + 2, replace + 1));'),
++      JavaTask(prompt: '把插入和删除的代价改成 2，替换仍为 1。', hint: '整体替换 distance；空串边界也要乘 2，相同字符的替换代价为 0。', answer: 'static int distance(String source, String target) {\n    int[] previous = new int[target.length() + 1];\n    for (int j = 0; j <= target.length(); j++) {\n        previous[j] = 2 * j;\n    }\n    for (int i = 1; i <= source.length(); i++) {\n        int[] current = new int[target.length() + 1];\n        current[0] = 2 * i;\n        for (int j = 1; j <= target.length(); j++) {\n            int insert = current[j - 1] + 2;\n            int delete = previous[j] + 2;\n            int replace = previous[j - 1]\n                    + (source.charAt(i - 1) == target.charAt(j - 1) ? 0 : 1);\n            current[j] = Math.min(insert, Math.min(delete, replace));\n        }\n        previous = current;\n    }\n    return previous[target.length()];\n}'),
+     ],
+   ),
+   JavaTopic(
+@@ -1237,7 +1237,7 @@
+     output: 'ok\nmismatch at 4\nunexpected at 1\nunclosed 1\nok',
+     pitfalls: <String>['只统计左右括号数量，忽略嵌套顺序是否合法。', '右括号遇到空栈时直接 pop，抛 NoSuchElementException。'],
+     tasks: <JavaTask>[
+-      JavaTask(prompt: '增加对大括号的支持。', hint: '在左右括号判断里加入花括号分支。', answer: 'if (c == 40 || c == 91 || c == 123) { stack.push(c); }'),
++      JavaTask(prompt: '增加对大括号的支持。', hint: '整体替换 check，同时补全左括号、右括号和不匹配判断三个分支。', answer: 'static String check(String text) {\n    Deque<Character> stack = new ArrayDeque<>();\n    for (int i = 0; i < text.length(); i++) {\n        char c = text.charAt(i);\n        if (c == \'(\' || c == \'[\' || c == \'{\') {\n            stack.push(c);\n        } else if (c == \')\' || c == \']\' || c == \'}\') {\n            if (stack.isEmpty()) {\n                return "unexpected at " + i;\n            }\n            char open = stack.pop();\n            if ((c == \')\' && open != \'(\') || (c == \']\' && open != \'[\')\n                    || (c == \'}\' && open != \'{\')) {\n                return "mismatch at " + i;\n            }\n        }\n    }\n    return stack.isEmpty() ? "ok" : "unclosed " + stack.size();\n}'),
+     ],
+   ),
+   JavaTopic(
+@@ -2125,7 +2125,7 @@
+     output: 'theme=dark\nmissing=unset\ntimeout=30\nthemeAsInt=-1\ntooLarge=-1\nupper=DARK',
+     pitfalls: <String>['直接对 map.get 的结果调用方法，键不存在时抛 NullPointerException。', '用 Optional 作为字段或方法参数，违背它的设计初衷。'],
+     tasks: <JavaTask>[
+-      JavaTask(prompt: '读取配置并转成整数，非法值统一返回 0。', hint: '用 ofNullable、filter 数字校验、map 解析，最后 orElse(0)。', answer: 'Optional.ofNullable(SETTINGS.get(key)).filter(v -> v.chars().allMatch(Character::isDigit)).map(Integer::parseInt).orElse(0);'),
++      JavaTask(prompt: '在 Main 类中新增 intSettingOrZero(String key)：仅接受非空 ASCII 十进制非负整数；缺失、空串、空白、符号、非数字或 int 溢出统一返回 0。', hint: '先用 [0-9]+ 排除空串、空白和符号，再在 flatMap 内捕获 parseInt 的 NumberFormatException，最后 orElse(0)。', answer: 'static int intSettingOrZero(String key) {\n    return Optional.ofNullable(SETTINGS.get(key))\n            .filter(value -> value.matches("[0-9]+"))\n            .flatMap(value -> {\n                try {\n                    return Optional.of(Integer.parseInt(value));\n                } catch (NumberFormatException error) {\n                    return Optional.<Integer>empty();\n                }\n            })\n            .orElse(0);\n}'),
+     ],
+   ),
+   JavaTopic(
+--- a/tool/java_content/java_topics_io_time.dart
++++ b/tool/java_content/java_topics_io_time.dart
+@@ -87,7 +87,7 @@
+         prompt: '在同一临时目录里再创建一个子目录，写入一个文件，然后按「先文件后目录」的顺序删除。',
+         hint: 'Files.createDirectories 创建子目录，删除顺序必须由内向外。',
+         answer:
+-            'Path sub = Files.createDirectories(dir.resolve("sub")); Files.delete(sub);',
++            'Path sub = Files.createDirectories(dir.resolve("sub")); Path child = sub.resolve("note.txt"); Files.writeString(child, "练习", StandardCharsets.UTF_8); Files.delete(child); Files.delete(sub);',
+       ),
+     ],
+   ),
+@@ -2107,9 +2107,9 @@
+     ],
+     tasks: <JavaTask>[
+       JavaTask(
+-        prompt: '把 IV 的最后一位从 7 改成 8，观察解密是否还能成功。',
+-        hint: 'GCM 的认证覆盖 IV，IV 不同则标签校验失败。',
+-        answer: '用错误 IV 解密会抛 AEADBadTagException，被 catch 后输出 rejected。',
++        prompt: '保留加密与成功解密使用的 iv[11] = 7 和原密文；在成功解密之后、原有篡改测试之前，插入仅用错误 IV（最后一字节为 8）解密原密文的测试。',
++        hint: 'clone 原 IV，只修改克隆；用独立 Cipher 解密未篡改的 sealed，并单独捕获 AEADBadTagException。',
++        answer: 'byte[] wrongIv = iv.clone();\nwrongIv[11] = 8;\nCipher wrongIvDecryptor = Cipher.getInstance("AES/GCM/NoPadding");\nwrongIvDecryptor.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"),\n        new GCMParameterSpec(128, wrongIv));\nboolean wrongIvRejected = false;\ntry {\n    wrongIvDecryptor.doFinal(sealed);\n} catch (javax.crypto.AEADBadTagException error) {\n    wrongIvRejected = true;\n}\nif (!wrongIvRejected) {\n    throw new IllegalStateException("wrong IV accepted");\n}\nSystem.out.println("wrongIv=rejected");',
+       ),
+     ],
+   ),
+@@ -3621,10 +3621,10 @@
+     tasks: <JavaTask>[
+       JavaTask(
+         prompt:
+-            '把用户输入 "1+1" 用 replaceAll 做字面替换成 "2"，观察不加 quoteReplacement 的结果。',
+-        hint: '替换串里没有 \$ 时不会出问题，可以再试 "\$1"。',
++            '把用户输入 "1+1" 用 replaceAll 字面替换成 "2"；再独立替换为字面量 "\$2"，分别输出结果。',
++        hint: '替换串 "2" 没有特殊字符；字面量 "\$2" 要用 java.util.regex.Matcher.quoteReplacement，避免把它解释为第 2 捕获组。',
+         answer:
+-            '"1+1".replaceAll(Pattern.quote("1+1"), Matcher.quoteReplacement("\$2")) 得到 \$2。',
++            'String result = "1+1".replaceAll(Pattern.quote("1+1"), "2");\nSystem.out.println(result);\nString literalDollar = "1+1".replaceAll(Pattern.quote("1+1"),\n        java.util.regex.Matcher.quoteReplacement("\$2"));\nSystem.out.println(literalDollar);',
+       ),
+     ],
+   ),
+@@ -4499,10 +4499,10 @@
+     ],
+     tasks: <JavaTask>[
+       JavaTask(
+-        prompt: '给格式加上 4 字节魔数与 1 字节版本号，并让 decode 先校验它们。',
+-        hint: '在写记录前 writeInt(0x51464C49) 和 writeByte(1)，读取时对应读取并比较。',
++        prompt: '整体替换 encode、decode 和 corrupted：记录前增加 4 字节魔数与 1 字节版本号；decode 先校验两者，保留每条 value 的 CRC 校验；corrupted 仍应篡改首条 value。',
++        hint: '先写/readInt 魔数 0x51464C49，再写/readUnsignedByte 版本 1；两项不符分别抛 IOException。不要继续按旧偏移篡改新头部。',
+         answer:
+-            'out.writeInt(0x51464C49); out.writeByte(1); 读取端 in.readInt() != 0x51464C49 时抛 IOException("bad magic")。',
++            'static byte[] encode(Map<String, String> data) throws IOException {\n    ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n    try (DataOutputStream out = new DataOutputStream(buffer)) {\n        out.writeInt(0x51464C49);\n        out.writeByte(1);\n        for (Map.Entry<String, String> entry : data.entrySet()) {\n            byte[] key = entry.getKey().getBytes(StandardCharsets.UTF_8);\n            byte[] value = entry.getValue().getBytes(StandardCharsets.UTF_8);\n            out.writeByte(key.length);\n            out.write(key);\n            out.writeShort(value.length);\n            out.write(value);\n            CRC32 crc = new CRC32();\n            crc.update(value);\n            out.writeInt((int) crc.getValue());\n        }\n        out.writeByte(0);\n    }\n    return buffer.toByteArray();\n}\n\nstatic Map<String, String> decode(byte[] payload) throws IOException {\n    Map<String, String> result = new LinkedHashMap<>();\n    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n        if (in.readInt() != 0x51464C49) {\n            throw new IOException("bad magic");\n        }\n        if (in.readUnsignedByte() != 1) {\n            throw new IOException("unsupported version");\n        }\n        while (true) {\n            int keyLength = in.readUnsignedByte();\n            if (keyLength == 0) {\n                break;\n            }\n            byte[] key = new byte[keyLength];\n            in.readFully(key);\n            byte[] value = new byte[in.readUnsignedShort()];\n            in.readFully(value);\n            int expected = in.readInt();\n            CRC32 crc = new CRC32();\n            crc.update(value);\n            if ((int) crc.getValue() != expected) {\n                throw new IOException("checksum mismatch");\n            }\n            result.put(new String(key, StandardCharsets.UTF_8),\n                    new String(value, StandardCharsets.UTF_8));\n        }\n    }\n    return result;\n}\n\nstatic boolean corrupted(byte[] payload) {\n    byte[] copy = payload.clone();\n    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n        in.readInt();\n        in.readUnsignedByte();\n        int keyLength = in.readUnsignedByte();\n        if (keyLength == 0) {\n            throw new IOException("no record to corrupt");\n        }\n        in.skipNBytes(keyLength);\n        int valueLength = in.readUnsignedShort();\n        if (valueLength == 0) {\n            throw new IOException("no value to corrupt");\n        }\n        int valueOffset = payload.length - in.available();\n        copy[valueOffset] ^= 1;\n    } catch (IOException error) {\n        return true;\n    }\n    try {\n        decode(copy);\n        return false;\n    } catch (IOException | RuntimeException error) {\n        return true;\n    }\n}',
+       ),
+     ],
+   ),
+--- a/tool/java_content/java_topics_language.dart
++++ b/tool/java_content/java_topics_language.dart
+@@ -1976,9 +1976,9 @@
+     ],
+     tasks: <JavaTask>[
+       JavaTask(
+-        prompt: '新增 Triangle(double base, double height) 实现并删掉多余的 throw。',
+-        hint: '先改 permits 列表，再加 record 与一个 instanceof 分支。',
+-        answer: 'permitted 变成 4，第三个分支后仍需要 throw（Java 17 不做穷尽分析）。',
++        prompt: '新增 Triangle(double base, double height)，加入 permits、record、instanceof 分支和样例；保留末尾 throw，使完整程序能在 Java 17 编译。',
++        hint: 'Java 17 不会把这个 instanceof 链作为保证返回的穷尽分支；删掉末尾 throw 是另一个预期编译失败的实验。',
++        answer: 'public class Main {\n    sealed interface Shape permits Circle, Square, Rect, Triangle {\n    }\n\n    record Circle(double radius) implements Shape {\n    }\n\n    record Square(double side) implements Shape {\n    }\n\n    record Rect(double width, double height) implements Shape {\n    }\n\n    record Triangle(double base, double height) implements Shape {\n    }\n\n    static String describe(Shape shape) {\n        if (shape instanceof Circle circle) {\n            return "circle r=" + circle.radius();\n        }\n        if (shape instanceof Square square) {\n            return "square side=" + square.side();\n        }\n        if (shape instanceof Rect rect) {\n            return "rect " + rect.width() + "x" + rect.height();\n        }\n        if (shape instanceof Triangle triangle) {\n            return "triangle " + triangle.base() + "x" + triangle.height();\n        }\n        throw new IllegalStateException("unreachable");\n    }\n\n    public static void main(String[] args) {\n        Shape[] shapes = {new Circle(2), new Square(3), new Rect(4, 5), new Triangle(6, 7)};\n        for (Shape shape : shapes) {\n            System.out.println(describe(shape));\n        }\n        System.out.println("sealed=" + Shape.class.isSealed());\n        System.out.println("permitted=" + Shape.class.getPermittedSubclasses().length);\n    }\n}',
+       ),
+     ],
+   ),
+@@ -3649,9 +3649,9 @@
+     ],
+     tasks: <JavaTask>[
+       JavaTask(
+-        prompt: '把条件改成 heap.peek() < value 再 add，解释它与现有写法的差异。',
+-        hint: '现有写法总是先入堆再挤出。',
+-        answer: '先比较再入堆可以少做一次删除，结果相同，但代码多一个分支。',
++        prompt: '整体替换 topK：k<=0 返回空列表，未满 k 时直接入堆，满后仅当 value 大于堆顶才替换；结果仍升序。解释何时省去堆操作。',
++        hint: '先处理 k<=0 和初始填充，再读取 peek；候选替换时仍需 poll 后 add，相等或较小的值可直接跳过。',
++        answer: 'static List<Integer> topK(int[] values, int k) {\n    if (k <= 0) {\n        return List.of();\n    }\n    PriorityQueue<Integer> heap = new PriorityQueue<>();\n    for (int value : values) {\n        if (heap.size() < k) {\n            heap.add(value);\n        } else if (value > heap.peek()) {\n            heap.poll();\n            heap.add(value);\n        }\n    }\n    List<Integer> result = new ArrayList<>(heap);\n    Collections.sort(result);\n    return result;\n}',
+       ),
+     ],
+   ),
+@@ -3876,8 +3876,8 @@
+     tasks: <JavaTask>[
+       JavaTask(
+         prompt: '把容量改成 3，重新推导每一步的淘汰结果。',
+-        hint: '容量 3 时先放 a、b、c，get a 后最久未使用的是 b。',
+-        answer: 'put d 后淘汰 b，访问顺序变为 [c, a, d]，containsB 变成 false。',
++        hint: '保持原调用顺序：第一次 get a 在 put c 之前；containsB 的打印在 put d 之前；打印 accessA 时又访问一次 a。',
++        answer: '容量改为 3 后，原有输出依次为：\ncontainsA=true\ncontainsB=true\norder=[b, a, c]\naccessA=1\nafterEvict=[c, a, d]\nput a、put b、get a 后顺序是 [b, a]；put c 后是 [b, a, c]，此时没有淘汰且 containsB 仍为 true。第二次 get a 后为 [b, c, a]；put d 才淘汰 b。若在 put d 后额外查询 containsKey("b")，结果才是 false。',
+       ),    ],
+   ),
+   JavaTopic(
+@@ -3965,9 +3965,9 @@
+     ],
+     tasks: <JavaTask>[
+       JavaTask(
+-        prompt: '去掉路径压缩，构造 0-1-2-3-4-5 依次合并的链，数一数 find 的循环次数。',
+-        hint: '把第二个 while 删除后再观察 parent 结构。',
+-        answer: '去掉压缩后 find(5) 要向上追 5 次，链长随合并次数线性增长。',
++        prompt: '只移除 find 的路径压缩，保留按大小合并；依次 union(0,1)、union(1,2)、union(2,3)、union(3,4)、union(4,5)，给出 parent 数组和 find(5) 的向上跳转次数。',
++        hint: '整体替换 find 为只有找根循环的版本，union 保持不变；合并时参与比较的是根的 size，并非原始参数。',
++        answer: 'int find(int value) {\n    int root = value;\n    while (parent[root] != root) {\n        root = parent[root];\n    }\n    return root;\n}\n\n依次合并后的 parent 为 [0, 0, 0, 0, 0, 0]；find(5) 只沿 5 -> 0 跳转 1 次（循环体执行 1 次），根为 0。按大小合并仍在，不能仅靠移除路径压缩得到长链。',
+       ),
+     ],
+   ),

@@ -1,0 +1,46 @@
+{
+  "documentationOnly": true,
+  "createdUtc": "2026-10-25T18:31:21.433296+00:00",
+  "commits": [
+    "d61c8ca7ef0cf118353db50dc545337914295767",
+    "e72da2edef19be24eccc3cc6fe5758836346e9ea"
+  ],
+  "expectedRemoteMain": "e72da2edef19be24eccc3cc6fe5758836346e9ea",
+  "remotes": {
+    "github": {
+      "pushExitCode": 0,
+      "lsRemoteExitCode": 0,
+      "main": "e72da2edef19be24eccc3cc6fe5758836346e9ea"
+    },
+    "gitee": {
+      "pushExitCode": 0,
+      "lsRemoteExitCode": 0,
+      "main": "e72da2edef19be24eccc3cc6fe5758836346e9ea"
+    },
+    "gitcode": {
+      "pushExitCode": 0,
+      "lsRemoteExitCode": 0,
+      "main": "e72da2edef19be24eccc3cc6fe5758836346e9ea"
+    },
+    "cnb": {
+      "pushExitCode": 0,
+      "lsRemoteExitCode": 0,
+      "main": "e72da2edef19be24eccc3cc6fe5758836346e9ea"
+    },
+    "gitlab": {
+      "pushExitCode": 0,
+      "lsRemoteExitCode": 0,
+      "main": "e72da2edef19be24eccc3cc6fe5758836346e9ea"
+    }
+  },
+  "checks": {
+    "chineseDefaultFindings": 0,
+    "chineseStrict25Findings": 0,
+    "linterSelfTestsPassed": 20,
+    "identicalCodeBlocksPerFile": 6,
+    "localLinksValid": 18,
+    "manualReview": "PASS after T9 fix"
+  },
+  "runtimeAcceptanceThisSession": false,
+  "originalUmbrellaComplete": false
+}

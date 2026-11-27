@@ -1,0 +1,1224 @@
+{
+ "schemaVersion": 1,
+ "batch": "java-exercise-batch-g",
+ "scope": "internal/source-only",
+ "note": "Authored transformed Java 17 programs and expected stdout. Nothing compiled or executed.",
+ "baseInventory": "java-exercise-remaining-contexts-20261024.json",
+ "baseInventorySha256": "d1a0f8fe425214b4fe3f180b5d48f3fc129c61e679734adbea39b7c9e1a79c9d",
+ "assignedIds": [
+  "167",
+  "168",
+  "169",
+  "170",
+  "172",
+  "173",
+  "177",
+  "178",
+  "179",
+  "182"
+ ],
+ "caseCount": 10,
+ "executionStatus": "UNRUN",
+ "hostGatePassed": false,
+ "ohosGatePassed": false,
+ "javaValidityProved": false,
+ "sourceOnlyDisclaimer": "Assembly integrity and hash binding only. This manifest does not prove the Java compiles, runs, or produces the listed stdout. All compile/runtime/OHOS fields are UNRUN.",
+ "requiredExecution": {
+  "javaMajor": 17,
+  "javacMajor": 17,
+  "compileFlags": [
+   "--release",
+   "17",
+   "-encoding",
+   "UTF-8",
+   "-proc:none"
+  ],
+  "runtimeAssertions": "Explicit require throws; Java -ea is not required",
+  "stdoutComparison": "Exact UTF-8 after CRLF-to-LF normalization only",
+  "hostDoesNotEstablishOhos": true,
+  "boundedProcessesAndConfirmedCleanupRequired": true
+ },
+ "coreSourceFiles": [
+  {
+   "name": "legacy",
+   "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+   "sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732"
+  },
+  {
+   "name": "aggregate",
+   "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+   "sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba"
+  },
+  {
+   "name": "java_topics.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics.dart",
+   "sha256": "ca24430249d5851a5c593220c3ba1d179ee3550340a299831529959deb58ac36"
+  },
+  {
+   "name": "java_topics_collections.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+   "sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf"
+  },
+  {
+   "name": "java_topics_io_time.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+   "sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7"
+  },
+  {
+   "name": "java_topics_language.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart",
+   "sha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51"
+  }
+ ],
+ "cases": [
+  {
+   "caseId": "java-exercise-167",
+   "topicId": "java-tutorial-167",
+   "topicIndex": 167,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-167/Main.java",
+   "sourceSha256": "9f8b18eddb4ff4c5988d101ea3b2f581e5ba0971dd9911eb3c292e956fd80cfb",
+   "originalPrimarySource": "import java.io.IOException;\nimport java.nio.charset.StandardCharsets;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.util.Comparator;\nimport java.util.List;\nimport java.util.stream.Stream;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        Path dir = Files.createTempDirectory(\"qfli-lines-\");\n        try {\n            Path log = dir.resolve(\"app.log\");\n            Files.writeString(log, \"INFO start\\nWARN slow\\nERROR disk full\\n\",\n                    StandardCharsets.UTF_8);\n            List<String> lines = Files.readAllLines(log, StandardCharsets.UTF_8);\n            System.out.println(\"lines=\" + lines.size());\n            for (int i = 0; i < lines.size(); i++) {\n                System.out.println((i + 1) + \": \" + lines.get(i));\n            }\n            long errors = lines.stream().filter(line -> line.startsWith(\"ERROR\")).count();\n            System.out.println(\"errors=\" + errors);\n            Path blank = dir.resolve(\"blank.txt\");\n            Files.writeString(blank, \"a\\n\\nb\\n\");\n            System.out.println(\"blankKept=\" + Files.readAllLines(blank).size());\n        } finally {\n            cleanup(dir);\n        }\n    }\n\n    static void cleanup(Path root) {\n        try (Stream<Path> walk = Files.walk(root)) {\n            walk.sorted(Comparator.reverseOrder()).forEach(Main::deleteIfPossible);\n        } catch (IOException error) {\n            root.toFile().deleteOnExit();\n        }\n    }\n\n    static void deleteIfPossible(Path path) {\n        try {\n            Files.deleteIfExists(path);\n        } catch (IOException error) {\n            path.toFile().deleteOnExit();\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "cc48fd41d7c088abbedfd10a8f9773dc2f91ba2a3d75eae0f5a1bb19284585a6",
+   "originalTaskSha256": "b43c9f3ca11912c0a615e26d578f98c1e8447c8a0527c917044c282f3a80ad6a",
+   "originalFieldSha256": {
+    "prompt": "962ae35b7396f1b733c00af5ec356c0dea71e25f117f54043e6ac6dc47b79070",
+    "hint": "377a3de8e5853349e65c9cd229aba1cb9fc62f1983344362a3af73854998f8ac",
+    "answer": "11c86e03f11f62ee0268ff7959a10f62b85957e628edc24e5e3e315f49283bc8"
+   },
+   "originalAnswerFragment": "Map<String, Long> counts = new TreeMap<>(); for (String line : lines) { counts.merge(line.split(\" \")[0], 1L, Long::sum); } counts.forEach((k, v) -> System.out.println(k + \"=\" + v));",
+   "originalAnswerFragmentSha256": "11c86e03f11f62ee0268ff7959a10f62b85957e628edc24e5e3e315f49283bc8",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "statement",
+   "answerBound": "Map<String, Long> counts = new TreeMap<>(); for (String line : lines) { counts.merge(line.split(\" \")[0], 1L, Long::sum); } counts.forEach((k, v) -> System.out.println(k + \"=\" + v));",
+   "answerProvenance": "raw",
+   "anchorKey": "List<String> lines",
+   "anchorLine": "            List<String> lines = Files.readAllLines(log, StandardCharsets.UTF_8);",
+   "anchorPrimarySourceLine": 16,
+   "contextInsertionPlan": "Add frequency collection after lines read.",
+   "prerequisitesCompletenessGaps": "Map and TreeMap imports missing; first-token behavior for blanks should be defined.",
+   "inventoryRequiredAssertions": "Existing ERROR1,INFO1,WARN1; repeated level; sorted visible output.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 522,
+    "code_field_line": 534,
+    "tasks_line": 592,
+    "task_field_lines": {
+     "prompt": 594,
+     "hint": 595,
+     "answer": 596
+    },
+    "block_sha256": "14fa7b749994b0f87e2f371441af4d7ad40adee7fc2beb800a53a47147d6b5f9",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3810,
+     "task": 3824,
+     "prompt": 3826,
+     "hint": 3827,
+     "answer": 3828
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 73022,
+     "task": 73060,
+     "prompt": 73062,
+     "hint": 73063,
+     "answer": 73064
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "import java.io.IOException;\n",
+     "new": "import java.io.IOException;\nimport java.util.Map;\nimport java.util.TreeMap;\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            System.out.println(\"blankKept=\" + Files.readAllLines(blank).size());\n",
+     "new": "            System.out.println(\"blankKept=\" + Files.readAllLines(blank).size());\n            Map<String, Long> counts = new TreeMap<>(); for (String line : lines) { counts.merge(line.split(\" \")[0], 1L, Long::sum); } counts.forEach((k, v) -> System.out.println(k + \"=\" + v));\n            require(counts.get(\"ERROR\") == 1L && counts.get(\"INFO\") == 1L && counts.get(\"WARN\") == 1L, \"exercise167 each level appears once\");\n            require(counts.keySet().toString().equals(\"[ERROR, INFO, WARN]\"), \"exercise167 the TreeMap keys print in level order\");\n            List<String> withBlank = List.of(\"INFO a\", \"\", \"INFO b\");\n            Map<String, Long> blankCounts = new TreeMap<>();\n            for (String line : withBlank) { blankCounts.merge(line.split(\" \")[0], 1L, Long::sum); }\n            require(blankCounts.get(\"\") == 1L && blankCounts.get(\"INFO\") == 2L, \"exercise167 a blank line yields the empty first token\");\n            require(blankCounts.keySet().toString().equals(\"[, INFO]\"), \"exercise167 the empty key sorts before INFO\");\n"
+    }
+   ],
+   "assertions": [
+    "Each of ERROR, INFO and WARN appears exactly once in the read log.",
+    "The TreeMap keys come out as ERROR, INFO, WARN, so the output is level-ordered.",
+    "A blank line yields the empty first token and counts once.",
+    "The empty key sorts before INFO, so blank lines do not crash the split."
+   ],
+   "expectedStdout": "lines=3\n1: INFO start\n2: WARN slow\n3: ERROR disk full\nerrors=1\nblankKept=3\nERROR=1\nINFO=1\nWARN=1\n",
+   "decisions": [
+    "The case adds the Map and TreeMap imports the recorded answer needs.",
+    "A separate blank-line fixture defines the first-token behavior instead of editing the read log.",
+    "Editing the read log would move the legacy lines lines=3 and errors=1, so it is avoided."
+   ],
+   "taskWordingRepairs": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-168",
+   "topicId": "java-tutorial-168",
+   "topicIndex": 168,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-168/Main.java",
+   "sourceSha256": "dbf74171135b268b0c4166df687af80e00aee15a74203482851af51031088fbc",
+   "originalPrimarySource": "import java.io.BufferedInputStream;\nimport java.io.BufferedOutputStream;\nimport java.io.IOException;\nimport java.io.InputStream;\nimport java.io.OutputStream;\nimport java.nio.charset.StandardCharsets;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.util.Comparator;\nimport java.util.stream.Stream;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        Path dir = Files.createTempDirectory(\"qfli-buffer-\");\n        try {\n            Path source = dir.resolve(\"in.txt\");\n            Path target = dir.resolve(\"out.txt\");\n            Files.writeString(source, \"分块复制 8KB 缓冲区示例\", StandardCharsets.UTF_8);\n            long copied = 0;\n            try (InputStream in = new BufferedInputStream(Files.newInputStream(source));\n                    OutputStream out = new BufferedOutputStream(Files.newOutputStream(target))) {\n                byte[] buffer = new byte[8192];\n                int read;\n                while ((read = in.read(buffer)) != -1) {\n                    out.write(buffer, 0, read);\n                    copied += read;\n                }\n            }\n            System.out.println(\"copied=\" + copied);\n            System.out.println(\"content=\" + Files.readString(target, StandardCharsets.UTF_8));\n            System.out.println(\"sizeMatch=\" + (copied == Files.size(target)));\n            System.out.println(\"bufferUnused=\" + (copied < 8192));\n        } finally {\n            cleanup(dir);\n        }\n    }\n\n    static void cleanup(Path root) {\n        try (Stream<Path> walk = Files.walk(root)) {\n            walk.sorted(Comparator.reverseOrder()).forEach(Main::deleteIfPossible);\n        } catch (IOException error) {\n            root.toFile().deleteOnExit();\n        }\n    }\n\n    static void deleteIfPossible(Path path) {\n        try {\n            Files.deleteIfExists(path);\n        } catch (IOException error) {\n            path.toFile().deleteOnExit();\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "89a98e13a00d00ef9d36775ca54e3e981a0d06f778316598b4d89f228bebd6fa",
+   "originalTaskSha256": "55cf0ec41f625f82922be24e1dd3cad80a138729a2de25b16e88a4e699c59ca4",
+   "originalFieldSha256": {
+    "prompt": "c1e6acdb25fcfbce095cb23f68f11ad127687273e09ab6b3626ecceb1f10a880",
+    "hint": "30ae3a09ce2e518999a416129ecd389193fceb708bfd69827a49423c47dc553f",
+    "answer": "7cdf0017b2e6efa302636053735b2a9215c539d506758b2f5fc10afcc9593a0b"
+   },
+   "originalAnswerFragment": "byte[] buffer = new byte[4]; 循环会执行 8 次，copied 仍是 32。",
+   "originalAnswerFragmentSha256": "7cdf0017b2e6efa302636053735b2a9215c539d506758b2f5fc10afcc9593a0b",
+   "correctedAnswerFragment": "byte[] buffer = new byte[4];",
+   "correctedAnswerFragmentSha256": "3e12a8d4a08f2d183e80f24362510dcd644f627d10e0c67de2fdc4f3adbe016a",
+   "candidateTaskRepairs": {
+    "answer": "byte[] buffer = new byte[4];",
+    "changedFields": [
+     "answer"
+    ],
+    "reason": "The raw answer appends an explanation to the statement, so it is not a compilable fragment.",
+    "originalAnswer": "byte[] buffer = new byte[4]; 循环会执行 8 次，copied 仍是 32。",
+    "originalAnswerSha256": "7cdf0017b2e6efa302636053735b2a9215c539d506758b2f5fc10afcc9593a0b",
+    "candidateAnswerSha256": "3e12a8d4a08f2d183e80f24362510dcd644f627d10e0c67de2fdc4f3adbe016a",
+    "appliedToCore": false
+   },
+   "answerForm": "statement",
+   "answerBound": "byte[] buffer = new byte[4];",
+   "answerProvenance": "corrected",
+   "anchorKey": "byte[] buffer",
+   "anchorLine": "                byte[] buffer = new byte[8192];",
+   "anchorPrimarySourceLine": 22,
+   "contextInsertionPlan": "Replace8192 allocation with4; retain copy loop.",
+   "prerequisitesCompletenessGaps": "32UTF-8 sourcebytes; exact8 positive reads limited to declared regular-file fixture, not generic InputStream guarantee.",
+   "inventoryRequiredAssertions": "Copied32 and exact output bytes; no lost final short read; label read-count fixture scope.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 602,
+    "code_field_line": 619,
+    "tasks_line": 683,
+    "task_field_lines": {
+     "prompt": 685,
+     "hint": 686,
+     "answer": 687
+    },
+    "block_sha256": "ffff6fef042d17960d2d0adcfbe12251d8628abe12204c12f8eaaed6054219bf",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3833,
+     "task": 3847,
+     "prompt": 3849,
+     "hint": 3850,
+     "answer": 3851
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 73071,
+     "task": 73110,
+     "prompt": 73112,
+     "hint": 73113,
+     "answer": 73114
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            long copied = 0;\n",
+     "new": "            long copied = 0;\n            int reads = 0;\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "                byte[] buffer = new byte[8192];\n",
+     "new": "                byte[] buffer = new byte[4];\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "                    copied += read;\n",
+     "new": "                    copied += read;\n                    reads++;\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            System.out.println(\"bufferUnused=\" + (copied < 8192));\n",
+     "new": "            System.out.println(\"bufferUnused=\" + (copied < 8192));\n            require(copied == 32, \"exercise168 the copied byte count stays at 32\");\n            require(reads == 8, \"exercise168 a 4-byte buffer needs exactly 8 full reads for 32 bytes\");\n            require(Files.readString(target, StandardCharsets.UTF_8).equals(\"分块复制 8KB 缓冲区示例\"), \"exercise168 the target content is unchanged\");\n"
+    }
+   ],
+   "assertions": [
+    "The source text is 32 UTF-8 bytes, so copied stays at 32 after the buffer shrinks to 4 bytes.",
+    "A 4-byte buffer reads exactly 8 full chunks for this 32-byte fixture, so the loop count rises from 1 to 8.",
+    "No byte is lost because each read length is written, not the whole buffer.",
+    "The read count of 8 holds for this declared regular-file fixture only, not for any InputStream."
+   ],
+   "expectedStdout": "copied=32\ncontent=分块复制 8KB 缓冲区示例\nsizeMatch=true\nbufferUnused=true\n",
+   "decisions": [
+    "The raw answer mixes prose with one statement, so the corrected answer keeps only the statement.",
+    "The read counter is declared before the inner try so the assertion can see it.",
+    "The legacy bufferUnused line is unchanged because 32 is still below 8192."
+   ],
+   "taskWordingRepairs": [
+    "原答案把说明句混进代码。原答案不能直接编译。候选答案只保留赋值语句。缓冲区改为 4 字节。补充读取次数断言。断言只针对本批 32 字节文件。"
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-169",
+   "topicId": "java-tutorial-169",
+   "topicIndex": 169,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-169/Main.java",
+   "sourceSha256": "374302b599828415855088cfd8919876716c2edc1444b203d63be1afd1ce5400",
+   "originalPrimarySource": "import java.io.IOException;\nimport java.io.RandomAccessFile;\nimport java.nio.charset.StandardCharsets;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.util.Comparator;\nimport java.util.stream.Stream;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        Path dir = Files.createTempDirectory(\"qfli-raf-\");\n        try {\n            Path file = dir.resolve(\"data.bin\");\n            try (RandomAccessFile writer = new RandomAccessFile(file.toFile(), \"rw\")) {\n                writer.write(\"HEADER:0001\".getBytes(StandardCharsets.US_ASCII));\n                writer.writeInt(42);\n                writer.writeLong(1_700_000_000_000L);\n            }\n            try (RandomAccessFile reader = new RandomAccessFile(file.toFile(), \"r\")) {\n                byte[] header = new byte[11];\n                reader.readFully(header);\n                System.out.println(\"header=\" + new String(header, StandardCharsets.US_ASCII));\n                System.out.println(\"number=\" + reader.readInt());\n                System.out.println(\"stamp=\" + reader.readLong());\n                System.out.println(\"length=\" + reader.length());\n                reader.seek(7);\n                byte[] sequence = new byte[4];\n                reader.readFully(sequence);\n                System.out.println(\"sequence=\"\n                        + new String(sequence, StandardCharsets.US_ASCII));\n            }\n        } finally {\n            cleanup(dir);\n        }\n    }\n\n    static void cleanup(Path root) {\n        try (Stream<Path> walk = Files.walk(root)) {\n            walk.sorted(Comparator.reverseOrder()).forEach(Main::deleteIfPossible);\n        } catch (IOException error) {\n            root.toFile().deleteOnExit();\n        }\n    }\n\n    static void deleteIfPossible(Path path) {\n        try {\n            Files.deleteIfExists(path);\n        } catch (IOException error) {\n            path.toFile().deleteOnExit();\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "cdd231e3e75e415e5c34bc73d22b00ba44820b52f842325f4540cdb83f34bebf",
+   "originalTaskSha256": "7900956dd2e15dd77302f5f3251289aa7fe1fb7460787fe80e946a016d030cdf",
+   "originalFieldSha256": {
+    "prompt": "49ea776f0d459267e58906fbefe4875f7428e26d7b438d771f54e03975694037",
+    "hint": "26aea2d3379b63679dcb57868e0658021be64fd4f34d97936dae6352f2c68ec9",
+    "answer": "b690eb12c8b56d9457a5620dc65a6c5a5db44719f07e0e08f41eedfb4dec4d63"
+   },
+   "originalAnswerFragment": "writer.seek(0); writer.write(\"HEADER:0002\".getBytes(StandardCharsets.US_ASCII));",
+   "originalAnswerFragmentSha256": "b690eb12c8b56d9457a5620dc65a6c5a5db44719f07e0e08f41eedfb4dec4d63",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "statement",
+   "answerBound": "writer.seek(0); writer.write(\"HEADER:0002\".getBytes(StandardCharsets.US_ASCII));",
+   "answerProvenance": "raw",
+   "anchorKey": "writer.write",
+   "anchorLine": "                writer.write(\"HEADER:0001\".getBytes(StandardCharsets.US_ASCII));",
+   "anchorPrimarySourceLine": 15,
+   "contextInsertionPlan": "Insert seek/rewrite inside writer try before resource closes.",
+   "prerequisitesCompletenessGaps": "writer scope matters; same11-byte header length; seek resets cursor.",
+   "inventoryRequiredAssertions": "HeaderHEADER:0002; original number/stamp and file length unchanged.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 692,
+    "code_field_line": 704,
+    "tasks_line": 767,
+    "task_field_lines": {
+     "prompt": 769,
+     "hint": 770,
+     "answer": 771
+    },
+    "block_sha256": "4003d4f8caab0698c038fab655178d333f9ec631f0af774b5a1e8bcf14c8c954",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3856,
+     "task": 3870,
+     "prompt": 3872,
+     "hint": 3873,
+     "answer": 3874
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 73121,
+     "task": 73159,
+     "prompt": 73161,
+     "hint": 73162,
+     "answer": 73163
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "                writer.writeLong(1_700_000_000_000L);\n",
+     "new": "                writer.writeLong(1_700_000_000_000L);\n                writer.seek(0); writer.write(\"HEADER:0002\".getBytes(StandardCharsets.US_ASCII));\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "                System.out.println(\"sequence=\"\n                        + new String(sequence, StandardCharsets.US_ASCII));\n            }\n",
+     "new": "                System.out.println(\"sequence=\"\n                        + new String(sequence, StandardCharsets.US_ASCII));\n            }\n            try (RandomAccessFile verify = new RandomAccessFile(file.toFile(), \"r\")) {\n                byte[] head = new byte[11];\n                verify.readFully(head);\n                require(new String(head, StandardCharsets.US_ASCII).equals(\"HEADER:0002\"), \"exercise169 the rewritten header reads back\");\n                require(verify.readInt() == 42, \"exercise169 the original int is unchanged\");\n                require(verify.readLong() == 1_700_000_000_000L, \"exercise169 the original long is unchanged\");\n                require(verify.length() == 23, \"exercise169 the file length stays at 23 bytes\");\n            }\n"
+    }
+   ],
+   "assertions": [
+    "The header reads back as HEADER:0002 after the in-place rewrite.",
+    "The new header has the same 11 ASCII bytes, so the int and long keep their offsets.",
+    "The int is still 42 and the long is still 1700000000000.",
+    "The file length stays 23 bytes because no byte is added or removed."
+   ],
+   "expectedStdout": "header=HEADER:0002\nnumber=42\nstamp=1700000000000\nlength=23\nsequence=0002\n",
+   "decisions": [
+    "The rewrite runs inside the writer try so the seek and write hit the open rw handle.",
+    "The verify block reopens the file read-only, so the assertions do not disturb the reader cursor.",
+    "The legacy sequence line now shows 0002 because it reads header offsets 7 to 10."
+   ],
+   "taskWordingRepairs": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-170",
+   "topicId": "java-tutorial-170",
+   "topicIndex": 170,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-170/Main.java",
+   "sourceSha256": "a94cb0deda3822226d6b1942c48af636185e4c89cb758e8e57f9000d38896936",
+   "originalPrimarySource": "import java.nio.ByteBuffer;\n\npublic class Main {\n    public static void main(String[] args) {\n        ByteBuffer buffer = ByteBuffer.allocate(16);\n        System.out.println(\"capacity=\" + buffer.capacity());\n        buffer.put((byte) 'A').put((byte) 'B').put((byte) 'C');\n        System.out.println(\"afterPut=\" + buffer.position() + \"/\" + buffer.limit());\n        buffer.flip();\n        System.out.println(\"afterFlip=\" + buffer.position() + \"/\" + buffer.limit());\n        System.out.println(\"first=\" + (char) buffer.get());\n        System.out.println(\"remaining=\" + buffer.remaining());\n        buffer.compact();\n        System.out.println(\"afterCompact=\" + buffer.position() + \"/\" + buffer.limit());\n        buffer.clear();\n        System.out.println(\"afterClear=\" + buffer.position() + \"/\" + buffer.limit());\n        System.out.println(\"hasRemaining=\" + buffer.hasRemaining());\n    }\n}",
+   "originalPrimarySourceSha256": "af043a767a488125bbf470e8f3697ec2b47555445ce981628d9d830f0ebc10a6",
+   "originalTaskSha256": "4dce19aa7c2ec1ac43882d59c0e4617a860963996918581209a721bf8c9ba5d6",
+   "originalFieldSha256": {
+    "prompt": "a2f9dda7e5fb8e41bdb8eb189e45e8f1b80b6c8bf6998b64fe0f73185cb3aa8a",
+    "hint": "367eb25e0fe8d6b6d047f59f8375c62b58e3fc8fe74179e1c8b5fb34f38a3445",
+    "answer": "3f3302da790e32811076686efb2983f6415a9712eeb7538050e88f4fee21713c"
+   },
+   "originalAnswerFragment": "System.out.println(buffer.get()); System.out.println(buffer.get()); System.out.println(buffer.get()); System.out.println(buffer.remaining()); // 0",
+   "originalAnswerFragmentSha256": "3f3302da790e32811076686efb2983f6415a9712eeb7538050e88f4fee21713c",
+   "correctedAnswerFragment": "System.out.println((char) observed.get() + \" remaining=\" + observed.remaining()); System.out.println((char) observed.get() + \" remaining=\" + observed.remaining()); System.out.println((char) observed.get() + \" remaining=\" + observed.remaining());",
+   "correctedAnswerFragmentSha256": "c379b61328d6415dca0dec6ec98f08bf4171699cb8d0161a9fec59ad6f43b824",
+   "candidateTaskRepairs": {
+    "answer": "System.out.println((char) observed.get() + \" remaining=\" + observed.remaining()); System.out.println((char) observed.get() + \" remaining=\" + observed.remaining()); System.out.println((char) observed.get() + \" remaining=\" + observed.remaining());",
+    "changedFields": [
+     "answer"
+    ],
+    "reason": "The raw answer prints remaining once at the end and would underflow on the consumed primary buffer.",
+    "originalAnswer": "System.out.println(buffer.get()); System.out.println(buffer.get()); System.out.println(buffer.get()); System.out.println(buffer.remaining()); // 0",
+    "originalAnswerSha256": "3f3302da790e32811076686efb2983f6415a9712eeb7538050e88f4fee21713c",
+    "candidateAnswerSha256": "c379b61328d6415dca0dec6ec98f08bf4171699cb8d0161a9fec59ad6f43b824",
+    "appliedToCore": false
+   },
+   "answerForm": "statement",
+   "answerBound": "System.out.println((char) observed.get() + \" remaining=\" + observed.remaining()); System.out.println((char) observed.get() + \" remaining=\" + observed.remaining()); System.out.println((char) observed.get() + \" remaining=\" + observed.remaining());",
+   "answerProvenance": "corrected",
+   "anchorKey": "buffer.flip",
+   "anchorLine": "        buffer.flip();",
+   "anchorPrimarySourceLine": 9,
+   "contextInsertionPlan": "Replace/augment reads with per-read remaining observations.",
+   "prerequisitesCompletenessGaps": "Current answer prints three bytes but remaining only once; capture before extra reads.",
+   "inventoryRequiredAssertions": "After each get remaining2,1,0; valuesA,B,C; underflow only in labelled extra negative case.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 777,
+    "code_field_line": 790,
+    "tasks_line": 823,
+    "task_field_lines": {
+     "prompt": 825,
+     "hint": 826,
+     "answer": 827
+    },
+    "block_sha256": "94faa8845771517a8da7f9d6db6c8d951b7691ecc49b4f006ebfeac7297a60fe",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3879,
+     "task": 3893,
+     "prompt": 3895,
+     "hint": 3896,
+     "answer": 3897
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 73170,
+     "task": 73208,
+     "prompt": 73210,
+     "hint": 73211,
+     "answer": 73212
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"hasRemaining=\" + buffer.hasRemaining());\n",
+     "new": "        System.out.println(\"hasRemaining=\" + buffer.hasRemaining());\n        ByteBuffer observed = ByteBuffer.allocate(3);\n        observed.put((byte) 'A').put((byte) 'B').put((byte) 'C');\n        observed.flip();\n        System.out.println((char) observed.get() + \" remaining=\" + observed.remaining()); System.out.println((char) observed.get() + \" remaining=\" + observed.remaining()); System.out.println((char) observed.get() + \" remaining=\" + observed.remaining());\n        require(observed.remaining() == 0, \"exercise170 remaining reaches 0 after the third get\");\n        require(!observed.hasRemaining(), \"exercise170 hasRemaining is false when the buffer is empty\");\n        try {\n            observed.get();\n            throw new AssertionError(\"exercise170 an extra get after empty must throw\");\n        } catch (java.nio.BufferUnderflowException expected) {\n            System.out.println(\"underflow=true\");\n        }\n"
+    }
+   ],
+   "assertions": [
+    "The three gets return A, B and C in order.",
+    "remaining is 2 after the first get, 1 after the second and 0 after the third.",
+    "A fourth get on the empty buffer throws BufferUnderflowException.",
+    "The underflow is exercised in a labelled negative case, not in the positive path."
+   ],
+   "expectedStdout": "capacity=16\nafterPut=3/16\nafterFlip=0/3\nfirst=A\nremaining=2\nafterCompact=2/16\nafterClear=0/16\nhasRemaining=true\nA remaining=2\nB remaining=1\nC remaining=0\nunderflow=true\n",
+   "decisions": [
+    "The primary buffer has only two bytes left after the legacy first get, so the raw answer would underflow early.",
+    "The corrected answer observes remaining per read on a fresh three-byte buffer instead of reusing the consumed one.",
+    "The legacy four-step trace is untouched, so every legacy line keeps its predicted value.",
+    "The underflow is asserted in a separate labelled block so the positive path stays clean."
+   ],
+   "taskWordingRepairs": [
+    "原答案只在末尾打印一次 remaining。原答案在已读过的缓冲上会越界。候选答案每次读取后打印剩余量。候选答案改用新的三字节缓冲。越界单独放在带标签的负例。原有四步输出保持不变。"
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-172",
+   "topicId": "java-tutorial-172",
+   "topicIndex": 172,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-172/Main.java",
+   "sourceSha256": "ffbc6fbcfe88a47786ed75d53422da9e34e6528df687cb5ea581ff9ce440e8c1",
+   "originalPrimarySource": "import java.io.IOException;\nimport java.nio.ByteBuffer;\nimport java.nio.ByteOrder;\nimport java.nio.MappedByteBuffer;\nimport java.nio.channels.FileChannel;\nimport java.nio.file.Files;\nimport java.nio.file.Path;\nimport java.nio.file.StandardOpenOption;\nimport java.util.Comparator;\nimport java.util.stream.Stream;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        Path dir = Files.createTempDirectory(\"qfli-mmap-\");\n        dir.toFile().deleteOnExit();\n        try {\n            Path file = dir.resolve(\"records.bin\");\n            ByteBuffer payload = ByteBuffer.allocate(24).order(ByteOrder.BIG_ENDIAN);\n            payload.putInt(1).putInt(10);\n            payload.putInt(2).putInt(20);\n            payload.putInt(3).putInt(30);\n            Files.write(file, payload.array());\n            readMapped(file);\n            System.gc();\n        } finally {\n            cleanup(dir);\n        }\n    }\n\n    static void readMapped(Path file) throws IOException {\n        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.READ,\n                StandardOpenOption.DELETE_ON_CLOSE)) {\n            MappedByteBuffer mapped = channel.map(FileChannel.MapMode.READ_ONLY, 0,\n                    channel.size());\n            mapped.order(ByteOrder.BIG_ENDIAN);\n            int sum = 0;\n            while (mapped.remaining() >= 8) {\n                int id = mapped.getInt();\n                int value = mapped.getInt();\n                sum += value;\n                System.out.println(\"id=\" + id + \" value=\" + value);\n            }\n            System.out.println(\"sum=\" + sum);\n            System.out.println(\"capacity=\" + mapped.capacity());\n            System.out.println(\"readOnly=\" + mapped.isReadOnly());\n        }\n    }\n\n    static void cleanup(Path root) {\n        try (Stream<Path> walk = Files.walk(root)) {\n            walk.sorted(Comparator.reverseOrder()).forEach(Main::deleteIfPossible);\n        } catch (IOException error) {\n            root.toFile().deleteOnExit();\n        }\n    }\n\n    static void deleteIfPossible(Path path) {\n        try {\n            Files.deleteIfExists(path);\n        } catch (IOException error) {\n            path.toFile().deleteOnExit();\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "383834e96d3056aaa7d222a888308a3a235b96cd043c94c812294ff0e65fed4b",
+   "originalTaskSha256": "4107c9406984956fc8245e5ecff1c5581450add1c6dc61597f1e33cb255ef190",
+   "originalFieldSha256": {
+    "prompt": "5567a8881c9e4a90976b16ac909157bb75dc15c2d9fc5c54588290e803d413e7",
+    "hint": "8287a84b920ef4c9a58609b3bfb2d5be7e8ff0d7f5c76e87652f0731a4af4b1d",
+    "answer": "4aeb831b9087f313f0729f2e5f22d8721ba9473109fe3ccc6aa8d205da6075bc"
+   },
+   "originalAnswerFragment": "写入时多 putInt(checksum)；读取时 int id = getInt(), value = getInt(); getInt() 跳过校验位。",
+   "originalAnswerFragmentSha256": "4aeb831b9087f313f0729f2e5f22d8721ba9473109fe3ccc6aa8d205da6075bc",
+   "correctedAnswerFragment": "int id = mapped.getInt(); int value = mapped.getInt(); int checksum = mapped.getInt();",
+   "correctedAnswerFragmentSha256": "14e4752e958b24ad87ec20635fb1e2a0c35b860138aeccbd18298418b9e6725e",
+   "candidateTaskRepairs": {
+    "answer": "int id = mapped.getInt(); int value = mapped.getInt(); int checksum = mapped.getInt();",
+    "changedFields": [
+     "answer"
+    ],
+    "reason": "The raw answer is a prose description of both the writer and the reader, so it has no compilable fragment.",
+    "originalAnswer": "写入时多 putInt(checksum)；读取时 int id = getInt(), value = getInt(); getInt() 跳过校验位。",
+    "originalAnswerSha256": "4aeb831b9087f313f0729f2e5f22d8721ba9473109fe3ccc6aa8d205da6075bc",
+    "candidateAnswerSha256": "14e4752e958b24ad87ec20635fb1e2a0c35b860138aeccbd18298418b9e6725e",
+    "appliedToCore": false
+   },
+   "answerForm": "statement",
+   "answerBound": "int id = mapped.getInt(); int value = mapped.getInt(); int checksum = mapped.getInt();",
+   "answerProvenance": "corrected",
+   "anchorKey": "ByteBuffer payload",
+   "anchorLine": "            ByteBuffer payload = ByteBuffer.allocate(24).order(ByteOrder.BIG_ENDIAN);",
+   "anchorPrimarySourceLine": 18,
+   "contextInsertionPlan": "Expand payload and add checksum write/read on each record.",
+   "prerequisitesCompletenessGaps": "24->36byte capacity;3ints per record; guard remaining>=12; qualify mapped.getInt.",
+   "inventoryRequiredAssertions": "Three records preserve id/value and sum60; consume checksum; truncated record rejected/handled.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 897,
+    "code_field_line": 920,
+    "tasks_line": 996,
+    "task_field_lines": {
+     "prompt": 998,
+     "hint": 999,
+     "answer": 1000
+    },
+    "block_sha256": "527d696f86ff36b87e191b3ad6b34a0d170ac19050f3e9875f3f42bd2f70b7e8",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3925,
+     "task": 3939,
+     "prompt": 3941,
+     "hint": 3942,
+     "answer": 3943
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 73268,
+     "task": 73306,
+     "prompt": 73308,
+     "hint": 73309,
+     "answer": 73310
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            ByteBuffer payload = ByteBuffer.allocate(24).order(ByteOrder.BIG_ENDIAN);\n            payload.putInt(1).putInt(10);\n            payload.putInt(2).putInt(20);\n            payload.putInt(3).putInt(30);\n",
+     "new": "            ByteBuffer payload = ByteBuffer.allocate(36).order(ByteOrder.BIG_ENDIAN);\n            payload.putInt(1).putInt(10).putInt(1 ^ 10);\n            payload.putInt(2).putInt(20).putInt(2 ^ 20);\n            payload.putInt(3).putInt(30).putInt(3 ^ 30);\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            int sum = 0;\n            while (mapped.remaining() >= 8) {\n                int id = mapped.getInt();\n                int value = mapped.getInt();\n                sum += value;\n                System.out.println(\"id=\" + id + \" value=\" + value);\n            }\n",
+     "new": "            int sum = 0;\n            while (mapped.remaining() >= 12) {\n                int id = mapped.getInt(); int value = mapped.getInt(); int checksum = mapped.getInt();\n                require(checksum == (id ^ value), \"exercise172 the checksum equals id ^ value\");\n                sum += value;\n                System.out.println(\"id=\" + id + \" value=\" + value);\n            }\n            require(mapped.remaining() == 0, \"exercise172 the three record bytes are fully consumed\");\n            require(sum == 60, \"exercise172 the three values sum to 60\");\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            System.out.println(\"readOnly=\" + mapped.isReadOnly());\n",
+     "new": "            System.out.println(\"readOnly=\" + mapped.isReadOnly());\n            ByteBuffer truncated = ByteBuffer.allocate(8).order(ByteOrder.BIG_ENDIAN);\n            truncated.putInt(9).putInt(90);\n            truncated.flip();\n            int records = 0;\n            while (truncated.remaining() >= 12) { truncated.getInt(); truncated.getInt(); truncated.getInt(); records++; }\n            require(records == 0, \"exercise172 the 12-byte guard rejects a truncated 8-byte record\");\n"
+    }
+   ],
+   "assertions": [
+    "Each record is 12 bytes: id, value and the checksum id ^ value.",
+    "The reader consumes all three int per record, so the payload ends exactly at 0 remaining.",
+    "The three values are still 10, 20 and 30, and the sum is 60.",
+    "A truncated 8-byte tail is rejected because the guard requires 12 remaining bytes."
+   ],
+   "expectedStdout": "id=1 value=10\nid=2 value=20\nid=3 value=30\nsum=60\ncapacity=36\nreadOnly=true\n",
+   "decisions": [
+    "The raw answer is prose, so the corrected answer keeps only the three reader statements.",
+    "The checksum write is part of the payload assembly, and the checksum read is part of the answer.",
+    "The guard widens from 8 to 12 so a partial record cannot be half-read.",
+    "capacity rises from 24 to 36 because each of the three records gains one int."
+   ],
+   "taskWordingRepairs": [
+    "原答案用说明句描述写入与读取。原答案没有可直接编译的片段。候选答案只保留三条读取语句。写入端补上校验位。读取端略过第三个 int。守卫从 8 字节改为 12 字节。"
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-173",
+   "topicId": "java-tutorial-173",
+   "topicIndex": 173,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-173/Main.java",
+   "sourceSha256": "332123d0147c57a9f8422c6bfb5e6972496d4e65b7784dd3ed1dc94413b32520",
+   "originalPrimarySource": "import java.io.ByteArrayInputStream;\nimport java.io.ByteArrayOutputStream;\nimport java.io.DataInputStream;\nimport java.io.DataOutputStream;\nimport java.io.IOException;\n\npublic class Main {\n    public static void main(String[] args) throws IOException {\n        ByteArrayOutputStream bytes = new ByteArrayOutputStream();\n        try (DataOutputStream out = new DataOutputStream(bytes)) {\n            out.writeByte(1);\n            out.writeShort(300);\n            out.writeInt(70_000);\n            out.writeLong(9_000_000_000L);\n            out.writeUTF(\"日志\");\n            out.writeBoolean(true);\n        }\n        byte[] payload = bytes.toByteArray();\n        System.out.println(\"size=\" + payload.length);\n        try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n            System.out.println(\"flag=\" + in.readByte());\n            System.out.println(\"code=\" + in.readShort());\n            System.out.println(\"count=\" + in.readInt());\n            System.out.println(\"stamp=\" + in.readLong());\n            System.out.println(\"label=\" + in.readUTF());\n            System.out.println(\"ok=\" + in.readBoolean());\n            System.out.println(\"left=\" + in.available());\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "e5aa0931320d96cdd3ee12fe2d0d4c783e67e4de9d470457ab59ad4b63472528",
+   "originalTaskSha256": "9715abdf0f4a788dab6a8cda0ada15f40d9de6a92590bcd29e2112e33c06c843",
+   "originalFieldSha256": {
+    "prompt": "5122d21488ae6464957a554182ce1a603629e076f3c0cb08f20f4f67a49612e2",
+    "hint": "057e58f818d733215d5d61b128913035759da2e37dc44dc09521773411a515fb",
+    "answer": "e282e691c61157d644c0b077d6cc561645fdd44e9eb8819b8dd0345e52b085ec"
+   },
+   "originalAnswerFragment": "int length = in.readInt(); byte[] raw = new byte[length]; in.readFully(raw); String name = new String(raw, StandardCharsets.UTF_8);",
+   "originalAnswerFragmentSha256": "e282e691c61157d644c0b077d6cc561645fdd44e9eb8819b8dd0345e52b085ec",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "statement",
+   "answerBound": "int length = in.readInt(); byte[] raw = new byte[length]; in.readFully(raw); String name = new String(raw, StandardCharsets.UTF_8);",
+   "answerProvenance": "raw",
+   "anchorKey": "out.writeUTF",
+   "anchorLine": "            out.writeUTF(\"日志\");",
+   "anchorPrimarySourceLine": 15,
+   "contextInsertionPlan": "Change both writer and reader to UTF-8 length-prefixed protocol.",
+   "prerequisitesCompletenessGaps": "Answer only reader; add StandardCharsets import and bounds before allocation/read.",
+   "inventoryRequiredAssertions": ">65535UTF-8bytes round trip; negative/oversize length; truncated payload failure.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 1006,
+    "code_field_line": 1022,
+    "tasks_line": 1066,
+    "task_field_lines": {
+     "prompt": 1068,
+     "hint": 1069,
+     "answer": 1071
+    },
+    "block_sha256": "e7085b46fc02a63b41b96e92f5046077ba85f76bc0e0a1a4e32a09f461142869",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3948,
+     "task": 3962,
+     "prompt": 3964,
+     "hint": 3965,
+     "answer": 3966
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 73317,
+     "task": 73355,
+     "prompt": 73357,
+     "hint": 73358,
+     "answer": 73359
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "import java.io.DataOutputStream;\n",
+     "new": "import java.io.DataOutputStream;\nimport java.nio.charset.StandardCharsets;\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            out.writeUTF(\"日志\");\n",
+     "new": "            byte[] nameBytes = \"日志\".getBytes(StandardCharsets.UTF_8);\n            out.writeInt(nameBytes.length);\n            out.write(nameBytes);\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            System.out.println(\"label=\" + in.readUTF());\n",
+     "new": "            int length = in.readInt(); byte[] raw = new byte[length]; in.readFully(raw); String name = new String(raw, StandardCharsets.UTF_8);\n            System.out.println(\"label=\" + name);\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            System.out.println(\"left=\" + in.available());\n        }\n    }\n",
+     "new": "            System.out.println(\"left=\" + in.available());\n        }\n        String big = \"a\".repeat(70_000);\n        ByteArrayOutputStream bigBytes = new ByteArrayOutputStream();\n        try (DataOutputStream bigOut = new DataOutputStream(bigBytes)) {\n            byte[] bigRaw = big.getBytes(StandardCharsets.UTF_8);\n            bigOut.writeInt(bigRaw.length);\n            bigOut.write(bigRaw);\n        }\n        try (DataInputStream bigIn = new DataInputStream(new ByteArrayInputStream(bigBytes.toByteArray()))) {\n            int bigLength = bigIn.readInt();\n            byte[] bigBack = new byte[bigLength];\n            bigIn.readFully(bigBack);\n            require(bigLength == 70_000, \"exercise173 the length prefix carries more than 65535\");\n            require(new String(bigBack, StandardCharsets.UTF_8).equals(big), \"exercise173 the large payload round-trips\");\n        }\n        try {\n            int negativeLength = -1;\n            byte[] none = new byte[negativeLength];\n            require(none.length == 0, \"exercise173 a negative length must not allocate\");\n        } catch (NegativeArraySizeException expected) {\n            System.out.println(\"negativeRejected=true\");\n        }\n        try {\n            byte[] shortPayload = {0, 0, 0, 5, 'a'};\n            DataInputStream shortIn = new DataInputStream(new ByteArrayInputStream(shortPayload));\n            int shortLength = shortIn.readInt();\n            byte[] shortRaw = new byte[shortLength];\n            shortIn.readFully(shortRaw);\n            require(false, \"exercise173 a truncated payload must fail\");\n        } catch (java.io.EOFException expected) {\n            System.out.println(\"truncatedRejected=true\");\n        }\n    }\n"
+    }
+   ],
+   "assertions": [
+    "The length prefix is a full int, so it is not capped at 65535 like writeUTF.",
+    "A 70000-byte payload round-trips through the int length plus raw UTF-8 bytes.",
+    "A negative length is rejected by the array allocation itself.",
+    "A truncated payload fails at readFully with an EOFException."
+   ],
+   "expectedStdout": "size=26\nflag=1\ncode=300\ncount=70000\nstamp=9000000000\nlabel=日志\nok=true\nleft=0\nnegativeRejected=true\ntruncatedRejected=true\n",
+   "decisions": [
+    "The writer changes too, because a reader-only change would break the existing payload.",
+    "The label payload grows from 8 to 10 bytes, so size moves from 24 to 26.",
+    "The negative length uses a non-constant int so the compiler accepts the array creation.",
+    "The large payload probe is separate so the legacy size line stays predictable."
+   ],
+   "taskWordingRepairs": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-177",
+   "topicId": "java-tutorial-177",
+   "topicIndex": 177,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-177/Main.java",
+   "sourceSha256": "f684a6090bc976d279b41234e5ed26944a40cc15d6bde8771c8c4759172dda8d",
+   "originalPrimarySource": "import java.nio.charset.StandardCharsets;\nimport java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        byte[] text = \"标题\".getBytes(StandardCharsets.UTF_8);\n        byte[] withBom = new byte[3 + text.length];\n        withBom[0] = (byte) 0xEF;\n        withBom[1] = (byte) 0xBB;\n        withBom[2] = (byte) 0xBF;\n        System.arraycopy(text, 0, withBom, 3, text.length);\n        System.out.println(\"withBomBytes=\" + withBom.length);\n        System.out.println(\"prefix=\" + (withBom[0] & 0xFF) + \",\" + (withBom[1] & 0xFF)\n                + \",\" + (withBom[2] & 0xFF));\n        String decoded = new String(withBom, StandardCharsets.UTF_8);\n        System.out.println(\"firstCode=\" + (int) decoded.charAt(0));\n        System.out.println(\"lengthWithBom=\" + decoded.length());\n        byte[] stripped = stripBom(withBom);\n        System.out.println(\"strippedLength=\" + new String(stripped, StandardCharsets.UTF_8).length());\n        System.out.println(\"sameAsOriginal=\" + Arrays.equals(stripped, text));\n        System.out.println(\"plainHasBom=\" + hasBom(text));\n    }\n\n    static boolean hasBom(byte[] data) {\n        return data.length >= 3\n                && (data[0] & 0xFF) == 0xEF\n                && (data[1] & 0xFF) == 0xBB\n                && (data[2] & 0xFF) == 0xBF;\n    }\n\n    static byte[] stripBom(byte[] data) {\n        if (!hasBom(data)) {\n            return data;\n        }\n        byte[] result = new byte[data.length - 3];\n        System.arraycopy(data, 3, result, 0, result.length);\n        return result;\n    }\n}",
+   "originalPrimarySourceSha256": "bb05d7fa96ae26a074879e3daad92d79d5df9dbf2c6551532d077a14a3aaf62d",
+   "originalTaskSha256": "3dd200e62b609d038a16cb3210765f3daf34dbd3a0f459a830339e9079e2fc6e",
+   "originalFieldSha256": {
+    "prompt": "ca81ce14d35364f44c189b147f75e7322a6fc5189db303355ffaeac7ce076104",
+    "hint": "ea85b51eca11bf509937b3f7fabe3292bc7e7d74aade4831d4a48cfd6937ab7f",
+    "answer": "2ae8feab8befc35eee538cbce9d01d3fccdde47433d162423bf73bb43dd7ff47"
+   },
+   "originalAnswerFragment": "String clean = new String(stripBom(withBom), StandardCharsets.UTF_8);",
+   "originalAnswerFragmentSha256": "2ae8feab8befc35eee538cbce9d01d3fccdde47433d162423bf73bb43dd7ff47",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "statement",
+   "answerBound": "String clean = new String(stripBom(withBom), StandardCharsets.UTF_8);",
+   "answerProvenance": "raw",
+   "anchorKey": "static byte[] stripBom",
+   "anchorLine": "    static byte[] stripBom(byte[] data) {",
+   "anchorPrimarySourceLine": 31,
+   "contextInsertionPlan": "Add explicit String-return wrapper or insert statement in main.",
+   "prerequisitesCompletenessGaps": "Existing stripBom(byte[]) exists; prompt asks method but answer only local clean.",
+   "inventoryRequiredAssertions": "With/without BOM same text; short0/1/2byte inputs safe; only leading BOM removed.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 1322,
+    "code_field_line": 1335,
+    "tasks_line": 1387,
+    "task_field_lines": {
+     "prompt": 1389,
+     "hint": 1390,
+     "answer": 1391
+    },
+    "block_sha256": "fc50ef17084a949f226dd9105761c7c3343dedf010b540f9c8a4827bfdfeec28",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4040,
+     "task": 4054,
+     "prompt": 4056,
+     "hint": 4057,
+     "answer": 4058
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 73513,
+     "task": 73551,
+     "prompt": 73553,
+     "hint": 73554,
+     "answer": 73555
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"plainHasBom=\" + hasBom(text));\n",
+     "new": "        System.out.println(\"plainHasBom=\" + hasBom(text));\n        String clean = new String(stripBom(withBom), StandardCharsets.UTF_8);\n        System.out.println(\"clean=\" + clean);\n        require(clean.equals(\"标题\"), \"exercise177 the stripped text equals the original text\");\n        require(!hasBom(stripBom(withBom)), \"exercise177 the stripped bytes carry no BOM\");\n        require(stripBom(new byte[0]).length == 0, \"exercise177 a zero-byte input is safe\");\n        require(stripBom(new byte[] {(byte) 0xEF}).length == 1, \"exercise177 a one-byte input is not treated as BOM\");\n        require(stripBom(new byte[] {(byte) 0xEF, (byte) 0xBB}).length == 2, \"exercise177 a two-byte input is not treated as BOM\");\n        byte[] inner = {'a', (byte) 0xEF, (byte) 0xBB, (byte) 0xBF, 'b'};\n        require(stripBom(inner).length == inner.length, \"exercise177 an inner BOM is not stripped\");\n"
+    }
+   ],
+   "assertions": [
+    "The BOM-stripped bytes decode to the original text 标题.",
+    "The stripped bytes no longer start with the BOM prefix.",
+    "Zero, one and two byte inputs are returned untouched, so short arrays are safe.",
+    "Only a leading BOM is removed, an inner BOM stays in place."
+   ],
+   "expectedStdout": "withBomBytes=9\nprefix=239,187,191\nfirstCode=65279\nlengthWithBom=3\nstrippedLength=2\nsameAsOriginal=true\nplainHasBom=false\nclean=标题\n",
+   "decisions": [
+    "The answer is inserted in main because withBom is already in scope there.",
+    "A new String-returning wrapper is not added, so the existing stripBom stays the only implementation.",
+    "The inner BOM fixture is written as byte literals so no escape sequence is needed."
+   ],
+   "taskWordingRepairs": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-178",
+   "topicId": "java-tutorial-178",
+   "topicIndex": 178,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-178/Main.java",
+   "sourceSha256": "8ffd3c25ea1cdff1d5fe02e2a505f79f40bb67fe7dc4fc63c2ee19bb9ee70042",
+   "originalPrimarySource": "import java.nio.ByteBuffer;\nimport java.nio.charset.CharacterCodingException;\nimport java.nio.charset.CodingErrorAction;\nimport java.nio.charset.StandardCharsets;\n\npublic class Main {\n    public static void main(String[] args) {\n        String text = \"成绩 A+\";\n        byte[] utf8 = text.getBytes(StandardCharsets.UTF_8);\n        System.out.println(\"utf8Bytes=\" + utf8.length);\n        String wrong = new String(utf8, StandardCharsets.ISO_8859_1);\n        System.out.println(\"wrongLength=\" + wrong.length());\n        System.out.println(\"firstCode=\" + (int) wrong.charAt(0));\n        String restored = new String(wrong.getBytes(StandardCharsets.ISO_8859_1),\n                StandardCharsets.UTF_8);\n        System.out.println(\"restored=\" + restored);\n        System.out.println(\"reversible=\" + restored.equals(text));\n        byte[] lossy = text.getBytes(StandardCharsets.US_ASCII);\n        System.out.println(\"asciiBytes=\" + lossy.length);\n        System.out.println(\"lossy=\" + new String(lossy, StandardCharsets.US_ASCII));\n        System.out.println(\"validUtf8=\" + isValidUtf8(utf8));\n        System.out.println(\"validBroken=\" + isValidUtf8(new byte[] {(byte) 0xC3}));\n    }\n\n    static boolean isValidUtf8(byte[] data) {\n        try {\n            StandardCharsets.UTF_8.newDecoder()\n                    .onMalformedInput(CodingErrorAction.REPORT)\n                    .onUnmappableCharacter(CodingErrorAction.REPORT)\n                    .decode(ByteBuffer.wrap(data));\n            return true;\n        } catch (CharacterCodingException error) {\n            return false;\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "05257d03917880642ca4f44e6a161df9e1e802d6cc02d023a3168d53613fbec8",
+   "originalTaskSha256": "13f66550eeb3149e7329e71acf745a2d07d425b815b5890f6fc73fb16b110de1",
+   "originalFieldSha256": {
+    "prompt": "af15d049939397ec927f9800dc04ede9517dc3e51cfcead910716d22f0797cea",
+    "hint": "61ee54923d0a8382069714db45b417c5cfcf11cd2c1ca34153787f62b244f13c",
+    "answer": "f5ad15c56a7eee4b0cf0c3cef3313cb3cd58810c29355df0c9d976ee75d38599"
+   },
+   "originalAnswerFragment": "text = \"grade A+\"; 时两个长度都等于 8。",
+   "originalAnswerFragmentSha256": "f5ad15c56a7eee4b0cf0c3cef3313cb3cd58810c29355df0c9d976ee75d38599",
+   "correctedAnswerFragment": "String text = \"grade A+\";",
+   "correctedAnswerFragmentSha256": "db9ecdfcc07fdf068a7aeb4a8a5db50d798480593d5dce84e11a53ba89707927",
+   "candidateTaskRepairs": {
+    "answer": "String text = \"grade A+\";",
+    "changedFields": [
+     "answer"
+    ],
+    "reason": "The raw answer appends a prose claim, so it has no compilable fragment.",
+    "originalAnswer": "text = \"grade A+\"; 时两个长度都等于 8。",
+    "originalAnswerSha256": "f5ad15c56a7eee4b0cf0c3cef3313cb3cd58810c29355df0c9d976ee75d38599",
+    "candidateAnswerSha256": "db9ecdfcc07fdf068a7aeb4a8a5db50d798480593d5dce84e11a53ba89707927",
+    "appliedToCore": false
+   },
+   "answerForm": "statement",
+   "answerBound": "String text = \"grade A+\";",
+   "answerProvenance": "corrected",
+   "anchorKey": "String text",
+   "anchorLine": "        String text = \"成绩 A+\";",
+   "anchorPrimarySourceLine": 8,
+   "contextInsertionPlan": "Replace Chinese text literal with grade A+.",
+   "prerequisitesCompletenessGaps": "ASCII text is8bytes/8chars; preserve exact space/plus.",
+   "inventoryRequiredAssertions": "UTF-8/ISO8859-1 round trip text identical; both lengths8; bytes matchASCII.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 1397,
+    "code_field_line": 1410,
+    "tasks_line": 1461,
+    "task_field_lines": {
+     "prompt": 1463,
+     "hint": 1464,
+     "answer": 1465
+    },
+    "block_sha256": "8ad32eea1012597e8d241af86b7cbad7c755c892f5627f28145b130f97705f39",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4063,
+     "task": 4077,
+     "prompt": 4079,
+     "hint": 4080,
+     "answer": 4081
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 73562,
+     "task": 73600,
+     "prompt": 73602,
+     "hint": 73603,
+     "answer": 73604
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        String text = \"成绩 A+\";\n",
+     "new": "        String text = \"grade A+\";\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"lossy=\" + new String(lossy, StandardCharsets.US_ASCII));\n",
+     "new": "        System.out.println(\"lossy=\" + new String(lossy, StandardCharsets.US_ASCII));\n        require(utf8.length == 8, \"exercise178 the UTF-8 length of ASCII text is 8\");\n        require(lossy.length == 8, \"exercise178 the ASCII byte length is 8 and equals the UTF-8 length\");\n        require(wrong.length() == 8, \"exercise178 the ISO-8859-1 round trip keeps 8 characters\");\n        require(restored.equals(text), \"exercise178 the ISO-8859-1 round trip restores the text\");\n        require(java.util.Arrays.equals(utf8, lossy), \"exercise178 ASCII bytes are identical under UTF-8 and US-ASCII\");\n"
+    }
+   ],
+   "assertions": [
+    "ASCII text is 8 UTF-8 bytes and also 8 US-ASCII bytes.",
+    "The ISO-8859-1 round trip keeps all 8 characters and restores the text.",
+    "The UTF-8 and US-ASCII byte arrays are identical for ASCII input.",
+    "Garbling needed a non-ASCII character, so pure ASCII cannot garble."
+   ],
+   "expectedStdout": "utf8Bytes=8\nwrongLength=8\nfirstCode=103\nrestored=grade A+\nreversible=true\nasciiBytes=8\nlossy=grade A+\nvalidUtf8=true\nvalidBroken=false\n",
+   "decisions": [
+    "The raw answer mixes prose with the statement, so the corrected answer keeps only the statement.",
+    "Replacing the literal changes every legacy line that depended on the non-ASCII text.",
+    "The space and the plus of grade A+ are kept exactly, so the length stays 8."
+   ],
+   "taskWordingRepairs": [
+    "原答案把结论写进答案。原答案不是可编译片段。候选答案只保留赋值语句。文本换成 ASCII 内容。断言两个长度都为 8。断言两种编码字节相同。"
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-179",
+   "topicId": "java-tutorial-179",
+   "topicIndex": 179,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-179/Main.java",
+   "sourceSha256": "79dbc9f827579fedae530cda24fc20b7eab63c8d1469f67c8cca9d4ad107e551",
+   "originalPrimarySource": "import java.nio.charset.StandardCharsets;\n\npublic class Main {\n    public static void main(String[] args) {\n        String text = \"a b+c/测试\";\n        String encoded = encode(text);\n        System.out.println(\"encoded=\" + encoded);\n        System.out.println(\"decoded=\" + decode(encoded));\n        System.out.println(\"roundTrip=\" + decode(encoded).equals(text));\n        System.out.println(\"query=\" + encode(\"k=1&v=2\"));\n        System.out.println(\"reserved=\" + encode(\"-_.~\"));\n        System.out.println(\"emptyLen=\" + encode(\"\").length());\n    }\n\n    static String encode(String text) {\n        StringBuilder out = new StringBuilder();\n        for (byte b : text.getBytes(StandardCharsets.UTF_8)) {\n            int value = b & 0xFF;\n            if (isUnreserved(value)) {\n                out.append((char) value);\n            } else {\n                out.append('%')\n                        .append(hex(value >> 4))\n                        .append(hex(value & 0xF));\n            }\n        }\n        return out.toString();\n    }\n\n    static String decode(String text) {\n        byte[] buffer = new byte[text.length()];\n        int length = 0;\n        int index = 0;\n        while (index < text.length()) {\n            char current = text.charAt(index);\n            if (current == '%' && index + 2 < text.length()) {\n                int high = Character.digit(text.charAt(index + 1), 16);\n                int low = Character.digit(text.charAt(index + 2), 16);\n                if (high >= 0 && low >= 0) {\n                    buffer[length++] = (byte) ((high << 4) | low);\n                    index += 3;\n                    continue;\n                }\n            }\n            buffer[length++] = (byte) current;\n            index++;\n        }\n        return new String(buffer, 0, length, StandardCharsets.UTF_8);\n    }\n\n    static boolean isUnreserved(int value) {\n        return (value >= 'A' && value <= 'Z')\n                || (value >= 'a' && value <= 'z')\n                || (value >= '0' && value <= '9')\n                || value == '-' || value == '_' || value == '.' || value == '~';\n    }\n\n    static char hex(int nibble) {\n        return Character.toUpperCase(Character.forDigit(nibble, 16));\n    }\n}",
+   "originalPrimarySourceSha256": "41cd5e222af57a9d8b9b4c7113b0d3dc4c621ec4bb4a4d22cc412d623e8c449c",
+   "originalTaskSha256": "2cad4f96e036cd48eef9223d64df770d3f7d62d881ec41ade51e70b78b1a4582",
+   "originalFieldSha256": {
+    "prompt": "9c3c797c53650fcf1b38ddc2ffdecd5d369c01364f63a25d4a4b54aa7b9603bb",
+    "hint": "c271b8560b23b446ea6c614b42c45ee4457ff460d9c458fca247cb3962ff7af2",
+    "answer": "c5cbefc84ca4d2e3da771048471c24d716ce228beb8627ed047f28fdc3eac597"
+   },
+   "originalAnswerFragment": "if (current == '+') { buffer[length++] = (byte) ' '; index++; continue; } 但这样原文里真实的 + 必须编码为 %2B。",
+   "originalAnswerFragmentSha256": "c5cbefc84ca4d2e3da771048471c24d716ce228beb8627ed047f28fdc3eac597",
+   "correctedAnswerFragment": "if (current == '+') { buffer[length++] = (byte) ' '; index++; continue; }",
+   "correctedAnswerFragmentSha256": "de7f4009847125e40690554c965b746545cd230a1c487974fa11c18e216b0fde",
+   "candidateTaskRepairs": {
+    "answer": "if (current == '+') { buffer[length++] = (byte) ' '; index++; continue; }",
+    "changedFields": [
+     "answer"
+    ],
+    "reason": "The raw answer appends a prose caveat, so it has no compilable fragment.",
+    "originalAnswer": "if (current == '+') { buffer[length++] = (byte) ' '; index++; continue; } 但这样原文里真实的 + 必须编码为 %2B。",
+    "originalAnswerSha256": "c5cbefc84ca4d2e3da771048471c24d716ce228beb8627ed047f28fdc3eac597",
+    "candidateAnswerSha256": "de7f4009847125e40690554c965b746545cd230a1c487974fa11c18e216b0fde",
+    "appliedToCore": false
+   },
+   "answerForm": "statement",
+   "answerBound": "if (current == '+') { buffer[length++] = (byte) ' '; index++; continue; }",
+   "answerProvenance": "corrected",
+   "anchorKey": "static String decode",
+   "anchorLine": "    static String decode(String text) {",
+   "anchorPrimarySourceLine": 30,
+   "contextInsertionPlan": "Add plus branch before percent/default handling in decode.",
+   "prerequisitesCompletenessGaps": "To meet form behavior also encode space as+; real plus remains%2B; answer branch alone is partial.",
+   "inventoryRequiredAssertions": "a b+c round trip; space+ and literalplus%2B; malformed escape handling retained.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 1470,
+    "code_field_line": 1484,
+    "tasks_line": 1557,
+    "task_field_lines": {
+     "prompt": 1559,
+     "hint": 1560,
+     "answer": 1561
+    },
+    "block_sha256": "76409211d5e977a2f10fd649b2ea4afa3b7733a14774e9395b009d172523ac0a",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4086,
+     "task": 4100,
+     "prompt": 4102,
+     "hint": 4103,
+     "answer": 4104
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 73611,
+     "task": 73649,
+     "prompt": 73651,
+     "hint": 73652,
+     "answer": 73653
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            if (isUnreserved(value)) {\n",
+     "new": "            if (value == ' ') {\n                out.append('+');\n            } else if (isUnreserved(value)) {\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            char current = text.charAt(index);\n",
+     "new": "            char current = text.charAt(index);\n            if (current == '+') { buffer[length++] = (byte) ' '; index++; continue; }\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"emptyLen=\" + encode(\"\").length());\n",
+     "new": "        System.out.println(\"emptyLen=\" + encode(\"\").length());\n        require(decode(\"%\").equals(\"%\"), \"exercise179 a lone percent is kept literally\");\n        require(decode(\"%2\").equals(\"%2\"), \"exercise179 a short escape is kept literally\");\n        require(decode(\"%ZZ\").equals(\"%ZZ\"), \"exercise179 a non-hex escape is kept literally\");\n        require(encoded.contains(\"%2B\"), \"exercise179 a literal plus is still encoded as %2B\");\n"
+    }
+   ],
+   "assertions": [
+    "A plus in the encoded text decodes back to a space in form style.",
+    "A literal plus is still encoded as %2B, so the two meanings stay separate.",
+    "The round trip of a b+c/测试 is exact under the paired rules.",
+    "Malformed percent escapes are kept literally instead of throwing."
+   ],
+   "expectedStdout": "encoded=a+b%2Bc%2F%E6%B5%8B%E8%AF%95\ndecoded=a b+c/测试\nroundTrip=true\nquery=k%3D1%26v%3D2\nreserved=-_.~\nemptyLen=0\n",
+   "decisions": [
+    "The raw answer is prose with one code branch, so the corrected answer keeps only that branch.",
+    "The encoder must also write a space as a plus, otherwise the round trip would break.",
+    "Encoding a literal plus as %2B is what keeps the form rule unambiguous.",
+    "The malformed escape probe confirms the percent branch fallback still works."
+   ],
+   "taskWordingRepairs": [
+    "原答案把说明句附在代码后面。原答案不能直接编译。候选答案只保留加号分支。编码端补上空格转加号。字面加号仍编码为 %2B。补充畸形转义断言。"
+   ],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-182",
+   "topicId": "java-tutorial-182",
+   "topicIndex": 182,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-182/Main.java",
+   "sourceSha256": "1e21dbb3c5e3031d6cf80023a5027218f4f857ec697523deef948468276ab0c5",
+   "originalPrimarySource": "import java.nio.charset.StandardCharsets;\nimport java.util.Base64;\n\npublic class Main {\n    public static void main(String[] args) {\n        byte[] data = new byte[] {(byte) 0xFB, (byte) 0xFF, (byte) 0xBF, 0x01};\n        System.out.println(\"standard=\" + Base64.getEncoder().encodeToString(data));\n        System.out.println(\"url=\" + Base64.getUrlEncoder().encodeToString(data));\n        System.out.println(\"urlNoPad=\"\n                + Base64.getUrlEncoder().withoutPadding().encodeToString(data));\n        System.out.println(\"standardNoPad=\"\n                + Base64.getEncoder().withoutPadding().encodeToString(data));\n        System.out.println(\"urlDecoded=\"\n                + Base64.getUrlDecoder().decode(\"-_-_AQ==\").length);\n        byte[] text = \">>>\".getBytes(StandardCharsets.UTF_8);\n        System.out.println(\"textStandard=\" + Base64.getEncoder().encodeToString(text));\n        System.out.println(\"textUrl=\" + Base64.getUrlEncoder().encodeToString(text));\n        try {\n            Base64.getDecoder().decode(\"-_-_AQ==\");\n            System.out.println(\"crossDecode=accepted\");\n        } catch (IllegalArgumentException error) {\n            System.out.println(\"crossDecode=IllegalArgumentException\");\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "16bf4a8dbb5bb2f94ac1689b8c7da30e773fd055a90cb57cb52604046832f46f",
+   "originalTaskSha256": "ec12f02dc91a90b22bd0326604fa8ae9f79c841d99168114ecb12dd097bcc5f5",
+   "originalFieldSha256": {
+    "prompt": "50d5d81a359e799da24a7e03d148054934f80351f9c855d81accd79610296753",
+    "hint": "9790e99536fd43a6181f1dd3d842f0f5ed57aa62203ed5fd97489e11044ab5dd",
+    "answer": "2c3435bb5e60498542dfb152c1af0c389c500048729a7c4e7ba19c112cf64980"
+   },
+   "originalAnswerFragment": "return standard.replace('+', '-').replace('/', '_');",
+   "originalAnswerFragmentSha256": "2c3435bb5e60498542dfb152c1af0c389c500048729a7c4e7ba19c112cf64980",
+   "correctedAnswerFragment": "",
+   "correctedAnswerFragmentSha256": "",
+   "candidateTaskRepairs": {},
+   "answerForm": "statement",
+   "answerBound": "return standard.replace('+', '-').replace('/', '_');",
+   "answerProvenance": "raw",
+   "anchorKey": "byte[] data",
+   "anchorLine": "        byte[] data = new byte[] {(byte) 0xFB, (byte) 0xFF, (byte) 0xBF, 0x01};",
+   "anchorPrimarySourceLine": 6,
+   "contextInsertionPlan": "Wrap return in class-level String helper taking standard.",
+   "prerequisitesCompletenessGaps": "standard absent in main; return expression needs String-return context.",
+   "inventoryRequiredAssertions": "+->- and/->_; padding retained; compare JDK URL encoder on shared data.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+    "file_sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+    "topic_line": 1713,
+    "code_field_line": 1726,
+    "tasks_line": 1765,
+    "task_field_lines": {
+     "prompt": 1767,
+     "hint": 1768,
+     "answer": 1769
+    },
+    "block_sha256": "83dcdf0ddd574ec672089b7f2534159def1f727dd2bd120e932c9b2f4b660cd2",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 4161,
+     "task": 4175,
+     "prompt": 4177,
+     "hint": 4178,
+     "answer": 4179
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 73758,
+     "task": 73796,
+     "prompt": 73798,
+     "hint": 73799,
+     "answer": 73800
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n    static String toUrlSafe(String standard) {\n        return standard.replace('+', '-').replace('/', '_');\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            System.out.println(\"crossDecode=IllegalArgumentException\");\n        }\n    }\n",
+     "new": "            System.out.println(\"crossDecode=IllegalArgumentException\");\n        }\n        String standard = Base64.getEncoder().encodeToString(data);\n        require(toUrlSafe(standard).equals(Base64.getUrlEncoder().encodeToString(data)), \"exercise182 the helper matches the JDK URL encoder\");\n        require(toUrlSafe(standard).endsWith(\"==\"), \"exercise182 padding is retained by the helper\");\n        require(!toUrlSafe(standard).contains(\"+\") && !toUrlSafe(standard).contains(\"/\"), \"exercise182 no plus or slash survives the helper\");\n        require(toUrlSafe(\"//\").equals(\"__\"), \"exercise182 every slash becomes an underscore\");\n        require(toUrlSafe(\"++\").equals(\"--\"), \"exercise182 every plus becomes a dash\");\n    }\n"
+    }
+   ],
+   "assertions": [
+    "The helper output equals the JDK URL-safe encoder output for the same bytes.",
+    "The two padding characters == are kept, so no padding is stripped.",
+    "No plus or slash survives, so the text is URL-safe.",
+    "Every slash becomes an underscore and every plus becomes a dash."
+   ],
+   "expectedStdout": "standard=+/9/AQ==\nurl=-_9_AQ==\nurlNoPad=-_9_AQ\nstandardNoPad=+/9/AQ\nurlDecoded=4\ntextStandard=Pj8+\ntextUrl=Pj8-\ncrossDecode=IllegalArgumentException\n",
+   "decisions": [
+    "The raw answer is a return expression, so the case adds a class-level helper that holds it.",
+    "The helper takes the standard string as a parameter, so the answer needs no rewritten text.",
+    "The comparison against the JDK URL encoder is the strongest available check without a runtime."
+   ],
+   "taskWordingRepairs": [],
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  }
+ ]
+}

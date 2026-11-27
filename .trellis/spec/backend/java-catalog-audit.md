@@ -111,13 +111,15 @@ from evidence. Keep failed and later successful reports separately.
 
 ## 6. Tests Required
 
-Run Java catalog inventory/cancellation/late-launch tests, core Java content and
-render suites, then final exhaustive host and in-app runs. Preserve unrelated
-record digests around generation. Require actual install/launch and final
-report pull. Restore normal main and explicitly release the exclusive device
-window to the queued product; leave other apps/daemon/data unchanged.
+Run Java catalog inventory/cancellation/late-launch tests, core Java content,
+render suites and exhaustive host runs on GitHub-hosted runners only. Preserve
+unrelated record digests around generation. In-app acceptance still requires
+actual source-bound install/launch evidence through an authorized cloud route.
+Do not start local device/emulator probes or pull raw device reports here.
+Leave the device gate open when that route is unavailable; retain historical
+evidence with its original date and limits.
 Run `python -B -m unittest discover -s test -p test_java_ohos_binding.py -v`
-for synthetic artifact replacement, source drift, resolved dependency and
+on GitHub-hosted runners for synthetic artifact replacement, source drift, resolved dependency and
 unproven-install controls. Include a valid manifest captured for another Dart
 target with matching report digests; target equality must still reject it.
 The fixture suite never invokes SDK/build/device

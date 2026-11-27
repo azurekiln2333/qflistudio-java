@@ -1,0 +1,1103 @@
+{
+ "schemaVersion": 1,
+ "batch": "java-exercise-batch-c",
+ "scope": "internal/source-only",
+ "note": "Authored transformed Java 17 programs and expected stdout. Nothing compiled or executed.",
+ "baseInventory": "java-exercise-remaining-contexts-20261024.json",
+ "baseInventorySha256": "d1a0f8fe425214b4fe3f180b5d48f3fc129c61e679734adbea39b7c9e1a79c9d",
+ "assignedIds": [
+  "123",
+  "124",
+  "125",
+  "126",
+  "127",
+  "128",
+  "129",
+  "131",
+  "132",
+  "133"
+ ],
+ "caseCount": 10,
+ "executionStatus": "UNRUN",
+ "hostGatePassed": false,
+ "ohosGatePassed": false,
+ "javaValidityProved": false,
+ "sourceOnlyDisclaimer": "Assembly integrity and hash binding only. This manifest does not prove the Java compiles, runs, or produces the listed stdout. All compile/runtime/OHOS fields are UNRUN.",
+ "requiredExecution": {
+  "javaMajor": 17,
+  "javacMajor": 17,
+  "compileFlags": [
+   "--release",
+   "17",
+   "-encoding",
+   "UTF-8",
+   "-proc:none"
+  ],
+  "runtimeAssertions": "Explicit require throws; Java -ea is not required",
+  "stdoutComparison": "Exact UTF-8 after CRLF-to-LF normalization only",
+  "hostDoesNotEstablishOhos": true,
+  "boundedProcessesAndConfirmedCleanupRequired": true
+ },
+ "coreSourceFiles": [
+  {
+   "name": "legacy",
+   "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+   "sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732"
+  },
+  {
+   "name": "aggregate",
+   "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+   "sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba"
+  },
+  {
+   "name": "java_topics.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics.dart",
+   "sha256": "ca24430249d5851a5c593220c3ba1d179ee3550340a299831529959deb58ac36"
+  },
+  {
+   "name": "java_topics_collections.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+   "sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf"
+  },
+  {
+   "name": "java_topics_io_time.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart",
+   "sha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7"
+  },
+  {
+   "name": "java_topics_language.dart",
+   "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart",
+   "sha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51"
+  }
+ ],
+ "cases": [
+  {
+   "caseId": "java-exercise-123",
+   "topicId": "java-tutorial-123",
+   "topicIndex": 123,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-123/Main.java",
+   "sourceSha256": "a6ebbca8ea0f495fe8e0cb5503706222604a871f89715a73cde232d417228c8c",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.Arrays;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> fixed = Arrays.asList(\"a\", \"b\", \"c\");\n        fixed.set(0, \"A\");\n        System.out.println(\"fixed=\" + fixed);\n        List<String> immutable = List.of(\"x\", \"y\");\n        System.out.println(\"immutable=\" + immutable);\n        List<String> mutable = new ArrayList<>(fixed);\n        mutable.add(\"d\");\n        System.out.println(\"mutable=\" + mutable);\n        try {\n            immutable.add(\"z\");\n        } catch (UnsupportedOperationException e) {\n            System.out.println(\"immutableAddRejected=\" + (e.getCause() == null));\n        }\n        try {\n            fixed.add(\"d\");\n        } catch (UnsupportedOperationException e) {\n            System.out.println(\"fixedAddRejected=true\");\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "8bf7f5f9068b478ee4105a3e4d94fa47ef627baff2a9ae6519b213a3d429a8e0",
+   "originalTaskSha256": "c73f0b44ce2eb2d7a8c2351bf63be212902f4062489959a4262ca23d50ad519b",
+   "originalFieldSha256": {
+    "prompt": "0ccf15eaf9abf285c2615a8c9b6ae0e6ee3a7e309520dcd185673441bb101f2b",
+    "hint": "5745e3c248e4959f3f96911a6f1f600fd4717522abd2070905010b3f675abe33",
+    "answer": "9db5030f20df17019d9c92aa1dd89310dac8404e7f381c8988a5d1161302bb02"
+   },
+   "originalAnswerFragment": "List<Integer> list = Arrays.stream(arr).boxed().collect(java.util.stream.Collectors.toList());",
+   "anchorKey": "List<String> fixed",
+   "anchorLine": "        List<String> fixed = Arrays.asList(\"a\", \"b\", \"c\");",
+   "anchorPrimarySourceLine": 7,
+   "contextInsertionPlan": "Add int[] arr and resulting List<Integer> within main.",
+   "prerequisitesCompletenessGaps": "arr absent; Arrays imported; stream boxes primitive values.",
+   "inventoryRequiredAssertions": "Preserve values incl negatives; list can grow; source array independent.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 894,
+    "code_field_line": 904,
+    "tasks_line": 932,
+    "task_field_lines": {
+     "prompt": 933,
+     "hint": 933,
+     "answer": 933
+    },
+    "block_sha256": "34d240de312c635874f3dd68193620e2adac9485345498707f52476a207eae3b",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2787,
+     "task": 2801,
+     "prompt": 2803,
+     "hint": 2804,
+     "answer": 2805
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70903,
+     "task": 70940,
+     "prompt": 70942,
+     "hint": 70943,
+     "answer": 70944
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        List<String> fixed = Arrays.asList(\"a\", \"b\", \"c\");\n",
+     "new": "        List<String> fixed = Arrays.asList(\"a\", \"b\", \"c\");\n        int[] arr = {3, -1, 7, 0};\n        List<Integer> list = Arrays.stream(arr).boxed().collect(java.util.stream.Collectors.toList());\n        require(list.equals(List.of(3, -1, 7, 0)), \"exercise123 boxed list keeps values including negatives\");\n        list.add(42);\n        require(list.size() == 5, \"exercise123 boxed list can grow\");\n        arr[0] = 99;\n        require(list.get(0) == 3, \"exercise123 boxed list is independent of the source array\");\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        try {\n            immutable.add(\"z\");\n        } catch (UnsupportedOperationException e) {\n            System.out.println(\"immutableAddRejected=\" + (e.getCause() == null));\n        }\n",
+     "new": "        boolean rejected = false;\n        try {\n            immutable.add(\"z\");\n        } catch (UnsupportedOperationException e) {\n            rejected = true;\n            System.out.println(\"immutableAddRejected=\" + rejected);\n        }\n        require(rejected, \"exercise123 the immutable list rejects add with UnsupportedOperationException\");\n        require(immutable.equals(List.of(\"x\", \"y\")), \"exercise123 the immutable list is unchanged after the rejection\");\n"
+    }
+   ],
+   "assertions": [
+    "Boxed list keeps 3, -1, 7, 0 including the negative value.",
+    "The boxed list grows with add, unlike Arrays.asList and List.of.",
+    "Mutating the source int[] afterwards does not change the boxed list.",
+    "The immutable list rejects add; an explicit rejected flag records the catch, not a cause == null proxy.",
+    "The immutable list is unchanged after the rejection."
+   ],
+   "expectedStdout": "fixed=[A, b, c]\nimmutable=[x, y]\nmutable=[A, b, c, d]\nimmutableAddRejected=true\nfixedAddRejected=true\n",
+   "decisions": [
+    "The plan adds arr and the boxed list inside main. Assertions only, so legacy stdout is unchanged.",
+    "The legacy e.getCause() == null proxy is replaced by an explicit rejected flag. The printed line stays immutableAddRejected=true."
+   ],
+   "taskWordingRepairs": [],
+   "candidateTaskRepairs": {},
+   "candidatePrimaryCodeCorrection": {
+    "target": "primary_source",
+    "originalSnippet": "            System.out.println(\"immutableAddRejected=\" + (e.getCause() == null));\n",
+    "candidateSnippet": "            rejected = true;\n            System.out.println(\"immutableAddRejected=\" + rejected);\n",
+    "reason": "The cause == null proxy asserts a property of the exception, not that the rejection happened.",
+    "appliedToCore": false,
+    "originalSnippetSha256": "b53f855ec1de07ee8407d14d8ac67cdc1c5cbff2fd225185e5e8d283665df90e",
+    "candidateSnippetSha256": "ae487ab632112b00c684387b367f71bda35bd3b1d1ee7ea3464f634eb774db68"
+   },
+   "fieldConsistency": "prompt and answer agree; the defect is in the primary code",
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-124",
+   "topicId": "java-tutorial-124",
+   "topicIndex": 124,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-124/Main.java",
+   "sourceSha256": "60f8bfa566d217ea668c1ecf96cf8b2d0fdada487dfe2bca2b51833f0987d36a",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> numbers = new ArrayList<>(List.of(5, 3, 9, 1, 7));\n        Collections.sort(numbers);\n        System.out.println(\"sorted=\" + numbers);\n        System.out.println(\"indexOf7=\" + Collections.binarySearch(numbers, 7));\n        System.out.println(\"missing4=\" + Collections.binarySearch(numbers, 4));\n        Collections.swap(numbers, 0, 4);\n        System.out.println(\"swapped=\" + numbers);\n        Collections.reverse(numbers);\n        System.out.println(\"reversed=\" + numbers);\n        System.out.println(\"max=\" + Collections.max(numbers));\n        System.out.println(\"min=\" + Collections.min(numbers));\n    }\n}",
+   "originalPrimarySourceSha256": "2e4bc3c435c17c5cc2a9261d5447936957c67d9d73711ad74255cda5fc5f11a3",
+   "originalTaskSha256": "0e2304bf587592d291a29413b8241039ac229419822e8bbbd246cdf89c3f7a35",
+   "originalFieldSha256": {
+    "prompt": "f0b3a0f5b570ff2c10cd4314a00e6485c931ef767228984052daa31d925ea223",
+    "hint": "49abba41ed97b54c6a1153090ea769eee969955c076a7eb81c9527914a20b4ff",
+    "answer": "04c08cdef855cf71b7e9cc003a4a87dabca379fef8c9520875f166d91af5051d"
+   },
+   "originalAnswerFragment": "Collections.sort(numbers, java.util.Comparator.reverseOrder());",
+   "anchorKey": "List<Integer> numbers",
+   "anchorLine": "        List<Integer> numbers = new ArrayList<>(List.of(5, 3, 9, 1, 7));",
+   "anchorPrimarySourceLine": 7,
+   "contextInsertionPlan": "Replace ascending sort at chosen point with reverse sort.",
+   "prerequisitesCompletenessGaps": "Later binarySearch assumes ascending order and needs removal/reworking.",
+   "inventoryRequiredAssertions": "Descending9,7,5,3,1; duplicate tie; do not preserve invalid old binary-search expectation.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 937,
+    "code_field_line": 947,
+    "tasks_line": 968,
+    "task_field_lines": {
+     "prompt": 969,
+     "hint": 969,
+     "answer": 969
+    },
+    "block_sha256": "243b6021937c988d8da78e38dfd02b7e55497a05effea05f6efc885f475b9bf8",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2810,
+     "task": 2824,
+     "prompt": 2826,
+     "hint": 2827,
+     "answer": 2828
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70951,
+     "task": 70988,
+     "prompt": 70990,
+     "hint": 70991,
+     "answer": 70992
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        Collections.sort(numbers);\n",
+     "new": "        Collections.sort(numbers, java.util.Comparator.reverseOrder());\n        require(numbers.equals(List.of(9, 7, 5, 3, 1)), \"exercise124 descending order\");\n        List<Integer> duplicateTie = new ArrayList<>(List.of(2, 4, 2));\n        Collections.sort(duplicateTie, java.util.Comparator.reverseOrder());\n        require(duplicateTie.equals(List.of(4, 2, 2)), \"exercise124 descending sort keeps duplicates\");\n        require(numbers instanceof ArrayList, \"exercise124 keeps the original list type\");\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"indexOf7=\" + Collections.binarySearch(numbers, 7));\n        System.out.println(\"missing4=\" + Collections.binarySearch(numbers, 4));\n",
+     "new": "        List<Integer> ascending = new ArrayList<>(numbers);\n        Collections.sort(ascending);\n        System.out.println(\"ascending=\" + ascending);\n        System.out.println(\"indexOf7=\" + Collections.binarySearch(ascending, 7));\n        System.out.println(\"missing4=\" + Collections.binarySearch(ascending, 4));\n        require(ascending.equals(List.of(1, 3, 5, 7, 9)), \"exercise124 the binary-search copy is explicitly ascending\");\n        require(Collections.binarySearch(ascending, 7) == 3, \"exercise124 binarySearch finds 7 at index 3\");\n        require(Collections.binarySearch(ascending, 4) < 0, \"exercise124 binarySearch reports 4 as absent\");\n        require(numbers.equals(List.of(9, 7, 5, 3, 1)), \"exercise124 the descending list is unchanged by the ascending copy\");\n"
+    }
+   ],
+   "assertions": [
+    "Descending order is 9, 7, 5, 3, 1.",
+    "A duplicate fixture keeps 4, 2, 2 after the descending sort.",
+    "The list stays an ArrayList, so the original list type is preserved.",
+    "The binarySearch demo runs on an explicitly ascending copy, because binary search requires ascending order.",
+    "The descending exercise list is unchanged by the copy demo."
+   ],
+   "expectedStdout": "sorted=[9, 7, 5, 3, 1]\nascending=[1, 3, 5, 7, 9]\nindexOf7=3\nmissing4=-3\nswapped=[1, 7, 5, 3, 9]\nreversed=[9, 3, 5, 7, 1]\nmax=9\nmin=1\n",
+   "decisions": [
+    "The reviewer keeps the binarySearch demo, so it moves to an explicitly ascending copy instead of being deleted.",
+    "The descending list is left untouched by the copy demo, so the descending behaviour stays intact."
+   ],
+   "taskWordingRepairs": [
+    "旧内容在降序列表上做 binarySearch。降序列表不满足二分前提。本批改用升序副本。原查找演示保留。本批断言副本为升序。降序练习列表保持不变。"
+   ],
+   "candidateTaskRepairs": {},
+   "candidatePrimaryCodeCorrection": {},
+   "fieldConsistency": "prompt and answer agree; the binary-search demo needs an ascending copy",
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-125",
+   "topicId": "java-tutorial-125",
+   "topicIndex": 125,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-125/Main.java",
+   "sourceSha256": "3c7eb58625769897ec2ebdc6c2534e08f9c753f7053c0267e238f49173471c0a",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    static final class Playlist {\n        private final String name;\n        private final List<String> songs;\n\n        Playlist(String name, List<String> songs) {\n            this.name = name;\n            this.songs = List.copyOf(songs);\n        }\n\n        List<String> songs() {\n            return songs;\n        }\n\n        String describe() {\n            return name + \":\" + songs.size() + \":\" + songs;\n        }\n    }\n\n    public static void main(String[] args) {\n        List<String> source = new ArrayList<>(List.of(\"intro\", \"verse\"));\n        Playlist playlist = new Playlist(\"mix\", source);\n        source.add(\"outro\");\n        System.out.println(\"source=\" + source);\n        System.out.println(\"playlist=\" + playlist.describe());\n        try {\n            playlist.songs().add(\"extra\");\n        } catch (UnsupportedOperationException e) {\n            System.out.println(\"playlistIsImmutable=true\");\n        }\n    }\n}",
+   "originalPrimarySourceSha256": "6f38bf79ab92291d49d1404709b6a0ac807f4f4c5a7ff691ab0ce1d3c274799f",
+   "originalTaskSha256": "c85d075c0cef7ffe3c023688b61e4249bea4fb3baa4f50740bf0567bb8b1ff05",
+   "originalFieldSha256": {
+    "prompt": "0d2cdf12b65eb7039e4325c2f535cbac9405cc410eba606ff50be99e65e1d89c",
+    "hint": "a3125f30af423dec14cadc2a070923483adec729d54724c165f577f3bf86a5ad",
+    "answer": "4d92bb5ca3af0b16bb8c993e92cd24bec908d269e4035ba4eaf0ef2ab0fedd10"
+   },
+   "originalAnswerFragment": "return new ArrayList<>(songs);",
+   "anchorKey": "List<String> songs()",
+   "anchorLine": "        List<String> songs() {",
+   "anchorPrimarySourceLine": 14,
+   "contextInsertionPlan": "Replace return in Playlist.songs getter.",
+   "prerequisitesCompletenessGaps": "Keep constructor defensive copy; ArrayList already imported.",
+   "inventoryRequiredAssertions": "Returned list mutable but mutations leave Playlist and original source isolated.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 973,
+    "code_field_line": 983,
+    "tasks_line": 1020,
+    "task_field_lines": {
+     "prompt": 1021,
+     "hint": 1021,
+     "answer": 1021
+    },
+    "block_sha256": "0c5c1cf6377fb83db482c6a989ef5afa2330ba2180d7069efd93c558affb32be",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2833,
+     "task": 2847,
+     "prompt": 2849,
+     "hint": 2850,
+     "answer": 2851
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 70999,
+     "task": 71036,
+     "prompt": 71038,
+     "hint": 71039,
+     "answer": 71040
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            return songs;\n",
+     "new": "            return new ArrayList<>(songs);\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        try {\n            playlist.songs().add(\"extra\");\n        } catch (UnsupportedOperationException e) {\n            System.out.println(\"playlistIsImmutable=true\");\n        }\n",
+     "new": "        List<String> view = playlist.songs();\n        view.add(\"extra\");\n        require(view.size() == 3, \"exercise125 returned list is mutable\");\n        require(playlist.describe().equals(\"mix:2:[intro, verse]\"), \"exercise125 playlist is isolated from the returned list\");\n        require(source.equals(List.of(\"intro\", \"verse\", \"outro\")), \"exercise125 the original source list is unchanged\");\n        require(playlist.songs() != playlist.songs(), \"exercise125 each call returns a fresh copy\");\n"
+    }
+   ],
+   "assertions": [
+    "The returned list is mutable, so add succeeds.",
+    "Mutating the returned list leaves the Playlist contents unchanged.",
+    "The original source list stays intro, verse, outro.",
+    "Each songs() call returns a distinct copy."
+   ],
+   "expectedStdout": "source=[intro, verse, outro]\nplaylist=mix:2:[intro, verse]\n",
+   "decisions": [
+    "The constructor keeps List.copyOf, so the Playlist stays isolated from the source list.",
+    "The old immutability check is replaced by copy-isolation assertions."
+   ],
+   "taskWordingRepairs": [
+    "原提示假定 songs() 返回不可变列表。新答案返回可变副本。旧断言 playlistIsImmutable 不再成立。本批删除该断言。本批改为副本隔离断言。"
+   ],
+   "candidateTaskRepairs": {},
+   "candidatePrimaryCodeCorrection": {},
+   "fieldConsistency": "",
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-126",
+   "topicId": "java-tutorial-126",
+   "topicIndex": 126,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-126/Main.java",
+   "sourceSha256": "0b9306f303a976dbc7247203deadf98f9c419faa550864290d6f8a49acace4ed",
+   "originalPrimarySource": "import java.util.EnumMap;\nimport java.util.Map;\n\npublic class Main {\n    enum Level {\n        LOW, MEDIUM, HIGH\n    }\n\n    public static void main(String[] args) {\n        Level[] samples = {Level.HIGH, Level.LOW, Level.HIGH, Level.MEDIUM, Level.HIGH};\n        Map<Level, Integer> counts = new EnumMap<>(Level.class);\n        for (Level level : samples) {\n            counts.merge(level, 1, Integer::sum);\n        }\n        System.out.println(counts);\n        System.out.println(\"high=\" + counts.get(Level.HIGH));\n        System.out.println(\"low=\" + counts.getOrDefault(Level.LOW, 0));\n        System.out.println(\"keys=\" + counts.keySet());\n        System.out.println(\"hasMedium=\" + counts.containsKey(Level.MEDIUM));\n    }\n}",
+   "originalPrimarySourceSha256": "64b9eec99a652c8b12f0332e728952076ecef6d2dfecfc164f1dfea11a2f7889",
+   "originalTaskSha256": "151bc6e5265068a049b6e7ad0a522643294419e85d5ab5474bf29578ae14e5f7",
+   "originalFieldSha256": {
+    "prompt": "4de3b9ea9c2ecc7df96fc62166ee087a4a32b80ef542559959c280f63b2150d8",
+    "hint": "24014202fcb2be1bbfa36d6db39832d3049596d23775e8bea784ae78988edc7c",
+    "answer": "549369a6c521d45764800f4fb6f3372a12b2c47ac18fc669cf1183f496a82d50"
+   },
+   "originalAnswerFragment": "Map<Level, Integer> heavy = new EnumMap<>(Level.class); counts.forEach((k, v) -> { if (v > 1) { heavy.put(k, v); } });",
+   "anchorKey": "Map<Level, Integer> counts",
+   "anchorLine": "        Map<Level, Integer> counts = new EnumMap<>(Level.class);",
+   "anchorPrimarySourceLine": 11,
+   "contextInsertionPlan": "Add heavy map/filter after counts are populated.",
+   "prerequisitesCompletenessGaps": "Level enum and EnumMap imports exist; compare semantic map in enum order.",
+   "inventoryRequiredAssertions": "Only entries with count>1; count1 excluded; empty result.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 1025,
+    "code_field_line": 1035,
+    "tasks_line": 1058,
+    "task_field_lines": {
+     "prompt": 1059,
+     "hint": 1059,
+     "answer": 1059
+    },
+    "block_sha256": "cc4b7d4549a37e0378a69a8f619b6d15519ea2a002d93c33b6bd667df6a2b0b8",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2856,
+     "task": 2870,
+     "prompt": 2872,
+     "hint": 2873,
+     "answer": 2874
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 71047,
+     "task": 71084,
+     "prompt": 71086,
+     "hint": 71087,
+     "answer": 71088
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        for (Level level : samples) {\n            counts.merge(level, 1, Integer::sum);\n        }\n",
+     "new": "        for (Level level : samples) {\n            counts.merge(level, 1, Integer::sum);\n        }\n        Map<Level, Integer> heavy = new EnumMap<>(Level.class);\n        counts.forEach((k, v) -> { if (v > 1) { heavy.put(k, v); } });\n        require(heavy.equals(Map.of(Level.HIGH, 3)), \"exercise126 only HIGH has a count above 1\");\n        require(!heavy.containsKey(Level.LOW) && !heavy.containsKey(Level.MEDIUM), \"exercise126 count 1 entries are excluded\");\n        Map<Level, Integer> allOne = new EnumMap<>(Level.class);\n        allOne.put(Level.LOW, 1);\n        Map<Level, Integer> emptyHeavy = new EnumMap<>(Level.class);\n        allOne.forEach((k, v) -> { if (v > 1) { emptyHeavy.put(k, v); } });\n        require(emptyHeavy.isEmpty(), \"exercise126 no entry above 1 yields an empty map\");\n"
+    }
+   ],
+   "assertions": [
+    "heavy holds only HIGH=3.",
+    "LOW and MEDIUM, both count 1, are excluded.",
+    "A source map with no count above 1 yields an empty heavy map."
+   ],
+   "expectedStdout": "{LOW=1, MEDIUM=1, HIGH=3}\nhigh=3\nlow=1\nkeys=[LOW, MEDIUM, HIGH]\nhasMedium=true\n",
+   "decisions": [
+    "The literal answer creates a new map named heavy and leaves counts unchanged. The case follows the answer.",
+    "EnumMap keeps enum declaration order, so LOW, MEDIUM, HIGH is stable.",
+    "The reviewer supplies the final candidate prompt because the original prompt says replace counts, which the answer does not do."
+   ],
+   "taskWordingRepairs": [
+    "提示说把 counts 换成新映射。答案是新建 heavy 映射。counts 保持不变。父任务已决定改写提示。候选提示共三句。首句新建 heavy 映射。次句复制计数大于 1 的条目。末句保留 counts。"
+   ],
+   "candidateTaskRepairs": {
+    "prompt": "新建 heavy 映射。复制 counts 中计数大于 1 的条目。保留 counts。",
+    "changedFields": [
+     "prompt"
+    ],
+    "originalPrompt": "把 counts 换成一个新的 EnumMap，只保留计数大于 1 的等级。",
+    "originalPromptSha256": "4de3b9ea9c2ecc7df96fc62166ee087a4a32b80ef542559959c280f63b2150d8",
+    "candidatePromptSha256": "2404717ef0622391f5d3e830e8c714cbb9ba918ca95a4fb67be9aac5faa98ff8",
+    "appliedToCore": false
+   },
+   "candidatePrimaryCodeCorrection": {},
+   "fieldConsistency": "candidate prompt repairs the counts-replacement wording to match the new-heavy-map answer",
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-127",
+   "topicId": "java-tutorial-127",
+   "topicIndex": 127,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-127/Main.java",
+   "sourceSha256": "e63ae0c3bc81f4af9d362ed9b970e97e9aeb64d2064bde6c504c49879ec2c23c",
+   "originalPrimarySource": "import java.util.LinkedHashMap;\nimport java.util.Map;\n\npublic class Main {\n    static final class LruCache extends LinkedHashMap<String, Integer> {\n        private static final long serialVersionUID = 1L;\n        private final int capacity;\n\n        LruCache(int capacity) {\n            super(capacity, 0.75f, true);\n            this.capacity = capacity;\n        }\n\n        @Override\n        protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {\n            return size() > capacity;\n        }\n    }\n\n    public static void main(String[] args) {\n        LruCache cache = new LruCache(3);\n        cache.put(\"a\", 1);\n        cache.put(\"b\", 2);\n        cache.put(\"c\", 3);\n        System.out.println(\"filled=\" + cache);\n        System.out.println(\"hit=\" + cache.get(\"a\"));\n        System.out.println(\"afterHit=\" + cache);\n        cache.put(\"d\", 4);\n        System.out.println(\"afterPut=\" + cache);\n        System.out.println(\"evictedB=\" + (cache.get(\"b\") == null));\n        System.out.println(\"size=\" + cache.size());\n    }\n}",
+   "originalPrimarySourceSha256": "2c198ff60c1ea0af1390c213b2160fa5b86dd1fcf8d8c7fb5ec4e4dd6021822d",
+   "originalTaskSha256": "5bbf24ca5867831a2fe49a99f01d986ba96a8835a3daf403662fcdf95a00118e",
+   "originalFieldSha256": {
+    "prompt": "da60bc4ca29a4bcc5e066c08ed26f4ddace7f63ec41e0a697971579adcac7bad",
+    "hint": "f1edab73aa8930fcfb38d27b8ae19f650bde4dbf8b6475740ffef3e0dc62787a",
+    "answer": "0389ece11d3e3c5f1deeff9b81466190b1feb25c9e9bbe6ec617f7e61c0e56e6"
+   },
+   "originalAnswerFragment": "LruCache cache = new LruCache(2);",
+   "anchorKey": "LruCache cache",
+   "anchorLine": "        LruCache cache = new LruCache(3);",
+   "anchorPrimarySourceLine": 21,
+   "contextInsertionPlan": "Replace cache capacity3 instantiation with2.",
+   "prerequisitesCompletenessGaps": "Existing sequence evicts a before original get(a); output timeline changes.",
+   "inventoryRequiredAssertions": "After abc keys b,c; get(a) null; after d keys c,d; capacity bound.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 1063,
+    "code_field_line": 1074,
+    "tasks_line": 1109,
+    "task_field_lines": {
+     "prompt": 1110,
+     "hint": 1110,
+     "answer": 1110
+    },
+    "block_sha256": "27ce6580c5cced2d96b8925ce1e86e40b767a9ab520a09dc14316aa799aa96da",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2879,
+     "task": 2893,
+     "prompt": 2895,
+     "hint": 2896,
+     "answer": 2897
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 71095,
+     "task": 71132,
+     "prompt": 71134,
+     "hint": 71135,
+     "answer": 71136
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        LruCache cache = new LruCache(3);\n",
+     "new": "        LruCache cache = new LruCache(2);\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"size=\" + cache.size());\n",
+     "new": "        System.out.println(\"size=\" + cache.size());\n        require(cache.size() <= 2, \"exercise127 capacity bound holds\");\n        require(cache.keySet().equals(java.util.Set.of(\"c\", \"d\")), \"exercise127 keys are c and d after the fourth put\");\n        require(cache.get(\"a\") == null, \"exercise127 a was evicted on the third put\");\n        require(cache.get(\"b\") == null, \"exercise127 b was evicted on the fourth put\");\n"
+    }
+   ],
+   "assertions": [
+    "After a, b, c the keys are b and c, because a is evicted.",
+    "get(a) returns null after the third put.",
+    "After d the keys are c and d.",
+    "Size never exceeds the capacity 2."
+   ],
+   "expectedStdout": "filled={b=2, c=3}\nhit=null\nafterHit={b=2, c=3}\nafterPut={c=3, d=4}\nevictedB=true\nsize=2\n",
+   "decisions": [
+    "Access order is on, so the eldest entry is the least recently used key.",
+    "A miss on get(a) does not reorder the map."
+   ],
+   "taskWordingRepairs": [
+    "提示要求预测第三次 put 后的内容。答案是容量改为 2。容量 2 时第三次 put 淘汰最久未用键。本批断言完整时间线。"
+   ],
+   "candidateTaskRepairs": {},
+   "candidatePrimaryCodeCorrection": {},
+   "fieldConsistency": "",
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-128",
+   "topicId": "java-tutorial-128",
+   "topicIndex": 128,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-128/Main.java",
+   "sourceSha256": "cfb0d9dc3dce836eda24b398388f7783f84bb5607a429c72a48a00463a323133",
+   "originalPrimarySource": "import java.util.Map;\nimport java.util.TreeMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        TreeMap<Integer, String> events = new TreeMap<>();\n        events.put(10, \"login\");\n        events.put(25, \"view\");\n        events.put(40, \"edit\");\n        events.put(55, \"logout\");\n        System.out.println(\"all=\" + events);\n        System.out.println(\"upto40=\" + events.headMap(40, true));\n        System.out.println(\"from40=\" + events.tailMap(40, false));\n        System.out.println(\"window=\" + events.subMap(20, true, 50, true));\n        System.out.println(\"floor30=\" + events.floorEntry(30).getValue());\n        System.out.println(\"ceiling30=\" + events.ceilingEntry(30).getValue());\n        System.out.println(\"first=\" + events.firstEntry());\n        Map<Integer, String> window = events.subMap(20, true, 50, true);\n        System.out.println(\"windowSize=\" + window.size());\n    }\n}",
+   "originalPrimarySourceSha256": "ff175bfce6e56418a6e3a57ff244fc6dafc6b05ed7edd8a5a2684dc55c85b87d",
+   "originalTaskSha256": "d446e44c527023da16f48ba5bf12f8d61e6e65acde7379e9ea54cfe44b8bd816",
+   "originalFieldSha256": {
+    "prompt": "09cfb0c5ba810b2321f351481b92e7022bad1e486d4538087441dd299e2d29c6",
+    "hint": "330bd112550c842aa110610879b8253dea5d0c632c1faa4855b431f8a504c829",
+    "answer": "57e8059104c0fb8b5ae58dae5b1198364b3e33005cd7e102e7a451bf5e8e3be5"
+   },
+   "originalAnswerFragment": "System.out.println(events.subMap(20, true, 50, true).size());",
+   "anchorKey": "TreeMap<Integer, String> events",
+   "anchorLine": "        TreeMap<Integer, String> events = new TreeMap<>();",
+   "anchorPrimarySourceLine": 6,
+   "contextInsertionPlan": "Insert count after events are populated and before view clear.",
+   "prerequisitesCompletenessGaps": "subMap is backed view; timing before later mutation matters.",
+   "inventoryRequiredAssertions": "Inclusive20 and50 boundaries; existing range count; excluded outside values.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 1114,
+    "code_field_line": 1124,
+    "tasks_line": 1147,
+    "task_field_lines": {
+     "prompt": 1148,
+     "hint": 1148,
+     "answer": 1148
+    },
+    "block_sha256": "641dba7fd6913abcf7047f58e9b6ec21e92a8c01c913e9dcf49178fa7f1528f5",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2902,
+     "task": 2916,
+     "prompt": 2918,
+     "hint": 2919,
+     "answer": 2920
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 71143,
+     "task": 71180,
+     "prompt": 71182,
+     "hint": 71183,
+     "answer": 71184
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        events.put(55, \"logout\");\n",
+     "new": "        events.put(55, \"logout\");\n        System.out.println(events.subMap(20, true, 50, true).size());\n        require(events.subMap(20, true, 50, true).size() == 2, \"exercise128 range holds 25 and 40\");\n        require(!events.subMap(20, true, 50, true).containsKey(10), \"exercise128 10 is outside the range\");\n        require(!events.subMap(20, true, 50, true).containsKey(55), \"exercise128 55 is outside the range\");\n        TreeMap<Integer, String> boundary = new TreeMap<>();\n        boundary.put(10, \"below\");\n        boundary.put(20, \"lowEdge\");\n        boundary.put(35, \"middle\");\n        boundary.put(50, \"highEdge\");\n        boundary.put(60, \"above\");\n        require(boundary.subMap(20, true, 50, true).size() == 3, \"exercise128 inclusive 20 and 50\");\n        require(boundary.subMap(20, false, 50, false).size() == 1, \"exercise128 exclusive edges drop 20 and 50\");\n"
+    }
+   ],
+   "assertions": [
+    "The 20..50 range holds 25 and 40, so the count is 2.",
+    "Keys 10 and 55 are outside the range.",
+    "With keys 20 and 50 present, inclusive bounds count 3 entries.",
+    "Exclusive bounds drop both edges and count 1 entry."
+   ],
+   "expectedStdout": "2\nall={10=login, 25=view, 40=edit, 55=logout}\nupto40={10=login, 25=view, 40=edit}\nfrom40={55=logout}\nwindow={25=view, 40=edit}\nfloor30=view\nceiling30=edit\nfirst=10=login\nwindowSize=2\n",
+   "decisions": [
+    "The count prints before the legacy lines, because it runs right after population.",
+    "The count runs before any later mutation of the backing map."
+   ],
+   "taskWordingRepairs": [],
+   "candidateTaskRepairs": {},
+   "candidatePrimaryCodeCorrection": {},
+   "fieldConsistency": "",
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-129",
+   "topicId": "java-tutorial-129",
+   "topicIndex": 129,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-129/Main.java",
+   "sourceSha256": "3a629fa07171b324ad6531039c70dac3336f503144d5c368611b7c8b7c35d5c2",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.List;\nimport java.util.PriorityQueue;\n\npublic class Main {\n    static List<Integer> topK(int[] values, int k) {\n        PriorityQueue<Integer> heap = new PriorityQueue<>();\n        for (int value : values) {\n            heap.offer(value);\n            if (heap.size() > k) {\n                heap.poll();\n            }\n        }\n        List<Integer> result = new ArrayList<>(heap);\n        result.sort(Collections.reverseOrder());\n        return result;\n    }\n\n    public static void main(String[] args) {\n        int[] scores = {88, 95, 70, 99, 62, 91};\n        System.out.println(\"top3=\" + topK(scores, 3));\n        System.out.println(\"top1=\" + topK(scores, 1));\n        System.out.println(\"topAll=\" + topK(scores, scores.length));\n        System.out.println(\"topZero=\" + topK(scores, 0));\n    }\n}",
+   "originalPrimarySourceSha256": "1fb475a84420b50216228e02a512633cd8444d7f0c59247710de7095a2359933",
+   "originalTaskSha256": "803a3efbe936ef9ef5bf30e6f2a356f87dbb147af06554163188fce156f61712",
+   "originalFieldSha256": {
+    "prompt": "80ce0626aed166c036d9bf0d0984df12dc2cf68d0e555197d3f86f976868248b",
+    "hint": "3dbbc1aa59aafa4b305d02d26b43f5dcca9e407a65b32075f525d4b0e6e3fe5b",
+    "answer": "12e19d0328b9c222dffcf27729c2a89f0ee61fe573ee7fe887ca0cd008dc5fbb"
+   },
+   "originalAnswerFragment": "PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());",
+   "anchorKey": "PriorityQueue<Integer> heap",
+   "anchorLine": "        PriorityQueue<Integer> heap = new PriorityQueue<>();",
+   "anchorPrimarySourceLine": 8,
+   "contextInsertionPlan": "Replace heap comparator in topK coherently.",
+   "prerequisitesCompletenessGaps": "Collections imported; current final result sort remains descending.",
+   "inventoryRequiredAssertions": "Smallest3 membership62,70,88; returned order88,70,62 under existing sort; k0/empty policy.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 1152,
+    "code_field_line": 1162,
+    "tasks_line": 1191,
+    "task_field_lines": {
+     "prompt": 1192,
+     "hint": 1192,
+     "answer": 1192
+    },
+    "block_sha256": "bc54a2b33dfd4c179860a8fc8a20de0550d75c2e9de04c15af3bf20544ca34e0",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2925,
+     "task": 2939,
+     "prompt": 2941,
+     "hint": 2942,
+     "answer": 2943
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 71191,
+     "task": 71228,
+     "prompt": 71230,
+     "hint": 71231,
+     "answer": 71232
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        PriorityQueue<Integer> heap = new PriorityQueue<>();\n",
+     "new": "        PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"topZero=\" + topK(scores, 0));\n",
+     "new": "        System.out.println(\"topZero=\" + topK(scores, 0));\n        require(new java.util.HashSet<>(topK(scores, 3)).equals(java.util.Set.of(62, 70, 88)), \"exercise129 smallest three membership\");\n        require(topK(scores, 3).equals(List.of(88, 70, 62)), \"exercise129 returned order stays descending\");\n        require(topK(scores, 0).isEmpty(), \"exercise129 k=0 returns an empty list\");\n        require(topK(new int[0], 3).isEmpty(), \"exercise129 empty input returns an empty list\");\n"
+    }
+   ],
+   "assertions": [
+    "The kept set is the three smallest values 62, 70, 88.",
+    "The returned order stays 88, 70, 62 under the existing descending sort.",
+    "k=0 returns an empty list because every offer is immediately polled.",
+    "An empty input array returns an empty list."
+   ],
+   "expectedStdout": "top3=[88, 70, 62]\ntop1=[62]\ntopAll=[99, 95, 91, 88, 70, 62]\ntopZero=[]\n",
+   "decisions": [
+    "A max-heap keeps the k smallest values, because poll removes the largest.",
+    "The final descending sort is kept, so membership and output order differ.",
+    "k=0 policy is explicit: the result is empty, not an exception."
+   ],
+   "taskWordingRepairs": [],
+   "candidateTaskRepairs": {},
+   "candidatePrimaryCodeCorrection": {},
+   "fieldConsistency": "",
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-131",
+   "topicId": "java-tutorial-131",
+   "topicIndex": 131,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-131/Main.java",
+   "sourceSha256": "54f596be01f3efc752df1437c1430bdc0c39e3ea7adb5c824b915c0c5837ab6e",
+   "originalPrimarySource": "import java.util.ArrayDeque;\nimport java.util.Arrays;\nimport java.util.Deque;\n\npublic class Main {\n    static int[] maxWindow(int[] values, int k) {\n        if (k <= 0 || values.length == 0) {\n            return new int[0];\n        }\n        int[] result = new int[values.length - k + 1];\n        Deque<Integer> index = new ArrayDeque<>();\n        int at = 0;\n        for (int i = 0; i < values.length; i++) {\n            if (!index.isEmpty() && index.peekFirst() <= i - k) {\n                index.pollFirst();\n            }\n            while (!index.isEmpty() && values[index.peekLast()] <= values[i]) {\n                index.pollLast();\n            }\n            index.offerLast(i);\n            if (i >= k - 1) {\n                result[at] = values[index.peekFirst()];\n                at++;\n            }\n        }\n        return result;\n    }\n\n    public static void main(String[] args) {\n        int[] values = {1, 3, -1, -3, 5, 3, 6, 7};\n        System.out.println(Arrays.toString(maxWindow(values, 3)));\n        System.out.println(Arrays.toString(maxWindow(values, 1)));\n        System.out.println(Arrays.toString(maxWindow(values, 8)));\n        System.out.println(Arrays.toString(maxWindow(values, 0)));\n    }\n}",
+   "originalPrimarySourceSha256": "542ad6b932a505e066102fe494d754dcb68d4fc5629672c1fbdb17de7a9f6afe",
+   "originalTaskSha256": "b71dcec5037af52584beeb836d866fe4b4ac66487fa37cdfa4353f92c52dc69d",
+   "originalFieldSha256": {
+    "prompt": "42702bd8ef50af4b6968f8a20e3b85ad4a43c19db820a2e8476c6287039a73f6",
+    "hint": "9da1605b12064312c6af452a598947e3820f3702158db258e13132ae538fdaf5",
+    "answer": "6c34afab48518cef5d76e8662dc2ee73cf4660b7cb3712ebf083341825cd0d6b"
+   },
+   "originalAnswerFragment": "while (!index.isEmpty() && values[index.peekLast()] >= values[i]) { index.pollLast(); }",
+   "anchorKey": "static int[] maxWindow",
+   "anchorLine": "    static int[] maxWindow(int[] values, int k) {",
+   "anchorPrimarySourceLine": 6,
+   "contextInsertionPlan": "Replace monotonic tail comparison in window helper.",
+   "prerequisitesCompletenessGaps": "Preserve expiry and k validation; method name may remain historic.",
+   "inventoryRequiredAssertions": "k3 minima -1,-3,-3,-3,3,3; equal elements; k1 and invalid k.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 1244,
+    "code_field_line": 1254,
+    "tasks_line": 1292,
+    "task_field_lines": {
+     "prompt": 1293,
+     "hint": 1293,
+     "answer": 1293
+    },
+    "block_sha256": "c39fc9342091f78c4ce0ae3563bb3ab41e25ae8e38f0bfa745f77dc80ef415ec",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2971,
+     "task": 2985,
+     "prompt": 2987,
+     "hint": 2988,
+     "answer": 2989
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 71287,
+     "task": 71324,
+     "prompt": 71326,
+     "hint": 71327,
+     "answer": 71328
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "            while (!index.isEmpty() && values[index.peekLast()] <= values[i]) {\n",
+     "new": "            while (!index.isEmpty() && values[index.peekLast()] >= values[i]) {\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(Arrays.toString(maxWindow(values, 0)));\n",
+     "new": "        System.out.println(Arrays.toString(maxWindow(values, 0)));\n        require(Arrays.equals(maxWindow(values, 3), new int[] {-1, -3, -3, -3, 3, 3}), \"exercise131 k=3 minima\");\n        require(Arrays.equals(maxWindow(new int[] {2, 2, 2}, 2), new int[] {2, 2}), \"exercise131 equal elements\");\n        require(Arrays.equals(maxWindow(values, 1), new int[] {1, 3, -1, -3, 5, 3, 6, 7}), \"exercise131 k=1 keeps every value\");\n        require(maxWindow(values, -1).length == 0, \"exercise131 invalid k returns empty\");\n        require(maxWindow(new int[0], 3).length == 0, \"exercise131 empty input returns empty\");\n"
+    }
+   ],
+   "assertions": [
+    "k=3 minima are -1, -3, -3, -3, 3, 3.",
+    "Equal elements keep one index, so 2, 2, 2 with k=2 yields 2, 2.",
+    "k=1 keeps every value.",
+    "Invalid k and empty input return an empty array."
+   ],
+   "expectedStdout": "[-1, -3, -3, -3, 3, 3]\n[1, 3, -1, -3, 5, 3, 6, 7]\n[-3]\n[]\n",
+   "decisions": [
+    "The expiry check and k validation stay unchanged; only the monotonic tail comparison flips.",
+    "The historic method name maxWindow is kept even though it now returns minima."
+   ],
+   "taskWordingRepairs": [
+    "方法名 maxWindow 保留历史名称。答案改为求窗口最小值。本批保留方法名。本批断言改为最小值。"
+   ],
+   "candidateTaskRepairs": {},
+   "candidatePrimaryCodeCorrection": {},
+   "fieldConsistency": "",
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-132",
+   "topicId": "java-tutorial-132",
+   "topicIndex": 132,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-132/Main.java",
+   "sourceSha256": "feed361e1969bd40bfdf1046f846b0743ebbbc9c8c7e700242d0096d82371c73",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.Iterator;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> numbers = new ArrayList<>(List.of(1, 2, 3, 4, 5, 6));\n        Iterator<Integer> iterator = numbers.iterator();\n        while (iterator.hasNext()) {\n            if (iterator.next() % 2 == 0) {\n                iterator.remove();\n            }\n        }\n        System.out.println(\"afterIterator=\" + numbers);\n        List<Integer> failing = new ArrayList<>(List.of(1, 2, 3));\n        try {\n            for (Integer value : failing) {\n                if (value == 2) {\n                    failing.remove(value);\n                }\n            }\n        } catch (java.util.ConcurrentModificationException e) {\n            System.out.println(\"cmeCaught=true\");\n        }\n        System.out.println(\"afterFailure=\" + failing);\n        List<Integer> safe = new ArrayList<>(List.of(1, 2, 3));\n        safe.removeIf(value -> value == 2);\n        System.out.println(\"removeIf=\" + safe);\n    }\n}",
+   "originalPrimarySourceSha256": "65f7afa0cd2d3b5958a371047461288974a62d50c469ab701a7a865beabf74cd",
+   "originalTaskSha256": "793add8ac4b579eb1fb44cfabba85b163c1dffb5b6e1f54c32a5d59cd78f1a93",
+   "originalFieldSha256": {
+    "prompt": "85054cb44210744aa569a02af0e62690ef23c0df6c25256a54a5b830e5520f14",
+    "hint": "32da753ac4e37c8f2d9d13e4e70578f8e2ea9afdf3538cb53347ceb8d9771ced",
+    "answer": "f5f86bac7639b2bdee2148c3f503137b2677d6a1d83646d259043aa45be76e30"
+   },
+   "originalAnswerFragment": "list.removeIf(value -> value < 3);",
+   "anchorKey": "List<Integer> numbers",
+   "anchorLine": "        List<Integer> numbers = new ArrayList<>(List.of(1, 2, 3, 4, 5, 6));",
+   "anchorPrimarySourceLine": 7,
+   "contextInsertionPlan": "Supply explicit mutable list fixture then removeIf.",
+   "prerequisitesCompletenessGaps": "list absent; source has numbers/failing/safe; choose one explicitly.",
+   "inventoryRequiredAssertions": "Remove all values<3 without iteration exception;3 retained; empty list.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 1297,
+    "code_field_line": 1307,
+    "tasks_line": 1339,
+    "task_field_lines": {
+     "prompt": 1340,
+     "hint": 1340,
+     "answer": 1340
+    },
+    "block_sha256": "d0b49394751db7a049002de50cab2b4ecce748961d0c35bf06ce94f39d56ae24",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 2994,
+     "task": 3008,
+     "prompt": 3010,
+     "hint": 3011,
+     "answer": 3012
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 71335,
+     "task": 71372,
+     "prompt": 71374,
+     "hint": 71375,
+     "answer": 71376
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"removeIf=\" + safe);\n",
+     "new": "        System.out.println(\"removeIf=\" + safe);\n        List<Integer> list = new ArrayList<>(List.of(1, 2, 3, 4, 5, 6));\n        list.removeIf(value -> value < 3);\n        require(list.equals(List.of(3, 4, 5, 6)), \"exercise132 removes all values below 3\");\n        require(list.contains(3), \"exercise132 3 is retained\");\n        List<Integer> emptyList = new ArrayList<>();\n        emptyList.removeIf(value -> value < 3);\n        require(emptyList.isEmpty(), \"exercise132 empty list stays empty\");\n"
+    }
+   ],
+   "assertions": [
+    "removeIf deletes 1 and 2 and keeps 3, 4, 5, 6.",
+    "Value 3 is retained, so the bound is strict.",
+    "The call raises no ConcurrentModificationException.",
+    "An empty list stays empty."
+   ],
+   "expectedStdout": "afterIterator=[1, 3, 5]\ncmeCaught=true\nafterFailure=[1, 3]\nremoveIf=[1, 3]\n",
+   "decisions": [
+    "The plan asks for an explicit mutable fixture. The case adds list and leaves numbers, failing and safe untouched."
+   ],
+   "taskWordingRepairs": [],
+   "candidateTaskRepairs": {},
+   "candidatePrimaryCodeCorrection": {},
+   "fieldConsistency": "",
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  },
+  {
+   "caseId": "java-exercise-133",
+   "topicId": "java-tutorial-133",
+   "topicIndex": 133,
+   "taskIndex": 0,
+   "kind": "positive-runtime",
+   "executionStatus": "UNRUN",
+   "actualCompileExit": null,
+   "actualRuntimeExit": null,
+   "actualStdout": null,
+   "actualStderr": null,
+   "source": "cases/java-exercise-133/Main.java",
+   "sourceSha256": "927dbc84ee3b4e84c87fc1733b11ef1e2bb53c7afe0b0f5d24e384c235dc3f2a",
+   "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.TreeMap;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<String> names = new ArrayList<>(List.of(\"ann\", \"\", \"bob\", \"  \"));\n        names.removeIf(String::isBlank);\n        names.replaceAll(String::toUpperCase);\n        System.out.println(\"names=\" + names);\n        Map<String, Integer> stock = new HashMap<>();\n        stock.put(\"pen\", 2);\n        stock.computeIfAbsent(\"book\", key -> 0);\n        stock.merge(\"pen\", 3, Integer::sum);\n        stock.compute(\"book\", (key, value) -> value + 5);\n        System.out.println(\"stock=\" + new TreeMap<>(stock));\n        stock.computeIfPresent(\"pen\", (key, value) -> value == 0 ? null : value - 1);\n        System.out.println(\"afterCompute=\" + new TreeMap<>(stock));\n    }\n}",
+   "originalPrimarySourceSha256": "174f4fb084efafc23a43a9a3465cefd2c461f7a1eb9baba7a3fb73e28ad106b4",
+   "originalTaskSha256": "8950bb83b8db4d29e36199b9ef8667c89dcedad5d421b26975f18b0185fdb588",
+   "originalFieldSha256": {
+    "prompt": "8bd6bb39e97e3df197f30e81f5b4e28d75cb132c6c60576a34a0f3c3d0ebb836",
+    "hint": "39b1683a32a0074c11cf13980d34c2f586612006381c6d9dbd1b9d45791313cc",
+    "answer": "70b02434474098d404aeaabb3b115efa729b8ac34eed2e3a5e73fc34fa992455"
+   },
+   "originalAnswerFragment": "counts.merge(word, 1, Integer::sum);",
+   "anchorKey": "Map<String, Integer> stock",
+   "anchorLine": "        Map<String, Integer> stock = new HashMap<>();",
+   "anchorPrimarySourceLine": 13,
+   "contextInsertionPlan": "Add word frequency map and loop or independent helper.",
+   "prerequisitesCompletenessGaps": "counts and word absent; source stock is unrelated inventory map.",
+   "inventoryRequiredAssertions": "Repeated words increment; missing key starts1; exact frequency map.",
+   "authoring": {
+    "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_collections.dart",
+    "file_sha256": "696cddb217a8aea83080ad2eb55f2b9445cad43ab45dd4c09a8196a3a4f2cfbf",
+    "topic_line": 1344,
+    "code_field_line": 1354,
+    "tasks_line": 1378,
+    "task_field_lines": {
+     "prompt": 1379,
+     "hint": 1379,
+     "answer": 1379
+    },
+    "block_sha256": "70176f90a158d30270926b3b8a91d9e37adfa93deb8353c55d6f3238b1304922",
+    "decoded_task_parity": "NOT_INDEPENDENTLY_PARSED_DART; exact old task fields from legacy+aggregate"
+   },
+   "legacy": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json",
+    "file_sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+    "lines": {
+     "topic": 3017,
+     "task": 3031,
+     "prompt": 3033,
+     "hint": 3034,
+     "answer": 3035
+    }
+   },
+   "aggregate": {
+    "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json",
+    "file_sha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "lines": {
+     "topic": 71383,
+     "task": 71420,
+     "prompt": 71422,
+     "hint": 71423,
+     "answer": 71424
+    },
+    "exact_task_parity": true
+   },
+   "assembly": [
+    {
+     "operation": "unique-exact-replacement",
+     "old": "public class Main {\n",
+     "new": "public class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n"
+    },
+    {
+     "operation": "unique-exact-replacement",
+     "old": "        System.out.println(\"afterCompute=\" + new TreeMap<>(stock));\n",
+     "new": "        System.out.println(\"afterCompute=\" + new TreeMap<>(stock));\n        List<String> words = List.of(\"a\", \"b\", \"a\", \"c\", \"a\", \"b\");\n        Map<String, Integer> counts = new HashMap<>();\n        for (String word : words) {\n            counts.merge(word, 1, Integer::sum);\n        }\n        require(counts.equals(Map.of(\"a\", 3, \"b\", 2, \"c\", 1)), \"exercise133 exact frequency map\");\n        require(counts.get(\"c\") == 1, \"exercise133 missing key starts at 1\");\n        Map<String, Integer> single = new HashMap<>();\n        single.merge(\"solo\", 1, Integer::sum);\n        single.merge(\"solo\", 1, Integer::sum);\n        require(single.get(\"solo\") == 2, \"exercise133 repeated word increments\");\n"
+    }
+   ],
+   "assertions": [
+    "The exact frequency map is a=3, b=2, c=1.",
+    "A key seen once keeps the value 1.",
+    "A repeated word increments through the merge remapping function."
+   ],
+   "expectedStdout": "names=[ANN, BOB]\nstock={book=5, pen=5}\nafterCompute={book=5, pen=4}\n",
+   "decisions": [
+    "The source has no counts map, so the case adds a concrete word list and a fresh counts map.",
+    "The existing stock map stays untouched and keeps its own meaning."
+   ],
+   "taskWordingRepairs": [],
+   "candidateTaskRepairs": {},
+   "candidatePrimaryCodeCorrection": {},
+   "fieldConsistency": "",
+   "expectedCompileExit": 0,
+   "expectedRuntimeExit": 0,
+   "runtimeExecutionAllowed": true,
+   "javaValidityProved": false
+  }
+ ]
+}

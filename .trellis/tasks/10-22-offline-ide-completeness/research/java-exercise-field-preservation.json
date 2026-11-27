@@ -1,0 +1,41 @@
+{
+  "applied": true,
+  "scope": "Two contextual exercise scalars in two tutorial mirrors; no executable code/output changes",
+  "files": {
+    "assets/content/tutorials.json": {
+      "beforeSha256": "055f0eb3d7415b5037ae02d6d0aa994a532280b9fd847203d44ccf9f2b0ca5ec",
+      "afterSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+      "beforeBytes": 4728982,
+      "afterBytes": 4729105,
+      "allUntouchedByteSegmentsEqual": true,
+      "untouchedSegmentsSha256": "8cbd445448de0f55a9236d5b03b00a6f9d96458e98eebecee77e5a27e650a593",
+      "protectedDocumentSha256": "edb99a113fe347088229da164372eee133d1d3602314100162f3e91a46f4e3ae",
+      "protectedDocumentEqual": true,
+      "exerciseCount": 280,
+      "changedFields": [
+        "java-tutorial-107[0].prompt",
+        "java-tutorial-161[0].answer"
+      ]
+    },
+    "assets/tutorials/java.json": {
+      "beforeSha256": "95be7d1144b651cd37555c8c4c4d8cd9132d7988233fd815111cfce128f72712",
+      "afterSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+      "beforeBytes": 1036369,
+      "afterBytes": 1036492,
+      "allUntouchedByteSegmentsEqual": true,
+      "untouchedSegmentsSha256": "b8654975e5fd94536f2f0eb975d1fd77127cbce3422859bbb6039b2b4023396f",
+      "protectedDocumentSha256": "1c29a84fa9357360b3d5710ce69796746e8031e80df815b70a15b1d874af528a",
+      "protectedDocumentEqual": true,
+      "exerciseCount": 280,
+      "changedFields": [
+        "java-tutorial-107[0].prompt",
+        "java-tutorial-161[0].answer"
+      ]
+    }
+  },
+  "examplesUntouched": true,
+  "examplesSha256": "df0555c005d4230ad8248fc0d0a44073d393e60fc3ae152254be3ca20f4306b6",
+  "exerciseMirrorParity": "280/280",
+  "storedExerciseOccurrences": 560,
+  "primaryProgramExecution": "Not rerun; contextual fields are not independent programs"
+}

@@ -1,5 +1,8 @@
 # HarmonyOS OpenJDK 17
 
+Run this recipe only through GitHub Actions.
+Do not build it locally or in WSL.
+
 This recipe builds headless native OpenJDK 17.0.20 for HarmonyOS ARM64 and
 x86_64. It uses the SDK's OHOS target headers, libraries, libc++, and
 compiler-rt with Linux-hosted Clang 18. ALSA and libffi are compiled for OHOS;

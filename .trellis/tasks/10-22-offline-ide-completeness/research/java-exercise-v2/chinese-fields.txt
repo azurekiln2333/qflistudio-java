@@ -1,0 +1,5 @@
+java-tutorial-147 prompt: 把输入改成 `List.of(-3, -2, -1, 0, 1)`。保留奇数。计算奇数的平方。
+java-tutorial-171 prompt: 把 numbers 缓冲区改成 10 字节。写入 7 和 9。再写两个填充字节。调用 flip。创建 IntBuffer 视图。观察 position 和 remaining。观察 viewLimit 和 firstTwo。确认尾部两字节不在视图内。
+java-tutorial-171 hint: 先写满 10 字节。再调用 flip。IntBuffer 的 limit 是剩余字节数除以 4 向下取整。最后两字节不进入视图。
+java-tutorial-181 prompt: 增加独立的 toHexSpaced(byte[] data) 方法。输出格式类似 "51 46 4c 49"。保留原来的紧凑十六进制编解码。
+java-tutorial-181 hint: 按下标处理每个字节。第一个字节之后先追加一个空格。用 Character.forDigit 追加高位字符。再追加低位字符。

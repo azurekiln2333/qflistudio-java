@@ -1,5 +1,8 @@
 # Native OpenJDK
 
+Run native builds only through GitHub Actions.
+Do not run the recipes or download artifacts on a local workstation.
+
 The app uses native OpenJDK 17.0.20 for mobile Java compilation and execution.
 These recipes build headless images; desktop builds use the host's installed
 JDK. Generated images and package assets are ignored by Git.

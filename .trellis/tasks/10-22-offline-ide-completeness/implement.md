@@ -1,5 +1,16 @@
 # Execution ledger
 
+## Current policy - 2026-11-27
+
+The ledger below records historical work and original execution windows.
+Prior local host/device grants, SDK paths and commands are not active. Run all
+remaining checks, generators, formatters, analysis, tests, JVM probes and builds
+on GitHub-hosted runners only. Do not install dependencies, download artifacts,
+start WSL/emulators or touch devices here. Keep missing device evidence open.
+Only the coordinator stages/commits/reconciles Git. Publish only to GitHub via
+the shared push gate and retain remote branches. Preserve dated old results
+without relabeling them as current cloud acceptance.
+
 - [x] Read attachment, AGENTS, start/brainstorm/before-dev/channel/session-insight skills and relevant specs/guides.
 - [x] Inspect authoritative clean Java baseline and sibling active changes; confirm C sole core UI ownership.
 - [x] Converge PRD/design, preserve full original scope, curate manifests. User authorizes implementation after Trellis.
@@ -16,7 +27,7 @@
 - [ ] Update contracts, conventional scoped commits and actual non-force push results.
 - [ ] Record session; archive only completed deliverables. Umbrella remains open while any original requirement lacks proof.
 
-Commands: flutter analyze; flutter test. Core: dart run tool/verify_java_content.dart <JDK17home>; content generator/integrity tests after serialized writes. hdc list targets must show real usable target before runtime acceptance; harness will document exact build/install/result commands.
+GitHub-hosted recipes only: flutter analyze; flutter test. Core: dart run tool/verify_java_content.dart <JDK17home>; content generator/integrity tests after serialized writes. Actual runtime acceptance still needs a source-bound authorized cloud device route. Do not invoke local hdc/build/install commands.
 
 2026-10-22 initial blocker: hdc Empty. Two native research workers failed403 insufficient balance, third runs. Attempt existing Pi defaults without changing user model/config; use callable native workers/root fallback if necessary. Missing devices/providers do not justify abandoning host work.
 

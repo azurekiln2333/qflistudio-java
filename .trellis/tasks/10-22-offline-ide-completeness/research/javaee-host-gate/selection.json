@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "httpTestsUseProductRunner": true,
+  "formatPaths": [
+    "lib/java_runner.dart",
+    "lib/java_web_project.dart",
+    "lib/spring_boot_bundle.dart",
+    "lib/javaee_container_launcher.dart",
+    "lib/java_web_environment_page.dart",
+    "lib/java_web_templates.dart",
+    "lib/java_tools_page.dart",
+    "test/java_web_project_test.dart",
+    "test/spring_boot_bundle_test.dart",
+    "test/javaee_container_launcher_test.dart",
+    "test/java_web_environment_page_test.dart",
+    "test/java_web_templates_test.dart",
+    "test/java_tools_page_test.dart",
+    "test/java_tools_wiring_test.dart",
+    "test/java_web_runner_test.dart",
+    "test/java_web_http_test.dart"
+  ],
+  "tests": {
+    "config": ["test/java_web_project_test.dart"],
+    "bundle": ["test/spring_boot_bundle_test.dart"],
+    "launcher": ["test/javaee_container_launcher_test.dart"],
+    "ui": ["test/java_web_environment_page_test.dart"],
+    "template": ["test/java_web_templates_test.dart"],
+    "tools": ["test/java_tools_page_test.dart", "test/java_tools_wiring_test.dart"],
+    "http": ["test/java_web_http_test.dart"],
+    "additional": ["test/java_web_runner_test.dart", "test/java_process_cancellation_test.dart"]
+  }
+}

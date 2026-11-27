@@ -1,0 +1,15 @@
+{
+  "kind": "java-current-catalog-prior-ohos-binding",
+  "sourceReportSha256": "a6b40d9524919010b24fdb1946385083b20457b448d07b3300ccf2c7ea007ee0",
+  "currentAssetSha256": {
+    "assets/content/tutorials.json": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+    "assets/content/examples.json": "df0555c005d4230ad8248fc0d0a44073d393e60fc3ae152254be3ca20f4306b6",
+    "assets/tutorials/java.json": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732"
+  },
+  "logicalPrograms": 280,
+  "matchedOccurrences": 1120,
+  "exactUtf8SourceExpectedOutputAndFixtures": true,
+  "scope": "Current runnable catalog payloads match retained actual x86_64 OHOS execution; no new execution performed",
+  "currentRuntimeDebuggerNativeDeviceGate": "OPEN; changed runtime/adapter/native code requires fresh package execution",
+  "contextualExerciseSemanticsExecuted": false
+}

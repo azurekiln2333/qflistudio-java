@@ -1,0 +1,31 @@
+{
+  "capturedUtc": "2026-10-26T03:49:52.550461+00:00",
+  "note": "Mid-implementation source snapshot. java_runner.dart already includes initial web changes. Not a pre-web baseline or tested checkpoint.",
+  "files": [
+    {
+      "path": "lib/java_runner.dart",
+      "sha256": "38cb6f2d7c610f4eb97e0386a57b1db8b5ec39f0697aea95a540d8732e95dcd1",
+      "bytes": 38757
+    },
+    {
+      "path": "lib/main.dart",
+      "sha256": "3dca85debe6bf4878571de128c5082e9f75f3c6833de43085b393dab74f7c782",
+      "bytes": 6455
+    },
+    {
+      "path": "pubspec.yaml",
+      "sha256": "4456e2a0f70cfa4db3bd72d10262c87c7474753b0599e6506143b15d0e5ef4e7",
+      "bytes": 1214
+    },
+    {
+      "path": "test/java_tools_page_test.dart",
+      "sha256": "83575e471407cab24a203ae227cdfef34f66a9d95df1b48ab7a8cede1847c55a",
+      "bytes": 10573
+    },
+    {
+      "path": "test/java_tools_wiring_test.dart",
+      "sha256": "14272e69b60eba1ac2b2b70a2360f53a93b35aa9d2d6466192a837945e199e0c",
+      "bytes": 6845
+    }
+  ]
+}

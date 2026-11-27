@@ -1,0 +1,537 @@
+{
+  "schemaVersion": 1,
+  "baseHead": "2f9039a3ba95449679b17257b0313c1ee3644a2c",
+  "scope": "13 Java exercise tasks: 11 semantic corrections plus preserved 107/161; author and two tutorial mirrors only",
+  "status": "REVIEW_ONLY_UNRUN",
+  "newCorrectionIds": [
+    112,
+    115,
+    130,
+    152,
+    187,
+    207,
+    220,
+    252,
+    273,
+    276,
+    277
+  ],
+  "preservedCorrectionIds": [
+    107,
+    161
+  ],
+  "originalInputsSha256": {
+    "assets/content/tutorials.json": "5d1e6342519fcc646e8e63c724e3787dc4c8677279acc0fb8a0a0be9eb64192e",
+    "assets/tutorials/java.json": "95be7d1144b651cd37555c8c4c4d8cd9132d7988233fd815111cfce128f72712",
+    "assets/content/examples.json": "d0241afee654ec0da38a92861cf551765f92704939930ea84ffa92fd7375aec2",
+    "tool/java_content/java_topics_collections.dart": "e3a031ed2a7f82fcbcf1bea6aa9c877e3f6092d37b73695bbe051870636ffbef",
+    "tool/java_content/java_topics_io_time.dart": "3eb194e51a061012ef45fede375e1be96b0d77d85f7d41d3cb57e9aa5c7fb0a5",
+    "tool/java_content/java_topics_language.dart": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51"
+  },
+  "corrections": [
+    {
+      "topicId": "java-tutorial-107",
+      "taskIndex": 0,
+      "preservedPriorCorrection": true,
+      "authorFile": "tool/java_content/java_topics_collections.dart",
+      "originalPrimarySourceSha256": "53d64f7e70a0243b597426417b95e32f12034a7e1cec6cbc7524a5e26bd076a6",
+      "originalOutputSha256": "540374926025c24b79b8644f2e876e21de866fafa25ab0d7e95f469c9b2bcde7",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "52d52ebafc2356bb414a38fdb00b653ec92f796f9fa68453af3e95f083c500bc",
+      "correctedTaskSha256": "bbabdcfd8bc3a16d0f4366205dd8ce245fe1cc76ceb4d9a7ba06127bcac1e9af",
+      "originalTask": {
+        "prompt": "把 42 输出成宽度 5、右侧补零的字符串。",
+        "hint": "格式串用 %05d。",
+        "answer": "System.out.println(String.format(Locale.ROOT, \"%05d\", 42));"
+      },
+      "correctedTask": {
+        "prompt": "把 42 输出成宽度 5、左侧补零的字符串。",
+        "hint": "格式串用 %05d。",
+        "answer": "System.out.println(String.format(Locale.ROOT, \"%05d\", 42));"
+      },
+      "changedFields": {
+        "prompt": {
+          "old": "把 42 输出成宽度 5、右侧补零的字符串。",
+          "new": "把 42 输出成宽度 5、左侧补零的字符串。",
+          "oldSha256": "6bf3410a6c383c2688f7496463d053063a27b281c4a642d186564eefe3037c0c",
+          "newSha256": "8e8df516657dda48fb0e85e03092cc626e914c5ccd3acad2fe672b2f886da79d"
+        }
+      },
+      "answerClassification": "contextual-code"
+    },
+    {
+      "topicId": "java-tutorial-112",
+      "taskIndex": 0,
+      "preservedPriorCorrection": false,
+      "authorFile": "tool/java_content/java_topics_collections.dart",
+      "originalPrimarySourceSha256": "047bfdbeada025fef73443441647e2150883881676d5d2d04756ffb4c0fccce1",
+      "originalOutputSha256": "353f20ec42ed8c0affa6e4c125c76542930fd351de257cd4a999545bb45da6fe",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "a41027076bae1f09aff510940f2aa0e4bb4fd4127ecda527c1819165cb494e63",
+      "correctedTaskSha256": "f74ad862079428f8103a4f7de64f36673c5273ba5a37376e231ed04f68ec6d22",
+      "originalTask": {
+        "prompt": "用命名分组改写正则，取出 host 的值。",
+        "hint": "写成 ([a-z]+) 对应的 (?<key>[a-z]+)，用 group(\"key\") 取值。",
+        "answer": "Pattern.compile(\"(?<key>[a-z]+)=(?<value>[0-9]+)\")"
+      },
+      "correctedTask": {
+        "prompt": "整体替换 main，使用命名分组收集给定文本中的字符串值，输出 host、整数 port 和字段数。",
+        "hint": "value 要同时接收字母和数字；Map 改为 String 值，仅在读取 port 时 parseInt。复用原有导入。",
+        "answer": "public static void main(String[] args) {\n    Pattern pattern = Pattern.compile(\"(?<key>[a-z]+)=(?<value>[a-z0-9]+)\");\n    String text = \"port=8080 host=localhost retries=3\";\n    Map<String, String> values = new LinkedHashMap<>();\n    Matcher matcher = pattern.matcher(text);\n    while (matcher.find()) {\n        values.put(matcher.group(\"key\"), matcher.group(\"value\"));\n    }\n    int port = Integer.parseInt(values.get(\"port\"));\n    System.out.println(\"host=\" + values.get(\"host\"));\n    System.out.println(\"port=\" + port);\n    System.out.println(\"count=\" + values.size());\n}"
+      },
+      "changedFields": {
+        "prompt": {
+          "old": "用命名分组改写正则，取出 host 的值。",
+          "new": "整体替换 main，使用命名分组收集给定文本中的字符串值，输出 host、整数 port 和字段数。",
+          "oldSha256": "3a748811c154b614827fdbb2f2320249b6ad32b100f3788ea2b4fa22658a2789",
+          "newSha256": "f51341fac075db6b0231767e051df8997dce3265119c0dfee7a4f4facd19683e"
+        },
+        "hint": {
+          "old": "写成 ([a-z]+) 对应的 (?<key>[a-z]+)，用 group(\"key\") 取值。",
+          "new": "value 要同时接收字母和数字；Map 改为 String 值，仅在读取 port 时 parseInt。复用原有导入。",
+          "oldSha256": "2450f8d8496f3b66f8baaeb1bb974da81a76aaf005040d59e54f035d6c157114",
+          "newSha256": "a9d4166a98b25f674d0e090f6f6dbcd927ebeb975d16be6f684201c41b02be71"
+        },
+        "answer": {
+          "old": "Pattern.compile(\"(?<key>[a-z]+)=(?<value>[0-9]+)\")",
+          "new": "public static void main(String[] args) {\n    Pattern pattern = Pattern.compile(\"(?<key>[a-z]+)=(?<value>[a-z0-9]+)\");\n    String text = \"port=8080 host=localhost retries=3\";\n    Map<String, String> values = new LinkedHashMap<>();\n    Matcher matcher = pattern.matcher(text);\n    while (matcher.find()) {\n        values.put(matcher.group(\"key\"), matcher.group(\"value\"));\n    }\n    int port = Integer.parseInt(values.get(\"port\"));\n    System.out.println(\"host=\" + values.get(\"host\"));\n    System.out.println(\"port=\" + port);\n    System.out.println(\"count=\" + values.size());\n}",
+          "oldSha256": "5d1b3ce1c2b7da641372dc9f79f8ed89b983ad525998e05cfc7a650fe259e297",
+          "newSha256": "e932bf48aba5a8aef8d7079d1f532bd68637869cb9d59f83c892f0d4e3be88c8"
+        }
+      },
+      "answerClassification": "contextual-code"
+    },
+    {
+      "topicId": "java-tutorial-115",
+      "taskIndex": 0,
+      "preservedPriorCorrection": false,
+      "authorFile": "tool/java_content/java_topics_collections.dart",
+      "originalPrimarySourceSha256": "464c699205fc47bffa1720be963a421a1ebee0c7a2dffd27f84b6c25c9121a95",
+      "originalOutputSha256": "8d90ac3ddb2046bb73447ab18ba5507399eae0cfc70e8266a5ccfa71b0407dc1",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "1328fed8fb9c32c2c9a36bc29c36c06a56be1a29a4573dc311cc6d6a3d726c3a",
+      "correctedTaskSha256": "58412fe26466e37dee44bd202ee7d0e4cf8ed297338f86a9b9b5d06a3b59d028",
+      "originalTask": {
+        "prompt": "把插入和删除的代价改成 2，替换仍为 1。",
+        "hint": "调整转移中的加数即可。",
+        "answer": "current[j] = Math.min(insert + 2, Math.min(delete + 2, replace + 1));"
+      },
+      "correctedTask": {
+        "prompt": "把插入和删除的代价改成 2，替换仍为 1。",
+        "hint": "整体替换 distance；空串边界也要乘 2，相同字符的替换代价为 0。",
+        "answer": "static int distance(String source, String target) {\n    int[] previous = new int[target.length() + 1];\n    for (int j = 0; j <= target.length(); j++) {\n        previous[j] = 2 * j;\n    }\n    for (int i = 1; i <= source.length(); i++) {\n        int[] current = new int[target.length() + 1];\n        current[0] = 2 * i;\n        for (int j = 1; j <= target.length(); j++) {\n            int insert = current[j - 1] + 2;\n            int delete = previous[j] + 2;\n            int replace = previous[j - 1]\n                    + (source.charAt(i - 1) == target.charAt(j - 1) ? 0 : 1);\n            current[j] = Math.min(insert, Math.min(delete, replace));\n        }\n        previous = current;\n    }\n    return previous[target.length()];\n}"
+      },
+      "changedFields": {
+        "hint": {
+          "old": "调整转移中的加数即可。",
+          "new": "整体替换 distance；空串边界也要乘 2，相同字符的替换代价为 0。",
+          "oldSha256": "c62d8d1e059cfe6777533ed6a01c78fef50741847ae854d07d6cecdebc69c8fe",
+          "newSha256": "0622cb3260df5ab38cee6100d84b7b3b388cd8db65cb602af9ec980c0c058cad"
+        },
+        "answer": {
+          "old": "current[j] = Math.min(insert + 2, Math.min(delete + 2, replace + 1));",
+          "new": "static int distance(String source, String target) {\n    int[] previous = new int[target.length() + 1];\n    for (int j = 0; j <= target.length(); j++) {\n        previous[j] = 2 * j;\n    }\n    for (int i = 1; i <= source.length(); i++) {\n        int[] current = new int[target.length() + 1];\n        current[0] = 2 * i;\n        for (int j = 1; j <= target.length(); j++) {\n            int insert = current[j - 1] + 2;\n            int delete = previous[j] + 2;\n            int replace = previous[j - 1]\n                    + (source.charAt(i - 1) == target.charAt(j - 1) ? 0 : 1);\n            current[j] = Math.min(insert, Math.min(delete, replace));\n        }\n        previous = current;\n    }\n    return previous[target.length()];\n}",
+          "oldSha256": "e8cc6e5ab16719be206a9eff5d1e082311797f4d8fea778498e330fff66fcba8",
+          "newSha256": "7fbe7cd3d2e1b207c2f5d2678d6c8414aa59cb6b1ee86243a09c1199cdcf8dfc"
+        }
+      },
+      "answerClassification": "contextual-code"
+    },
+    {
+      "topicId": "java-tutorial-130",
+      "taskIndex": 0,
+      "preservedPriorCorrection": false,
+      "authorFile": "tool/java_content/java_topics_collections.dart",
+      "originalPrimarySourceSha256": "da02b33970fa6196f87cbec13163d82307ae87b0af259e288bd79ca37acac5d0",
+      "originalOutputSha256": "639985a4fc465b364ded2e1550e743e8ffa95838b2d9dadc20dca2eaa5663ed0",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "7bed032ddf07c3fc2dad58b6e494d5bc1cf599a9fd59700ba26cbc080029945a",
+      "correctedTaskSha256": "7cbfdb704d1345d56f086ee0e45f34a00e0099408af85cb962c9924f8be47760",
+      "originalTask": {
+        "prompt": "增加对大括号的支持。",
+        "hint": "在左右括号判断里加入花括号分支。",
+        "answer": "if (c == 40 || c == 91 || c == 123) { stack.push(c); }"
+      },
+      "correctedTask": {
+        "prompt": "增加对大括号的支持。",
+        "hint": "整体替换 check，同时补全左括号、右括号和不匹配判断三个分支。",
+        "answer": "static String check(String text) {\n    Deque<Character> stack = new ArrayDeque<>();\n    for (int i = 0; i < text.length(); i++) {\n        char c = text.charAt(i);\n        if (c == '(' || c == '[' || c == '{') {\n            stack.push(c);\n        } else if (c == ')' || c == ']' || c == '}') {\n            if (stack.isEmpty()) {\n                return \"unexpected at \" + i;\n            }\n            char open = stack.pop();\n            if ((c == ')' && open != '(') || (c == ']' && open != '[')\n                    || (c == '}' && open != '{')) {\n                return \"mismatch at \" + i;\n            }\n        }\n    }\n    return stack.isEmpty() ? \"ok\" : \"unclosed \" + stack.size();\n}"
+      },
+      "changedFields": {
+        "hint": {
+          "old": "在左右括号判断里加入花括号分支。",
+          "new": "整体替换 check，同时补全左括号、右括号和不匹配判断三个分支。",
+          "oldSha256": "ab4e7fd84cd120c965eda4295c409de5efac0c66190eb6dc64003058685a8a5b",
+          "newSha256": "fe7cde29817d7d0993e00d7e8adab339082ac36504ba260dc0d4c77db561c8e5"
+        },
+        "answer": {
+          "old": "if (c == 40 || c == 91 || c == 123) { stack.push(c); }",
+          "new": "static String check(String text) {\n    Deque<Character> stack = new ArrayDeque<>();\n    for (int i = 0; i < text.length(); i++) {\n        char c = text.charAt(i);\n        if (c == '(' || c == '[' || c == '{') {\n            stack.push(c);\n        } else if (c == ')' || c == ']' || c == '}') {\n            if (stack.isEmpty()) {\n                return \"unexpected at \" + i;\n            }\n            char open = stack.pop();\n            if ((c == ')' && open != '(') || (c == ']' && open != '[')\n                    || (c == '}' && open != '{')) {\n                return \"mismatch at \" + i;\n            }\n        }\n    }\n    return stack.isEmpty() ? \"ok\" : \"unclosed \" + stack.size();\n}",
+          "oldSha256": "90e8ea2612d1e411c6678ee31769146b681a089e380cae4d1fdde0fe46cd13c8",
+          "newSha256": "69474ad7808c8cbf315c6e2ba86e85fcc559e71c278323efea378ce30e5beca0"
+        }
+      },
+      "answerClassification": "contextual-code"
+    },
+    {
+      "topicId": "java-tutorial-152",
+      "taskIndex": 0,
+      "preservedPriorCorrection": false,
+      "authorFile": "tool/java_content/java_topics_collections.dart",
+      "originalPrimarySourceSha256": "40616df83ed652f18bbe885c69eb63a88decb1364de70ec80bc7ea41ec3870a3",
+      "originalOutputSha256": "3ac675674781769182ea0a07950c92b8202523c14dce8171f4e30c395d117762",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "c146c816060fa26bdb1fde69ebe0a6607aa67ccd0dbac6332e75018c17634b50",
+      "correctedTaskSha256": "311bca809c9940b53a6b6e30c59e4059a762e91d15bd23b236c436e4bb99847c",
+      "originalTask": {
+        "prompt": "读取配置并转成整数，非法值统一返回 0。",
+        "hint": "用 ofNullable、filter 数字校验、map 解析，最后 orElse(0)。",
+        "answer": "Optional.ofNullable(SETTINGS.get(key)).filter(v -> v.chars().allMatch(Character::isDigit)).map(Integer::parseInt).orElse(0);"
+      },
+      "correctedTask": {
+        "prompt": "在 Main 类中新增 intSettingOrZero(String key)：仅接受非空 ASCII 十进制非负整数；缺失、空串、空白、符号、非数字或 int 溢出统一返回 0。",
+        "hint": "先用 [0-9]+ 排除空串、空白和符号，再在 flatMap 内捕获 parseInt 的 NumberFormatException，最后 orElse(0)。",
+        "answer": "static int intSettingOrZero(String key) {\n    return Optional.ofNullable(SETTINGS.get(key))\n            .filter(value -> value.matches(\"[0-9]+\"))\n            .flatMap(value -> {\n                try {\n                    return Optional.of(Integer.parseInt(value));\n                } catch (NumberFormatException error) {\n                    return Optional.<Integer>empty();\n                }\n            })\n            .orElse(0);\n}"
+      },
+      "changedFields": {
+        "prompt": {
+          "old": "读取配置并转成整数，非法值统一返回 0。",
+          "new": "在 Main 类中新增 intSettingOrZero(String key)：仅接受非空 ASCII 十进制非负整数；缺失、空串、空白、符号、非数字或 int 溢出统一返回 0。",
+          "oldSha256": "2f3c6d09d2ba39041fe8ae603bce1a716106924f9f74838ee8a5eff9330e0357",
+          "newSha256": "d2cf4ab4ce9cfddb45ff0820ff9dcc7343962b2e82658ebab71ad490cd2bd1ad"
+        },
+        "hint": {
+          "old": "用 ofNullable、filter 数字校验、map 解析，最后 orElse(0)。",
+          "new": "先用 [0-9]+ 排除空串、空白和符号，再在 flatMap 内捕获 parseInt 的 NumberFormatException，最后 orElse(0)。",
+          "oldSha256": "0da6ead43e7d8f7add59621ba94b9a608ae8717468c624caf76d1812b23c750a",
+          "newSha256": "ba870e55c9a1f855630bc28087d9e8aac091a284a6da0e9d4c9fda6d471fa2b9"
+        },
+        "answer": {
+          "old": "Optional.ofNullable(SETTINGS.get(key)).filter(v -> v.chars().allMatch(Character::isDigit)).map(Integer::parseInt).orElse(0);",
+          "new": "static int intSettingOrZero(String key) {\n    return Optional.ofNullable(SETTINGS.get(key))\n            .filter(value -> value.matches(\"[0-9]+\"))\n            .flatMap(value -> {\n                try {\n                    return Optional.of(Integer.parseInt(value));\n                } catch (NumberFormatException error) {\n                    return Optional.<Integer>empty();\n                }\n            })\n            .orElse(0);\n}",
+          "oldSha256": "10559bae6f56b76fdb59be9a2d5c1b26106459022e7244224e387c38b8df7e96",
+          "newSha256": "790fd4e00bb6dd31c99c222f60e79efcea10d8096a1618006e037e8b16a55067"
+        }
+      },
+      "answerClassification": "contextual-code"
+    },
+    {
+      "topicId": "java-tutorial-161",
+      "taskIndex": 0,
+      "preservedPriorCorrection": true,
+      "authorFile": "tool/java_content/java_topics_io_time.dart",
+      "originalPrimarySourceSha256": "80f072f4b9773089c82230a44aa5e02b9254dd8ca564ebfbad47b496b29eb193",
+      "originalOutputSha256": "20d549c1abd8649dfda8a21eabe8cb6d44e067044a7eaf68c99a2144d1f84005",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "3624eab4117d7ad336637233ce14a19fb2bfad553cf531760d49bfa7d763289a",
+      "correctedTaskSha256": "e1c49d30c612919d534af04db91f9324b3d44a734d0723d075f8bb6e507f8c45",
+      "originalTask": {
+        "prompt": "在同一临时目录里再创建一个子目录，写入一个文件，然后按「先文件后目录」的顺序删除。",
+        "hint": "Files.createDirectories 创建子目录，删除顺序必须由内向外。",
+        "answer": "Path sub = Files.createDirectories(dir.resolve(\"sub\")); Files.delete(sub);"
+      },
+      "correctedTask": {
+        "prompt": "在同一临时目录里再创建一个子目录，写入一个文件，然后按「先文件后目录」的顺序删除。",
+        "hint": "Files.createDirectories 创建子目录，删除顺序必须由内向外。",
+        "answer": "Path sub = Files.createDirectories(dir.resolve(\"sub\")); Path child = sub.resolve(\"note.txt\"); Files.writeString(child, \"练习\", StandardCharsets.UTF_8); Files.delete(child); Files.delete(sub);"
+      },
+      "changedFields": {
+        "answer": {
+          "old": "Path sub = Files.createDirectories(dir.resolve(\"sub\")); Files.delete(sub);",
+          "new": "Path sub = Files.createDirectories(dir.resolve(\"sub\")); Path child = sub.resolve(\"note.txt\"); Files.writeString(child, \"练习\", StandardCharsets.UTF_8); Files.delete(child); Files.delete(sub);",
+          "oldSha256": "a01f5053ac30e72a55981bef3daa98a7b7c777b2995e3d2a9f0755bb900c9a9e",
+          "newSha256": "af4f4b26a1fab46ce7e78b4577b3061e1a4dcdfcd2483f47c2060510c51f430a"
+        }
+      },
+      "answerClassification": "contextual-code"
+    },
+    {
+      "topicId": "java-tutorial-187",
+      "taskIndex": 0,
+      "preservedPriorCorrection": false,
+      "authorFile": "tool/java_content/java_topics_io_time.dart",
+      "originalPrimarySourceSha256": "df7ee94ba1f4c7726a0add2668f9ab498cd66cb4983cd94466d3c5875b792d03",
+      "originalOutputSha256": "2909aceda856245666d95e389f7a3f47eef7c14aae6d4e3ca941bd7f73c5e554",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "e0150ef89037f7b3190f6f95fe8fc83815c50cd14d7da913a7ed77a53f4a759a",
+      "correctedTaskSha256": "37b52b5cea28801f9c8ad0fb009743825f1a0721f5c0e403c36f2739c6c36380",
+      "originalTask": {
+        "prompt": "把 IV 的最后一位从 7 改成 8，观察解密是否还能成功。",
+        "hint": "GCM 的认证覆盖 IV，IV 不同则标签校验失败。",
+        "answer": "用错误 IV 解密会抛 AEADBadTagException，被 catch 后输出 rejected。"
+      },
+      "correctedTask": {
+        "prompt": "保留加密与成功解密使用的 iv[11] = 7 和原密文；在成功解密之后、原有篡改测试之前，插入仅用错误 IV（最后一字节为 8）解密原密文的测试。",
+        "hint": "clone 原 IV，只修改克隆；用独立 Cipher 解密未篡改的 sealed，并单独捕获 AEADBadTagException。",
+        "answer": "byte[] wrongIv = iv.clone();\nwrongIv[11] = 8;\nCipher wrongIvDecryptor = Cipher.getInstance(\"AES/GCM/NoPadding\");\nwrongIvDecryptor.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, \"AES\"),\n        new GCMParameterSpec(128, wrongIv));\nboolean wrongIvRejected = false;\ntry {\n    wrongIvDecryptor.doFinal(sealed);\n} catch (javax.crypto.AEADBadTagException error) {\n    wrongIvRejected = true;\n}\nif (!wrongIvRejected) {\n    throw new IllegalStateException(\"wrong IV accepted\");\n}\nSystem.out.println(\"wrongIv=rejected\");"
+      },
+      "changedFields": {
+        "prompt": {
+          "old": "把 IV 的最后一位从 7 改成 8，观察解密是否还能成功。",
+          "new": "保留加密与成功解密使用的 iv[11] = 7 和原密文；在成功解密之后、原有篡改测试之前，插入仅用错误 IV（最后一字节为 8）解密原密文的测试。",
+          "oldSha256": "10fc9d82755e75d836d9fd87824dadb9cd81faa8a34a8dfab0b06ccc1251cdca",
+          "newSha256": "7defff11d6c71e6e6ec4f7233e69d04796f4c55225b35b6d65178a641b1fc41b"
+        },
+        "hint": {
+          "old": "GCM 的认证覆盖 IV，IV 不同则标签校验失败。",
+          "new": "clone 原 IV，只修改克隆；用独立 Cipher 解密未篡改的 sealed，并单独捕获 AEADBadTagException。",
+          "oldSha256": "677dd11062160bb45de75a1aa078e03b917d4969efed3c72ae39a425fd6e79f7",
+          "newSha256": "4ac52518c834b850b77e2e9da40c7ad7534e3fdff12ab253038203cf6c78e281"
+        },
+        "answer": {
+          "old": "用错误 IV 解密会抛 AEADBadTagException，被 catch 后输出 rejected。",
+          "new": "byte[] wrongIv = iv.clone();\nwrongIv[11] = 8;\nCipher wrongIvDecryptor = Cipher.getInstance(\"AES/GCM/NoPadding\");\nwrongIvDecryptor.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, \"AES\"),\n        new GCMParameterSpec(128, wrongIv));\nboolean wrongIvRejected = false;\ntry {\n    wrongIvDecryptor.doFinal(sealed);\n} catch (javax.crypto.AEADBadTagException error) {\n    wrongIvRejected = true;\n}\nif (!wrongIvRejected) {\n    throw new IllegalStateException(\"wrong IV accepted\");\n}\nSystem.out.println(\"wrongIv=rejected\");",
+          "oldSha256": "2b044ab783639098de80c19a8bb68c604ae4999df8b661b6fb25f4489d22773f",
+          "newSha256": "0d5837826dea5de789873e59fd03a225327191dcd5ed6d05f107e4c0fc49d750"
+        }
+      },
+      "answerClassification": "contextual-code"
+    },
+    {
+      "topicId": "java-tutorial-207",
+      "taskIndex": 0,
+      "preservedPriorCorrection": false,
+      "authorFile": "tool/java_content/java_topics_io_time.dart",
+      "originalPrimarySourceSha256": "fd5f21333540b68ccbbce8f8b0621d86c13a775ed88f574d36434400cf7e4383",
+      "originalOutputSha256": "0d5a637d1d5e1a239dcfa3c5401bf70b60603b503b04c78b7c0eaf4dec44c643",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "2573d98e2663fdbb7940ccca1076920613de587d6331280007ed5b08f6e91fb1",
+      "correctedTaskSha256": "2d6450675563d692e736c4432895e5746522412c69fac1585c5f299642fa7941",
+      "originalTask": {
+        "prompt": "把用户输入 \"1+1\" 用 replaceAll 做字面替换成 \"2\"，观察不加 quoteReplacement 的结果。",
+        "hint": "替换串里没有 $ 时不会出问题，可以再试 \"$1\"。",
+        "answer": "\"1+1\".replaceAll(Pattern.quote(\"1+1\"), Matcher.quoteReplacement(\"$2\")) 得到 $2。"
+      },
+      "correctedTask": {
+        "prompt": "把用户输入 \"1+1\" 用 replaceAll 字面替换成 \"2\"；再独立替换为字面量 \"$2\"，分别输出结果。",
+        "hint": "替换串 \"2\" 没有特殊字符；字面量 \"$2\" 要用 java.util.regex.Matcher.quoteReplacement，避免把它解释为第 2 捕获组。",
+        "answer": "String result = \"1+1\".replaceAll(Pattern.quote(\"1+1\"), \"2\");\nSystem.out.println(result);\nString literalDollar = \"1+1\".replaceAll(Pattern.quote(\"1+1\"),\n        java.util.regex.Matcher.quoteReplacement(\"$2\"));\nSystem.out.println(literalDollar);"
+      },
+      "changedFields": {
+        "prompt": {
+          "old": "把用户输入 \"1+1\" 用 replaceAll 做字面替换成 \"2\"，观察不加 quoteReplacement 的结果。",
+          "new": "把用户输入 \"1+1\" 用 replaceAll 字面替换成 \"2\"；再独立替换为字面量 \"$2\"，分别输出结果。",
+          "oldSha256": "b073229c2775f0977c7e52a6a82dc5c40ce1817de6f773ac01b81867cbfdbd4c",
+          "newSha256": "0d66d35862f4b0fb5b40c5a4b6ff77ce8f05a4ed9d42f3d5e81697187b64a62d"
+        },
+        "hint": {
+          "old": "替换串里没有 $ 时不会出问题，可以再试 \"$1\"。",
+          "new": "替换串 \"2\" 没有特殊字符；字面量 \"$2\" 要用 java.util.regex.Matcher.quoteReplacement，避免把它解释为第 2 捕获组。",
+          "oldSha256": "facb7f0f4fbf811ed45c5233ef92c3fe0db8b87e08c9ce24634763ace2dabe3e",
+          "newSha256": "bfd6122b081be6d229948cf9daebca3d52aa592b193fb96f41d776e0b8699d70"
+        },
+        "answer": {
+          "old": "\"1+1\".replaceAll(Pattern.quote(\"1+1\"), Matcher.quoteReplacement(\"$2\")) 得到 $2。",
+          "new": "String result = \"1+1\".replaceAll(Pattern.quote(\"1+1\"), \"2\");\nSystem.out.println(result);\nString literalDollar = \"1+1\".replaceAll(Pattern.quote(\"1+1\"),\n        java.util.regex.Matcher.quoteReplacement(\"$2\"));\nSystem.out.println(literalDollar);",
+          "oldSha256": "5ce609957fd6f2038eea5d471479ee131440753d1f2d06257035c8bd9c7318eb",
+          "newSha256": "a73a2f4007edd972cc73b2a7c420e663f4606cd64749b6562322a1384c1bb508"
+        }
+      },
+      "answerClassification": "contextual-code"
+    },
+    {
+      "topicId": "java-tutorial-220",
+      "taskIndex": 0,
+      "preservedPriorCorrection": false,
+      "authorFile": "tool/java_content/java_topics_io_time.dart",
+      "originalPrimarySourceSha256": "d7586d9cdea4a328bc558fb323a6837ac5ec65ba2d318cb1687ed2fba3e25d53",
+      "originalOutputSha256": "3dbd08deb4a5fc4470f6d5c75cc9b6af6516268787866599bf63ff32ec98e0af",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "0467e5c8ad3807b9ff4396ed0e99535c14e802267f513b3d7c11e8922d0f367e",
+      "correctedTaskSha256": "f5adfd32e281ff7dc6b6e6c1624f8c617cf54b401267405d4426115eee63c0e4",
+      "originalTask": {
+        "prompt": "给格式加上 4 字节魔数与 1 字节版本号，并让 decode 先校验它们。",
+        "hint": "在写记录前 writeInt(0x51464C49) 和 writeByte(1)，读取时对应读取并比较。",
+        "answer": "out.writeInt(0x51464C49); out.writeByte(1); 读取端 in.readInt() != 0x51464C49 时抛 IOException(\"bad magic\")。"
+      },
+      "correctedTask": {
+        "prompt": "整体替换 encode、decode 和 corrupted：记录前增加 4 字节魔数与 1 字节版本号；decode 先校验两者，保留每条 value 的 CRC 校验；corrupted 仍应篡改首条 value。",
+        "hint": "先写/readInt 魔数 0x51464C49，再写/readUnsignedByte 版本 1；两项不符分别抛 IOException。不要继续按旧偏移篡改新头部。",
+        "answer": "static byte[] encode(Map<String, String> data) throws IOException {\n    ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n    try (DataOutputStream out = new DataOutputStream(buffer)) {\n        out.writeInt(0x51464C49);\n        out.writeByte(1);\n        for (Map.Entry<String, String> entry : data.entrySet()) {\n            byte[] key = entry.getKey().getBytes(StandardCharsets.UTF_8);\n            byte[] value = entry.getValue().getBytes(StandardCharsets.UTF_8);\n            out.writeByte(key.length);\n            out.write(key);\n            out.writeShort(value.length);\n            out.write(value);\n            CRC32 crc = new CRC32();\n            crc.update(value);\n            out.writeInt((int) crc.getValue());\n        }\n        out.writeByte(0);\n    }\n    return buffer.toByteArray();\n}\n\nstatic Map<String, String> decode(byte[] payload) throws IOException {\n    Map<String, String> result = new LinkedHashMap<>();\n    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n        if (in.readInt() != 0x51464C49) {\n            throw new IOException(\"bad magic\");\n        }\n        if (in.readUnsignedByte() != 1) {\n            throw new IOException(\"unsupported version\");\n        }\n        while (true) {\n            int keyLength = in.readUnsignedByte();\n            if (keyLength == 0) {\n                break;\n            }\n            byte[] key = new byte[keyLength];\n            in.readFully(key);\n            byte[] value = new byte[in.readUnsignedShort()];\n            in.readFully(value);\n            int expected = in.readInt();\n            CRC32 crc = new CRC32();\n            crc.update(value);\n            if ((int) crc.getValue() != expected) {\n                throw new IOException(\"checksum mismatch\");\n            }\n            result.put(new String(key, StandardCharsets.UTF_8),\n                    new String(value, StandardCharsets.UTF_8));\n        }\n    }\n    return result;\n}\n\nstatic boolean corrupted(byte[] payload) {\n    byte[] copy = payload.clone();\n    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n        in.readInt();\n        in.readUnsignedByte();\n        int keyLength = in.readUnsignedByte();\n        if (keyLength == 0) {\n            throw new IOException(\"no record to corrupt\");\n        }\n        in.skipNBytes(keyLength);\n        int valueLength = in.readUnsignedShort();\n        if (valueLength == 0) {\n            throw new IOException(\"no value to corrupt\");\n        }\n        int valueOffset = payload.length - in.available();\n        copy[valueOffset] ^= 1;\n    } catch (IOException error) {\n        return true;\n    }\n    try {\n        decode(copy);\n        return false;\n    } catch (IOException | RuntimeException error) {\n        return true;\n    }\n}"
+      },
+      "changedFields": {
+        "prompt": {
+          "old": "给格式加上 4 字节魔数与 1 字节版本号，并让 decode 先校验它们。",
+          "new": "整体替换 encode、decode 和 corrupted：记录前增加 4 字节魔数与 1 字节版本号；decode 先校验两者，保留每条 value 的 CRC 校验；corrupted 仍应篡改首条 value。",
+          "oldSha256": "a777b1575f56332d41cbac53de76e61f08b8bd48c7ed59fc13b32933fd7612be",
+          "newSha256": "2233f5e303d4d82c85bedfa1ed87c11e35f7379fb786d9a8f0e1a09f4c867ed2"
+        },
+        "hint": {
+          "old": "在写记录前 writeInt(0x51464C49) 和 writeByte(1)，读取时对应读取并比较。",
+          "new": "先写/readInt 魔数 0x51464C49，再写/readUnsignedByte 版本 1；两项不符分别抛 IOException。不要继续按旧偏移篡改新头部。",
+          "oldSha256": "09227cdbb0d80e76364b64a26de0b1832d109498b538bd1e542f2b38eca2d4f9",
+          "newSha256": "365900697088bbb1a8b592db2a7dd25bbeda9488cbef17bb6a79b7e74defa59b"
+        },
+        "answer": {
+          "old": "out.writeInt(0x51464C49); out.writeByte(1); 读取端 in.readInt() != 0x51464C49 时抛 IOException(\"bad magic\")。",
+          "new": "static byte[] encode(Map<String, String> data) throws IOException {\n    ByteArrayOutputStream buffer = new ByteArrayOutputStream();\n    try (DataOutputStream out = new DataOutputStream(buffer)) {\n        out.writeInt(0x51464C49);\n        out.writeByte(1);\n        for (Map.Entry<String, String> entry : data.entrySet()) {\n            byte[] key = entry.getKey().getBytes(StandardCharsets.UTF_8);\n            byte[] value = entry.getValue().getBytes(StandardCharsets.UTF_8);\n            out.writeByte(key.length);\n            out.write(key);\n            out.writeShort(value.length);\n            out.write(value);\n            CRC32 crc = new CRC32();\n            crc.update(value);\n            out.writeInt((int) crc.getValue());\n        }\n        out.writeByte(0);\n    }\n    return buffer.toByteArray();\n}\n\nstatic Map<String, String> decode(byte[] payload) throws IOException {\n    Map<String, String> result = new LinkedHashMap<>();\n    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n        if (in.readInt() != 0x51464C49) {\n            throw new IOException(\"bad magic\");\n        }\n        if (in.readUnsignedByte() != 1) {\n            throw new IOException(\"unsupported version\");\n        }\n        while (true) {\n            int keyLength = in.readUnsignedByte();\n            if (keyLength == 0) {\n                break;\n            }\n            byte[] key = new byte[keyLength];\n            in.readFully(key);\n            byte[] value = new byte[in.readUnsignedShort()];\n            in.readFully(value);\n            int expected = in.readInt();\n            CRC32 crc = new CRC32();\n            crc.update(value);\n            if ((int) crc.getValue() != expected) {\n                throw new IOException(\"checksum mismatch\");\n            }\n            result.put(new String(key, StandardCharsets.UTF_8),\n                    new String(value, StandardCharsets.UTF_8));\n        }\n    }\n    return result;\n}\n\nstatic boolean corrupted(byte[] payload) {\n    byte[] copy = payload.clone();\n    try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(payload))) {\n        in.readInt();\n        in.readUnsignedByte();\n        int keyLength = in.readUnsignedByte();\n        if (keyLength == 0) {\n            throw new IOException(\"no record to corrupt\");\n        }\n        in.skipNBytes(keyLength);\n        int valueLength = in.readUnsignedShort();\n        if (valueLength == 0) {\n            throw new IOException(\"no value to corrupt\");\n        }\n        int valueOffset = payload.length - in.available();\n        copy[valueOffset] ^= 1;\n    } catch (IOException error) {\n        return true;\n    }\n    try {\n        decode(copy);\n        return false;\n    } catch (IOException | RuntimeException error) {\n        return true;\n    }\n}",
+          "oldSha256": "48ae49aa2ab6e2c9972f01adf68b3411b2210065da44b69ac29586f0293ea05d",
+          "newSha256": "670f0850e07024c3c9c754920f03daca88425a9d3d8e290510e4a06da8025627"
+        }
+      },
+      "answerClassification": "contextual-code"
+    },
+    {
+      "topicId": "java-tutorial-252",
+      "taskIndex": 0,
+      "preservedPriorCorrection": false,
+      "authorFile": "tool/java_content/java_topics_language.dart",
+      "originalPrimarySourceSha256": "6beb46a5bc594532efbcd0a72ff0534f81283cd32f2afbe463b2b8fd1142f4b3",
+      "originalOutputSha256": "95aed441b2424ffc5b30e8cc70b6c7c621668324f2b3daaa41a3e79e401063c8",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "e83b48d7586e6fda03c7f1d072ce17e1c6849674f975879ebda85e895efe72c5",
+      "correctedTaskSha256": "a9e21c5046525613a0e9480d7eb1bbd3a67e2fc82af1cdceac82afc44b7b44a7",
+      "originalTask": {
+        "prompt": "新增 Triangle(double base, double height) 实现并删掉多余的 throw。",
+        "hint": "先改 permits 列表，再加 record 与一个 instanceof 分支。",
+        "answer": "permitted 变成 4，第三个分支后仍需要 throw（Java 17 不做穷尽分析）。"
+      },
+      "correctedTask": {
+        "prompt": "新增 Triangle(double base, double height)，加入 permits、record、instanceof 分支和样例；保留末尾 throw，使完整程序能在 Java 17 编译。",
+        "hint": "Java 17 不会把这个 instanceof 链作为保证返回的穷尽分支；删掉末尾 throw 是另一个预期编译失败的实验。",
+        "answer": "public class Main {\n    sealed interface Shape permits Circle, Square, Rect, Triangle {\n    }\n\n    record Circle(double radius) implements Shape {\n    }\n\n    record Square(double side) implements Shape {\n    }\n\n    record Rect(double width, double height) implements Shape {\n    }\n\n    record Triangle(double base, double height) implements Shape {\n    }\n\n    static String describe(Shape shape) {\n        if (shape instanceof Circle circle) {\n            return \"circle r=\" + circle.radius();\n        }\n        if (shape instanceof Square square) {\n            return \"square side=\" + square.side();\n        }\n        if (shape instanceof Rect rect) {\n            return \"rect \" + rect.width() + \"x\" + rect.height();\n        }\n        if (shape instanceof Triangle triangle) {\n            return \"triangle \" + triangle.base() + \"x\" + triangle.height();\n        }\n        throw new IllegalStateException(\"unreachable\");\n    }\n\n    public static void main(String[] args) {\n        Shape[] shapes = {new Circle(2), new Square(3), new Rect(4, 5), new Triangle(6, 7)};\n        for (Shape shape : shapes) {\n            System.out.println(describe(shape));\n        }\n        System.out.println(\"sealed=\" + Shape.class.isSealed());\n        System.out.println(\"permitted=\" + Shape.class.getPermittedSubclasses().length);\n    }\n}"
+      },
+      "changedFields": {
+        "prompt": {
+          "old": "新增 Triangle(double base, double height) 实现并删掉多余的 throw。",
+          "new": "新增 Triangle(double base, double height)，加入 permits、record、instanceof 分支和样例；保留末尾 throw，使完整程序能在 Java 17 编译。",
+          "oldSha256": "096f836e937792832913147cc3d6f684cc129c0bb308b1b443fce6c0099e3067",
+          "newSha256": "cae30e646fb319742bff9507e4ec9d5c13bffd0750b45de3124c01222d438cc3"
+        },
+        "hint": {
+          "old": "先改 permits 列表，再加 record 与一个 instanceof 分支。",
+          "new": "Java 17 不会把这个 instanceof 链作为保证返回的穷尽分支；删掉末尾 throw 是另一个预期编译失败的实验。",
+          "oldSha256": "ba2e9fd2ef2cfcf71b2df6ab3003a3552f10506933d10d506bd8bbfe7c3d987d",
+          "newSha256": "a25b76124f7cf6e059275b55115310602cca4ca0d64247946d09dae65113b733"
+        },
+        "answer": {
+          "old": "permitted 变成 4，第三个分支后仍需要 throw（Java 17 不做穷尽分析）。",
+          "new": "public class Main {\n    sealed interface Shape permits Circle, Square, Rect, Triangle {\n    }\n\n    record Circle(double radius) implements Shape {\n    }\n\n    record Square(double side) implements Shape {\n    }\n\n    record Rect(double width, double height) implements Shape {\n    }\n\n    record Triangle(double base, double height) implements Shape {\n    }\n\n    static String describe(Shape shape) {\n        if (shape instanceof Circle circle) {\n            return \"circle r=\" + circle.radius();\n        }\n        if (shape instanceof Square square) {\n            return \"square side=\" + square.side();\n        }\n        if (shape instanceof Rect rect) {\n            return \"rect \" + rect.width() + \"x\" + rect.height();\n        }\n        if (shape instanceof Triangle triangle) {\n            return \"triangle \" + triangle.base() + \"x\" + triangle.height();\n        }\n        throw new IllegalStateException(\"unreachable\");\n    }\n\n    public static void main(String[] args) {\n        Shape[] shapes = {new Circle(2), new Square(3), new Rect(4, 5), new Triangle(6, 7)};\n        for (Shape shape : shapes) {\n            System.out.println(describe(shape));\n        }\n        System.out.println(\"sealed=\" + Shape.class.isSealed());\n        System.out.println(\"permitted=\" + Shape.class.getPermittedSubclasses().length);\n    }\n}",
+          "oldSha256": "ee3fbde3ac03f8fba95d3cb080ac42992481c70032eefe8cd3a8073ed4754252",
+          "newSha256": "92bee39fa038905ca1166a4664c7ef7a1d7e21515cd5504e384a9aeb2eb17c3b"
+        }
+      },
+      "answerClassification": "complete-program-replacement"
+    },
+    {
+      "topicId": "java-tutorial-273",
+      "taskIndex": 0,
+      "preservedPriorCorrection": false,
+      "authorFile": "tool/java_content/java_topics_language.dart",
+      "originalPrimarySourceSha256": "abaa6e94e886d821c9eaadb60534240679bdf1b94afaf41c628be35cd10ad128",
+      "originalOutputSha256": "3fce7d010913c6fa446a5364db71d73c2fce8bae99d07daa1dea334ca9ac3732",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "70d3caf0eb8b0d37db2178f6a018007eb9bb198cfd0b5cbe8122bc281dbdce1a",
+      "correctedTaskSha256": "3233044e8213739b3fd541bf4f51f3f1ad5711bc69025820b0d1c749c1dd5934",
+      "originalTask": {
+        "prompt": "把条件改成 heap.peek() < value 再 add，解释它与现有写法的差异。",
+        "hint": "现有写法总是先入堆再挤出。",
+        "answer": "先比较再入堆可以少做一次删除，结果相同，但代码多一个分支。"
+      },
+      "correctedTask": {
+        "prompt": "整体替换 topK：k<=0 返回空列表，未满 k 时直接入堆，满后仅当 value 大于堆顶才替换；结果仍升序。解释何时省去堆操作。",
+        "hint": "先处理 k<=0 和初始填充，再读取 peek；候选替换时仍需 poll 后 add，相等或较小的值可直接跳过。",
+        "answer": "static List<Integer> topK(int[] values, int k) {\n    if (k <= 0) {\n        return List.of();\n    }\n    PriorityQueue<Integer> heap = new PriorityQueue<>();\n    for (int value : values) {\n        if (heap.size() < k) {\n            heap.add(value);\n        } else if (value > heap.peek()) {\n            heap.poll();\n            heap.add(value);\n        }\n    }\n    List<Integer> result = new ArrayList<>(heap);\n    Collections.sort(result);\n    return result;\n}"
+      },
+      "changedFields": {
+        "prompt": {
+          "old": "把条件改成 heap.peek() < value 再 add，解释它与现有写法的差异。",
+          "new": "整体替换 topK：k<=0 返回空列表，未满 k 时直接入堆，满后仅当 value 大于堆顶才替换；结果仍升序。解释何时省去堆操作。",
+          "oldSha256": "76d3e85e71a2c06d15cb93892fa04754d5144e73684ce0f3168cafb97759aafd",
+          "newSha256": "b5a0e67e2c838328efe308823ebfc8975bff7469aa7795696eed4b65e42e7dd1"
+        },
+        "hint": {
+          "old": "现有写法总是先入堆再挤出。",
+          "new": "先处理 k<=0 和初始填充，再读取 peek；候选替换时仍需 poll 后 add，相等或较小的值可直接跳过。",
+          "oldSha256": "a870ab78bd13cf4750765e37042b4836baac8c76133e66df21340c08fc6411f5",
+          "newSha256": "f3bb9a4264306ae3518d84d3da4c0f8f26b52a451c84768e2c8fbca242da7d37"
+        },
+        "answer": {
+          "old": "先比较再入堆可以少做一次删除，结果相同，但代码多一个分支。",
+          "new": "static List<Integer> topK(int[] values, int k) {\n    if (k <= 0) {\n        return List.of();\n    }\n    PriorityQueue<Integer> heap = new PriorityQueue<>();\n    for (int value : values) {\n        if (heap.size() < k) {\n            heap.add(value);\n        } else if (value > heap.peek()) {\n            heap.poll();\n            heap.add(value);\n        }\n    }\n    List<Integer> result = new ArrayList<>(heap);\n    Collections.sort(result);\n    return result;\n}",
+          "oldSha256": "0d0908155b15aeb4fe51f11e1b1510d8d061b85e258de3bdce8b11009eebea96",
+          "newSha256": "f6e8f26b30bcb25d861d10870108b34dd25ed5782138c0dc892c4494b6ebce45"
+        }
+      },
+      "answerClassification": "contextual-code"
+    },
+    {
+      "topicId": "java-tutorial-276",
+      "taskIndex": 0,
+      "preservedPriorCorrection": false,
+      "authorFile": "tool/java_content/java_topics_language.dart",
+      "originalPrimarySourceSha256": "ff12068eea61bab50ba87a6f626eff928f2088ef189740d55561d60c7b3c2c18",
+      "originalOutputSha256": "3bcb78ae6f17fbcb6c1669e389d2ac55f7fcc6d487b119ef0a619157fafe74d1",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "438efa08ed3924ad8616a59f447aab9b0b54f2cb218e74e71aa3612236e422c1",
+      "correctedTaskSha256": "35765813df4172b1e45533aca48d00f4779e99420e1774f40f88a0b55f5f0a40",
+      "originalTask": {
+        "prompt": "把容量改成 3，重新推导每一步的淘汰结果。",
+        "hint": "容量 3 时先放 a、b、c，get a 后最久未使用的是 b。",
+        "answer": "put d 后淘汰 b，访问顺序变为 [c, a, d]，containsB 变成 false。"
+      },
+      "correctedTask": {
+        "prompt": "把容量改成 3，重新推导每一步的淘汰结果。",
+        "hint": "保持原调用顺序：第一次 get a 在 put c 之前；containsB 的打印在 put d 之前；打印 accessA 时又访问一次 a。",
+        "answer": "容量改为 3 后，原有输出依次为：\ncontainsA=true\ncontainsB=true\norder=[b, a, c]\naccessA=1\nafterEvict=[c, a, d]\nput a、put b、get a 后顺序是 [b, a]；put c 后是 [b, a, c]，此时没有淘汰且 containsB 仍为 true。第二次 get a 后为 [b, c, a]；put d 才淘汰 b。若在 put d 后额外查询 containsKey(\"b\")，结果才是 false。"
+      },
+      "changedFields": {
+        "hint": {
+          "old": "容量 3 时先放 a、b、c，get a 后最久未使用的是 b。",
+          "new": "保持原调用顺序：第一次 get a 在 put c 之前；containsB 的打印在 put d 之前；打印 accessA 时又访问一次 a。",
+          "oldSha256": "9dc880bac146aba07c57507bbb49aafba53c4086fa0c07bd7110fe618e9f499b",
+          "newSha256": "b1555112bd3f0811049d9bcdbaf0494261583f98a77712ec9f4bb6e44746bb49"
+        },
+        "answer": {
+          "old": "put d 后淘汰 b，访问顺序变为 [c, a, d]，containsB 变成 false。",
+          "new": "容量改为 3 后，原有输出依次为：\ncontainsA=true\ncontainsB=true\norder=[b, a, c]\naccessA=1\nafterEvict=[c, a, d]\nput a、put b、get a 后顺序是 [b, a]；put c 后是 [b, a, c]，此时没有淘汰且 containsB 仍为 true。第二次 get a 后为 [b, c, a]；put d 才淘汰 b。若在 put d 后额外查询 containsKey(\"b\")，结果才是 false。",
+          "oldSha256": "0b60d290369b665c6e552aacbcfebe492fd095bc432440b9fe9d37022d7c287d",
+          "newSha256": "62a9749af66c3109678596d2d2d46508bcb3c4ffda7dd7ff4654aec0bfdc986d"
+        }
+      },
+      "answerClassification": "predicted-output-and-explanation"
+    },
+    {
+      "topicId": "java-tutorial-277",
+      "taskIndex": 0,
+      "preservedPriorCorrection": false,
+      "authorFile": "tool/java_content/java_topics_language.dart",
+      "originalPrimarySourceSha256": "a79633303b5661e01993ba661dddf010ab6a4df634bfa2c4423c76ba280b1bf9",
+      "originalOutputSha256": "406939e714c493a5c8d6a5f4b13058a1c9fd2a1f9f42f1e3a63b36407b3a9bc6",
+      "originalFixturesSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "originalTaskSha256": "c73981be6fa55ee3a045fa6dd845ee8e08c29b7c3418b9c7cda640f496ded78d",
+      "correctedTaskSha256": "51b272d5d0e8c3688317e9e7a16c1a2ae1d3f8761d7504bab8f65c0445053e6a",
+      "originalTask": {
+        "prompt": "去掉路径压缩，构造 0-1-2-3-4-5 依次合并的链，数一数 find 的循环次数。",
+        "hint": "把第二个 while 删除后再观察 parent 结构。",
+        "answer": "去掉压缩后 find(5) 要向上追 5 次，链长随合并次数线性增长。"
+      },
+      "correctedTask": {
+        "prompt": "只移除 find 的路径压缩，保留按大小合并；依次 union(0,1)、union(1,2)、union(2,3)、union(3,4)、union(4,5)，给出 parent 数组和 find(5) 的向上跳转次数。",
+        "hint": "整体替换 find 为只有找根循环的版本，union 保持不变；合并时参与比较的是根的 size，并非原始参数。",
+        "answer": "int find(int value) {\n    int root = value;\n    while (parent[root] != root) {\n        root = parent[root];\n    }\n    return root;\n}\n\n依次合并后的 parent 为 [0, 0, 0, 0, 0, 0]；find(5) 只沿 5 -> 0 跳转 1 次（循环体执行 1 次），根为 0。按大小合并仍在，不能仅靠移除路径压缩得到长链。"
+      },
+      "changedFields": {
+        "prompt": {
+          "old": "去掉路径压缩，构造 0-1-2-3-4-5 依次合并的链，数一数 find 的循环次数。",
+          "new": "只移除 find 的路径压缩，保留按大小合并；依次 union(0,1)、union(1,2)、union(2,3)、union(3,4)、union(4,5)，给出 parent 数组和 find(5) 的向上跳转次数。",
+          "oldSha256": "0cea3783f016b1f667e2e0d1a48865e33ee21dc44125310671ddcaf58e7898b1",
+          "newSha256": "de20df61f2b0b64a79668813e414affec96f6c502eea455ba57ae749b915b170"
+        },
+        "hint": {
+          "old": "把第二个 while 删除后再观察 parent 结构。",
+          "new": "整体替换 find 为只有找根循环的版本，union 保持不变；合并时参与比较的是根的 size，并非原始参数。",
+          "oldSha256": "4b824600780c27900313321bcbc30a8751e22c4c0ba1d3d174aba86cac18ec08",
+          "newSha256": "b1ddc005afc6f9a59fefdeaa6be5524a3e6fc118c5ec1f1d0a2e295d34627707"
+        },
+        "answer": {
+          "old": "去掉压缩后 find(5) 要向上追 5 次，链长随合并次数线性增长。",
+          "new": "int find(int value) {\n    int root = value;\n    while (parent[root] != root) {\n        root = parent[root];\n    }\n    return root;\n}\n\n依次合并后的 parent 为 [0, 0, 0, 0, 0, 0]；find(5) 只沿 5 -> 0 跳转 1 次（循环体执行 1 次），根为 0。按大小合并仍在，不能仅靠移除路径压缩得到长链。",
+          "oldSha256": "c327bc36d56956ddf9acabbc18fca0cba98ebb7fc875141219fe48991e0d7087",
+          "newSha256": "f23943245242b8325f31d555f78697f5fc2c9658500b53da339c47e3f566d34a"
+        }
+      },
+      "answerClassification": "contextual-code-and-explanation"
+    }
+  ]
+}

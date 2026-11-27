@@ -1,0 +1,18 @@
+{
+  "status": "SOURCE_ONLY_CONTROLS_PASS_RUNTIME_UNRUN",
+  "pythonAst": "PASS",
+  "pureUnittestMethods": 16,
+  "sdkStarted": false,
+  "jdkStarted": false,
+  "wslStarted": false,
+  "deviceActions": false,
+  "grants640AndReady612": "RETIRED",
+  "sha256": {
+    ".trellis\\tasks\\10-22-offline-ide-completeness\\research\\run_java_host_window.py": "08b718a3adf915b9d766f3f03996dcc52c82fd89c7cd7ce771165e3b1aaddfa9",
+    ".trellis\\tasks\\10-22-offline-ide-completeness\\research\\java-host-publication-v2\\run_integration.py": "0a1236cc427a12de180d43257a34ab8a3aee8f3075fe960ddfc5681374cc9729",
+    ".trellis\\tasks\\10-22-offline-ide-completeness\\research\\java-host-publication-v2\\test_protocol.py": "145ef8256404f30e6d40af82a6bfaa454b5ea97d87aeffca6af2ab54307abd84",
+    ".trellis\\tasks\\10-22-offline-ide-completeness\\research\\java_windows_job.py": "9648d98dc7fba26a0cdeaa3427491038e1d4b312fed4ea8a0f699c3692218359",
+    ".trellis\\tasks\\10-22-offline-ide-completeness\\research\\run_java_shared_debugger_jdk17.py": "3f8c4f65e49aade88bc8471328b62aafa4ea8ad353745d288a3c82eca9da9a79",
+    ".trellis\\tasks\\10-22-offline-ide-completeness\\research\\java-host-publication-v2\\readiness.json": "48811f6f529dc8a249fbf186535fba649ff74662cfde7415c3205a005fec7a2e"
+  }
+}

@@ -194,8 +194,8 @@ the standalone Scaffold wrapper.
   initialized temporary AppPaths/TaskActivityService fixtures and bounded
   lazy-tree waits. Frame pumping alone cannot finish real filesystem futures.
   Dispose widgets/controllers before removing fixture directories.
-- Run `dart analyze lib test` and `flutter test --timeout 60s` in core and
-  Java. Report full-suite failures separately from targeted passes. Widget
+- Run `dart analyze lib test` and `flutter test --timeout 60s` in GitHub-hosted
+  jobs for core and Java only. Do not execute these checks locally. Report full-suite failures separately from targeted passes. Widget
   coverage does not demonstrate a device build or installation.
 
 ## 7. Wrong vs Correct

@@ -1,0 +1,117 @@
+# Developer identity (local only)
+.developer
+
+# Current task pointer (each dev works on different task)
+.current-task
+
+# Session/window scoped runtime state
+.runtime/
+
+# Ralph Loop state file
+.ralph-state.json
+
+# Agent runtime files
+.agents/
+.agent-log
+.session-id
+
+# Task directory runtime files
+.plan-log
+
+# Atomic update temp files
+*.tmp
+
+# Update backup directories
+.backup-*
+
+# Conflict resolution temp files
+*.new
+
+# Python cache
+**/__pycache__/
+**/*.pyc
+
+# Private local material and credentials, never durable research exclusions
+**/private/
+**/.private/
+**/secrets/
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.jks
+**/*.keystore
+**/*.pfx
+**/*.p12
+
+# Generated evidence, screenshots, binaries and per-run transport state
+**/*.log
+**/*.log.*
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.gif
+**/*.webp
+**/*.bmp
+**/*.class
+**/*.o
+**/*.obj
+**/*.so
+**/*.dll
+**/*.dylib
+**/*.a
+**/*.lib
+**/*.pdb
+**/*.exe
+**/*.apk
+**/*.aab
+**/*.hap
+**/*.ipa
+**/*.zip
+**/*.jar
+**/*.aar
+**/*.tar
+**/*.gz
+**/*.7z
+**/*.pid
+# Known generated observer runs and consumed grant claims only
+/tasks/10-22-offline-ide-completeness/research/java-host-publication-v2/runs/
+/tasks/10-22-offline-ide-completeness/research/javaee-host-gate/runs/
+/tasks/10-22-offline-ide-completeness/research/javaee-host-gate/grant-claims/
+
+# Exact retired local output trees; authored recipes and fixtures stay visible
+/tasks/10-22-offline-ide-completeness/research/io-time-emit/
+/tasks/10-22-offline-ide-completeness/research/java-focused-20261023T223104Z/
+/tasks/10-22-offline-ide-completeness/research/java-integration-20261024T024141130412Z/
+/tasks/10-22-offline-ide-completeness/research/java-integration-20261024T034407802141Z/
+/tasks/10-22-offline-ide-completeness/research/java-recovery-20261024T015558666917Z/
+
+# Raw host/device reports; durable conclusions remain in neighboring Markdown
+/tasks/10-22-offline-ide-completeness/research/java-baseline-inventory.json
+/tasks/10-22-offline-ide-completeness/research/java-baseline-jdk17.json
+/tasks/10-22-offline-ide-completeness/research/java-bounded-host-gate-20261023.json
+/tasks/10-22-offline-ide-completeness/research/java-ohos-binding-current-inputs.json
+/tasks/10-22-offline-ide-completeness/research/java-ohos-binding-inputs-20261026.json
+/tasks/10-22-offline-ide-completeness/research/java-integration-readiness-20261026.json
+/tasks/10-22-offline-ide-completeness/research/java-final-host17-audit.json
+/tasks/10-22-offline-ide-completeness/research/java-final-host17-rerun.json
+/tasks/10-22-offline-ide-completeness/research/java-host17-audit.json
+/tasks/10-22-offline-ide-completeness/research/java-ohos-x64-catalog-before-tmp-fix.json
+/tasks/10-22-offline-ide-completeness/research/java-ohos-x64-catalog-final.json
+/tasks/10-22-offline-ide-completeness/research/java-ohos-x64-runtime-acceptance.json
+
+# Expired local grants, readiness snapshots and process-selection messages
+/tasks/10-22-offline-ide-completeness/research/javaee-host-gate/readiness-20261026-*.json
+/tasks/10-22-offline-ide-completeness/research/java-exercise-probe/readiness.json
+/tasks/10-22-offline-ide-completeness/research/java-host-publication-v2/readiness*.json
+/tasks/10-22-offline-ide-completeness/research/java-host-publication-v3/readiness.json
+/tasks/10-22-offline-ide-completeness/research/java-host-publication-v3/retired-readiness-236.json
+/tasks/10-22-offline-ide-completeness/research/javaee-global-request-20261026.txt
+/tasks/10-22-offline-ide-completeness/research/javaee-ready-20261026-*.txt
+/tasks/10-22-offline-ide-completeness/research/javaee-source-review-ready-20261026.txt
+/tasks/10-22-offline-ide-completeness/research/javaee-source-update-20261026.txt
+
+# User-global provider settings are private, not repository execution policy
+/tasks/10-09-terminal-run-current-file/research/retry-settings.md
+/tasks/10-09-terminal-run-current-file/research/set-agent-retries.py

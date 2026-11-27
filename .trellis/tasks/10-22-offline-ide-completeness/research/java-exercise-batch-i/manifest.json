@@ -1,0 +1,1080 @@
+{
+  "baseInventory": "java-exercise-remaining-contexts-20261024.json",
+  "baseInventorySha256": "05075207060f4a78eecba48b3eb96de4d23f5901e4f1c907c282fe3fe83daed6",
+  "batch": "java-exercise-batch-i",
+  "candidateTaskRepairs": [
+    {
+      "correctedField": "同时开启 MULTILINE 与 DOTALL，用 \"^a.*b$\" 匹配三行文本。",
+      "correctedFieldSha256": "822f29b8077862a4bf82dd0c4608067d9fa1f1b1a3be13ad3a582eb9b6461788",
+      "field": "prompt",
+      "forbid": [
+        "两行文本"
+      ],
+      "from": "两行文本",
+      "kind": "prompt-correction",
+      "oldField": "同时开启 MULTILINE 与 DOTALL，用 \"^a.*b$\" 匹配两行文本。",
+      "oldFieldSha256": "4d9dddd1c4a0386ced2202d9931d919da4ad5a79075d2c7f60d693512cc7ca49",
+      "reason": "The exercise fixture is a\\nx\\nb, which is three lines. The prompt says two lines, so the prompt contradicts the answer's input.",
+      "require": [
+        "三行文本"
+      ],
+      "to": "三行文本",
+      "topicId": "java-tutorial-206"
+    },
+    {
+      "correctedField": "新增一个按字符串长度比较的 LengthName 类，观察 maxOf 的结果。",
+      "correctedFieldSha256": "4b950bc0ccb053b2c6991ec0f84a6fa5795f3018c0fa1b04206c8e7fd80592e5",
+      "field": "prompt",
+      "forbid": [
+        "Weight 子类"
+      ],
+      "from": "Weight 子类",
+      "kind": "prompt-correction",
+      "oldField": "新增一个按字符串长度比较的 Weight 子类，观察 maxOf 的结果。",
+      "oldFieldSha256": "952cc31101076b873338932dfccd31e81ae2e1bc5944e38da081fbcc33d168f3",
+      "reason": "Weight is declared final, so a Weight subclass cannot exist. The recorded answer already names LengthName, and the runnable case adds an independent LengthName class.",
+      "require": [
+        "LengthName 类"
+      ],
+      "to": "LengthName 类",
+      "topicId": "java-tutorial-232"
+    },
+    {
+      "correctedField": "for (int v : range.descending()) 依次输出 4、3、2，游标用 long 且到 start 即停，MIN 不溢出。",
+      "correctedFieldSha256": "41bd8af0ba8085c505819f195d2bbbbc721a68e4dc6606ce10081ea95261255f",
+      "field": "answer",
+      "forbid": [],
+      "from": "依次输出 4、3、2，说明 Iterable 可自定义方向。",
+      "kind": "answer-correction",
+      "oldField": "for (int v : range.descending()) 依次输出 4、3、2，说明 Iterable 可自定义方向。",
+      "oldFieldSha256": "d9cb2edcb58d6da9407166ffc27cbfe364d5424aded32e257592993b44bab039",
+      "reason": "An int cursor from end-1 wraps at Integer.MIN_VALUE. Range(MIN, MIN+1) never terminates and Range(MIN, MIN) starts at MAX. The answer states no safe bound.",
+      "require": [
+        "long",
+        "不溢出"
+      ],
+      "to": "依次输出 4、3、2，游标用 long 且到 start 即停，MIN 不溢出。",
+      "topicId": "java-tutorial-267"
+    }
+  ],
+  "caseCount": 12,
+  "cases": [
+    {
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStderr": null,
+      "actualStdout": null,
+      "adaptation": "        Pattern p203 = Pattern.compile(\"\\\\d+(?=\\\\s[A-Z]{3})\");\n        Matcher m203 = p203.matcher(text);\n        StringBuilder units203 = new StringBuilder();\n        while (m203.find()) {\n            if (units203.length() > 0) {\n                units203.append(\",\");\n            }\n            units203.append(m203.group());\n        }\n        require(units203.toString().equals(\"100,250\"), \"exercise203 three-letter units\");\n        require(!p203.matcher(\"7 usd\").find(), \"exercise203 lowercase unit rejected\");\n        Matcher two203 = p203.matcher(\"5 AB, 6 ABCD\");\n        StringBuilder twoUnits203 = new StringBuilder();\n        while (two203.find()) {\n            if (twoUnits203.length() > 0) {\n                twoUnits203.append(\",\");\n            }\n            twoUnits203.append(two203.group());\n        }\n        require(twoUnits203.toString().equals(\"6\"), \"exercise203 two-letter AB rejected and ABCD prefix accepted\");\n        System.out.println(\"units=\" + units203);\n        System.out.println(\"exercise203=OK\");",
+      "adaptationSha256": "07a51a39bf47cd4f1e3c9ddf1dd4f3363f74fb79f4ce731ab402b833280126e9",
+      "anchorKey": "String text",
+      "anchorPrimarySourceLine": {
+        "authoring_line": 3336,
+        "exact_line": "        String text = \"price 100 USD, cost 250 CNY\";",
+        "key_fallback_used": false,
+        "primary_source_line": 6,
+        "semantics": "context locator only; not an authored transformed-program patch",
+        "unique_stripped_line_occurrences": 1
+      },
+      "assembly": [
+        {
+          "anchor": "public class Main {",
+          "insertSha256": "2ed027068b66e6931de65b884897d1b9023f228502960080ac2424990de1e638",
+          "op": "insert-after-class-brace"
+        },
+        {
+          "anchorSha256": "517cb7ab91ed42c2111014ea35d7eb0e266f730fe3d7d88a6cb665c92df510fc",
+          "insertSha256": "07a51a39bf47cd4f1e3c9ddf1dd4f3363f74fb79f4ce731ab402b833280126e9",
+          "op": "insert-before-main-close"
+        }
+      ],
+      "assertions": [
+        "require(units203.toString().equals(\"100,250\"), \"exercise203 three-letter units\");",
+        "require(!p203.matcher(\"7 usd\").find(), \"exercise203 lowercase unit rejected\");",
+        "require(twoUnits203.toString().equals(\"6\"), \"exercise203 two-letter AB rejected and ABCD prefix accepted\");"
+      ],
+      "caseId": "java-exercise-203",
+      "contextInsertionPlan": "Add Pattern fixture and capture number matches.",
+      "coreGuards": [
+        {
+          "fileSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json"
+        },
+        {
+          "fileSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json"
+        },
+        {
+          "fileSha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+          "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart"
+        }
+      ],
+      "executionStatus": "UNRUN",
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "cny=250\nprice=100\nnotUsd=RMB\nnotUsd=EUR\nword=cat\nword=cut\nword=ct\nvarLookbehind=c\nbadRange=false\nunits=100,250\nexercise203=OK\n",
+      "expectedStdoutSha256": "b9b3c41efdfd169c3ff603e5feb72b316736782108ab6020acbee99fe6aab2cc",
+      "javaValidityProved": false,
+      "kind": "positive",
+      "originalAnswer": "Pattern.compile(\"\\\\d+(?=\\\\s[A-Z]{3})\") 会匹配 100 和 250。",
+      "originalFieldSha256": {
+        "answer": "a683434612a3a94392b62496dcf07f52e78745bb989cb00594a8a4621ea854e6",
+        "hint": "dde116686aea204b23c174f99fb0d76dd3168e9608d903548e7390d361db740d",
+        "prompt": "c44177868a97eb1ac4dfcb515af5a1805a822d3b5a2572f06bd9361b60581add"
+      },
+      "originalHint": "用 \\d+(?=\\s[A-Z]{3}) 做前瞻。",
+      "originalPrimarySource": "import java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        String text = \"price 100 USD, cost 250 CNY\";\n        print(\"cny\", \"\\\\d+(?= CNY)\", text);\n        print(\"price\", \"(?<=price )\\\\d+\", text);\n        print(\"notUsd\", \"\\\\b(?!USD\\\\b)\\\\w+\\\\b\", \"USD RMB EUR\");\n        print(\"word\", \"\\\\bc\\\\w*\\\\b\", \"cat cut ct ac\");\n        print(\"varLookbehind\", \"(?<=ab+)c\", \"abbc\");\n        System.out.println(\"badRange=\" + compile(\"[z-a]\"));\n    }\n\n    static void print(String label, String regex, String input) {\n        Matcher matcher = Pattern.compile(regex).matcher(input);\n        while (matcher.find()) {\n            System.out.println(label + \"=\" + matcher.group());\n        }\n    }\n\n    static boolean compile(String regex) {\n        try {\n            Pattern.compile(regex);\n            return true;\n        } catch (RuntimeException error) {\n            return false;\n        }\n    }\n}",
+      "originalPrimarySourceSha256": "4a117d364d3c0ed7acc43e399bf9980bb14758f21dd4e0c5e658f6cebc15d485",
+      "originalPrompt": "提取所有「数字 + 空格 + 单位」，但只保留单位为大写三字母的情况。",
+      "originalTask": {
+        "answer": "Pattern.compile(\"\\\\d+(?=\\\\s[A-Z]{3})\") 会匹配 100 和 250。",
+        "hint": "用 \\d+(?=\\s[A-Z]{3}) 做前瞻。",
+        "prompt": "提取所有「数字 + 空格 + 单位」，但只保留单位为大写三字母的情况。"
+      },
+      "originalTaskSha256": "d4efc77eeaae885b31a540089e4630f9bec98b4d5008e4480f1282455b0e28bf",
+      "originalTitle": "Java 203：零宽断言",
+      "requiredAssertions": "Current100,250; lowercase/two-letter controls; decide USDX semantics before boundary repair.",
+      "runtimeExecutionAllowed": false,
+      "source": "import java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n    public static void main(String[] args) {\n        String text = \"price 100 USD, cost 250 CNY\";\n        print(\"cny\", \"\\\\d+(?= CNY)\", text);\n        print(\"price\", \"(?<=price )\\\\d+\", text);\n        print(\"notUsd\", \"\\\\b(?!USD\\\\b)\\\\w+\\\\b\", \"USD RMB EUR\");\n        print(\"word\", \"\\\\bc\\\\w*\\\\b\", \"cat cut ct ac\");\n        print(\"varLookbehind\", \"(?<=ab+)c\", \"abbc\");\n        System.out.println(\"badRange=\" + compile(\"[z-a]\"));\n        Pattern p203 = Pattern.compile(\"\\\\d+(?=\\\\s[A-Z]{3})\");\n        Matcher m203 = p203.matcher(text);\n        StringBuilder units203 = new StringBuilder();\n        while (m203.find()) {\n            if (units203.length() > 0) {\n                units203.append(\",\");\n            }\n            units203.append(m203.group());\n        }\n        require(units203.toString().equals(\"100,250\"), \"exercise203 three-letter units\");\n        require(!p203.matcher(\"7 usd\").find(), \"exercise203 lowercase unit rejected\");\n        Matcher two203 = p203.matcher(\"5 AB, 6 ABCD\");\n        StringBuilder twoUnits203 = new StringBuilder();\n        while (two203.find()) {\n            if (twoUnits203.length() > 0) {\n                twoUnits203.append(\",\");\n            }\n            twoUnits203.append(two203.group());\n        }\n        require(twoUnits203.toString().equals(\"6\"), \"exercise203 two-letter AB rejected and ABCD prefix accepted\");\n        System.out.println(\"units=\" + units203);\n        System.out.println(\"exercise203=OK\");\n    }\n\n    static void print(String label, String regex, String input) {\n        Matcher matcher = Pattern.compile(regex).matcher(input);\n        while (matcher.find()) {\n            System.out.println(label + \"=\" + matcher.group());\n        }\n    }\n\n    static boolean compile(String regex) {\n        try {\n            Pattern.compile(regex);\n            return true;\n        } catch (RuntimeException error) {\n            return false;\n        }\n    }\n}",
+      "sourceSha256": "7d0a5b0f6b00baa9e2da8738ff98b560ae3a58a600059b72352140f087553944",
+      "taskIndex": 0,
+      "topicId": 203,
+      "topicIndex": 203
+    },
+    {
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStderr": null,
+      "actualStdout": null,
+      "adaptation": "        String[] escaped205 = \"1.2.3\".split(\"\\\\.\");\n        require(escaped205.length == 3, \"exercise205 escaped dot has three parts\");\n        require(escaped205[0].equals(\"1\") && escaped205[1].equals(\"2\") && escaped205[2].equals(\"3\"), \"exercise205 parts are 1 2 3\");\n        String[] wildcard205 = \"1.2.3\".split(\".\");\n        require(wildcard205.length == 0, \"exercise205 wildcard dot yields empty array\");\n        System.out.println(\"escaped=\" + Arrays.toString(escaped205));\n        System.out.println(\"wildcardLen=\" + wildcard205.length);\n        System.out.println(\"exercise205=OK\");",
+      "adaptationSha256": "7981ce764a60ba2873816c9ba87f2625303aaac8d8960907674856f32a294fdd",
+      "anchorKey": "public static void main",
+      "anchorPrimarySourceLine": {
+        "authoring_line": 3475,
+        "exact_line": "    public static void main(String[] args) {",
+        "key_fallback_used": false,
+        "primary_source_line": 5,
+        "semantics": "context locator only; not an authored transformed-program patch",
+        "unique_stripped_line_occurrences": 1
+      },
+      "assembly": [
+        {
+          "anchor": "public class Main {",
+          "insertSha256": "2ed027068b66e6931de65b884897d1b9023f228502960080ac2424990de1e638",
+          "op": "insert-after-class-brace"
+        },
+        {
+          "anchorSha256": "9a63cdbe2896beb12dc60d1fe6ec6813f0d2c04f8b32133d3e7c385ff6729e9c",
+          "insertSha256": "7981ce764a60ba2873816c9ba87f2625303aaac8d8960907674856f32a294fdd",
+          "op": "insert-before-main-close"
+        }
+      ],
+      "assertions": [
+        "require(escaped205.length == 3, \"exercise205 escaped dot has three parts\");",
+        "require(escaped205[0].equals(\"1\") && escaped205[1].equals(\"2\") && escaped205[2].equals(\"3\"), \"exercise205 parts are 1 2 3\");",
+        "require(wildcard205.length == 0, \"exercise205 wildcard dot yields empty array\");"
+      ],
+      "caseId": "java-exercise-205",
+      "contextInsertionPlan": "Add version splitting comparison with correctly escaped Java literal.",
+      "coreGuards": [
+        {
+          "fileSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json"
+        },
+        {
+          "fileSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json"
+        },
+        {
+          "fileSha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+          "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart"
+        }
+      ],
+      "executionStatus": "UNRUN",
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "all=[a, b, , c]\nlimit2=[a, b,,c]\nlimitNeg=[a, b, , c]\ntrailing=[a, b]\ntrailingNeg=[a, b, , ]\ntrimmed=[, a, b]\ndigits=[a, b, c]\nfields=3\nescaped=[1, 2, 3]\nwildcardLen=0\nexercise205=OK\n",
+      "expectedStdoutSha256": "1f82964fc3779c2a93eda7238b1fcef59f6160368d1894f4a4eb0c2885255ed6",
+      "javaValidityProved": false,
+      "kind": "positive",
+      "originalAnswer": "split(\"\\\\.\") 得到 [1, 2, 3]；split(\".\") 返回空数组。",
+      "originalFieldSha256": {
+        "answer": "a4faa4986dc90fc32cb4abb01daf043be32fb08ce02feac4289bbd791cca925b",
+        "hint": "fd9cdcb9f638479637d495b735798dcdfc7230b61edeed2a226e8b771a76a19d",
+        "prompt": "ec9a3128f4bac2a8768ec4a3c54535e6285af3ab1643a9ef3a28fe89b08583d9"
+      },
+      "originalHint": "点号在正则里表示任意字符。",
+      "originalPrimarySource": "import java.util.Arrays;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        System.out.println(\"all=\" + Arrays.toString(\"a,b,,c\".split(\",\")));\n        System.out.println(\"limit2=\" + Arrays.toString(\"a,b,,c\".split(\",\", 2)));\n        System.out.println(\"limitNeg=\" + Arrays.toString(\"a,b,,c\".split(\",\", -1)));\n        System.out.println(\"trailing=\" + Arrays.toString(\"a,b,,\".split(\",\")));\n        System.out.println(\"trailingNeg=\" + Arrays.toString(\"a,b,,\".split(\",\", -1)));\n        System.out.println(\"trimmed=\" + Arrays.toString(\"  a  b  \".split(\"\\\\s+\")));\n        System.out.println(\"digits=\" + Arrays.toString(Pattern.compile(\"\\\\d+\")\n                .split(\"a1b22c333\")));\n        System.out.println(\"fields=\" + \"id,,3\".split(\",\", -1).length);\n    }\n}",
+      "originalPrimarySourceSha256": "76c811dff886f59ed092f714663df8dd48014d485a111ad247b6a357c269ab81",
+      "originalPrompt": "用 split(\"\\.\") 解析 \"1.2.3\"，再改为 split(\".\") 观察结果。",
+      "originalTask": {
+        "answer": "split(\"\\\\.\") 得到 [1, 2, 3]；split(\".\") 返回空数组。",
+        "hint": "点号在正则里表示任意字符。",
+        "prompt": "用 split(\"\\.\") 解析 \"1.2.3\"，再改为 split(\".\") 观察结果。"
+      },
+      "originalTaskSha256": "b090db4c0d933fde15462e3abde89e097a5ecf33306d3a9f48bd3c93696f1f9b",
+      "originalTitle": "Java 205：split 的 limit 参数",
+      "requiredAssertions": "1.2.3 escaped-dot gives[1,2,3]; wildcard split empty; trailing behavior labelled.",
+      "runtimeExecutionAllowed": false,
+      "source": "import java.util.Arrays;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n    public static void main(String[] args) {\n        System.out.println(\"all=\" + Arrays.toString(\"a,b,,c\".split(\",\")));\n        System.out.println(\"limit2=\" + Arrays.toString(\"a,b,,c\".split(\",\", 2)));\n        System.out.println(\"limitNeg=\" + Arrays.toString(\"a,b,,c\".split(\",\", -1)));\n        System.out.println(\"trailing=\" + Arrays.toString(\"a,b,,\".split(\",\")));\n        System.out.println(\"trailingNeg=\" + Arrays.toString(\"a,b,,\".split(\",\", -1)));\n        System.out.println(\"trimmed=\" + Arrays.toString(\"  a  b  \".split(\"\\\\s+\")));\n        System.out.println(\"digits=\" + Arrays.toString(Pattern.compile(\"\\\\d+\")\n                .split(\"a1b22c333\")));\n        System.out.println(\"fields=\" + \"id,,3\".split(\",\", -1).length);\n        String[] escaped205 = \"1.2.3\".split(\"\\\\.\");\n        require(escaped205.length == 3, \"exercise205 escaped dot has three parts\");\n        require(escaped205[0].equals(\"1\") && escaped205[1].equals(\"2\") && escaped205[2].equals(\"3\"), \"exercise205 parts are 1 2 3\");\n        String[] wildcard205 = \"1.2.3\".split(\".\");\n        require(wildcard205.length == 0, \"exercise205 wildcard dot yields empty array\");\n        System.out.println(\"escaped=\" + Arrays.toString(escaped205));\n        System.out.println(\"wildcardLen=\" + wildcard205.length);\n        System.out.println(\"exercise205=OK\");\n    }\n}",
+      "sourceSha256": "d8a16d8c302292ccbaa2fc80f703e89772c5e2ad24a2fe30f533c62cecdc2642",
+      "taskIndex": 0,
+      "topicId": 205,
+      "topicIndex": 205
+    },
+    {
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStderr": null,
+      "actualStdout": null,
+      "adaptation": "        boolean both206 = Pattern.compile(\"^a.*b$\", Pattern.MULTILINE | Pattern.DOTALL).matcher(\"a\\nx\\nb\").find();\n        require(both206, \"exercise206 multiline and dotall match across newline\");\n        require(!Pattern.compile(\"^a.*b$\", Pattern.MULTILINE).matcher(\"a\\nx\\nb\").find(), \"exercise206 without dotall fails\");\n        System.out.println(\"both=\" + both206);\n        System.out.println(\"exercise206=OK\");",
+      "adaptationSha256": "9396db5465c44b095edf6f7b1570a6692afab3fdb43bddc7921b8708e1f16026",
+      "anchorKey": "String lines",
+      "anchorPrimarySourceLine": {
+        "authoring_line": 3529,
+        "exact_line": "        String lines = \"a\\nb\\nb\";",
+        "key_fallback_used": false,
+        "primary_source_line": 6,
+        "semantics": "context locator only; not an authored transformed-program patch",
+        "unique_stripped_line_occurrences": 1
+      },
+      "assembly": [
+        {
+          "anchor": "public class Main {",
+          "insertSha256": "2ed027068b66e6931de65b884897d1b9023f228502960080ac2424990de1e638",
+          "op": "insert-after-class-brace"
+        },
+        {
+          "anchorSha256": "3798fe95cc28365f85726f39d4c2ecf02d09da4aac2688496abcf23ff2171354",
+          "insertSha256": "9396db5465c44b095edf6f7b1570a6692afab3fdb43bddc7921b8708e1f16026",
+          "op": "insert-before-main-close"
+        }
+      ],
+      "assertions": [
+        "require(both206, \"exercise206 multiline and dotall match across newline\");",
+        "require(!Pattern.compile(\"^a.*b$\", Pattern.MULTILINE).matcher(\"a\\nx\\nb\").find(), \"exercise206 without dotall fails\");"
+      ],
+      "caseId": "java-exercise-206",
+      "contextInsertionPlan": "Add regex flag combination with actual3line fixture.",
+      "coreGuards": [
+        {
+          "fileSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json"
+        },
+        {
+          "fileSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json"
+        },
+        {
+          "fileSha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+          "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart"
+        }
+      ],
+      "executionStatus": "UNRUN",
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "plain=0\nmultiline=2\ndotAll=false\ndotAllFlag=true\nignoreCase=true\ncaseSensitive=false\ncomments=true\nliteral=true\ninline=true\nboth=true\nexercise206=OK\n",
+      "expectedStdoutSha256": "b23912f6d4448f772d3beae44e840f8f49cba7c1917d87b1f2f4baa30a5c59de",
+      "javaValidityProved": false,
+      "kind": "positive",
+      "originalAnswer": "Pattern.compile(\"^a.*b$\", Pattern.MULTILINE | Pattern.DOTALL).matcher(\"a\\nx\\nb\").find() 返回 true。",
+      "originalFieldSha256": {
+        "answer": "38991e587e52c5628315e0b944e418084e580869e4d25cd906d5d505991c2f8f",
+        "hint": "268425e99a395fac22ec6af5235f6bd5167906d4cb6adaa6847f6a47d7b44887",
+        "prompt": "4d9dddd1c4a0386ced2202d9931d919da4ad5a79075d2c7f60d693512cc7ca49"
+      },
+      "originalHint": "Pattern.MULTILINE | Pattern.DOTALL。",
+      "originalPrimarySource": "import java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    public static void main(String[] args) {\n        String lines = \"a\\nb\\nb\";\n        System.out.println(\"plain=\" + count(Pattern.compile(\"^b\"), lines));\n        System.out.println(\"multiline=\" + count(\n                Pattern.compile(\"^b\", Pattern.MULTILINE), lines));\n        System.out.println(\"dotAll=\" + Pattern.compile(\"a.b\").matcher(\"a\\nb\").find());\n        System.out.println(\"dotAllFlag=\" + Pattern.compile(\"a.b\", Pattern.DOTALL)\n                .matcher(\"a\\nb\").find());\n        System.out.println(\"ignoreCase=\" + Pattern.compile(\"qfli\", Pattern.CASE_INSENSITIVE)\n                .matcher(\"QFLI\").find());\n        System.out.println(\"caseSensitive=\" + Pattern.compile(\"qfli\").matcher(\"QFLI\").find());\n        System.out.println(\"comments=\" + Pattern.compile(\"a # 中间注释\\n b\", Pattern.COMMENTS)\n                .matcher(\"ab\").find());\n        System.out.println(\"literal=\" + Pattern.compile(\"a.b\", Pattern.LITERAL)\n                .matcher(\"a.b\").find());\n        System.out.println(\"inline=\" + Pattern.compile(\"(?im)^qfli$\").matcher(\"QFLI\").find());\n    }\n\n    static int count(Pattern pattern, String input) {\n        Matcher matcher = pattern.matcher(input);\n        int total = 0;\n        while (matcher.find()) {\n            total++;\n        }\n        return total;\n    }\n}",
+      "originalPrimarySourceSha256": "29ec724aade22bfd97567123259961a99be695b828ee84928b95319e045ec89d",
+      "originalPrompt": "同时开启 MULTILINE 与 DOTALL，用 \"^a.*b$\" 匹配两行文本。",
+      "originalTask": {
+        "answer": "Pattern.compile(\"^a.*b$\", Pattern.MULTILINE | Pattern.DOTALL).matcher(\"a\\nx\\nb\").find() 返回 true。",
+        "hint": "Pattern.MULTILINE | Pattern.DOTALL。",
+        "prompt": "同时开启 MULTILINE 与 DOTALL，用 \"^a.*b$\" 匹配两行文本。"
+      },
+      "originalTaskSha256": "6b143e84c569349b867969b758798df6936dba2939149d4f63f3a2ca3b67d5a7",
+      "originalTitle": "Java 206：Pattern 标志位",
+      "requiredAssertions": "a newline x newline b matches; withoutDOTALL false; separate MULTILINE anchors case.",
+      "runtimeExecutionAllowed": false,
+      "source": "import java.util.regex.Matcher;\nimport java.util.regex.Pattern;\n\npublic class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n    public static void main(String[] args) {\n        String lines = \"a\\nb\\nb\";\n        System.out.println(\"plain=\" + count(Pattern.compile(\"^b\"), lines));\n        System.out.println(\"multiline=\" + count(\n                Pattern.compile(\"^b\", Pattern.MULTILINE), lines));\n        System.out.println(\"dotAll=\" + Pattern.compile(\"a.b\").matcher(\"a\\nb\").find());\n        System.out.println(\"dotAllFlag=\" + Pattern.compile(\"a.b\", Pattern.DOTALL)\n                .matcher(\"a\\nb\").find());\n        System.out.println(\"ignoreCase=\" + Pattern.compile(\"qfli\", Pattern.CASE_INSENSITIVE)\n                .matcher(\"QFLI\").find());\n        System.out.println(\"caseSensitive=\" + Pattern.compile(\"qfli\").matcher(\"QFLI\").find());\n        System.out.println(\"comments=\" + Pattern.compile(\"a # 中间注释\\n b\", Pattern.COMMENTS)\n                .matcher(\"ab\").find());\n        System.out.println(\"literal=\" + Pattern.compile(\"a.b\", Pattern.LITERAL)\n                .matcher(\"a.b\").find());\n        System.out.println(\"inline=\" + Pattern.compile(\"(?im)^qfli$\").matcher(\"QFLI\").find());\n        boolean both206 = Pattern.compile(\"^a.*b$\", Pattern.MULTILINE | Pattern.DOTALL).matcher(\"a\\nx\\nb\").find();\n        require(both206, \"exercise206 multiline and dotall match across newline\");\n        require(!Pattern.compile(\"^a.*b$\", Pattern.MULTILINE).matcher(\"a\\nx\\nb\").find(), \"exercise206 without dotall fails\");\n        System.out.println(\"both=\" + both206);\n        System.out.println(\"exercise206=OK\");\n    }\n\n    static int count(Pattern pattern, String input) {\n        Matcher matcher = pattern.matcher(input);\n        int total = 0;\n        while (matcher.find()) {\n            total++;\n        }\n        return total;\n    }\n}",
+      "sourceSha256": "048372f5ce4569e84771ac0e82547caeea7a47eaf4487f18ee38c745c4bfe4b4",
+      "taskIndex": 0,
+      "topicId": 206,
+      "topicIndex": 206
+    },
+    {
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStderr": null,
+      "actualStdout": null,
+      "adaptation": "        Instant exerciseStart208 = Instant.parse(\"2024-10-22T08:00:00Z\");\n        Instant exerciseEnd208 = Instant.parse(\"2025-01-01T00:00:00Z\");\n        long hours208 = Duration.between(exerciseStart208, exerciseEnd208).toHours();\n        require(hours208 == 1696L, \"exercise208 forward hours\");\n        require(Duration.between(exerciseEnd208, exerciseStart208).toHours() == -1696L, \"exercise208 reversed hours\");\n        System.out.println(\"hours=\" + hours208);\n        System.out.println(\"exercise208=OK\");",
+      "adaptationSha256": "a038509b8154321420d82fd305dc2c57720c14f407283146e2a42b0230c99041",
+      "anchorKey": "Instant end",
+      "anchorPrimarySourceLine": {
+        "authoring_line": 3655,
+        "exact_line": "        Instant end = start.plus(Duration.ofMinutes(95));",
+        "key_fallback_used": false,
+        "primary_source_line": 7,
+        "semantics": "context locator only; not an authored transformed-program patch",
+        "unique_stripped_line_occurrences": 1
+      },
+      "assembly": [
+        {
+          "anchor": "public class Main {",
+          "insertSha256": "2ed027068b66e6931de65b884897d1b9023f228502960080ac2424990de1e638",
+          "op": "insert-after-class-brace"
+        },
+        {
+          "anchorSha256": "1a4d0ce1bd1bd7eb04f5b83076068e147822e3b5f7f67b96b80ca6d85e94f6ea",
+          "insertSha256": "a038509b8154321420d82fd305dc2c57720c14f407283146e2a42b0230c99041",
+          "op": "insert-before-main-close"
+        }
+      ],
+      "assertions": [
+        "require(hours208 == 1696L, \"exercise208 forward hours\");",
+        "require(Duration.between(exerciseEnd208, exerciseStart208).toHours() == -1696L, \"exercise208 reversed hours\");"
+      ],
+      "caseId": "java-exercise-208",
+      "contextInsertionPlan": "Add hours expression and print/assert after Instant imports.",
+      "coreGuards": [
+        {
+          "fileSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json"
+        },
+        {
+          "fileSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json"
+        },
+        {
+          "fileSha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+          "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart"
+        }
+      ],
+      "executionStatus": "UNRUN",
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "end=2024-10-22T09:35:00Z\ntotalMinutes=95\nminusThirty=2024-10-22T09:34:30Z\nroundTrip=true\nnano=0\nparts=1h1m1s\nnegative=true\ncompared=0\ntotalSeconds=3661\nhours=1696\nexercise208=OK\n",
+      "expectedStdoutSha256": "d16c9fcb2d3fc0d89d84d934bc58049eeabb4dcb3154b9bbbd61ad34867b6a50",
+      "javaValidityProved": false,
+      "kind": "positive",
+      "originalAnswer": "Duration.between(Instant.parse(\"2024-10-22T08:00:00Z\"), Instant.parse(\"2025-01-01T00:00:00Z\")).toHours()",
+      "originalFieldSha256": {
+        "answer": "d06b67972fcb4567dffc538e53ceb0e5d7b129784539d285e1b24974e387ccc1",
+        "hint": "63aa3bd3f01ff5fcdba6f1065039ee4dc5986d736c8318ec99f4f753259f3b78",
+        "prompt": "f4e9e89b40cec8fce6d78900178700a0bbff3ab8fdaf15971aa01cbbfd346935"
+      },
+      "originalHint": "Duration.between(...).toHours()。",
+      "originalPrimarySource": "import java.time.Duration;\nimport java.time.Instant;\n\npublic class Main {\n    public static void main(String[] args) {\n        Instant start = Instant.parse(\"2024-10-22T08:00:00Z\");\n        Instant end = start.plus(Duration.ofMinutes(95));\n        System.out.println(\"end=\" + end);\n        System.out.println(\"totalMinutes=\" + Duration.between(start, end).toMinutes());\n        System.out.println(\"minusThirty=\" + end.minusSeconds(30));\n        System.out.println(\"roundTrip=\" + Instant.ofEpochMilli(start.toEpochMilli()).equals(start));\n        System.out.println(\"nano=\" + start.getNano());\n        Duration span = Duration.ofSeconds(3661);\n        System.out.println(\"parts=\" + span.toHours() + \"h\"\n                + span.toMinutesPart() + \"m\" + span.toSecondsPart() + \"s\");\n        System.out.println(\"negative=\" + Duration.ofSeconds(-1).isNegative());\n        System.out.println(\"compared=\" + Duration.ofSeconds(60).compareTo(Duration.ofMinutes(1)));\n        System.out.println(\"totalSeconds=\" + span.toSeconds());\n    }\n}",
+      "originalPrimarySourceSha256": "347821acacaaf204924c97048f51d4e3976e3aa32b70218f0512d0f52fe9f778",
+      "originalPrompt": "计算 2024-10-22T08:00:00Z 到 2025-01-01T00:00:00Z 之间的小时数。",
+      "originalTask": {
+        "answer": "Duration.between(Instant.parse(\"2024-10-22T08:00:00Z\"), Instant.parse(\"2025-01-01T00:00:00Z\")).toHours()",
+        "hint": "Duration.between(...).toHours()。",
+        "prompt": "计算 2024-10-22T08:00:00Z 到 2025-01-01T00:00:00Z 之间的小时数。"
+      },
+      "originalTaskSha256": "79525f42fe69a46f8a2f0e21c279fdb4115262202710cc83f003fd723ae94f8d",
+      "originalTitle": "Java 208：Instant 与 Duration",
+      "requiredAssertions": "1696hours from2024-10-22T08Z to2025-01-01T00Z; direction reversal negative.",
+      "runtimeExecutionAllowed": false,
+      "source": "import java.time.Duration;\nimport java.time.Instant;\n\npublic class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n    public static void main(String[] args) {\n        Instant start = Instant.parse(\"2024-10-22T08:00:00Z\");\n        Instant end = start.plus(Duration.ofMinutes(95));\n        System.out.println(\"end=\" + end);\n        System.out.println(\"totalMinutes=\" + Duration.between(start, end).toMinutes());\n        System.out.println(\"minusThirty=\" + end.minusSeconds(30));\n        System.out.println(\"roundTrip=\" + Instant.ofEpochMilli(start.toEpochMilli()).equals(start));\n        System.out.println(\"nano=\" + start.getNano());\n        Duration span = Duration.ofSeconds(3661);\n        System.out.println(\"parts=\" + span.toHours() + \"h\"\n                + span.toMinutesPart() + \"m\" + span.toSecondsPart() + \"s\");\n        System.out.println(\"negative=\" + Duration.ofSeconds(-1).isNegative());\n        System.out.println(\"compared=\" + Duration.ofSeconds(60).compareTo(Duration.ofMinutes(1)));\n        System.out.println(\"totalSeconds=\" + span.toSeconds());\n        Instant exerciseStart208 = Instant.parse(\"2024-10-22T08:00:00Z\");\n        Instant exerciseEnd208 = Instant.parse(\"2025-01-01T00:00:00Z\");\n        long hours208 = Duration.between(exerciseStart208, exerciseEnd208).toHours();\n        require(hours208 == 1696L, \"exercise208 forward hours\");\n        require(Duration.between(exerciseEnd208, exerciseStart208).toHours() == -1696L, \"exercise208 reversed hours\");\n        System.out.println(\"hours=\" + hours208);\n        System.out.println(\"exercise208=OK\");\n    }\n}",
+      "sourceSha256": "73f99d602e55df0e55053e95a335fecccc0215ae5b3f1430914c585d2bee5549",
+      "taskIndex": 0,
+      "topicId": 208,
+      "topicIndex": 208
+    },
+    {
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStderr": null,
+      "actualStdout": null,
+      "adaptation": "        long mondays209 = LocalDate.of(2024, 1, 1).datesUntil(LocalDate.of(2025, 1, 1)).filter(d -> d.getDayOfWeek() == java.time.DayOfWeek.MONDAY).count();\n        long mondays2023 = LocalDate.of(2023, 1, 1).datesUntil(LocalDate.of(2024, 1, 1)).filter(d -> d.getDayOfWeek() == java.time.DayOfWeek.MONDAY).count();\n        require(mondays209 == 53L, \"exercise209 2024 has 53 Mondays\");\n        require(mondays2023 == 52L, \"exercise209 2023 has 52 Mondays\");\n        require(LocalDate.of(2024, 12, 30).getDayOfWeek() == java.time.DayOfWeek.MONDAY, \"exercise209 last Monday 2024-12-30\");\n        require(!LocalDate.of(2025, 1, 1).datesUntil(LocalDate.of(2025, 1, 1)).findAny().isPresent(), \"exercise209 end is exclusive\");\n        System.out.println(\"mondays2024=\" + mondays209);\n        System.out.println(\"exercise209=OK\");",
+      "adaptationSha256": "a0b8f2dc85f7c2b96abc2297fe38018a811a3ce8e32c14607fa73ef64ada6baf",
+      "anchorKey": "LocalDate start",
+      "anchorPrimarySourceLine": {
+        "authoring_line": 3713,
+        "exact_line": "        LocalDate start = LocalDate.of(2024, 1, 31);",
+        "key_fallback_used": false,
+        "primary_source_line": 7,
+        "semantics": "context locator only; not an authored transformed-program patch",
+        "unique_stripped_line_occurrences": 1
+      },
+      "assembly": [
+        {
+          "anchor": "public class Main {",
+          "insertSha256": "2ed027068b66e6931de65b884897d1b9023f228502960080ac2424990de1e638",
+          "op": "insert-after-class-brace"
+        },
+        {
+          "anchorSha256": "bb740f19abda6a92300fc19efa8fa5573e1f52ef561c9952c8730a897a924cdc",
+          "insertSha256": "a0b8f2dc85f7c2b96abc2297fe38018a811a3ce8e32c14607fa73ef64ada6baf",
+          "op": "insert-before-main-close"
+        }
+      ],
+      "assertions": [
+        "require(mondays209 == 53L, \"exercise209 2024 has 53 Mondays\");",
+        "require(mondays2023 == 52L, \"exercise209 2023 has 52 Mondays\");",
+        "require(LocalDate.of(2024, 12, 30).getDayOfWeek() == java.time.DayOfWeek.MONDAY, \"exercise209 last Monday 2024-12-30\");",
+        "require(!LocalDate.of(2025, 1, 1).datesUntil(LocalDate.of(2025, 1, 1)).findAny().isPresent(), \"exercise209 end is exclusive\");"
+      ],
+      "caseId": "java-exercise-209",
+      "contextInsertionPlan": "Add Monday-count expression and import DayOfWeek.",
+      "coreGuards": [
+        {
+          "fileSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json"
+        },
+        {
+          "fileSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json"
+        },
+        {
+          "fileSha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+          "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart"
+        }
+      ],
+      "executionStatus": "UNRUN",
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "plusMonth=2024-02-29\nplusDays=2024-02-29\nleapYear=true\nperiod=P4Y1D\ntotalDays=1462\ntotalMonths=48\nisBefore=true\ndayOfWeek=TUESDAY\nlengthOfMonth=29\nwithDay=2024-01-30\nmondays2024=53\nexercise209=OK\n",
+      "expectedStdoutSha256": "441c7df935c8e78f4d472b94aeb12cc35251b52973b28a8184b04b2b1d3b75ee",
+      "javaValidityProved": false,
+      "kind": "positive",
+      "originalAnswer": "LocalDate.of(2024,1,1).datesUntil(LocalDate.of(2025,1,1)).filter(d -> d.getDayOfWeek() == DayOfWeek.MONDAY).count() == 53",
+      "originalFieldSha256": {
+        "answer": "65da299f6a6507fefea9beea51f08fd412cca07bb9bce5e0e808ab0c483dbdf1",
+        "hint": "b82cefe85a3c2c41b9038bfc0119c526fd25bea75fcb44d24238778ff3f91158",
+        "prompt": "ae46f952d958395c4a6b1638f16fb89137b21dd0e03f620126294179c0f93d79"
+      },
+      "originalHint": "从 1 月 1 日开始按周推进，或用 ChronoUnit.WEEKS 结合当天星期。",
+      "originalPrimarySource": "import java.time.LocalDate;\nimport java.time.Period;\nimport java.time.temporal.ChronoUnit;\n\npublic class Main {\n    public static void main(String[] args) {\n        LocalDate start = LocalDate.of(2024, 1, 31);\n        System.out.println(\"plusMonth=\" + start.plusMonths(1));\n        LocalDate leapDay = start.plusDays(29);\n        System.out.println(\"plusDays=\" + leapDay);\n        System.out.println(\"leapYear=\" + leapDay.isLeapYear());\n        LocalDate from = LocalDate.of(2020, 2, 29);\n        LocalDate to = LocalDate.of(2024, 3, 1);\n        System.out.println(\"period=\" + Period.between(from, to));\n        System.out.println(\"totalDays=\" + ChronoUnit.DAYS.between(from, to));\n        System.out.println(\"totalMonths=\" + ChronoUnit.MONTHS.between(from, to));\n        System.out.println(\"isBefore=\" + start.isBefore(leapDay));\n        System.out.println(\"dayOfWeek=\" + LocalDate.of(2024, 10, 22).getDayOfWeek());\n        System.out.println(\"lengthOfMonth=\" + LocalDate.of(2024, 2, 1).lengthOfMonth());\n        System.out.println(\"withDay=\" + start.withDayOfMonth(30));\n    }\n}",
+      "originalPrimarySourceSha256": "882138e66f1d6c9597babaf4cf4b153ddc58d3f7cf26911af00cdc2e15235db3",
+      "originalPrompt": "计算 2024 年有多少个周一。",
+      "originalTask": {
+        "answer": "LocalDate.of(2024,1,1).datesUntil(LocalDate.of(2025,1,1)).filter(d -> d.getDayOfWeek() == DayOfWeek.MONDAY).count() == 53",
+        "hint": "从 1 月 1 日开始按周推进，或用 ChronoUnit.WEEKS 结合当天星期。",
+        "prompt": "计算 2024 年有多少个周一。"
+      },
+      "originalTaskSha256": "f69c839194ca989615fd3c717dab1440cb4c9fee8fb32303794c78f7b5d9c928",
+      "originalTitle": "Java 209：LocalDate、Period 与 ChronoUnit",
+      "requiredAssertions": "2024has53Mondays and2023has52; boundaryMonday included; no2025-01-01.",
+      "runtimeExecutionAllowed": false,
+      "source": "import java.time.LocalDate;\nimport java.time.Period;\nimport java.time.temporal.ChronoUnit;\n\npublic class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n    public static void main(String[] args) {\n        LocalDate start = LocalDate.of(2024, 1, 31);\n        System.out.println(\"plusMonth=\" + start.plusMonths(1));\n        LocalDate leapDay = start.plusDays(29);\n        System.out.println(\"plusDays=\" + leapDay);\n        System.out.println(\"leapYear=\" + leapDay.isLeapYear());\n        LocalDate from = LocalDate.of(2020, 2, 29);\n        LocalDate to = LocalDate.of(2024, 3, 1);\n        System.out.println(\"period=\" + Period.between(from, to));\n        System.out.println(\"totalDays=\" + ChronoUnit.DAYS.between(from, to));\n        System.out.println(\"totalMonths=\" + ChronoUnit.MONTHS.between(from, to));\n        System.out.println(\"isBefore=\" + start.isBefore(leapDay));\n        System.out.println(\"dayOfWeek=\" + LocalDate.of(2024, 10, 22).getDayOfWeek());\n        System.out.println(\"lengthOfMonth=\" + LocalDate.of(2024, 2, 1).lengthOfMonth());\n        System.out.println(\"withDay=\" + start.withDayOfMonth(30));\n        long mondays209 = LocalDate.of(2024, 1, 1).datesUntil(LocalDate.of(2025, 1, 1)).filter(d -> d.getDayOfWeek() == java.time.DayOfWeek.MONDAY).count();\n        long mondays2023 = LocalDate.of(2023, 1, 1).datesUntil(LocalDate.of(2024, 1, 1)).filter(d -> d.getDayOfWeek() == java.time.DayOfWeek.MONDAY).count();\n        require(mondays209 == 53L, \"exercise209 2024 has 53 Mondays\");\n        require(mondays2023 == 52L, \"exercise209 2023 has 52 Mondays\");\n        require(LocalDate.of(2024, 12, 30).getDayOfWeek() == java.time.DayOfWeek.MONDAY, \"exercise209 last Monday 2024-12-30\");\n        require(!LocalDate.of(2025, 1, 1).datesUntil(LocalDate.of(2025, 1, 1)).findAny().isPresent(), \"exercise209 end is exclusive\");\n        System.out.println(\"mondays2024=\" + mondays209);\n        System.out.println(\"exercise209=OK\");\n    }\n}",
+      "sourceSha256": "07cb4ae8c6fbe2a538506c7615e0e33e6f348c586bc21d2fadd8bb1b9dca1626",
+      "taskIndex": 0,
+      "topicId": 209,
+      "topicIndex": 209
+    },
+    {
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStderr": null,
+      "actualStdout": null,
+      "adaptation": "        LocalDateTime overlap210 = LocalDateTime.of(2024, 11, 3, 1, 30);\n        ZonedDateTime earlier210 = ZonedDateTime.of(overlap210, newYork);\n        ZonedDateTime later210 = earlier210.withLaterOffsetAtOverlap();\n        require(earlier210.getOffset().equals(java.time.ZoneOffset.ofHours(-4)), \"exercise210 earlier offset -04:00\");\n        require(later210.getOffset().equals(java.time.ZoneOffset.ofHours(-5)), \"exercise210 later offset -05:00\");\n        require(java.time.Duration.between(earlier210.toInstant(), later210.toInstant()).toMinutes() == 60L, \"exercise210 offsets one hour apart\");\n        System.out.println(\"overlapEarlier=\" + earlier210.getOffset());\n        System.out.println(\"overlapLater=\" + later210.getOffset());\n        System.out.println(\"exercise210=OK\");",
+      "adaptationSha256": "925e0d9aa69e4fcd471a6fbea2585156eb0ffd4b699cc4e9c1d937b76dae5def",
+      "anchorKey": "public static void main",
+      "anchorPrimarySourceLine": {
+        "authoring_line": 3775,
+        "exact_line": "    public static void main(String[] args) {",
+        "key_fallback_used": false,
+        "primary_source_line": 6,
+        "semantics": "context locator only; not an authored transformed-program patch",
+        "unique_stripped_line_occurrences": 1
+      },
+      "assembly": [
+        {
+          "anchor": "public class Main {",
+          "insertSha256": "2ed027068b66e6931de65b884897d1b9023f228502960080ac2424990de1e638",
+          "op": "insert-after-class-brace"
+        },
+        {
+          "anchorSha256": "e0e47e57eba0f86e00332a709b6e0d4b30a71c11a7d1d677c4d6e53ce3b618b4",
+          "insertSha256": "925e0d9aa69e4fcd471a6fbea2585156eb0ffd4b699cc4e9c1d937b76dae5def",
+          "op": "insert-before-main-close"
+        }
+      ],
+      "assertions": [
+        "require(earlier210.getOffset().equals(java.time.ZoneOffset.ofHours(-4)), \"exercise210 earlier offset -04:00\");",
+        "require(later210.getOffset().equals(java.time.ZoneOffset.ofHours(-5)), \"exercise210 later offset -05:00\");",
+        "require(java.time.Duration.between(earlier210.toInstant(), later210.toInstant()).toMinutes() == 60L, \"exercise210 offsets one hour apart\");"
+      ],
+      "caseId": "java-exercise-210",
+      "contextInsertionPlan": "Add overlap LocalDateTime and earlier/later ZonedDateTime.",
+      "coreGuards": [
+        {
+          "fileSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json"
+        },
+        {
+          "fileSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json"
+        },
+        {
+          "fileSha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+          "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart"
+        }
+      ],
+      "executionStatus": "UNRUN",
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "beforeGap=01:30 offset=-05:00\nafterGap=03:30 offset=-04:00\nutcInstant=2024-03-10T07:30:00Z\nshanghaiLocal=2024-03-10T15:30\nbeforeUtc=2024-03-10T06:30:00Z\nhoursBetween=60\noverlapEarlier=-04:00\noverlapLater=-05:00\nexercise210=OK\n",
+      "expectedStdoutSha256": "77fa8afdee4bf74ae432653292e157345631a224850401c2a5b91c24499cfcea",
+      "javaValidityProved": false,
+      "kind": "positive",
+      "originalAnswer": "ZonedDateTime.of(LocalDateTime.of(2024,11,3,1,30), newYork) 默认 -04:00，withLaterOffsetAtOverlap() 得到 -05:00。",
+      "originalFieldSha256": {
+        "answer": "dc68e3f98c22ac19cebc25ea8d858c73d89102e492f2224e47b92e1d6cd9cbf3",
+        "hint": "6aac803fe79b314cccbd2a0f39a208d90679437d596d4bd5a6bcd1ed65626834",
+        "prompt": "87efd49fa367a628fd1c5fc5cae29e1cbe794edce421b51d7ae64d911177ee92"
+      },
+      "originalHint": "重叠时刻默认取较早偏移，可用 withLaterOffsetAtOverlap 取另一个。",
+      "originalPrimarySource": "import java.time.LocalDateTime;\nimport java.time.ZoneId;\nimport java.time.ZonedDateTime;\n\npublic class Main {\n    public static void main(String[] args) {\n        ZoneId newYork = ZoneId.of(\"America/New_York\");\n        LocalDateTime local = LocalDateTime.of(2024, 3, 10, 1, 30);\n        ZonedDateTime beforeGap = ZonedDateTime.of(local, newYork);\n        System.out.println(\"beforeGap=\" + beforeGap.toLocalTime()\n                + \" offset=\" + beforeGap.getOffset());\n        ZonedDateTime afterGap = ZonedDateTime.of(local.plusHours(1), newYork);\n        System.out.println(\"afterGap=\" + afterGap.toLocalTime()\n                + \" offset=\" + afterGap.getOffset());\n        System.out.println(\"utcInstant=\" + afterGap.toInstant());\n        System.out.println(\"shanghaiLocal=\"\n                + afterGap.withZoneSameInstant(ZoneId.of(\"Asia/Shanghai\")).toLocalDateTime());\n        System.out.println(\"beforeUtc=\" + beforeGap.toInstant());\n        System.out.println(\"hoursBetween=\" + java.time.Duration\n                .between(beforeGap.toInstant(), afterGap.toInstant()).toMinutes());\n    }\n}",
+      "originalPrimarySourceSha256": "87cb43411642f5c5bf9dba9410e920a4f0bcba6eded837a2e8bce7a93b4d5dec",
+      "originalPrompt": "把日期换成 2024-11-03（美国夏令时结束），观察 01:30 的两个可能偏移。",
+      "originalTask": {
+        "answer": "ZonedDateTime.of(LocalDateTime.of(2024,11,3,1,30), newYork) 默认 -04:00，withLaterOffsetAtOverlap() 得到 -05:00。",
+        "hint": "重叠时刻默认取较早偏移，可用 withLaterOffsetAtOverlap 取另一个。",
+        "prompt": "把日期换成 2024-11-03（美国夏令时结束），观察 01:30 的两个可能偏移。"
+      },
+      "originalTaskSha256": "43e112fe4cc180ba5a4a92d8dbf46b1e2a5404f6a3ae1b099afef0dbde6694cb",
+      "originalTitle": "Java 210：时区转换与夏令时空洞",
+      "requiredAssertions": "Same01:30 at-04/-05; instants1hour apart; both valid overlap offsets.",
+      "runtimeExecutionAllowed": false,
+      "source": "import java.time.LocalDateTime;\nimport java.time.ZoneId;\nimport java.time.ZonedDateTime;\n\npublic class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n    public static void main(String[] args) {\n        ZoneId newYork = ZoneId.of(\"America/New_York\");\n        LocalDateTime local = LocalDateTime.of(2024, 3, 10, 1, 30);\n        ZonedDateTime beforeGap = ZonedDateTime.of(local, newYork);\n        System.out.println(\"beforeGap=\" + beforeGap.toLocalTime()\n                + \" offset=\" + beforeGap.getOffset());\n        ZonedDateTime afterGap = ZonedDateTime.of(local.plusHours(1), newYork);\n        System.out.println(\"afterGap=\" + afterGap.toLocalTime()\n                + \" offset=\" + afterGap.getOffset());\n        System.out.println(\"utcInstant=\" + afterGap.toInstant());\n        System.out.println(\"shanghaiLocal=\"\n                + afterGap.withZoneSameInstant(ZoneId.of(\"Asia/Shanghai\")).toLocalDateTime());\n        System.out.println(\"beforeUtc=\" + beforeGap.toInstant());\n        System.out.println(\"hoursBetween=\" + java.time.Duration\n                .between(beforeGap.toInstant(), afterGap.toInstant()).toMinutes());\n        LocalDateTime overlap210 = LocalDateTime.of(2024, 11, 3, 1, 30);\n        ZonedDateTime earlier210 = ZonedDateTime.of(overlap210, newYork);\n        ZonedDateTime later210 = earlier210.withLaterOffsetAtOverlap();\n        require(earlier210.getOffset().equals(java.time.ZoneOffset.ofHours(-4)), \"exercise210 earlier offset -04:00\");\n        require(later210.getOffset().equals(java.time.ZoneOffset.ofHours(-5)), \"exercise210 later offset -05:00\");\n        require(java.time.Duration.between(earlier210.toInstant(), later210.toInstant()).toMinutes() == 60L, \"exercise210 offsets one hour apart\");\n        System.out.println(\"overlapEarlier=\" + earlier210.getOffset());\n        System.out.println(\"overlapLater=\" + later210.getOffset());\n        System.out.println(\"exercise210=OK\");\n    }\n}",
+      "sourceSha256": "8b40122e697b52eb0cb96b27bbebb4ae6f2922b852960e0ba1e11f33781bee70",
+      "taskIndex": 0,
+      "topicId": 210,
+      "topicIndex": 210
+    },
+    {
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStderr": null,
+      "actualStdout": null,
+      "adaptation": "        LocalDate octoberEnd212 = LocalDate.of(2024, 10, 25).with(TemporalAdjusters.lastDayOfMonth());\n        while (octoberEnd212.getDayOfWeek() == DayOfWeek.SATURDAY || octoberEnd212.getDayOfWeek() == DayOfWeek.SUNDAY) {\n            octoberEnd212 = octoberEnd212.minusDays(1);\n        }\n        require(octoberEnd212.equals(LocalDate.of(2024, 10, 31)), \"exercise212 October last weekday unchanged\");\n        LocalDate juneEnd212 = LocalDate.of(2024, 6, 30);\n        while (juneEnd212.getDayOfWeek() == DayOfWeek.SATURDAY || juneEnd212.getDayOfWeek() == DayOfWeek.SUNDAY) {\n            juneEnd212 = juneEnd212.minusDays(1);\n        }\n        require(juneEnd212.equals(LocalDate.of(2024, 6, 28)), \"exercise212 Sunday backs to Friday\");\n        LocalDate febEnd212 = LocalDate.of(2024, 2, 10).with(TemporalAdjusters.lastDayOfMonth());\n        require(febEnd212.equals(LocalDate.of(2024, 2, 29)), \"exercise212 leap February last day\");\n        System.out.println(\"lastWeekday=\" + octoberEnd212);\n        System.out.println(\"exercise212=OK\");",
+      "adaptationSha256": "ea6d8cb1c422f1177d0b8e8134bdab512a8d4f3e51a3b754f115903a3bb032e8",
+      "anchorKey": "LocalDate friday",
+      "anchorPrimarySourceLine": {
+        "authoring_line": 3894,
+        "exact_line": "        LocalDate friday = LocalDate.of(2024, 10, 25);",
+        "key_fallback_used": false,
+        "primary_source_line": 7,
+        "semantics": "context locator only; not an authored transformed-program patch",
+        "unique_stripped_line_occurrences": 1
+      },
+      "assembly": [
+        {
+          "anchor": "public class Main {",
+          "insertSha256": "2ed027068b66e6931de65b884897d1b9023f228502960080ac2424990de1e638",
+          "op": "insert-after-class-brace"
+        },
+        {
+          "anchorSha256": "92da2bbb5261da3b714ceeb897c3303eaddbb96afd7dc785587aaae27364ca05",
+          "insertSha256": "ea6d8cb1c422f1177d0b8e8134bdab512a8d4f3e51a3b754f115903a3bb032e8",
+          "op": "insert-before-main-close"
+        }
+      ],
+      "assertions": [
+        "require(octoberEnd212.equals(LocalDate.of(2024, 10, 31)), \"exercise212 October last weekday unchanged\");",
+        "require(juneEnd212.equals(LocalDate.of(2024, 6, 28)), \"exercise212 Sunday backs to Friday\");",
+        "require(febEnd212.equals(LocalDate.of(2024, 2, 29)), \"exercise212 leap February last day\");"
+      ],
+      "caseId": "java-exercise-212",
+      "contextInsertionPlan": "Add date fixture or bind existing friday then answer loop.",
+      "coreGuards": [
+        {
+          "fileSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json"
+        },
+        {
+          "fileSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json"
+        },
+        {
+          "fileSha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+          "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart"
+        }
+      ],
+      "executionStatus": "UNRUN",
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "dayOfWeek=FRIDAY\nnextMonday=2024-10-28\nnextOrSame=2024-10-25\npreviousFriday=2024-10-18\nfirstDay=2024-10-01\nlastDay=2024-10-31\nsecondFriday=2024-10-11\nnextMonthFirst=2024-11-01\nlastDayFeb=2024-02-29\nlastWeekday=2024-10-31\nexercise212=OK\n",
+      "expectedStdoutSha256": "86d0c6a1195008deb2386e8d9914a4e5c92f629c6eeb77eca3a25658e45b2a45",
+      "javaValidityProved": false,
+      "kind": "positive",
+      "originalAnswer": "LocalDate last = date.with(TemporalAdjusters.lastDayOfMonth()); while (last.getDayOfWeek() == DayOfWeek.SATURDAY || last.getDayOfWeek() == DayOfWeek.SUNDAY) { last = last.minusDays(1); }",
+      "originalFieldSha256": {
+        "answer": "59cfbe1aaeace0d97d5392f87b6e111491197ac6e80f0ecd3c0e18308fddb104",
+        "hint": "59269a5bbac38ef601e772845ea859ed77e39000eae2bdc8b42d014ad0fd3c82",
+        "prompt": "290486054964a0435e45bec62c0d982fa99367aef8b078b621bff63af16b28e0"
+      },
+      "originalHint": "从 lastDayOfMonth 往前退，遇到周末继续退。",
+      "originalPrimarySource": "import java.time.DayOfWeek;\nimport java.time.LocalDate;\nimport java.time.temporal.TemporalAdjusters;\n\npublic class Main {\n    public static void main(String[] args) {\n        LocalDate friday = LocalDate.of(2024, 10, 25);\n        System.out.println(\"dayOfWeek=\" + friday.getDayOfWeek());\n        System.out.println(\"nextMonday=\" + friday.with(\n                TemporalAdjusters.next(DayOfWeek.MONDAY)));\n        System.out.println(\"nextOrSame=\" + friday.with(\n                TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY)));\n        System.out.println(\"previousFriday=\" + friday.with(\n                TemporalAdjusters.previous(DayOfWeek.FRIDAY)));\n        System.out.println(\"firstDay=\" + friday.with(TemporalAdjusters.firstDayOfMonth()));\n        System.out.println(\"lastDay=\" + friday.with(TemporalAdjusters.lastDayOfMonth()));\n        System.out.println(\"secondFriday=\" + friday.with(\n                TemporalAdjusters.dayOfWeekInMonth(2, DayOfWeek.FRIDAY)));\n        System.out.println(\"nextMonthFirst=\" + friday.with(\n                TemporalAdjusters.firstDayOfNextMonth()));\n        System.out.println(\"lastDayFeb=\" + LocalDate.of(2024, 2, 10).with(\n                TemporalAdjusters.lastDayOfMonth()));\n    }\n}",
+      "originalPrimarySourceSha256": "40d81cd657651cbebaed772aba7e19c0c496527740d84f2fa76b915dedad0d78",
+      "originalPrompt": "计算 2024 年 10 月的最后一个工作日（周一到周五）。",
+      "originalTask": {
+        "answer": "LocalDate last = date.with(TemporalAdjusters.lastDayOfMonth()); while (last.getDayOfWeek() == DayOfWeek.SATURDAY || last.getDayOfWeek() == DayOfWeek.SUNDAY) { last = last.minusDays(1); }",
+        "hint": "从 lastDayOfMonth 往前退，遇到周末继续退。",
+        "prompt": "计算 2024 年 10 月的最后一个工作日（周一到周五）。"
+      },
+      "originalTaskSha256": "72e5bf41d6f20dd8441cf5a9843b51fd6bb4acfbbdd17035b0aa6792ad11a374",
+      "originalTitle": "Java 212：TemporalAdjusters 常用调整",
+      "requiredAssertions": "Month ending weekday unchanged; weekend backs toFriday; leapFebruary.",
+      "runtimeExecutionAllowed": false,
+      "source": "import java.time.DayOfWeek;\nimport java.time.LocalDate;\nimport java.time.temporal.TemporalAdjusters;\n\npublic class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n    public static void main(String[] args) {\n        LocalDate friday = LocalDate.of(2024, 10, 25);\n        System.out.println(\"dayOfWeek=\" + friday.getDayOfWeek());\n        System.out.println(\"nextMonday=\" + friday.with(\n                TemporalAdjusters.next(DayOfWeek.MONDAY)));\n        System.out.println(\"nextOrSame=\" + friday.with(\n                TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY)));\n        System.out.println(\"previousFriday=\" + friday.with(\n                TemporalAdjusters.previous(DayOfWeek.FRIDAY)));\n        System.out.println(\"firstDay=\" + friday.with(TemporalAdjusters.firstDayOfMonth()));\n        System.out.println(\"lastDay=\" + friday.with(TemporalAdjusters.lastDayOfMonth()));\n        System.out.println(\"secondFriday=\" + friday.with(\n                TemporalAdjusters.dayOfWeekInMonth(2, DayOfWeek.FRIDAY)));\n        System.out.println(\"nextMonthFirst=\" + friday.with(\n                TemporalAdjusters.firstDayOfNextMonth()));\n        System.out.println(\"lastDayFeb=\" + LocalDate.of(2024, 2, 10).with(\n                TemporalAdjusters.lastDayOfMonth()));\n        LocalDate octoberEnd212 = LocalDate.of(2024, 10, 25).with(TemporalAdjusters.lastDayOfMonth());\n        while (octoberEnd212.getDayOfWeek() == DayOfWeek.SATURDAY || octoberEnd212.getDayOfWeek() == DayOfWeek.SUNDAY) {\n            octoberEnd212 = octoberEnd212.minusDays(1);\n        }\n        require(octoberEnd212.equals(LocalDate.of(2024, 10, 31)), \"exercise212 October last weekday unchanged\");\n        LocalDate juneEnd212 = LocalDate.of(2024, 6, 30);\n        while (juneEnd212.getDayOfWeek() == DayOfWeek.SATURDAY || juneEnd212.getDayOfWeek() == DayOfWeek.SUNDAY) {\n            juneEnd212 = juneEnd212.minusDays(1);\n        }\n        require(juneEnd212.equals(LocalDate.of(2024, 6, 28)), \"exercise212 Sunday backs to Friday\");\n        LocalDate febEnd212 = LocalDate.of(2024, 2, 10).with(TemporalAdjusters.lastDayOfMonth());\n        require(febEnd212.equals(LocalDate.of(2024, 2, 29)), \"exercise212 leap February last day\");\n        System.out.println(\"lastWeekday=\" + octoberEnd212);\n        System.out.println(\"exercise212=OK\");\n    }\n}",
+      "sourceSha256": "24ebdde331f535d82c0e31fb3c8581a5a59cd2abb0a6964b09cf2ee9a0072e94",
+      "taskIndex": 0,
+      "topicId": 212,
+      "topicIndex": 212
+    },
+    {
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStderr": null,
+      "actualStdout": null,
+      "adaptation": "        BigDecimal difference219 = new BigDecimal(\"1.0\").subtract(new BigDecimal(\"0.9\")).subtract(new BigDecimal(\"0.1\"));\n        require(difference219.toPlainString().equals(\"0.0\"), \"exercise219 exact decimal zero\");\n        require(difference219.compareTo(BigDecimal.ZERO) == 0, \"exercise219 numeric zero\");\n        require(!difference219.equals(BigDecimal.ZERO), \"exercise219 scale-sensitive equality differs\");\n        System.out.println(\"difference=\" + difference219.toPlainString());\n        System.out.println(\"exercise219=OK\");",
+      "adaptationSha256": "9876cf76f4d7ec1a2024d734c80539158588ab4d2f40e8a9152fc692c8d290b1",
+      "anchorKey": "public static void main",
+      "anchorPrimarySourceLine": {
+        "authoring_line": 4325,
+        "exact_line": "    public static void main(String[] args) {",
+        "key_fallback_used": false,
+        "primary_source_line": 5,
+        "semantics": "context locator only; not an authored transformed-program patch",
+        "unique_stripped_line_occurrences": 1
+      },
+      "assembly": [
+        {
+          "anchor": "public class Main {",
+          "insertSha256": "2ed027068b66e6931de65b884897d1b9023f228502960080ac2424990de1e638",
+          "op": "insert-after-class-brace"
+        },
+        {
+          "anchorSha256": "e127d69b2be7ca5e17f0248450400e71f48d49f1563057041346f4ac99e3387d",
+          "insertSha256": "9876cf76f4d7ec1a2024d734c80539158588ab4d2f40e8a9152fc692c8d290b1",
+          "op": "insert-before-main-close"
+        }
+      ],
+      "assertions": [
+        "require(difference219.toPlainString().equals(\"0.0\"), \"exercise219 exact decimal zero\");",
+        "require(difference219.compareTo(BigDecimal.ZERO) == 0, \"exercise219 numeric zero\");",
+        "require(!difference219.equals(BigDecimal.ZERO), \"exercise219 scale-sensitive equality differs\");"
+      ],
+      "caseId": "java-exercise-219",
+      "contextInsertionPlan": "Add BigDecimal expression with String constructors and capture.",
+      "coreGuards": [
+        {
+          "fileSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json"
+        },
+        {
+          "fileSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json"
+        },
+        {
+          "fileSha256": "bcd407e131feeb6a646e9aa0921b8ae710b2bd4906930577fea3a1123c3ad2a7",
+          "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_io_time.dart"
+        }
+      ],
+      "executionStatus": "UNRUN",
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "nanEquals=false\nisNan=true\nzeroEquals=true\nzeroCompared=1\npointThree=0.30000000000000004\npointThreeEquals=false\ntolerant=true\nbigDecimal=0.3\nsorted=[-0.0, 0.0, 1.0, 3.0, NaN]\ncompareNaN=-1\ndifference=0.0\nexercise219=OK\n",
+      "expectedStdoutSha256": "3a48edde74ab45b20cc1011c6555fa5becb7707b838ce0e7a9452eb6e1e4c11b",
+      "javaValidityProved": false,
+      "kind": "positive",
+      "originalAnswer": "new BigDecimal(\"1.0\").subtract(new BigDecimal(\"0.9\")).subtract(new BigDecimal(\"0.1\")) 得到 0.0。",
+      "originalFieldSha256": {
+        "answer": "fd5fdc283f9f1213ec59c61ac5a03935ffd6248b65865bc958edf0f0f2ca1fb3",
+        "hint": "bf48d783f9f5a70feb1df3c0a05bec8e6e29b600f957b6b00686fd418e725a0f",
+        "prompt": "7af5d76baa222a1069c95a99642876567e729db9e87118fe9e2f5833f350c487"
+      },
+      "originalHint": "BigDecimal 的 subtract 保留十进制精度。",
+      "originalPrimarySource": "import java.math.BigDecimal;\nimport java.util.Arrays;\n\npublic class Main {\n    public static void main(String[] args) {\n        double nan = Double.NaN;\n        System.out.println(\"nanEquals=\" + (nan == nan));\n        System.out.println(\"isNan=\" + Double.isNaN(nan));\n        System.out.println(\"zeroEquals=\" + (0.0 == -0.0));\n        System.out.println(\"zeroCompared=\" + Double.compare(0.0, -0.0));\n        System.out.println(\"pointThree=\" + (0.1 + 0.2));\n        System.out.println(\"pointThreeEquals=\" + (0.1 + 0.2 == 0.3));\n        System.out.println(\"tolerant=\" + (Math.abs(0.1 + 0.2 - 0.3) < 1e-9));\n        System.out.println(\"bigDecimal=\" + new BigDecimal(\"0.1\").add(new BigDecimal(\"0.2\")));\n        double[] values = {3.0, Double.NaN, -0.0, 0.0, 1.0};\n        Arrays.sort(values);\n        System.out.println(\"sorted=\" + Arrays.toString(values));\n        System.out.println(\"compareNaN=\" + Double.compare(1.0, Double.NaN));\n    }\n}",
+      "originalPrimarySourceSha256": "75f105ff12685f646d1b798f23af4ce7ffe358ab5e6255f5f06e0340ca3f6540",
+      "originalPrompt": "用 BigDecimal 计算 1.0 减 0.9 再减 0.1，观察结果是否为零。",
+      "originalTask": {
+        "answer": "new BigDecimal(\"1.0\").subtract(new BigDecimal(\"0.9\")).subtract(new BigDecimal(\"0.1\")) 得到 0.0。",
+        "hint": "BigDecimal 的 subtract 保留十进制精度。",
+        "prompt": "用 BigDecimal 计算 1.0 减 0.9 再减 0.1，观察结果是否为零。"
+      },
+      "originalTaskSha256": "8b2a985717860ab9de0ed64da6c188eb1e8184192a65c68269b381d3154117ce",
+      "originalTitle": "Java 219：浮点比较与 -0.0",
+      "requiredAssertions": "toPlainString0.0; compareToZERO0; no binarydouble constructor.",
+      "runtimeExecutionAllowed": false,
+      "source": "import java.math.BigDecimal;\nimport java.util.Arrays;\n\npublic class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n    public static void main(String[] args) {\n        double nan = Double.NaN;\n        System.out.println(\"nanEquals=\" + (nan == nan));\n        System.out.println(\"isNan=\" + Double.isNaN(nan));\n        System.out.println(\"zeroEquals=\" + (0.0 == -0.0));\n        System.out.println(\"zeroCompared=\" + Double.compare(0.0, -0.0));\n        System.out.println(\"pointThree=\" + (0.1 + 0.2));\n        System.out.println(\"pointThreeEquals=\" + (0.1 + 0.2 == 0.3));\n        System.out.println(\"tolerant=\" + (Math.abs(0.1 + 0.2 - 0.3) < 1e-9));\n        System.out.println(\"bigDecimal=\" + new BigDecimal(\"0.1\").add(new BigDecimal(\"0.2\")));\n        double[] values = {3.0, Double.NaN, -0.0, 0.0, 1.0};\n        Arrays.sort(values);\n        System.out.println(\"sorted=\" + Arrays.toString(values));\n        System.out.println(\"compareNaN=\" + Double.compare(1.0, Double.NaN));\n        BigDecimal difference219 = new BigDecimal(\"1.0\").subtract(new BigDecimal(\"0.9\")).subtract(new BigDecimal(\"0.1\"));\n        require(difference219.toPlainString().equals(\"0.0\"), \"exercise219 exact decimal zero\");\n        require(difference219.compareTo(BigDecimal.ZERO) == 0, \"exercise219 numeric zero\");\n        require(!difference219.equals(BigDecimal.ZERO), \"exercise219 scale-sensitive equality differs\");\n        System.out.println(\"difference=\" + difference219.toPlainString());\n        System.out.println(\"exercise219=OK\");\n    }\n}",
+      "sourceSha256": "1bd871227d3fe6a6e060c2ea90168d214ba33d92e1639e15dbe6bb87837288d6",
+      "taskIndex": 0,
+      "topicId": 219,
+      "topicIndex": 219
+    },
+    {
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStderr": null,
+      "actualStdout": null,
+      "adaptation": "        Comparator<Player> exerciseByLevel227 = Comparator.comparingInt((Player p) -> p.level).reversed().thenComparingInt(p -> p.score).thenComparing(p -> p.name);\n        players.sort(exerciseByLevel227);\n        require(players.get(0).toString().equals(\"cid:95/3\"), \"exercise227 highest level first\");\n        require(players.get(1).toString().equals(\"dee:80/2\"), \"exercise227 level two lower score first\");\n        require(players.get(2).toString().equals(\"ann:90/2\"), \"exercise227 level two higher score second\");\n        require(players.get(3).toString().equals(\"bob:90/1\"), \"exercise227 lowest level last\");\n        System.out.println(\"levelDesc=\" + players);\n        System.out.println(\"exercise227=OK\");",
+      "adaptationSha256": "27b8a09c09e483fa405e92f78d051e07971b946187df9c88bf7575012dee440a",
+      "anchorKey": "Comparator<Player> byLevel",
+      "anchorPrimarySourceLine": {
+        "authoring_line": 454,
+        "exact_line": "        Comparator<Player> byLevel = Comparator.comparingInt((Player p) -> p.level)",
+        "key_fallback_used": false,
+        "primary_source_line": 35,
+        "semantics": "context locator only; not an authored transformed-program patch",
+        "unique_stripped_line_occurrences": 1
+      },
+      "assembly": [
+        {
+          "anchor": "public class Main {",
+          "insertSha256": "2ed027068b66e6931de65b884897d1b9023f228502960080ac2424990de1e638",
+          "op": "insert-after-class-brace"
+        },
+        {
+          "anchorSha256": "8dc10e1490fad65d0adf5e45c687823249b6c7c05a4061a4129bf0cb5eb7d023",
+          "insertSha256": "27b8a09c09e483fa405e92f78d051e07971b946187df9c88bf7575012dee440a",
+          "op": "insert-before-main-close"
+        }
+      ],
+      "assertions": [
+        "require(players.get(0).toString().equals(\"cid:95/3\"), \"exercise227 highest level first\");",
+        "require(players.get(1).toString().equals(\"dee:80/2\"), \"exercise227 level two lower score first\");",
+        "require(players.get(2).toString().equals(\"ann:90/2\"), \"exercise227 level two higher score second\");",
+        "require(players.get(3).toString().equals(\"bob:90/1\"), \"exercise227 lowest level last\");"
+      ],
+      "caseId": "java-exercise-227",
+      "contextInsertionPlan": "Replace complete comparator with leveldesc then scoreasc.",
+      "coreGuards": [
+        {
+          "fileSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json"
+        },
+        {
+          "fileSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json"
+        },
+        {
+          "fileSha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51",
+          "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart"
+        }
+      ],
+      "executionStatus": "UNRUN",
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "order=[cid:95/3, bob:90/1, ann:90/2, dee:80/2]\nbyLevel=[bob:90/1, dee:80/2, ann:90/2, cid:95/3]\nlevelDesc=[cid:95/3, dee:80/2, ann:90/2, bob:90/1]\nexercise227=OK\n",
+      "expectedStdoutSha256": "d6150418c4b7475b4ac7971d8acb140e0d44338ac6f15b5662d4cb9ce9bc8427",
+      "javaValidityProved": false,
+      "kind": "positive",
+      "originalAnswer": "Comparator.comparingInt((Player p) -> p.level).reversed() 再 thenComparing(p -> p.score) 即可。",
+      "originalFieldSha256": {
+        "answer": "390daf3959c5be056019833db17a908bd79b749fd1ba5096ea5c38bc02151211",
+        "hint": "b6e760f0bfab3bab97ca9429f3e305592424704921bd3876b51a25079254d5f8",
+        "prompt": "d6e6d4b8a34e725d648f02dc769e9f40eec8ba46b0275992834aa18ae3e370fe"
+      },
+      "originalHint": "把 comparingInt 的结果先 reversed，再接 thenComparing。",
+      "originalPrimarySource": "import java.util.ArrayList;\nimport java.util.Comparator;\nimport java.util.List;\n\npublic class Main {\n    static final class Player {\n        private final String name;\n        private final int score;\n        private final int level;\n\n        Player(String name, int score, int level) {\n            this.name = name;\n            this.score = score;\n            this.level = level;\n        }\n\n        @Override\n        public String toString() {\n            return name + \":\" + score + \"/\" + level;\n        }\n    }\n\n    public static void main(String[] args) {\n        List<Player> players = new ArrayList<>();\n        players.add(new Player(\"ann\", 90, 2));\n        players.add(new Player(\"bob\", 90, 1));\n        players.add(new Player(\"cid\", 95, 3));\n        players.add(new Player(\"dee\", 80, 2));\n        Comparator<Player> order = Comparator.comparingInt((Player p) -> p.score)\n                .reversed()\n                .thenComparing(p -> p.level)\n                .thenComparing(p -> p.name);\n        players.sort(order);\n        System.out.println(\"order=\" + players);\n        Comparator<Player> byLevel = Comparator.comparingInt((Player p) -> p.level)\n                .thenComparing(Comparator.comparing((Player p) -> p.name).reversed());\n        players.sort(byLevel);\n        System.out.println(\"byLevel=\" + players);\n    }\n}",
+      "originalPrimarySourceSha256": "d7f809fb26c3eca3c7ec78746e8e9a1c5130e8ceee376c957647b1b9a7cab351",
+      "originalPrompt": "把第二段排序改成先按等级降序，再按分数升序。",
+      "originalTask": {
+        "answer": "Comparator.comparingInt((Player p) -> p.level).reversed() 再 thenComparing(p -> p.score) 即可。",
+        "hint": "把 comparingInt 的结果先 reversed，再接 thenComparing。",
+        "prompt": "把第二段排序改成先按等级降序，再按分数升序。"
+      },
+      "originalTaskSha256": "6d57928cb5dcafccb9b1a8c127bcc1ebce60263aba1458796f130f5d93e52dbe",
+      "originalTitle": "Java 227：Comparator 链式比较",
+      "requiredAssertions": "Existing ordercid,dee,ann,bob; equallevel scoreascending; leveldominates score.",
+      "runtimeExecutionAllowed": false,
+      "source": "import java.util.ArrayList;\nimport java.util.Comparator;\nimport java.util.List;\n\npublic class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n    static final class Player {\n        private final String name;\n        private final int score;\n        private final int level;\n\n        Player(String name, int score, int level) {\n            this.name = name;\n            this.score = score;\n            this.level = level;\n        }\n\n        @Override\n        public String toString() {\n            return name + \":\" + score + \"/\" + level;\n        }\n    }\n\n    public static void main(String[] args) {\n        List<Player> players = new ArrayList<>();\n        players.add(new Player(\"ann\", 90, 2));\n        players.add(new Player(\"bob\", 90, 1));\n        players.add(new Player(\"cid\", 95, 3));\n        players.add(new Player(\"dee\", 80, 2));\n        Comparator<Player> order = Comparator.comparingInt((Player p) -> p.score)\n                .reversed()\n                .thenComparing(p -> p.level)\n                .thenComparing(p -> p.name);\n        players.sort(order);\n        System.out.println(\"order=\" + players);\n        Comparator<Player> byLevel = Comparator.comparingInt((Player p) -> p.level)\n                .thenComparing(Comparator.comparing((Player p) -> p.name).reversed());\n        players.sort(byLevel);\n        System.out.println(\"byLevel=\" + players);\n        Comparator<Player> exerciseByLevel227 = Comparator.comparingInt((Player p) -> p.level).reversed().thenComparingInt(p -> p.score).thenComparing(p -> p.name);\n        players.sort(exerciseByLevel227);\n        require(players.get(0).toString().equals(\"cid:95/3\"), \"exercise227 highest level first\");\n        require(players.get(1).toString().equals(\"dee:80/2\"), \"exercise227 level two lower score first\");\n        require(players.get(2).toString().equals(\"ann:90/2\"), \"exercise227 level two higher score second\");\n        require(players.get(3).toString().equals(\"bob:90/1\"), \"exercise227 lowest level last\");\n        System.out.println(\"levelDesc=\" + players);\n        System.out.println(\"exercise227=OK\");\n    }\n}",
+      "sourceSha256": "5c56a08a55b2d934052a234fcef294c92ec9f5e42ca2ebeca1574e7f93d8dd76",
+      "taskIndex": 0,
+      "topicId": 227,
+      "topicIndex": 227
+    },
+    {
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStderr": null,
+      "actualStdout": null,
+      "adaptation": "        require(maxOf(List.of(new LengthName(\"a\"), new LengthName(\"bbb\"))).toString().equals(\"bbb\"), \"exercise232 longest wins\");\n        require(maxOf(List.of(new LengthName(\"aa\"), new LengthName(\"bb\"))).toString().equals(\"aa\"), \"exercise232 tie keeps first\");\n        System.out.println(\"maxLength=\" + maxOf(List.of(new LengthName(\"a\"), new LengthName(\"bbb\"), new LengthName(\"cc\"))));\n        boolean emptyThrew232 = false;\n        try {\n            maxOf(java.util.List.<LengthName>of());\n        } catch (RuntimeException expected232) {\n            emptyThrew232 = true;\n        }\n        require(emptyThrew232, \"exercise232 empty list has no maximum\");\n        System.out.println(\"emptyThrows=\" + emptyThrew232);\n        System.out.println(\"exercise232=OK\");",
+      "adaptationSha256": "53bd7c9daa2c9de2fbe70152595c8cfae8d9a8b616b36686cc784d52c87df80e",
+      "anchorKey": "static final class Weight",
+      "anchorPrimarySourceLine": {
+        "authoring_line": 737,
+        "exact_line": "    static final class Weight implements Comparable<Weight> {",
+        "key_fallback_used": false,
+        "primary_source_line": 14,
+        "semantics": "context locator only; not an authored transformed-program patch",
+        "unique_stripped_line_occurrences": 1
+      },
+      "assembly": [
+        {
+          "anchor": "public class Main {",
+          "insertSha256": "7cd2f8dd82e1e6c30d142726312a7f6e135a14aac4c35c11821bb43c41eea34d",
+          "op": "insert-after-class-brace"
+        },
+        {
+          "anchorSha256": "7f9149efecc7c2d9bab3a83b6718d262f08af4ebc2dc1bf11fcd68902d18b8ff",
+          "insertSha256": "53bd7c9daa2c9de2fbe70152595c8cfae8d9a8b616b36686cc784d52c87df80e",
+          "op": "insert-before-main-close"
+        }
+      ],
+      "assertions": [
+        "require(maxOf(List.of(new LengthName(\"a\"), new LengthName(\"bbb\"))).toString().equals(\"bbb\"), \"exercise232 longest wins\");",
+        "require(maxOf(List.of(new LengthName(\"aa\"), new LengthName(\"bb\"))).toString().equals(\"aa\"), \"exercise232 tie keeps first\");",
+        "require(emptyThrew232, \"exercise232 empty list has no maximum\");"
+      ],
+      "caseId": "java-exercise-232",
+      "contextInsertionPlan": "Add independent LengthName implements Comparable<LengthName>.",
+      "coreGuards": [
+        {
+          "fileSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json"
+        },
+        {
+          "fileSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json"
+        },
+        {
+          "fileSha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51",
+          "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart"
+        }
+      ],
+      "executionStatus": "UNRUN",
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "maxInt=8\nmaxWeight=400g\ncomparable=true\nmaxLength=bbb\nemptyThrows=true\nexercise232=OK\n",
+      "expectedStdoutSha256": "80c7fd6813701a4967897a1f5ab8a6ce9963dfde0bddecf462f0288088a8ca34",
+      "javaValidityProved": false,
+      "kind": "positive",
+      "originalAnswer": "另写 LengthName implements Comparable<LengthName> 后，maxOf 按长度选出最长者。",
+      "originalFieldSha256": {
+        "answer": "53de1f474f0e933e4091fe2c317b6dd2a157b741e904548a289c1e798d322690",
+        "hint": "c7356a97f5b6812d2d4cabced2e5310ee2dcf3c07b07c95afdca0d1d54b8c352",
+        "prompt": "952cc31101076b873338932dfccd31e81ae2e1bc5944e38da081fbcc33d168f3"
+      },
+      "originalHint": "Weight 是 final，需要去掉 final 或另写一个实现 Comparable 的类。",
+      "originalPrimarySource": "import java.util.List;\n\npublic class Main {\n    static <T extends Comparable<T>> T maxOf(List<T> values) {\n        T best = values.get(0);\n        for (T value : values) {\n            if (value.compareTo(best) > 0) {\n                best = value;\n            }\n        }\n        return best;\n    }\n\n    static final class Weight implements Comparable<Weight> {\n        private final int grams;\n\n        Weight(int grams) {\n            this.grams = grams;\n        }\n\n        @Override\n        public int compareTo(Weight other) {\n            return Integer.compare(grams, other.grams);\n        }\n\n        @Override\n        public String toString() {\n            return grams + \"g\";\n        }\n    }\n\n    public static void main(String[] args) {\n        System.out.println(\"maxInt=\" + maxOf(List.of(3, 8, 1)));\n        System.out.println(\"maxWeight=\" + maxOf(List.of(new Weight(120), new Weight(400))));\n        System.out.println(\"comparable=\" + (new Weight(5) instanceof Comparable));\n    }\n}",
+      "originalPrimarySourceSha256": "12e5d269285b390eb212b6d4a8dfb11f42bf88700432d6d31c32ec08373a4bb9",
+      "originalPrompt": "新增一个按字符串长度比较的 Weight 子类，观察 maxOf 的结果。",
+      "originalTask": {
+        "answer": "另写 LengthName implements Comparable<LengthName> 后，maxOf 按长度选出最长者。",
+        "hint": "Weight 是 final，需要去掉 final 或另写一个实现 Comparable 的类。",
+        "prompt": "新增一个按字符串长度比较的 Weight 子类，观察 maxOf 的结果。"
+      },
+      "originalTaskSha256": "171670163ad4efe75d0d580e370bb9c9371f312fd3f52ba8e4e5413ec70e93e4",
+      "originalTitle": "Java 232：递归泛型边界",
+      "requiredAssertions": "maxOf selects longest; tie policy explicit; empty-list existing contract; compile recursive bound.",
+      "runtimeExecutionAllowed": false,
+      "source": "import java.util.List;\n\npublic class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n\n    static final class LengthName implements Comparable<LengthName> {\n        private final String value;\n\n        LengthName(String value) {\n            this.value = value;\n        }\n\n        @Override\n        public int compareTo(LengthName other) {\n            return Integer.compare(value.length(), other.value.length());\n        }\n\n        @Override\n        public String toString() {\n            return value;\n        }\n    }\n    static <T extends Comparable<T>> T maxOf(List<T> values) {\n        T best = values.get(0);\n        for (T value : values) {\n            if (value.compareTo(best) > 0) {\n                best = value;\n            }\n        }\n        return best;\n    }\n\n    static final class Weight implements Comparable<Weight> {\n        private final int grams;\n\n        Weight(int grams) {\n            this.grams = grams;\n        }\n\n        @Override\n        public int compareTo(Weight other) {\n            return Integer.compare(grams, other.grams);\n        }\n\n        @Override\n        public String toString() {\n            return grams + \"g\";\n        }\n    }\n\n    public static void main(String[] args) {\n        System.out.println(\"maxInt=\" + maxOf(List.of(3, 8, 1)));\n        System.out.println(\"maxWeight=\" + maxOf(List.of(new Weight(120), new Weight(400))));\n        System.out.println(\"comparable=\" + (new Weight(5) instanceof Comparable));\n        require(maxOf(List.of(new LengthName(\"a\"), new LengthName(\"bbb\"))).toString().equals(\"bbb\"), \"exercise232 longest wins\");\n        require(maxOf(List.of(new LengthName(\"aa\"), new LengthName(\"bb\"))).toString().equals(\"aa\"), \"exercise232 tie keeps first\");\n        System.out.println(\"maxLength=\" + maxOf(List.of(new LengthName(\"a\"), new LengthName(\"bbb\"), new LengthName(\"cc\"))));\n        boolean emptyThrew232 = false;\n        try {\n            maxOf(java.util.List.<LengthName>of());\n        } catch (RuntimeException expected232) {\n            emptyThrew232 = true;\n        }\n        require(emptyThrew232, \"exercise232 empty list has no maximum\");\n        System.out.println(\"emptyThrows=\" + emptyThrew232);\n        System.out.println(\"exercise232=OK\");\n    }\n}",
+      "sourceSha256": "968c0ce674a3900fcfa7a194937eb5bc97cedf1392f810776832b4ba2835cff2",
+      "taskIndex": 0,
+      "topicId": 232,
+      "topicIndex": 232
+    },
+    {
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStderr": null,
+      "actualStdout": null,
+      "adaptation": "        List<String> exerciseLog240 = new ArrayList<>();\n        InvocationHandler emptyHandler240 = (Object proxy, Method method, Object[] methodArgs) -> {\n            exerciseLog240.add(method.getName());\n            String name240 = (String) methodArgs[0];\n            if (name240.isEmpty()) {\n                return \"hello unknown\";\n            }\n            return \"hello \" + name240;\n        };\n        Greeter emptyGreeter240 = (Greeter) Proxy.newProxyInstance(\n                Greeter.class.getClassLoader(),\n                new Class<?>[] {Greeter.class},\n                emptyHandler240);\n        require(emptyGreeter240.greet(\"\").equals(\"hello unknown\"), \"exercise240 empty name is unknown\");\n        require(emptyGreeter240.greet(\"ann\").equals(\"hello ann\"), \"exercise240 normal name retained\");\n        require(exerciseLog240.equals(List.of(\"greet\", \"greet\")), \"exercise240 two greet calls logged\");\n        System.out.println(\"empty=\" + emptyGreeter240.greet(\"\"));\n        System.out.println(\"exercise240=OK\");",
+      "adaptationSha256": "3b21058ef329839eeb80513b8f0b4bfb8c806cc2778a127e985577be83cb53f8",
+      "anchorKey": "String name =",
+      "anchorPrimarySourceLine": {
+        "authoring_line": 1248,
+        "exact_line": "            String name = (String) methodArgs[0];",
+        "key_fallback_used": false,
+        "primary_source_line": 16,
+        "semantics": "context locator only; not an authored transformed-program patch",
+        "unique_stripped_line_occurrences": 1
+      },
+      "assembly": [
+        {
+          "anchor": "public class Main {",
+          "insertSha256": "2ed027068b66e6931de65b884897d1b9023f228502960080ac2424990de1e638",
+          "op": "insert-after-class-brace"
+        },
+        {
+          "anchorSha256": "0ba65e8ed5d3b4993fcec2780a777720f0a51135d72a2e9c79c762888ca67a27",
+          "insertSha256": "3b21058ef329839eeb80513b8f0b4bfb8c806cc2778a127e985577be83cb53f8",
+          "op": "insert-before-main-close"
+        }
+      ],
+      "assertions": [
+        "require(emptyGreeter240.greet(\"\").equals(\"hello unknown\"), \"exercise240 empty name is unknown\");",
+        "require(emptyGreeter240.greet(\"ann\").equals(\"hello ann\"), \"exercise240 normal name retained\");",
+        "require(exerciseLog240.equals(List.of(\"greet\", \"greet\")), \"exercise240 two greet calls logged\");"
+      ],
+      "caseId": "java-exercise-240",
+      "contextInsertionPlan": "Add empty-name handler branch in InvocationHandler; invoke greeter.greet.",
+      "coreGuards": [
+        {
+          "fileSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json"
+        },
+        {
+          "fileSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json"
+        },
+        {
+          "fileSha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51",
+          "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart"
+        }
+      ],
+      "executionStatus": "UNRUN",
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "result=hello ada\nsecond=hello lin\ncalls=[greet, greet]\nisProxy=true\nempty=hello unknown\nexercise240=OK\n",
+      "expectedStdoutSha256": "e7241878281062b39283ab2214ad7b021fefb81b2eb69bc590cfb052f15ecf8f",
+      "javaValidityProved": false,
+      "kind": "positive",
+      "originalAnswer": "greet(\"\") 返回 hello unknown，同时 log 里仍记录一次 greet。",
+      "originalFieldSha256": {
+        "answer": "f05c1cb6550554be96b8cb16f7c9b78e68f747893b2fea9e8337f40b4834c5b5",
+        "hint": "815b413634f30e44156f07a3d4f056e9ac0423bbdc1e4637814a685d3ac72a83",
+        "prompt": "f55b5d5e2e9567b2c590a168ce2ce491f056cfabd403641d6b4727f62c53afae"
+      },
+      "originalHint": "在拼接前判断 name 是否 isEmpty。",
+      "originalPrimarySource": "import java.lang.reflect.InvocationHandler;\nimport java.lang.reflect.Method;\nimport java.lang.reflect.Proxy;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    interface Greeter {\n        String greet(String name);\n    }\n\n    public static void main(String[] args) {\n        List<String> log = new ArrayList<>();\n        InvocationHandler handler = (Object proxy, Method method, Object[] methodArgs) -> {\n            log.add(method.getName());\n            String name = (String) methodArgs[0];\n            return \"hello \" + name;\n        };\n        Greeter greeter = (Greeter) Proxy.newProxyInstance(\n                Greeter.class.getClassLoader(),\n                new Class<?>[] {Greeter.class},\n                handler);\n        System.out.println(\"result=\" + greeter.greet(\"ada\"));\n        System.out.println(\"second=\" + greeter.greet(\"lin\"));\n        System.out.println(\"calls=\" + log);\n        System.out.println(\"isProxy=\" + Proxy.isProxyClass(greeter.getClass()));\n    }\n}",
+      "originalPrimarySourceSha256": "ca9026ae360658612441a8f77c7eb8ddc0a39fb7fcf02e549d11a2bbb4cf2fe4",
+      "originalPrompt": "在 handler 里对 name 为空的情况返回 unknown，并测试空串调用。",
+      "originalTask": {
+        "answer": "greet(\"\") 返回 hello unknown，同时 log 里仍记录一次 greet。",
+        "hint": "在拼接前判断 name 是否 isEmpty。",
+        "prompt": "在 handler 里对 name 为空的情况返回 unknown，并测试空串调用。"
+      },
+      "originalTaskSha256": "fb7cf9af02975f8c629ddb6ddd71aca81e2766b07cf82e73213bbd3165e20438",
+      "originalTitle": "Java 240：动态代理",
+      "requiredAssertions": "greet empty returnshello unknown; logone greet; normal ann behavior retained.",
+      "runtimeExecutionAllowed": false,
+      "source": "import java.lang.reflect.InvocationHandler;\nimport java.lang.reflect.Method;\nimport java.lang.reflect.Proxy;\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n    interface Greeter {\n        String greet(String name);\n    }\n\n    public static void main(String[] args) {\n        List<String> log = new ArrayList<>();\n        InvocationHandler handler = (Object proxy, Method method, Object[] methodArgs) -> {\n            log.add(method.getName());\n            String name = (String) methodArgs[0];\n            return \"hello \" + name;\n        };\n        Greeter greeter = (Greeter) Proxy.newProxyInstance(\n                Greeter.class.getClassLoader(),\n                new Class<?>[] {Greeter.class},\n                handler);\n        System.out.println(\"result=\" + greeter.greet(\"ada\"));\n        System.out.println(\"second=\" + greeter.greet(\"lin\"));\n        System.out.println(\"calls=\" + log);\n        System.out.println(\"isProxy=\" + Proxy.isProxyClass(greeter.getClass()));\n        List<String> exerciseLog240 = new ArrayList<>();\n        InvocationHandler emptyHandler240 = (Object proxy, Method method, Object[] methodArgs) -> {\n            exerciseLog240.add(method.getName());\n            String name240 = (String) methodArgs[0];\n            if (name240.isEmpty()) {\n                return \"hello unknown\";\n            }\n            return \"hello \" + name240;\n        };\n        Greeter emptyGreeter240 = (Greeter) Proxy.newProxyInstance(\n                Greeter.class.getClassLoader(),\n                new Class<?>[] {Greeter.class},\n                emptyHandler240);\n        require(emptyGreeter240.greet(\"\").equals(\"hello unknown\"), \"exercise240 empty name is unknown\");\n        require(emptyGreeter240.greet(\"ann\").equals(\"hello ann\"), \"exercise240 normal name retained\");\n        require(exerciseLog240.equals(List.of(\"greet\", \"greet\")), \"exercise240 two greet calls logged\");\n        System.out.println(\"empty=\" + emptyGreeter240.greet(\"\"));\n        System.out.println(\"exercise240=OK\");\n    }\n}",
+      "sourceSha256": "e883ec0601ffa1406e65569e692c9305dfcb813a8d200c30c25e4d7ee575f6f9",
+      "taskIndex": 0,
+      "topicId": 240,
+      "topicIndex": 240
+    },
+    {
+      "actualCompileExit": null,
+      "actualRuntimeExit": null,
+      "actualStderr": null,
+      "actualStdout": null,
+      "adaptation": "        StringBuilder descending267 = new StringBuilder();\n        for (int value : range.descending()) {\n            descending267.append(value);\n        }\n        require(descending267.toString().equals(\"432\"), \"exercise267 descending yields 4 3 2\");\n        StringBuilder second267 = new StringBuilder();\n        for (int value : range.descending()) {\n            second267.append(value);\n        }\n        require(second267.toString().equals(\"432\"), \"exercise267 second iteration independent\");\n        require(!new Range(5, 5).descending().iterator().hasNext(), \"exercise267 empty descending exhausted\");\n        StringBuilder min267 = new StringBuilder();\n        int minCount267 = 0;\n        for (int value : new Range(Integer.MIN_VALUE, Integer.MIN_VALUE + 1).descending()) {\n            min267.append(value);\n            minCount267++;\n        }\n        require(minCount267 == 1 && min267.toString().equals(\"-2147483648\"), \"exercise267 MIN singleton yields one value\");\n        require(!new Range(Integer.MIN_VALUE, Integer.MIN_VALUE).descending().iterator().hasNext(), \"exercise267 MIN empty range is empty\");\n        StringBuilder single267 = new StringBuilder();\n        for (int value : new Range(7, 8).descending()) {\n            single267.append(value);\n        }\n        require(single267.toString().equals(\"7\"), \"exercise267 singleton yields 7\");\n        Iterator<Integer> exhausted267 = new Range(5, 5).descending().iterator();\n        require(!exhausted267.hasNext(), \"exercise267 empty range has no element\");\n        boolean exhaustedThrew267 = false;\n        try {\n            exhausted267.next();\n        } catch (NoSuchElementException expected267) {\n            exhaustedThrew267 = true;\n        }\n        require(exhaustedThrew267, \"exercise267 exhausted next throws\");\n        System.out.println(\"descending=\" + descending267);\n        System.out.println(\"exercise267=OK\");",
+      "adaptationSha256": "176e220869c63019e636787e629fec96d8c612aa3082a2874413989f12bdc6b4",
+      "anchorKey": "static final class Range",
+      "anchorPrimarySourceLine": {
+        "authoring_line": 3142,
+        "exact_line": "    static final class Range implements Iterable<Integer> {",
+        "key_fallback_used": false,
+        "primary_source_line": 5,
+        "semantics": "context locator only; not an authored transformed-program patch",
+        "unique_stripped_line_occurrences": 1
+      },
+      "assembly": [
+        {
+          "anchor": "public class Main {",
+          "insertSha256": "2ed027068b66e6931de65b884897d1b9023f228502960080ac2424990de1e638",
+          "op": "insert-after-class-brace"
+        },
+        {
+          "anchor": "        @Override\n        public Iterator<Integer> iterator() {",
+          "insertSha256": "d4f91e2fa83c60a3e9cffdfc13a4446169280f71618f566971560306d27c7925",
+          "op": "insert-before-method"
+        },
+        {
+          "anchorSha256": "428897dfb2abba95c6fe89049f2430a3aac8b5ccebc122585d7b6d7644815e69",
+          "insertSha256": "176e220869c63019e636787e629fec96d8c612aa3082a2874413989f12bdc6b4",
+          "op": "insert-before-main-close"
+        }
+      ],
+      "assertions": [
+        "require(descending267.toString().equals(\"432\"), \"exercise267 descending yields 4 3 2\");",
+        "require(second267.toString().equals(\"432\"), \"exercise267 second iteration independent\");",
+        "require(!new Range(5, 5).descending().iterator().hasNext(), \"exercise267 empty descending exhausted\");",
+        "require(minCount267 == 1 && min267.toString().equals(\"-2147483648\"), \"exercise267 MIN singleton yields one value\");",
+        "require(!new Range(Integer.MIN_VALUE, Integer.MIN_VALUE).descending().iterator().hasNext(), \"exercise267 MIN empty range is empty\");",
+        "require(single267.toString().equals(\"7\"), \"exercise267 singleton yields 7\");",
+        "require(!exhausted267.hasNext(), \"exercise267 empty range has no element\");",
+        "require(exhaustedThrew267, \"exercise267 exhausted next throws\");"
+      ],
+      "caseId": "java-exercise-267",
+      "contextInsertionPlan": "Add descending method returning fresh Iterable/Iterator.",
+      "coreGuards": [
+        {
+          "fileSha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/tutorials/java.json"
+        },
+        {
+          "fileSha256": "7d858d27e440cb0de93cbfa2cd2469ed99005c3cedf6a846d95ebbb355f694ba",
+          "path": "D:/MyNewProjects/qfli_studio_core/assets/content/tutorials.json"
+        },
+        {
+          "fileSha256": "a930f9f5b1b1be723e9767058b76907047c1f35a2e787b5169311aa558f70c51",
+          "path": "D:/MyNewProjects/qfli_studio_core/tool/java_content/java_topics_language.dart"
+        }
+      ],
+      "executionStatus": "UNRUN",
+      "expectedCompileExit": 0,
+      "expectedRuntimeExit": 0,
+      "expectedStdout": "values=2;3;4;\nsum=9\nnext=2\nnext=3\nnext=4\nexhausted=true\ndescending=432\nexercise267=OK\n",
+      "expectedStdoutSha256": "dba749e2a9ffc83da0eeab54465607c2e46c638f5c46befddc5df62f64695ced",
+      "javaValidityProved": false,
+      "kind": "positive",
+      "originalAnswer": "for (int v : range.descending()) 依次输出 4、3、2，说明 Iterable 可自定义方向。",
+      "originalFieldSha256": {
+        "answer": "d9cb2edcb58d6da9407166ffc27cbfe364d5424aded32e257592993b44bab039",
+        "hint": "26afcf75b96558aef30574fac723ebebd262cb713ae3c8cc03bc47172de07bfa",
+        "prompt": "62fb68f748238bf33a95cd9695fe4f859f65e3e6aa54701bd8172337560499c2"
+      },
+      "originalHint": "返回 lambda 形式的 Iterable，内部 current 从 end-1 递减。",
+      "originalPrimarySource": "import java.util.Iterator;\nimport java.util.NoSuchElementException;\n\npublic class Main {\n    static final class Range implements Iterable<Integer> {\n        private final int start;\n        private final int end;\n\n        Range(int start, int end) {\n            this.start = start;\n            this.end = end;\n        }\n\n        @Override\n        public Iterator<Integer> iterator() {\n            return new Iterator<Integer>() {\n                private int current = start;\n\n                @Override\n                public boolean hasNext() {\n                    return current < end;\n                }\n\n                @Override\n                public Integer next() {\n                    if (!hasNext()) {\n                        throw new NoSuchElementException();\n                    }\n                    return current++;\n                }\n            };\n        }\n    }\n\n    public static void main(String[] args) {\n        Range range = new Range(2, 5);\n        StringBuilder builder = new StringBuilder();\n        for (int value : range) {\n            builder.append(value).append(\";\");\n        }\n        int sum = 0;\n        for (int value : range) {\n            sum += value;\n        }\n        System.out.println(\"values=\" + builder);\n        System.out.println(\"sum=\" + sum);\n        Iterator<Integer> iterator = range.iterator();\n        while (iterator.hasNext()) {\n            System.out.println(\"next=\" + iterator.next());\n        }\n        try {\n            new Range(5, 5).iterator().next();\n        } catch (NoSuchElementException error) {\n            System.out.println(\"exhausted=true\");\n        }\n    }\n}",
+      "originalPrimarySourceSha256": "2d5e9624ea35bb01aa55b1d89ed902c89d3cc3076f2b8e6459f3324f6a488d88",
+      "originalPrompt": "让 Range 支持反向遍历，新增一个 descending() 方法返回 Iterable。",
+      "originalTask": {
+        "answer": "for (int v : range.descending()) 依次输出 4、3、2，说明 Iterable 可自定义方向。",
+        "hint": "返回 lambda 形式的 Iterable，内部 current 从 end-1 递减。",
+        "prompt": "让 Range 支持反向遍历，新增一个 descending() 方法返回 Iterable。"
+      },
+      "originalTaskSha256": "373e752311645b8d36d400760b3f2a91a6c24bcc6682a23107a63e6fa41bdab7",
+      "originalTitle": "Java 267：迭代器模式",
+      "requiredAssertions": "Range2..5 yields4,3,2; two iterations independent; empty/exhaustion contract.",
+      "runtimeExecutionAllowed": false,
+      "source": "import java.util.Iterator;\nimport java.util.NoSuchElementException;\n\npublic class Main {\n    static void require(boolean condition, String message) {\n        if (!condition) {\n            throw new AssertionError(message);\n        }\n    }\n    static final class Range implements Iterable<Integer> {\n        private final int start;\n        private final int end;\n\n        Range(int start, int end) {\n            this.start = start;\n            this.end = end;\n        }\n\n        Iterable<Integer> descending() {\n            return () -> new Iterator<Integer>() {\n                private long cursor = (long) end - 1L;\n                private boolean done = false;\n\n                @Override\n                public boolean hasNext() {\n                    return !done && cursor >= start;\n                }\n\n                @Override\n                public Integer next() {\n                    if (!hasNext()) {\n                        throw new NoSuchElementException();\n                    }\n                    int value = (int) cursor;\n                    if (cursor == start) {\n                        done = true;\n                    } else {\n                        cursor--;\n                    }\n                    return value;\n                }\n            };\n        }\n\n        @Override\n        public Iterator<Integer> iterator() {\n            return new Iterator<Integer>() {\n                private int current = start;\n\n                @Override\n                public boolean hasNext() {\n                    return current < end;\n                }\n\n                @Override\n                public Integer next() {\n                    if (!hasNext()) {\n                        throw new NoSuchElementException();\n                    }\n                    return current++;\n                }\n            };\n        }\n    }\n\n    public static void main(String[] args) {\n        Range range = new Range(2, 5);\n        StringBuilder builder = new StringBuilder();\n        for (int value : range) {\n            builder.append(value).append(\";\");\n        }\n        int sum = 0;\n        for (int value : range) {\n            sum += value;\n        }\n        System.out.println(\"values=\" + builder);\n        System.out.println(\"sum=\" + sum);\n        Iterator<Integer> iterator = range.iterator();\n        while (iterator.hasNext()) {\n            System.out.println(\"next=\" + iterator.next());\n        }\n        try {\n            new Range(5, 5).iterator().next();\n        } catch (NoSuchElementException error) {\n            System.out.println(\"exhausted=true\");\n        }\n        StringBuilder descending267 = new StringBuilder();\n        for (int value : range.descending()) {\n            descending267.append(value);\n        }\n        require(descending267.toString().equals(\"432\"), \"exercise267 descending yields 4 3 2\");\n        StringBuilder second267 = new StringBuilder();\n        for (int value : range.descending()) {\n            second267.append(value);\n        }\n        require(second267.toString().equals(\"432\"), \"exercise267 second iteration independent\");\n        require(!new Range(5, 5).descending().iterator().hasNext(), \"exercise267 empty descending exhausted\");\n        StringBuilder min267 = new StringBuilder();\n        int minCount267 = 0;\n        for (int value : new Range(Integer.MIN_VALUE, Integer.MIN_VALUE + 1).descending()) {\n            min267.append(value);\n            minCount267++;\n        }\n        require(minCount267 == 1 && min267.toString().equals(\"-2147483648\"), \"exercise267 MIN singleton yields one value\");\n        require(!new Range(Integer.MIN_VALUE, Integer.MIN_VALUE).descending().iterator().hasNext(), \"exercise267 MIN empty range is empty\");\n        StringBuilder single267 = new StringBuilder();\n        for (int value : new Range(7, 8).descending()) {\n            single267.append(value);\n        }\n        require(single267.toString().equals(\"7\"), \"exercise267 singleton yields 7\");\n        Iterator<Integer> exhausted267 = new Range(5, 5).descending().iterator();\n        require(!exhausted267.hasNext(), \"exercise267 empty range has no element\");\n        boolean exhaustedThrew267 = false;\n        try {\n            exhausted267.next();\n        } catch (NoSuchElementException expected267) {\n            exhaustedThrew267 = true;\n        }\n        require(exhaustedThrew267, \"exercise267 exhausted next throws\");\n        System.out.println(\"descending=\" + descending267);\n        System.out.println(\"exercise267=OK\");\n    }\n}",
+      "sourceSha256": "10bdef8f878408b2b90a5cfb35c7d3ed9fde2e7afe33a603844c9ba46c937159",
+      "taskIndex": 0,
+      "topicId": 267,
+      "topicIndex": 267
+    }
+  ],
+  "coreHead": "2f9039a3ba95449679b17257b0313c1ee3644a2c",
+  "execution": {
+    "compile": "UNRUN",
+    "ohos": "UNRUN",
+    "runtime": "UNRUN"
+  },
+  "helperContract": "run_java_exercises_jdk17.py",
+  "javaAllocation": null,
+  "javacArgs": [
+    "--release",
+    "17",
+    "-encoding",
+    "UTF-8",
+    "-proc:none"
+  ],
+  "negativeControlCount": 0,
+  "positiveCaseCount": 12,
+  "repairCount": 3,
+  "repairsSha256": "c7fb9992ae5de1b604ec7640c47dbd5cc0e09110469a54628967f17145856562",
+  "schemaVersion": 1,
+  "status": "SOURCE_READY_UNRUN",
+  "topicIds": [
+    203,
+    205,
+    206,
+    208,
+    209,
+    210,
+    212,
+    219,
+    227,
+    232,
+    240,
+    267
+  ]
+}

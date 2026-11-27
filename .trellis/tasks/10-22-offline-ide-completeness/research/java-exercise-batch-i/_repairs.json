@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "kind": "java-exercise-batch-i-task-repairs",
+  "note": "Guarded candidate repairs for three task fields. Source-only reading result. No catalog field was edited. Each repair keeps the original field and hash. Each repair keeps the replaced substring and corrected hash. Drift is refused.",
+  "repairs": [
+    {
+      "topicId": "java-tutorial-206",
+      "kind": "prompt-correction",
+      "field": "prompt",
+      "from": "两行文本",
+      "to": "三行文本",
+      "reason": "The exercise fixture is a\\nx\\nb, which is three lines. The prompt says two lines, so the prompt contradicts the answer's input.",
+      "require": ["三行文本"],
+      "forbid": ["两行文本"]
+    },
+    {
+      "topicId": "java-tutorial-232",
+      "kind": "prompt-correction",
+      "field": "prompt",
+      "from": "Weight 子类",
+      "to": "LengthName 类",
+      "reason": "Weight is declared final, so a Weight subclass cannot exist. The recorded answer already names LengthName, and the runnable case adds an independent LengthName class.",
+      "require": ["LengthName 类"],
+      "forbid": ["Weight 子类"]
+    },
+    {
+      "topicId": "java-tutorial-267",
+      "kind": "answer-correction",
+      "field": "answer",
+      "from": "依次输出 4、3、2，说明 Iterable 可自定义方向。",
+      "to": "依次输出 4、3、2，游标用 long 且到 start 即停，MIN 不溢出。",
+      "reason": "An int cursor from end-1 wraps at Integer.MIN_VALUE. Range(MIN, MIN+1) never terminates and Range(MIN, MIN) starts at MAX. The answer states no safe bound.",
+      "require": ["long", "不溢出"],
+      "forbid": []
+    }
+  ]
+}

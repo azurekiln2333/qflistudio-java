@@ -1,0 +1,8 @@
+{
+  "kind": "Read-only comparison; no Java or OHOS execution",
+  "ohosReportSha256": "a6b40d9524919010b24fdb1946385083b20457b448d07b3300ccf2c7ea007ee0",
+  "matchedPrimaryProgramOccurrences": 1120,
+  "logicalPrimaryPrograms": 280,
+  "exactUtf8SourceAndOutputAndFixturesMatch": true,
+  "exerciseAnswersExecuted": false
+}

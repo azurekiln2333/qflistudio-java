@@ -1,0 +1,92 @@
+{
+  "203": {
+    "tail": [
+      "        System.out.println(\"badRange=\" + compile(\"[z-a]\"));",
+      "    }"
+    ],
+    "classExtra": null,
+    "extraOp": null,
+    "exercise": [
+      "        Pattern p203 = Pattern.compile(\"~~d+(?=~~s[A-Z]{3})\");",
+      "        Matcher m203 = p203.matcher(text);",
+      "        StringBuilder units203 = new StringBuilder();",
+      "        while (m203.find()) {",
+      "            if (units203.length() > 0) {",
+      "                units203.append(\",\");",
+      "            }",
+      "            units203.append(m203.group());",
+      "        }",
+      "        require(units203.toString().equals(\"100,250\"), \"exercise203 three-letter units\");",
+      "        require(!p203.matcher(\"7 usd\").find(), \"exercise203 lowercase unit rejected\");",
+      "        Matcher two203 = p203.matcher(\"5 AB, 6 ABCD\");",
+      "        StringBuilder twoUnits203 = new StringBuilder();",
+      "        while (two203.find()) {",
+      "            if (twoUnits203.length() > 0) {",
+      "                twoUnits203.append(\",\");",
+      "            }",
+      "            twoUnits203.append(two203.group());",
+      "        }",
+      "        require(twoUnits203.toString().equals(\"6\"), \"exercise203 two-letter AB rejected and ABCD prefix accepted\");",
+      "        System.out.println(\"units=\" + units203);",
+      "        System.out.println(\"exercise203=OK\");"
+    ],
+    "originalOutput": "cny=250\nprice=100\nnotUsd=RMB\nnotUsd=EUR\nword=cat\nword=cut\nword=ct\nvarLookbehind=c\nbadRange=false",
+    "exerciseOutput": "units=100,250\nexercise203=OK"
+  },
+  "205": {
+    "tail": [
+      "        System.out.println(\"fields=\" + \"id,,3\".split(\",\", -1).length);",
+      "    }"
+    ],
+    "classExtra": null,
+    "extraOp": null,
+    "exercise": [
+      "        String[] escaped205 = \"1.2.3\".split(\"~~.\");",
+      "        require(escaped205.length == 3, \"exercise205 escaped dot has three parts\");",
+      "        require(escaped205[0].equals(\"1\") && escaped205[1].equals(\"2\") && escaped205[2].equals(\"3\"), \"exercise205 parts are 1 2 3\");",
+      "        String[] wildcard205 = \"1.2.3\".split(\".\");",
+      "        require(wildcard205.length == 0, \"exercise205 wildcard dot yields empty array\");",
+      "        System.out.println(\"escaped=\" + Arrays.toString(escaped205));",
+      "        System.out.println(\"wildcardLen=\" + wildcard205.length);",
+      "        System.out.println(\"exercise205=OK\");"
+    ],
+    "originalOutput": "all=[a, b, , c]\nlimit2=[a, b,,c]\nlimitNeg=[a, b, , c]\ntrailing=[a, b]\ntrailingNeg=[a, b, , ]\ntrimmed=[, a, b]\ndigits=[a, b, c]\nfields=3",
+    "exerciseOutput": "escaped=[1, 2, 3]\nwildcardLen=0\nexercise205=OK"
+  },
+  "206": {
+    "tail": [
+      "        System.out.println(\"inline=\" + Pattern.compile(\"(?im)^qfli$\").matcher(\"QFLI\").find());",
+      "    }"
+    ],
+    "classExtra": null,
+    "extraOp": null,
+    "exercise": [
+      "        boolean both206 = Pattern.compile(\"^a.*b$\", Pattern.MULTILINE | Pattern.DOTALL).matcher(\"a~nx~nb\").find();",
+      "        require(both206, \"exercise206 multiline and dotall match across newline\");",
+      "        require(!Pattern.compile(\"^a.*b$\", Pattern.MULTILINE).matcher(\"a~nx~nb\").find(), \"exercise206 without dotall fails\");",
+      "        System.out.println(\"both=\" + both206);",
+      "        System.out.println(\"exercise206=OK\");"
+    ],
+    "originalOutput": "plain=0\nmultiline=2\ndotAll=false\ndotAllFlag=true\nignoreCase=true\ncaseSensitive=false\ncomments=true\nliteral=true\ninline=true",
+    "exerciseOutput": "both=true\nexercise206=OK"
+  },
+  "208": {
+    "tail": [
+      "        System.out.println(\"totalSeconds=\" + span.toSeconds());",
+      "    }"
+    ],
+    "classExtra": null,
+    "extraOp": null,
+    "exercise": [
+      "        Instant exerciseStart208 = Instant.parse(\"2024-10-22T08:00:00Z\");",
+      "        Instant exerciseEnd208 = Instant.parse(\"2025-01-01T00:00:00Z\");",
+      "        long hours208 = Duration.between(exerciseStart208, exerciseEnd208).toHours();",
+      "        require(hours208 == 1696L, \"exercise208 forward hours\");",
+      "        require(Duration.between(exerciseEnd208, exerciseStart208).toHours() == -1696L, \"exercise208 reversed hours\");",
+      "        System.out.println(\"hours=\" + hours208);",
+      "        System.out.println(\"exercise208=OK\");"
+    ],
+    "originalOutput": "end=2024-10-22T09:35:00Z\ntotalMinutes=95\nminusThirty=2024-10-22T09:34:30Z\nroundTrip=true\nnano=0\nparts=1h1m1s\nnegative=true\ncompared=0\ntotalSeconds=3661",
+    "exerciseOutput": "hours=1696\nexercise208=OK"
+  }
+}

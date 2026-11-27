@@ -1,0 +1,28 @@
+{
+  "status": "SOURCE_REPAIRED_TEST_RERUN_UNRUN",
+  "file": "D:\\MyNewProjects\\qfli_studio_core\\test\\java_content_render_test.dart",
+  "sha256Before": "37fe83996d1a1c419838c795948daf6adb428df29ce52b186ac487faeaecf259",
+  "sha256After": "a72379a36ed50de2fa8a18f06a396bf968748f4e3f78cdfde14331c0e1314552",
+  "failureSource": "research/java-host-publication-v2/runs/20261025T204451150511Z/worker/command-6.log",
+  "observedFailures": 2,
+  "observedPassingCoreIntegrity": 19,
+  "observedPassingRenderTests": 5,
+  "rootCause": "Unscoped exact title matches both noninteractive chapter Text and lesson-row Text. UI chapter is Padding/Text. Lesson is a ListTile with onTap Navigator push.",
+  "repair": "Select the ListTile containing the exact lesson title. Assert one matching row before both taps. Await the same row in inline-output fixture. Preserve all navigation/output/detail assertions.",
+  "checks": {
+    "exactTwoLessonTapReplacements": true,
+    "noArbitraryFirstOrLastAdded": true,
+    "sharedProductUiTouched": false,
+    "sdkExecuted": false,
+    "testsExecuted": false,
+    "jdkExecuted": false,
+    "wslExecuted": false,
+    "deviceActions": false
+  },
+  "unrun": [
+    "Dart formatter",
+    "Dart analysis",
+    "two repaired tutorial render tests",
+    "full Java/core integration rerun"
+  ]
+}

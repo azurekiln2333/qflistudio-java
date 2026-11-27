@@ -98,11 +98,14 @@ Bad: no compiler or no JDI is reported as success from packaged filenames.
 
 ## 6. Tests Required
 
-Run diagnostics and debugger tests against the available real JDK; test dirty
+Run diagnostics and debugger tests on GitHub-hosted runners against a real
+JDK; test dirty
 multi-file snapshots, Unicode offsets, cancellation, limits and no execution.
 Run the real-JVM widget route test for breakpoint/locals/step/output and source
-preservation. Unit/UI passes do not prove OHOS. Run the in-app runtime acceptance
-target on each available ABI, retain its detailed JSON and rebuild normal main.
+preservation. Unit/UI passes do not prove OHOS. The in-app runtime acceptance
+target remains required for each ABI, but do not start a local device/emulator
+probe or build. Keep that gate open until an authorized GitHub-hosted route
+produces the source-bound evidence. Keep raw reports off the workstation.
 Exercise the unsupported README through real `EditorController.openPath` and
 `EditorAnalysisController`; Problems must show unavailable and never clean.
 Advance the widget fake clock beyond the analysis debounce before asserting its

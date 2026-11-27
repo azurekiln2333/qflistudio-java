@@ -1,0 +1,2625 @@
+{
+ "kind": "java-prose-task-audit",
+ "subject": "task fields (prompt, hint, answer) of code-bearing rows",
+ "date": "2026-10-26",
+ "task": "10-22-offline-ide-completeness",
+ "basis": "prose and editorial review only of code-bearing rows. No JVM, no javac, no runtime, no SDK, no WSL, no device, no build",
+ "gates": {
+  "compile": "UNRUN",
+  "runtime": "UNRUN",
+  "OHOS": "UNRUN"
+ },
+ "scope": {
+  "codeBearingRows": 73,
+  "rowCategory": "remaining_code_bearing",
+  "proseOnlyCovered": false,
+  "wrongOriginalClaim": "73 prose-only rows",
+  "scopeCorrection": "remaining95 minus batch-a minus batch-i selects category remaining_code_bearing, not prose_only. The earlier prose-only label was wrong and is withdrawn.",
+  "proseOnlyIdsSource": "inventory all280 category=prose_only, which equals reconciliation.prose_only_ids",
+  "proseOnlyIds": [
+   174,
+   175,
+   176,
+   180,
+   183,
+   184,
+   185,
+   191,
+   192,
+   195,
+   196,
+   197,
+   202,
+   204,
+   211,
+   213,
+   214,
+   215,
+   216,
+   217,
+   218,
+   221,
+   222,
+   223,
+   224,
+   225,
+   226,
+   228,
+   229,
+   230,
+   231,
+   233,
+   234,
+   235,
+   236,
+   237,
+   238,
+   239,
+   241,
+   242,
+   243,
+   244,
+   245,
+   246,
+   247,
+   248,
+   249,
+   250,
+   251,
+   253,
+   254,
+   255,
+   256,
+   257,
+   258,
+   259,
+   260,
+   261,
+   262,
+   263,
+   264,
+   265,
+   266,
+   268,
+   269,
+   270,
+   271,
+   272,
+   274,
+   275,
+   278,
+   279,
+   280
+  ],
+  "excludedBatches": {
+   "batchA": [
+    1,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    108,
+    109,
+    110
+   ],
+   "batchI": [
+    203,
+    205,
+    206,
+    208,
+    209,
+    210,
+    212,
+    219,
+    227,
+    232,
+    240,
+    267
+   ]
+  },
+  "selection": "remaining95 minus batch-a and batch-i ids"
+ },
+ "inputs": {
+  "inventory": {
+   "path": "research/java-exercise-remaining-contexts-20261024.json",
+   "sha256": "d1a0f8fe425214b4fe3f180b5d48f3fc129c61e679734adbea39b7c9e1a79c9d"
+  },
+  "liveCatalog": {
+   "path": "assets/tutorials/java.json",
+   "sha256": "e9b89f7488bde9afb75c870eb3c450cb94234aa075e61160b8a737d8f1732732"
+  }
+ },
+ "drift": {
+  "taskEqualToLive": 73,
+  "primaryEqualToCode": 73,
+  "driftedIds": []
+ },
+ "method": {
+  "proseCodeDetector": "answer contains ; or {",
+  "symbolCheck": "identifiers in answer absent from program source",
+  "importCheck": "types used in answer with no import and no local definition",
+  "asks": "prompt verbs 观察 预测 说明 解释 写一个方法 写出 统计 输出",
+  "numeric": "== N, // N, N 次, 仍是 N, 都等于 N",
+  "manual": "each row read and judged individually"
+ },
+ "counts": {
+  "byCode": {
+   "ALREADY_SATISFIED": 2,
+   "ANSWER_AMBIGUOUS_ORDER": 4,
+   "ANSWER_CONTRADICTS_PROGRAM": 31,
+   "ANSWER_INCOMPLETE": 6,
+   "MISSING_IMPORT": 5,
+   "MISSING_SYMBOL": 15,
+   "NO_DISCRIMINATING_FIXTURE": 2,
+   "NO_OBSERVATION_EXECUTION": 5,
+   "PLACEHOLDER": 1,
+   "PROSE_CLAIM_UNVERIFIED": 3,
+   "PROSE_CODE_FRAGMENT": 66,
+   "RETURN_IN_VOID": 2,
+   "TITLE_PROMPT_CONFLICT": 2,
+   "UNANSWERED_OBSERVATION": 5,
+   "UNVERIFIED_NUMERIC_CLAIM": 5
+  },
+  "bySeverity": {
+   "high": 49,
+   "medium": 25,
+   "low": 80
+  },
+  "rows": 73,
+  "rowsHigh": 44,
+  "rowsMedium": 15,
+  "rowsLow": 14,
+  "rowsWithProseCode": 66,
+  "verdicts": {
+   "already-satisfied": 2,
+   "answer-incomplete": 2,
+   "assumption-unguarded": 1,
+   "capacity-not-updated": 1,
+   "claim-overstated": 1,
+   "decode-only": 1,
+   "does-not-compile-in-place": 2,
+   "fixture-cannot-discriminate": 2,
+   "helper-absent": 1,
+   "inconsistent-threshold": 1,
+   "later-step-invalidated": 1,
+   "listing-order-undefined": 1,
+   "log-reuse-conflict": 1,
+   "mapping-mismatch": 1,
+   "marker-dropped": 1,
+   "message-text-unverified": 1,
+   "missing-context": 1,
+   "missing-imports": 1,
+   "missing-locals-and-signature": 1,
+   "missing-method": 2,
+   "missing-types": 1,
+   "missing-variable": 3,
+   "name-contradicts-result": 1,
+   "needs-second-compilation": 1,
+   "negative-parity-gap": 1,
+   "no-observation": 5,
+   "observation-missing": 1,
+   "ordering-dropped": 1,
+   "out-of-scope-and-type": 1,
+   "out-of-scope-symbol": 3,
+   "output-polarity-conflict": 1,
+   "overflow-conflict": 1,
+   "peer-mismatch": 1,
+   "placeholder-in-answer": 1,
+   "prediction-missing": 1,
+   "prompt-answer-mismatch": 1,
+   "prompt-object-mismatch": 1,
+   "prose-fragment-only": 4,
+   "readback-missing": 1,
+   "reader-only-and-unbounded": 1,
+   "redeclaration-collision": 1,
+   "reference-vs-copy": 1,
+   "result-type-mismatch": 2,
+   "scope-and-base": 1,
+   "stale-label": 1,
+   "stale-read-and-portability": 1,
+   "statement-instead-of-method": 1,
+   "tie-break-dropped": 1,
+   "tie-break-undefined": 1,
+   "title-contradicts-prompt": 1,
+   "unverified-number": 4,
+   "wrong-entry-object": 1,
+   "wrong-shape": 1
+  }
+ },
+ "cases": [
+  {
+   "id": "java-tutorial-111",
+   "topic": 111,
+   "title": "Java 111：双指针判断回文串",
+   "verdict": "answer-incomplete",
+   "rowSeverity": "medium",
+   "note": "Answer shows only the left skip branch. The mirrored right branch keeps isLetterOrDigit, so the two-pointer method becomes asymmetric.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "if (!Character.isDigit(a)) { left++; }",
+     "quoteSha256": "03dd1464af08ca26964e73f9863152f31cc9d453190fbe845a4e18ee59e205e3"
+    },
+    {
+     "code": "ANSWER_INCOMPLETE",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "if (!Character.isDigit(a)) { left++; }",
+     "quoteSha256": "03dd1464af08ca26964e73f9863152f31cc9d453190fbe845a4e18ee59e205e3"
+    }
+   ],
+   "prompt": "修改方法，使其只判断数字串是否为回文。",
+   "hint": "把 isLetterOrDigit 换成 isDigit。",
+   "answer": "if (!Character.isDigit(a)) { left++; }",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-113",
+   "topic": 113,
+   "title": "Java 113：正则命名分组解析日志行",
+   "verdict": "claim-overstated",
+   "rowSeverity": "high",
+   "note": "(?<msg>.*) allows an empty group only when the literal space separator is present. A line without the trailing space still fails matches().",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Pattern.compile(\"(?<level>[A-Z]+) (?<time>[0-9]{2}:[0-9]{2}) (?<msg>.*)\")",
+     "quoteSha256": "422d44d367ced8ec8e6be2e3d0fd977cb88848b05b956307f085c831b5c78062"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "answer",
+     "quote": "Pattern.compile(\"(?<level>[A-Z]+) (?<time>[0-9]{2}:[0-9]{2}) (?<msg>.*)\")",
+     "quoteSha256": "422d44d367ced8ec8e6be2e3d0fd977cb88848b05b956307f085c831b5c78062"
+    }
+   ],
+   "prompt": "让消息部分允许为空。",
+   "hint": "把消息分组从 .+ 改成 .*。",
+   "answer": "Pattern.compile(\"(?<level>[A-Z]+) (?<time>[0-9]{2}:[0-9]{2}) (?<msg>.*)\")",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-114",
+   "topic": 114,
+   "title": "Java 114：KMP 子串查找",
+   "verdict": "does-not-compile-in-place",
+   "rowSeverity": "high",
+   "note": "search() returns List<Integer>. The answer returns an int. No no-match -1 path and no empty-pattern rule.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "if (matched == pattern.length()) { return i - pattern.length() + 1; }",
+     "quoteSha256": "c8831c85508fe7c5b86a117a35ff791f26543ac7a80ae7117254b03472df88ce"
+    },
+    {
+     "code": "RETURN_IN_VOID",
+     "severity": "high",
+     "field": "answer",
+     "quote": "if (matched == pattern.length()) { return i - pattern.length() + 1; }",
+     "quoteSha256": "c8831c85508fe7c5b86a117a35ff791f26543ac7a80ae7117254b03472df88ce"
+    },
+    {
+     "code": "ANSWER_INCOMPLETE",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "if (matched == pattern.length()) { return i - pattern.length() + 1; }",
+     "quoteSha256": "c8831c85508fe7c5b86a117a35ff791f26543ac7a80ae7117254b03472df88ce"
+    }
+   ],
+   "prompt": "返回第一次出现的下标，不存在时返回 -1。",
+   "hint": "命中后立即 return i - pattern.length() + 1。",
+   "answer": "if (matched == pattern.length()) { return i - pattern.length() + 1; }",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-116",
+   "topic": 116,
+   "title": "Java 116：最长公共子序列",
+   "verdict": "out-of-scope-symbol",
+   "rowSeverity": "high",
+   "note": "Answer uses a local named a. Main holds only literals, a is a method parameter. Prompt also asks what the value means and gets no explanation.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "int best = buildTable(a, new StringBuilder(a).reverse().toString())[a.length()][a.length()];",
+     "quoteSha256": "346bc5552112caa90c0994b478b2187088ad95faf7a397dea40ca9d1330bc82a"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "int best = buildTable(a, new StringBuilder(a).reverse().toString())[a.length()][a.length()];",
+     "quoteSha256": "346bc5552112caa90c0994b478b2187088ad95faf7a397dea40ca9d1330bc82a"
+    },
+    {
+     "code": "UNANSWERED_OBSERVATION",
+     "severity": "medium",
+     "field": "prompt",
+     "quote": "求 a 与反转后的 a 的 LCS 长度，说明它代表什么。",
+     "quoteSha256": "88b3bf41f0f7a0280cad0544ff1dedd033c308c094ed52ddb683fe00a3e0575f"
+    }
+   ],
+   "prompt": "求 a 与反转后的 a 的 LCS 长度，说明它代表什么。",
+   "hint": "那是字符串的最长回文子序列长度。",
+   "answer": "int best = buildTable(a, new StringBuilder(a).reverse().toString())[a.length()][a.length()];",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-117",
+   "topic": 117,
+   "title": "Java 117：最长回文子串（中心扩展）",
+   "verdict": "wrong-shape",
+   "rowSeverity": "high",
+   "note": "Answer declares a new method inside a method body, which Java forbids, and adds a wrapper instead of changing longest() to int as the prompt asks.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "static int longestLength(String text) { return longest(text).length(); }",
+     "quoteSha256": "37989037bb55141a743eb0d55e047efbcec3b805e5f0df35d3a8c932c080371f"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "answer",
+     "quote": "static int longestLength(String text) { return longest(text).length(); }",
+     "quoteSha256": "37989037bb55141a743eb0d55e047efbcec3b805e5f0df35d3a8c932c080371f"
+    }
+   ],
+   "prompt": "改为返回最长回文子串的长度。",
+   "hint": "把返回类型改成 int，直接返回 bestLength。",
+   "answer": "static int longestLength(String text) { return longest(text).length(); }",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-118",
+   "topic": 118,
+   "title": "Java 118：Rabin-Karp 滚动哈希查找",
+   "verdict": "observation-missing",
+   "rowSeverity": "medium",
+   "note": "Prompt asks to observe whether match positions change. Answer only relabels the constant and states no observation.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "static final long BASE = 31;",
+     "quoteSha256": "468e0d48a43bd5b827875a9eed6b3bd0284a7c3dbc24f9c70436229221bbe6bd"
+    },
+    {
+     "code": "UNANSWERED_OBSERVATION",
+     "severity": "medium",
+     "field": "prompt",
+     "quote": "把 BASE 改成 31，观察匹配位置是否变化。",
+     "quoteSha256": "a0cf53b204c1558e42182691b9c11b8e42b615b5c91fe45c94765257bc24b0cd"
+    }
+   ],
+   "prompt": "把 BASE 改成 31，观察匹配位置是否变化。",
+   "hint": "哈希变化不影响正确结果，因为命中后仍做字符校验。",
+   "answer": "static final long BASE = 31;",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-119",
+   "topic": 119,
+   "title": "Java 119：变位词分组",
+   "verdict": "does-not-compile-in-place",
+   "rowSeverity": "high",
+   "note": "keyOf() returns String. The fragment builds int[] count and returns nothing. count[c-97] also assumes a..z and breaks for other characters.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "int[] count = new int[26]; for (char c : word.toCharArray()) { count[c - 97]++; }",
+     "quoteSha256": "49b478e9963904b5c5d35210f654208e09518d953ab825563b324f91ec5ad5a3"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "answer",
+     "quote": "int[] count = new int[26]; for (char c : word.toCharArray()) { count[c - 97]++; }",
+     "quoteSha256": "49b478e9963904b5c5d35210f654208e09518d953ab825563b324f91ec5ad5a3"
+    }
+   ],
+   "prompt": "用字符计数生成键，避免每个单词都排序。",
+   "hint": "统计 26 个字母的出现次数并拼成字符串。",
+   "answer": "int[] count = new int[26]; for (char c : word.toCharArray()) { count[c - 97]++; }",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-120",
+   "topic": 120,
+   "title": "Java 120：LinkedHashSet 去重保序",
+   "verdict": "assumption-unguarded",
+   "rowSeverity": "high",
+   "note": "subList(0, 3) throws IndexOutOfBounds when fewer than three unique pages survive. The prompt does not guarantee three.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "System.out.println(new java.util.ArrayList<>(ordered).subList(0, 3));",
+     "quoteSha256": "a42a6a594836342c4467feb31224b371abc2b233ea358dfe46ac22cfc432604a"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "answer",
+     "quote": "System.out.println(new java.util.ArrayList<>(ordered).subList(0, 3));",
+     "quoteSha256": "a42a6a594836342c4467feb31224b371abc2b233ea358dfe46ac22cfc432604a"
+    }
+   ],
+   "prompt": "输出按照首次出现顺序排列的前三个页面。",
+   "hint": "把 Set 转成 List 后调用 subList。",
+   "answer": "System.out.println(new java.util.ArrayList<>(ordered).subList(0, 3));",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-121",
+   "topic": 121,
+   "title": "Java 121：subList 是视图而不是拷贝",
+   "verdict": "prompt-answer-mismatch",
+   "rowSeverity": "high",
+   "note": "Prompt asks for the middle two segments. The answer copies a single segment [1, 3). It also does not say the copy must happen before the later mutation.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "List<String> part = new ArrayList<>(all.subList(1, 3));",
+     "quoteSha256": "85c0e8542a4a840f80c7a23beeb7cb48629458e747b8d5875dc4328e341085d4"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "prompt",
+     "quote": "安全地取出中间两段并保证与后续原列表变化无关。",
+     "quoteSha256": "d8cc769f0faf53e5ddd79e768268fd02f760f5c0aed6d1a5deab8745e25b6c1f"
+    }
+   ],
+   "prompt": "安全地取出中间两段并保证与后续原列表变化无关。",
+   "hint": "用 new ArrayList<>(list.subList(a, b))。",
+   "answer": "List<String> part = new ArrayList<>(all.subList(1, 3));",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-122",
+   "topic": 122,
+   "title": "Java 122：用 Deque 接口使用 LinkedList",
+   "verdict": "missing-types",
+   "rowSeverity": "high",
+   "note": "Node and node are undefined and the program holds Deque<String>. offerLast(node) cannot compile.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "queue.offerLast(node); Node next = queue.pollFirst();",
+     "quoteSha256": "5984055a253b7fbbaa560497b7ce00d7711e0a948764fe50870a49aa7687afb6"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "queue.offerLast(node); Node next = queue.pollFirst();",
+     "quoteSha256": "5984055a253b7fbbaa560497b7ce00d7711e0a948764fe50870a49aa7687afb6"
+    }
+   ],
+   "prompt": "用 Deque 实现先进先出的广度优先队列，写出入队与出队语句。",
+   "hint": "入队 offerLast，出队 pollFirst。",
+   "answer": "queue.offerLast(node); Node next = queue.pollFirst();",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-123",
+   "topic": 123,
+   "title": "Java 123：Arrays.asList 与 List.of 的限制",
+   "verdict": "missing-variable",
+   "rowSeverity": "high",
+   "note": "arr is not a name in the program. The boxing pipeline needs the real array variable.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "List<Integer> list = Arrays.stream(arr).boxed().collect(java.util.stream.Collectors.toList());",
+     "quoteSha256": "9db5030f20df17019d9c92aa1dd89310dac8404e7f381c8988a5d1161302bb02"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "List<Integer> list = Arrays.stream(arr).boxed().collect(java.util.stream.Collectors.toList());",
+     "quoteSha256": "9db5030f20df17019d9c92aa1dd89310dac8404e7f381c8988a5d1161302bb02"
+    }
+   ],
+   "prompt": "把 int 数组转成可变的 Integer 列表。",
+   "hint": "用 Arrays.stream(arr).boxed() 再收集。",
+   "answer": "List<Integer> list = Arrays.stream(arr).boxed().collect(java.util.stream.Collectors.toList());",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-124",
+   "topic": 124,
+   "title": "Java 124：Collections 工具类常用方法",
+   "verdict": "later-step-invalidated",
+   "rowSeverity": "high",
+   "note": "Sorting numbers descending in place breaks the later binarySearch, which assumes ascending order.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Collections.sort(numbers, java.util.Comparator.reverseOrder());",
+     "quoteSha256": "04c08cdef855cf71b7e9cc003a4a87dabca379fef8c9520875f166d91af5051d"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "answer",
+     "quote": "Collections.sort(numbers, java.util.Comparator.reverseOrder());",
+     "quoteSha256": "04c08cdef855cf71b7e9cc003a4a87dabca379fef8c9520875f166d91af5051d"
+    }
+   ],
+   "prompt": "对列表做降序排序并保持原列表类型。",
+   "hint": "用 Collections.sort(numbers, Comparator.reverseOrder())。",
+   "answer": "Collections.sort(numbers, java.util.Comparator.reverseOrder());",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-125",
+   "topic": 125,
+   "title": "Java 125：用 List.copyOf 做防御性拷贝",
+   "verdict": "title-contradicts-prompt",
+   "rowSeverity": "medium",
+   "note": "The title says List.copyOf, which returns an unmodifiable list. The prompt requires the caller to be able to sort the result. The answer uses new ArrayList instead.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "return new ArrayList<>(songs);",
+     "quoteSha256": "4d92bb5ca3af0b16bb8c993e92cd24bec908d269e4035ba4eaf0ef2ab0fedd10"
+    },
+    {
+     "code": "TITLE_PROMPT_CONFLICT",
+     "severity": "medium",
+     "field": "title",
+     "quote": "Java 125：用 List.copyOf 做防御性拷贝",
+     "quoteSha256": "6a1bacf8e0861be2aaac9377f7b01249a8451c29476cf431a4195b90862763be"
+    }
+   ],
+   "prompt": "让 songs() 返回的列表可以被调用方排序而不会影响播放列表。",
+   "hint": "返回 new ArrayList<>(songs)。",
+   "answer": "return new ArrayList<>(songs);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-126",
+   "topic": 126,
+   "title": "Java 126：EnumMap 按枚举索引",
+   "verdict": "no-observation",
+   "rowSeverity": "low",
+   "note": "The fragment builds heavy and never prints or reads it, so the exercise shows no result.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Map<Level, Integer> heavy = new EnumMap<>(Level.class); counts.forEach((k, v) -> { if (v > 1) { heavy.put(k, v); } });",
+     "quoteSha256": "549369a6c521d45764800f4fb6f3372a12b2c47ac18fc669cf1183f496a82d50"
+    },
+    {
+     "code": "NO_OBSERVATION_EXECUTION",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Map<Level, Integer> heavy = new EnumMap<>(Level.class); counts.forEach((k, v) -> { if (v > 1) { heavy.put(k, v); } });",
+     "quoteSha256": "549369a6c521d45764800f4fb6f3372a12b2c47ac18fc669cf1183f496a82d50"
+    }
+   ],
+   "prompt": "把 counts 换成一个新的 EnumMap，只保留计数大于 1 的等级。",
+   "hint": "遍历 entrySet 后按条件 put。",
+   "answer": "Map<Level, Integer> heavy = new EnumMap<>(Level.class); counts.forEach((k, v) -> { if (v > 1) { heavy.put(k, v); } });",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-127",
+   "topic": 127,
+   "title": "Java 127：LinkedHashMap 实现 LRU 缓存",
+   "verdict": "prediction-missing",
+   "rowSeverity": "medium",
+   "note": "Prompt asks to predict the cache after the third put. Answer only constructs the cache and gives no prediction.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "LruCache cache = new LruCache(2);",
+     "quoteSha256": "0389ece11d3e3c5f1deeff9b81466190b1feb25c9e9bbe6ec617f7e61c0e56e6"
+    },
+    {
+     "code": "UNANSWERED_OBSERVATION",
+     "severity": "medium",
+     "field": "prompt",
+     "quote": "把容量改成 2，预测第三次 put 之后缓存内容。",
+     "quoteSha256": "da60bc4ca29a4bcc5e066c08ed26f4ddace7f63ec41e0a697971579adcac7bad"
+    }
+   ],
+   "prompt": "把容量改成 2，预测第三次 put 之后缓存内容。",
+   "hint": "先写满 a、b，再 put c 会淘汰最久未使用的键。",
+   "answer": "LruCache cache = new LruCache(2);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-128",
+   "topic": 128,
+   "title": "Java 128：TreeMap 区间查询",
+   "verdict": "already-satisfied",
+   "rowSeverity": "medium",
+   "note": "The program already prints windowSize=2 through subMap(...).size(). The answer repeats an existing result instead of adding work.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "System.out.println(events.subMap(20, true, 50, true).size());",
+     "quoteSha256": "57e8059104c0fb8b5ae58dae5b1198364b3e33005cd7e102e7a451bf5e8e3be5"
+    },
+    {
+     "code": "ALREADY_SATISFIED",
+     "severity": "medium",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "统计 20 到 50 之间（含端点）的事件数量。",
+   "hint": "用 subMap(20, true, 50, true).size()。",
+   "answer": "System.out.println(events.subMap(20, true, 50, true).size());",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-129",
+   "topic": 129,
+   "title": "Java 129：PriorityQueue 求 Top-K",
+   "verdict": "output-polarity-conflict",
+   "rowSeverity": "high",
+   "note": "Switching the heap to reverseOrder for the smallest three conflicts with the program's final descending sort of the result.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());",
+     "quoteSha256": "12e19d0328b9c222dffcf27729c2a89f0ee61fe573ee7fe887ca0cd008dc5fbb"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "answer",
+     "quote": "PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());",
+     "quoteSha256": "12e19d0328b9c222dffcf27729c2a89f0ee61fe573ee7fe887ca0cd008dc5fbb"
+    }
+   ],
+   "prompt": "改为求最小的 3 个数。",
+   "hint": "把堆改成大顶堆，Comparator.reverseOrder()。",
+   "answer": "PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-131",
+   "topic": 131,
+   "title": "Java 131：单调队列求滑动窗口最大值",
+   "verdict": "name-contradicts-result",
+   "rowSeverity": "medium",
+   "note": "The method stays named maxWindow while the exercise asks for window minima, so the name misdescribes the result.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "while (!index.isEmpty() && values[index.peekLast()] >= values[i]) { index.pollLast(); }",
+     "quoteSha256": "6c34afab48518cef5d76e8662dc2ee73cf4660b7cb3712ebf083341825cd0d6b"
+    },
+    {
+     "code": "TITLE_PROMPT_CONFLICT",
+     "severity": "medium",
+     "field": "title",
+     "quote": "Java 131：单调队列求滑动窗口最大值",
+     "quoteSha256": "1f9b3346530c083e2cde3a9936fb6808c764a6877730cd7a4be0deb3dac96a82"
+    }
+   ],
+   "prompt": "改为求每个窗口的最小值。",
+   "hint": "把弹出队尾的比较从小于等于改成大于等于。",
+   "answer": "while (!index.isEmpty() && values[index.peekLast()] >= values[i]) { index.pollLast(); }",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-132",
+   "topic": 132,
+   "title": "Java 132：迭代器删除与并发修改异常",
+   "verdict": "missing-variable",
+   "rowSeverity": "high",
+   "note": "list is not a name in the program. The program holds numbers, failing and safe lists, so the target is ambiguous.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "list.removeIf(value -> value < 3);",
+     "quoteSha256": "f5f86bac7639b2bdee2148c3f503137b2677d6a1d83646d259043aa45be76e30"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "list.removeIf(value -> value < 3);",
+     "quoteSha256": "f5f86bac7639b2bdee2148c3f503137b2677d6a1d83646d259043aa45be76e30"
+    }
+   ],
+   "prompt": "用一行代码删除列表中所有小于 3 的元素。",
+   "hint": "使用 removeIf 配合 Lambda。",
+   "answer": "list.removeIf(value -> value < 3);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-133",
+   "topic": 133,
+   "title": "Java 133：removeIf、replaceAll 与 compute",
+   "verdict": "missing-context",
+   "rowSeverity": "high",
+   "note": "counts and word are absent. The program is a stock inventory map, not a word counter.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "counts.merge(word, 1, Integer::sum);",
+     "quoteSha256": "70b02434474098d404aeaabb3b115efa729b8ac34eed2e3a5e73fc34fa992455"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "counts.merge(word, 1, Integer::sum);",
+     "quoteSha256": "70b02434474098d404aeaabb3b115efa729b8ac34eed2e3a5e73fc34fa992455"
+    }
+   ],
+   "prompt": "统计单词出现次数，写出 merge 一行。",
+   "hint": "计数为 1，冲突时求和。",
+   "answer": "counts.merge(word, 1, Integer::sum);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-134",
+   "topic": 134,
+   "title": "Java 134：Comparator 多级排序与空值",
+   "verdict": "tie-break-dropped",
+   "rowSeverity": "high",
+   "note": "The answer drops the existing tie-break comparator, so equal scores reorder and the printed order changes.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "staff.sort(Comparator.comparing(Employee::score, Comparator.nullsFirst(Comparator.<Integer>reverseOrder())));",
+     "quoteSha256": "050f984b3bee195c16c71c157627011f046901595103ea11eef1ac8b3fad2fdc"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "改为按分数从高到低排序，null 排最前。",
+   "hint": "Comparator.nullsFirst(Comparator.reverseOrder())。",
+   "answer": "staff.sort(Comparator.comparing(Employee::score, Comparator.nullsFirst(Comparator.<Integer>reverseOrder())));",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-135",
+   "topic": 135,
+   "title": "Java 135：groupingBy 的嵌套下游收集器",
+   "verdict": "result-type-mismatch",
+   "rowSeverity": "high",
+   "note": "The collector yields Map<String, Integer> while the program holds Map<String, Long>. Assigning the new map to the old variable does not compile.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "orders.stream().collect(Collectors.groupingBy(Order::customer, Collectors.mapping(Order::product, Collectors.collectingAndThen(Collectors.toSet(), java.util.Set::size))));",
+     "quoteSha256": "2e34caf374638a7c76bf07861ccbb901f62dc67cfa25202540566bec44f40153"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "统计每个客户购买的商品种类数。",
+   "hint": "下游先用 mapping 去重再 counting，或分组后取 size。",
+   "answer": "orders.stream().collect(Collectors.groupingBy(Order::customer, Collectors.mapping(Order::product, Collectors.collectingAndThen(Collectors.toSet(), java.util.Set::size))));",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-136",
+   "topic": 136,
+   "title": "Java 136：partitioningBy 二分分组",
+   "verdict": "inconsistent-threshold",
+   "rowSeverity": "high",
+   "note": "Answer raises the partitioning threshold to 75 while split and averages still use 60, so the pass definition becomes inconsistent.",
+   "findings": [
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "把及格线改成 75 分并重新统计人数。",
+   "hint": "修改谓词中的阈值即可。",
+   "answer": "Collectors.partitioningBy(score -> score >= 75, Collectors.counting())",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-137",
+   "topic": 137,
+   "title": "Java 137：Collectors.toMap 的冲突合并",
+   "verdict": "ordering-dropped",
+   "rowSeverity": "high",
+   "note": "The three-argument toMap drops the TreeMap supplier, so the map becomes a HashMap and the printed order changes.",
+   "findings": [
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "把重复键的取值规则改成保留较大的数量。",
+   "hint": "合并函数用 Integer::max。",
+   "answer": "Collectors.toMap(Item::sku, Item::qty, Integer::max)",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-138",
+   "topic": 138,
+   "title": "Java 138：Collectors.teeing 一次遍历双聚合",
+   "verdict": "result-type-mismatch",
+   "rowSeverity": "high",
+   "note": "The teeing collector returns String while the program stores a Stats record. Assigning String to Stats does not compile.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "values.stream().collect(Collectors.teeing(Collectors.counting(), Collectors.maxBy(Integer::compareTo), (count, max) -> count + \":\" + max.orElse(0)));",
+     "quoteSha256": "7ae2078b82e055d0179693b4822e202ef424a19c33576a6a7930de4d32444091"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "用 teeing 同时求出元素个数与最大值。",
+   "hint": "下游用 counting 和 maxBy，合并成字符串。",
+   "answer": "values.stream().collect(Collectors.teeing(Collectors.counting(), Collectors.maxBy(Integer::compareTo), (count, max) -> count + \":\" + max.orElse(0)));",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-139",
+   "topic": 139,
+   "title": "Java 139：IntStream 数值流",
+   "verdict": "no-observation",
+   "rowSeverity": "low",
+   "note": "The answer assigns int total and never prints it. The required sum stays invisible.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "int total = IntStream.rangeClosed(1, 100).filter(v -> v % 3 == 0).sum();",
+     "quoteSha256": "96b2e0ca4b488246f4ab9d0dd234a2740adbba094bbe24c3077d85a36ac61a61"
+    },
+    {
+     "code": "NO_OBSERVATION_EXECUTION",
+     "severity": "low",
+     "field": "answer",
+     "quote": "int total = IntStream.rangeClosed(1, 100).filter(v -> v % 3 == 0).sum();",
+     "quoteSha256": "96b2e0ca4b488246f4ab9d0dd234a2740adbba094bbe24c3077d85a36ac61a61"
+    }
+   ],
+   "prompt": "求 1 到 100 中所有 3 的倍数之和。",
+   "hint": "rangeClosed(1, 100).filter(v -> v % 3 == 0).sum()。",
+   "answer": "int total = IntStream.rangeClosed(1, 100).filter(v -> v % 3 == 0).sum();",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-140",
+   "topic": 140,
+   "title": "Java 140：iterate 与 generate 生成流",
+   "verdict": "no-observation",
+   "rowSeverity": "low",
+   "note": "The answer builds a terminal-less expression. Nothing is collected or printed.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Stream.iterate(10, v -> v + 10).limit(5).collect(Collectors.toList());",
+     "quoteSha256": "07f396e1e19c7e9d1cd2386ad2df4f67e3e2a876cd9fbe0c12f20ad71e912c0a"
+    },
+    {
+     "code": "NO_OBSERVATION_EXECUTION",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Stream.iterate(10, v -> v + 10).limit(5).collect(Collectors.toList());",
+     "quoteSha256": "07f396e1e19c7e9d1cd2386ad2df4f67e3e2a876cd9fbe0c12f20ad71e912c0a"
+    }
+   ],
+   "prompt": "生成前 5 个 10 的倍数。",
+   "hint": "用 iterate(10, v -> v + 10).limit(5)。",
+   "answer": "Stream.iterate(10, v -> v + 10).limit(5).collect(Collectors.toList());",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-141",
+   "topic": 141,
+   "title": "Java 141：takeWhile 与 dropWhile",
+   "verdict": "fixture-cannot-discriminate",
+   "rowSeverity": "high",
+   "note": "numbers is not a name in the program and the fixture holds only positive values, so takeWhile(value < 0) returns an empty list.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "numbers.stream().takeWhile(value -> value < 0).collect(Collectors.toList());",
+     "quoteSha256": "619829cdd873c9d25d544d1c9e4150bc53372117673bbfadef4d1e03b461054b"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "numbers.stream().takeWhile(value -> value < 0).collect(Collectors.toList());",
+     "quoteSha256": "619829cdd873c9d25d544d1c9e4150bc53372117673bbfadef4d1e03b461054b"
+    },
+    {
+     "code": "NO_DISCRIMINATING_FIXTURE",
+     "severity": "low",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "取出一串数字开头连续的负数。",
+   "hint": "用 takeWhile(value -> value < 0)。",
+   "answer": "numbers.stream().takeWhile(value -> value < 0).collect(Collectors.toList());",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-142",
+   "topic": 142,
+   "title": "Java 142：流的惰性与 peek 调试",
+   "verdict": "log-reuse-conflict",
+   "rowSeverity": "high",
+   "note": "The answer reuses the log list that an earlier pipeline already filled, so the printed log changes. peek runs only for elements the short-circuit reaches, and no expected count is given.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "lazy.stream().peek(value -> log.add(\"p\" + value)).anyMatch(value -> value == 2);",
+     "quoteSha256": "d5f11845623ad90f82989c6480298fa0a1dcea8c78dc383061abe1382047ab32"
+    },
+    {
+     "code": "UNANSWERED_OBSERVATION",
+     "severity": "medium",
+     "field": "prompt",
+     "quote": "观察 anyMatch 命中后 peek 还会不会继续执行。",
+     "quoteSha256": "a19cb65daab72936233a99cabb16b30c061c34572314e0f6f89dee1927a08fce"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "观察 anyMatch 命中后 peek 还会不会继续执行。",
+   "hint": "在 peek 中累加计数，再调用 anyMatch。",
+   "answer": "lazy.stream().peek(value -> log.add(\"p\" + value)).anyMatch(value -> value == 2);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-143",
+   "topic": 143,
+   "title": "Java 143：anyMatch、allMatch 与 noneMatch",
+   "verdict": "prose-fragment-only",
+   "rowSeverity": "low",
+   "note": "Answer is a Java statement with no program preserving it. The logic itself is correct.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "boolean safe = values.stream().noneMatch(value -> value < 0);",
+     "quoteSha256": "1d1d29744e99b21284604cbe7e8e8f5676888309c052bb29427880eea581efa0"
+    }
+   ],
+   "prompt": "判断列表里是否没有任何负数。",
+   "hint": "用 noneMatch(value -> value < 0)。",
+   "answer": "boolean safe = values.stream().noneMatch(value -> value < 0);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-144",
+   "topic": 144,
+   "title": "Java 144：reduce 的三种形态",
+   "verdict": "missing-variable",
+   "rowSeverity": "high",
+   "note": "words is absent. The program holds Integer values, so String::length has no receiver.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "int length = words.stream().map(String::length).reduce(0, Integer::sum);",
+     "quoteSha256": "26ffe27c2a00a43312e8e788ade9d446df9466e807b386d4d9d687239ab8afdf"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "int length = words.stream().map(String::length).reduce(0, Integer::sum);",
+     "quoteSha256": "26ffe27c2a00a43312e8e788ade9d446df9466e807b386d4d9d687239ab8afdf"
+    }
+   ],
+   "prompt": "用 reduce 求所有字符串拼接后的长度。",
+   "hint": "先用 map 转长度，再 reduce(0, Integer::sum)。",
+   "answer": "int length = words.stream().map(String::length).reduce(0, Integer::sum);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-145",
+   "topic": 145,
+   "title": "Java 145：flatMap 展开嵌套结构",
+   "verdict": "fixture-cannot-discriminate",
+   "rowSeverity": "low",
+   "note": "Members are unique across teams, so distinct() never removes anything and the exercise cannot show its effect.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "teams.stream().flatMap(team -> team.members().stream()).distinct().sorted().collect(Collectors.toList());",
+     "quoteSha256": "fcd3a8dcde6c9ea1cecfe3995361505b50c4f26dc0f92becfa64a3e472412284"
+    },
+    {
+     "code": "NO_DISCRIMINATING_FIXTURE",
+     "severity": "low",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "把所有团队的成员去重后按字母序输出。",
+   "hint": "flatMap 之后接 distinct 与 sorted。",
+   "answer": "teams.stream().flatMap(team -> team.members().stream()).distinct().sorted().collect(Collectors.toList());",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-146",
+   "topic": 146,
+   "title": "Java 146：distinct 与 sorted 去重排序",
+   "verdict": "tie-break-undefined",
+   "rowSeverity": "low",
+   "note": "Equal-length words keep encounter order under the stable sort, and the answer states no tie rule.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "words.stream().distinct().sorted(Comparator.comparingInt(String::length).reversed()).collect(Collectors.toList());",
+     "quoteSha256": "7d6e9c237795f531b70eacfd322a9a2ce41e8569e9ea5fcb11f0d7512186f6c9"
+    },
+    {
+     "code": "ANSWER_AMBIGUOUS_ORDER",
+     "severity": "low",
+     "field": "answer",
+     "quote": "words.stream().distinct().sorted(Comparator.comparingInt(String::length).reversed()).collect(Collectors.toList());",
+     "quoteSha256": "7d6e9c237795f531b70eacfd322a9a2ce41e8569e9ea5fcb11f0d7512186f6c9"
+    }
+   ],
+   "prompt": "按单词长度降序输出去重后的结果。",
+   "hint": "comparingInt(String::length).reversed()。",
+   "answer": "words.stream().distinct().sorted(Comparator.comparingInt(String::length).reversed()).collect(Collectors.toList());",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-147",
+   "topic": 147,
+   "title": "Java 147：mapMulti 一对一与一对多",
+   "verdict": "negative-parity-gap",
+   "rowSeverity": "high",
+   "note": "value % 2 == 1 is false for negative odd values such as -3, and the fixture holds only positive values, so the gap stays hidden.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "values.stream().<Integer>mapMulti((value, out) -> { if (value % 2 == 1) { out.accept(value * value); } }).collect(Collectors.toList());",
+     "quoteSha256": "c41903e900732c1b7c6d9f4a73db93550bd39906a4af65048c7fad5a2cf44149"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "answer",
+     "quote": "values.stream().<Integer>mapMulti((value, out) -> { if (value % 2 == 1) { out.accept(value * value); } }).collect(Collectors.toList());",
+     "quoteSha256": "c41903e900732c1b7c6d9f4a73db93550bd39906a4af65048c7fad5a2cf44149"
+    }
+   ],
+   "prompt": "把奇数替换成它的平方，偶数直接丢弃，用 mapMulti 实现。",
+   "hint": "条件里只对奇数调用下游接收器。",
+   "answer": "values.stream().<Integer>mapMulti((value, out) -> { if (value % 2 == 1) { out.accept(value * value); } }).collect(Collectors.toList());",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-148",
+   "topic": 148,
+   "title": "Java 148：用 IntStream.range 带下标遍历",
+   "verdict": "no-observation",
+   "rowSeverity": "low",
+   "note": "The answer is a terminal-less expression. The name:length strings are never printed.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "IntStream.range(0, names.size()).mapToObj(i -> names.get(i) + \":\" + names.get(i).length()).collect(Collectors.toList());",
+     "quoteSha256": "9f8be02b4015537b2c9888ab3df7c841d4bc330bd429687ad3fe839c4f19a864"
+    },
+    {
+     "code": "NO_OBSERVATION_EXECUTION",
+     "severity": "low",
+     "field": "answer",
+     "quote": "IntStream.range(0, names.size()).mapToObj(i -> names.get(i) + \":\" + names.get(i).length()).collect(Collectors.toList());",
+     "quoteSha256": "9f8be02b4015537b2c9888ab3df7c841d4bc330bd429687ad3fe839c4f19a864"
+    }
+   ],
+   "prompt": "输出每个名字及其长度，格式为 name:length。",
+   "hint": "在下标映射里拼接 name 与 length。",
+   "answer": "IntStream.range(0, names.size()).mapToObj(i -> names.get(i) + \":\" + names.get(i).length()).collect(Collectors.toList());",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-149",
+   "topic": 149,
+   "title": "Java 149：Collector 与 joining 定制输出",
+   "verdict": "mapping-mismatch",
+   "rowSeverity": "high",
+   "note": "The program maps name:price into csv. The answer joins price alone, so the output shape differs from the existing mapping.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "products.stream().map(product -> String.valueOf(product.price())).collect(Collectors.joining(\",\"));",
+     "quoteSha256": "b3e0e6de77160bf55efbf26a7209524a90cec430a6ae7ead9906eae42015aa61"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "把所有价格用逗号连接成一个字符串。",
+   "hint": "先 map(String::valueOf) 再 joining。",
+   "answer": "products.stream().map(product -> String.valueOf(product.price())).collect(Collectors.joining(\",\"));",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-150",
+   "topic": 150,
+   "title": "Java 150：Stream.toList 与不可变结果",
+   "verdict": "prose-fragment-only",
+   "rowSeverity": "low",
+   "note": "Answer is a Java statement with no program preserving it. The logic itself is correct.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "List<Integer> result = new ArrayList<>(values.stream().filter(v -> v > 1).toList());",
+     "quoteSha256": "d60b34ca8e331861a152ea32a8f7403005e35b8bd767e10b8846ac0c8ddc3f9e"
+    }
+   ],
+   "prompt": "把过滤后的结果直接收集成可继续追加的列表。",
+   "hint": "用 new ArrayList<>(stream.toList())。",
+   "answer": "List<Integer> result = new ArrayList<>(values.stream().filter(v -> v > 1).toList());",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-151",
+   "topic": 151,
+   "title": "Java 151：Optional 链式取值与 orElse 的代价",
+   "verdict": "out-of-scope-and-type",
+   "rowSeverity": "high",
+   "note": "list is absent, ArrayList::new needs an ArrayList import, and the program holds Optional<String>, so an Optional of a list does not fit.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Optional.ofNullable(list).orElseGet(ArrayList::new);",
+     "quoteSha256": "3663b753710b976506f71c2d4d003c358b767fe84c5a1b59b5fcf505c3feee90"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "Optional.ofNullable(list).orElseGet(ArrayList::new);",
+     "quoteSha256": "3663b753710b976506f71c2d4d003c358b767fe84c5a1b59b5fcf505c3feee90"
+    },
+    {
+     "code": "MISSING_IMPORT",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "Optional.ofNullable(list).orElseGet(ArrayList::new);",
+     "quoteSha256": "3663b753710b976506f71c2d4d003c358b767fe84c5a1b59b5fcf505c3feee90"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "把 orElse 改成只在为空时才创建默认列表。",
+   "hint": "使用 orElseGet 并传 ArrayList::new。",
+   "answer": "Optional.ofNullable(list).orElseGet(ArrayList::new);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-153",
+   "topic": 153,
+   "title": "Java 153：OptionalInt 与 OptionalDouble",
+   "verdict": "redeclaration-collision",
+   "rowSeverity": "high",
+   "note": "values is absent and the answer redeclares max, which collides with the existing OptionalInt max variable.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "int max = java.util.Arrays.stream(values).max().orElse(0);",
+     "quoteSha256": "a1a29315ef3dec7bae95b96fdeaec5724fc9ac72e10c63d580f0898c32283bd4"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "int max = java.util.Arrays.stream(values).max().orElse(0);",
+     "quoteSha256": "a1a29315ef3dec7bae95b96fdeaec5724fc9ac72e10c63d580f0898c32283bd4"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "求数组最大值，空数组时返回 0。",
+   "hint": "Arrays.stream(values).max().orElse(0)。",
+   "answer": "int max = java.util.Arrays.stream(values).max().orElse(0);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-154",
+   "topic": 154,
+   "title": "Java 154：Optional.or 与 orElseThrow 链",
+   "verdict": "missing-method",
+   "rowSeverity": "high",
+   "note": "fromMemory does not exist. The program defines fromCache, fromDisk and fromNetwork.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "fromMemory().or(Main::fromDisk).or(() -> Optional.of(\"default\")).orElse(\"none\");",
+     "quoteSha256": "57933a32bf87237bf9ab494226a4980be6445ba80b3ac8d245d5af14f8208e04"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "按内存、磁盘、默认值顺序取配置，写出链式调用。",
+   "hint": "or(磁盘方法).or(默认值方法)，最后 orElse。",
+   "answer": "fromMemory().or(Main::fromDisk).or(() -> Optional.of(\"default\")).orElse(\"none\");",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-155",
+   "topic": 155,
+   "title": "Java 155：对象数组排序与二分查找",
+   "verdict": "stale-label",
+   "rowSeverity": "high",
+   "note": "After descending sort the existing min label points at the largest book, so the printed label misdescribes the value.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Arrays.sort(books, Comparator.comparingInt(Book::pages).reversed().thenComparing(Book::title));",
+     "quoteSha256": "79351677153fdf4629b4ab08d34f2def5fb262e7bf4b177362d8d5dbe7bb0ede"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "把书按页数降序排列，页数相同按标题升序。",
+   "hint": "comparingInt(Book::pages).reversed().thenComparing(Book::title)。",
+   "answer": "Arrays.sort(books, Comparator.comparingInt(Book::pages).reversed().thenComparing(Book::title));",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-156",
+   "topic": 156,
+   "title": "Java 156：计数排序",
+   "verdict": "reference-vs-copy",
+   "rowSeverity": "high",
+   "note": "Prompt asks to return the original array. values.clone() returns an independent copy, not the same reference.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "if (max > 10000) { return values.clone(); }",
+     "quoteSha256": "0d48cd9911f5f0053934455ca0a24260e86aeb799625a5a59cddb93639f82101"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "prompt",
+     "quote": "在排序前先判断最大值是否过大，超过阈值时返回原数组。",
+     "quoteSha256": "87129fae615bda4d70bd2e0ceb643418ea1dd5dc77520c2aa560516434186ce7"
+    }
+   ],
+   "prompt": "在排序前先判断最大值是否过大，超过阈值时返回原数组。",
+   "hint": "取 max 后与 10000 比较。",
+   "answer": "if (max > 10000) { return values.clone(); }",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-157",
+   "topic": 157,
+   "title": "Java 157：并查集与路径压缩",
+   "verdict": "already-satisfied",
+   "rowSeverity": "medium",
+   "note": "The groups field, its init and the union decrement already exist, and main already reads set.groups. The accessor adds no work.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "public int groups() { return groups; }",
+     "quoteSha256": "8c6b28f33e541aa82fe9467ae5e5219f6889218227f4a290abbea4593beffbe0"
+    },
+    {
+     "code": "ALREADY_SATISFIED",
+     "severity": "medium",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "统计 n 个节点中当前有多少个独立连通分量。",
+   "hint": "维护并在 union 成功时自减的 groups 字段。",
+   "answer": "public int groups() { return groups; }",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-158",
+   "topic": 158,
+   "title": "Java 158：前缀和与区间求和",
+   "verdict": "prose-fragment-only",
+   "rowSeverity": "low",
+   "note": "Answer is a Java statement with no program preserving it. The half-open conversion is correct.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "int total = range(prefix, 2, 6);",
+     "quoteSha256": "b51a40cfde44d056eef313b5982f6ec7810d559168cbb5550d264e8292639d33"
+    }
+   ],
+   "prompt": "用前缀和求下标 2 到 5（含两端）的元素和。",
+   "hint": "换算成左闭右开区间 [2, 6)。",
+   "answer": "int total = range(prefix, 2, 6);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-159",
+   "topic": 159,
+   "title": "Java 159：滑动窗口求最长无重复子串",
+   "verdict": "missing-locals-and-signature",
+   "rowSeverity": "high",
+   "note": "bestStart and bestLength do not exist, and longestUnique() returns int, so the caller and empty-input return must change too.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "return text.substring(bestStart, bestStart + bestLength);",
+     "quoteSha256": "7111a19a6ae76adb88ce19e710cb84d7a154b08ceeb52e3697469e5fa12b245a"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "return text.substring(bestStart, bestStart + bestLength);",
+     "quoteSha256": "7111a19a6ae76adb88ce19e710cb84d7a154b08ceeb52e3697469e5fa12b245a"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "返回最长无重复子串本身而不是长度。",
+   "hint": "记录 bestStart 与 bestLength，最后做一次 substring。",
+   "answer": "return text.substring(bestStart, bestStart + bestLength);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-160",
+   "topic": 160,
+   "title": "Java 160：倒排索引综合练习",
+   "verdict": "out-of-scope-symbol",
+   "rowSeverity": "high",
+   "note": "documents is local to main and invisible inside search(). result is also null when the query is empty, so the map call can throw.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "return result.stream().map(documents::get).collect(java.util.stream.Collectors.toList());",
+     "quoteSha256": "fa6ba96219f17b3532fa8939f9a066caf48324124b7a5250cccf63d726ea0dd4"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "让查询返回命中的文档原文而不是编号。",
+   "hint": "把编号映射回 documents.get(id)。",
+   "answer": "return result.stream().map(documents::get).collect(java.util.stream.Collectors.toList());",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-162",
+   "topic": 162,
+   "title": "Java 162：原子替换写文件",
+   "verdict": "stale-read-and-portability",
+   "rowSeverity": "high",
+   "note": "The one-line final content invalidates the program's old get(1) read, and ATOMIC_MOVE support is platform-dependent.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "for (int v = 1; v <= 3; v++) { Files.writeString(staging, \"v\" + v); Files.move(staging, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }",
+     "quoteSha256": "b3ff6871935fc7217dcb270753150a65f4532a26d2a2716f6e936e64478ed966"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "改成先写三次不同内容，每次都用原子替换，最后打印目标文件的最终内容。",
+   "hint": "把「写 staging + move」抽成一个方法，循环调用。",
+   "answer": "for (int v = 1; v <= 3; v++) { Files.writeString(staging, \"v\" + v); Files.move(staging, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING); }",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-163",
+   "topic": 163,
+   "title": "Java 163：复制文件与保留属性",
+   "verdict": "unverified-number",
+   "rowSeverity": "medium",
+   "note": "The trailing comment asserts // 2. writeString also truncates the file, which can move the first mismatch past index 2.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Files.writeString(source, \"abXdef\"); System.out.println(Files.mismatch(source, copy)); // 2",
+     "quoteSha256": "426f4bb6ee8d73bac64361fe1c8af38c82f4e64c67ccc72ff2512bc3c26d2a33"
+    },
+    {
+     "code": "UNVERIFIED_NUMERIC_CLAIM",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "Files.writeString(source, \"abXdef\"); System.out.println(Files.mismatch(source, copy)); // 2",
+     "quoteSha256": "426f4bb6ee8d73bac64361fe1c8af38c82f4e64c67ccc72ff2512bc3c26d2a33"
+    }
+   ],
+   "prompt": "复制后修改源文件的第 3 个字节，打印 mismatch 的结果。",
+   "hint": "用 Files.writeString 写入 \"abXdef\" 之类的内容，下标从 0 开始。",
+   "answer": "Files.writeString(source, \"abXdef\"); System.out.println(Files.mismatch(source, copy)); // 2",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-164",
+   "topic": 164,
+   "title": "Java 164：Files.walk 遍历目录树",
+   "verdict": "no-observation",
+   "rowSeverity": "low",
+   "note": "Prompt asks to print names and count bytes. The answer computes a long sum and prints nothing.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "walk.filter(p -> p.toString().endsWith(\".txt\")).mapToLong(p -> { try { return Files.size(p); } catch (IOException e) { return 0; } }).sum()",
+     "quoteSha256": "b722b6439e3eb10a886af7b725d2827a1122ac3a491920f37589f73886ab2f2a"
+    },
+    {
+     "code": "NO_OBSERVATION_EXECUTION",
+     "severity": "low",
+     "field": "answer",
+     "quote": "walk.filter(p -> p.toString().endsWith(\".txt\")).mapToLong(p -> { try { return Files.size(p); } catch (IOException e) { return 0; } }).sum()",
+     "quoteSha256": "b722b6439e3eb10a886af7b725d2827a1122ac3a491920f37589f73886ab2f2a"
+    }
+   ],
+   "prompt": "只输出以 .txt 结尾的文件，并统计它们的字节总数。",
+   "hint": "filter 里用 path.toString().endsWith(\".txt\")，再用 mapToLong(Files::size)。",
+   "answer": "walk.filter(p -> p.toString().endsWith(\".txt\")).mapToLong(p -> { try { return Files.size(p); } catch (IOException e) { return 0; } }).sum()",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-165",
+   "topic": 165,
+   "title": "Java 165：walkFileTree 与访问者模式",
+   "verdict": "listing-order-undefined",
+   "rowSeverity": "low",
+   "note": "The existing dirs.add runs before any return, so src/main is still listed and then skipped. The answer does not say where the check goes.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "if (\"main\".equals(String.valueOf(dir.getFileName()))) { return FileVisitResult.SKIP_SUBTREE; }",
+     "quoteSha256": "eb493cdaa10502f004ad281f8f2f6ed26b7fa8ebc1f421c45ca1878b1f908125"
+    },
+    {
+     "code": "ANSWER_AMBIGUOUS_ORDER",
+     "severity": "low",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "让遍历在遇到名为 main 的目录时跳过它的子树，观察 dirs 的变化。",
+   "hint": "在 preVisitDirectory 中判断 dir.getFileName() 并返回 FileVisitResult.SKIP_SUBTREE。",
+   "answer": "if (\"main\".equals(String.valueOf(dir.getFileName()))) { return FileVisitResult.SKIP_SUBTREE; }",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-166",
+   "topic": 166,
+   "title": "Java 166：用 mismatch 定位第一处差异",
+   "verdict": "scope-and-base",
+   "rowSeverity": "high",
+   "note": "a and b are absent, List is not imported, and the answer returns 1-based line numbers while the prompt does not fix a base.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "for (int i = 0; i < Math.min(a.size(), b.size()); i++) { if (!a.get(i).equals(b.get(i))) return i + 1; } return a.size() == b.size() ? -1 : Math.min(a.size(), b.size()) + 1;",
+     "quoteSha256": "92c0822ef4e8e639d8400d3433963258cb5fb0a38db32d1a91f54a3f72dab7d0"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "for (int i = 0; i < Math.min(a.size(), b.size()); i++) { if (!a.get(i).equals(b.get(i))) return i + 1; } return a.size() == b.size() ? -1 : Math.min(a.size(), b.size()) + 1;",
+     "quoteSha256": "92c0822ef4e8e639d8400d3433963258cb5fb0a38db32d1a91f54a3f72dab7d0"
+    },
+    {
+     "code": "MISSING_IMPORT",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "for (int i = 0; i < Math.min(a.size(), b.size()); i++) { if (!a.get(i).equals(b.get(i))) return i + 1; } return a.size() == b.size() ? -1 : Math.min(a.size(), b.size()) + 1;",
+     "quoteSha256": "92c0822ef4e8e639d8400d3433963258cb5fb0a38db32d1a91f54a3f72dab7d0"
+    },
+    {
+     "code": "ANSWER_AMBIGUOUS_ORDER",
+     "severity": "low",
+     "field": "prompt",
+     "quote": "写一个方法，返回两份内容第一处差异的行号（提示：按行切分后逐行比较）。",
+     "quoteSha256": "6e10ae500925de057a39637066a7d6f889445b405469324ad3409a34f1cee06b"
+    }
+   ],
+   "prompt": "写一个方法，返回两份内容第一处差异的行号（提示：按行切分后逐行比较）。",
+   "hint": "先用 Files.readAllLines 读入，再循环比较，找不到就返回 -1。",
+   "answer": "for (int i = 0; i < Math.min(a.size(), b.size()); i++) { if (!a.get(i).equals(b.get(i))) return i + 1; } return a.size() == b.size() ? -1 : Math.min(a.size(), b.size()) + 1;",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-167",
+   "topic": 167,
+   "title": "Java 167：按行读取与行号输出",
+   "verdict": "missing-imports",
+   "rowSeverity": "medium",
+   "note": "Map and TreeMap are not imported in the program. split(' ')[0] on a blank line also yields an empty key.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Map<String, Long> counts = new TreeMap<>(); for (String line : lines) { counts.merge(line.split(\" \")[0], 1L, Long::sum); } counts.forEach((k, v) -> System.out.println(k + \"=\" + v));",
+     "quoteSha256": "11c86e03f11f62ee0268ff7959a10f62b85957e628edc24e5e3e315f49283bc8"
+    },
+    {
+     "code": "MISSING_IMPORT",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "Map<String, Long> counts = new TreeMap<>(); for (String line : lines) { counts.merge(line.split(\" \")[0], 1L, Long::sum); } counts.forEach((k, v) -> System.out.println(k + \"=\" + v));",
+     "quoteSha256": "11c86e03f11f62ee0268ff7959a10f62b85957e628edc24e5e3e315f49283bc8"
+    },
+    {
+     "code": "ANSWER_AMBIGUOUS_ORDER",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Map<String, Long> counts = new TreeMap<>(); for (String line : lines) { counts.merge(line.split(\" \")[0], 1L, Long::sum); } counts.forEach((k, v) -> System.out.println(k + \"=\" + v));",
+     "quoteSha256": "11c86e03f11f62ee0268ff7959a10f62b85957e628edc24e5e3e315f49283bc8"
+    }
+   ],
+   "prompt": "统计每个日志级别出现的次数，并按级别字母序输出。",
+   "hint": "用 split(\" \")[0] 取级别，收集到 TreeMap 后遍历输出。",
+   "answer": "Map<String, Long> counts = new TreeMap<>(); for (String line : lines) { counts.merge(line.split(\" \")[0], 1L, Long::sum); } counts.forEach((k, v) -> System.out.println(k + \"=\" + v));",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-168",
+   "topic": 168,
+   "title": "Java 168：缓冲流分块复制",
+   "verdict": "unverified-number",
+   "rowSeverity": "medium",
+   "note": "Eight loop passes and copied 32 hold only for the exact 32-byte fixture. The claim is not a property of the copy loop.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "byte[] buffer = new byte[4]; 循环会执行 8 次，copied 仍是 32。",
+     "quoteSha256": "7cdf0017b2e6efa302636053735b2a9215c539d506758b2f5fc10afcc9593a0b"
+    },
+    {
+     "code": "UNVERIFIED_NUMERIC_CLAIM",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "byte[] buffer = new byte[4]; 循环会执行 8 次，copied 仍是 32。",
+     "quoteSha256": "7cdf0017b2e6efa302636053735b2a9215c539d506758b2f5fc10afcc9593a0b"
+    }
+   ],
+   "prompt": "把缓冲区改成 4 字节，观察 copied 是否变化，并解释为什么内容仍然正确。",
+   "hint": "缓冲区大小只影响循环次数，不影响总字节数。",
+   "answer": "byte[] buffer = new byte[4]; 循环会执行 8 次，copied 仍是 32。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-169",
+   "topic": 169,
+   "title": "Java 169：RandomAccessFile 定位读写",
+   "verdict": "readback-missing",
+   "rowSeverity": "medium",
+   "note": "Prompt asks to write the header and read it back to verify. The answer only writes and never reads back.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "writer.seek(0); writer.write(\"HEADER:0002\".getBytes(StandardCharsets.US_ASCII));",
+     "quoteSha256": "b690eb12c8b56d9457a5620dc65a6c5a5db44719f07e0e08f41eedfb4dec4d63"
+    },
+    {
+     "code": "UNANSWERED_OBSERVATION",
+     "severity": "medium",
+     "field": "prompt",
+     "quote": "在偏移 0 处改写头部为 \"HEADER:0002\"，再读回验证。",
+     "quoteSha256": "49ea776f0d459267e58906fbefe4875f7428e26d7b438d771f54e03975694037"
+    }
+   ],
+   "prompt": "在偏移 0 处改写头部为 \"HEADER:0002\"，再读回验证。",
+   "hint": "用 \"rw\" 模式打开，seek(0) 后 write 相同长度的 ASCII 字节。",
+   "answer": "writer.seek(0); writer.write(\"HEADER:0002\".getBytes(StandardCharsets.US_ASCII));",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-170",
+   "topic": 170,
+   "title": "Java 170：ByteBuffer 的四个基本量",
+   "verdict": "unverified-number",
+   "rowSeverity": "medium",
+   "note": "The trailing comment asserts remaining 0, which holds only for a three-byte buffer.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "System.out.println(buffer.get()); System.out.println(buffer.get()); System.out.println(buffer.get()); System.out.println(buffer.remaining()); // 0",
+     "quoteSha256": "3f3302da790e32811076686efb2983f6415a9712eeb7538050e88f4fee21713c"
+    },
+    {
+     "code": "UNVERIFIED_NUMERIC_CLAIM",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "System.out.println(buffer.get()); System.out.println(buffer.get()); System.out.println(buffer.get()); System.out.println(buffer.remaining()); // 0",
+     "quoteSha256": "3f3302da790e32811076686efb2983f6415a9712eeb7538050e88f4fee21713c"
+    }
+   ],
+   "prompt": "在 flip 之后连续 get 三次，打印每次的 remaining，观察第三次之后的值。",
+   "hint": "读空之后 remaining 为 0，再 get 会抛 BufferUnderflowException。",
+   "answer": "System.out.println(buffer.get()); System.out.println(buffer.get()); System.out.println(buffer.get()); System.out.println(buffer.remaining()); // 0",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-171",
+   "topic": 171,
+   "title": "Java 171：ByteBuffer 视图与字节序",
+   "verdict": "overflow-conflict",
+   "rowSeverity": "high",
+   "note": "Shrinking the buffer to 10 bytes leaves the program writing three ints, which overflows. viewLimit 2 is right only if the record count drops to two.",
+   "findings": [
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "prompt",
+     "quote": "把 12 字节缓冲区的字节数改成 10，观察 viewLimit 变成多少。",
+     "quoteSha256": "f3eb1a6e32a2c4d5eb768dcf33fec295ac6c10feeb9815d729775bdeb5d34dc0"
+    },
+    {
+     "code": "PROSE_CLAIM_UNVERIFIED",
+     "severity": "low",
+     "field": "answer",
+     "quote": "ByteBuffer.allocate(10) 时 asIntBuffer().limit() == 2。",
+     "quoteSha256": "77513382e76ba7138e468199bbe2fddc4d482f89336b91c9ba0671ea0f5c8bdc"
+    }
+   ],
+   "prompt": "把 12 字节缓冲区的字节数改成 10，观察 viewLimit 变成多少。",
+   "hint": "10 / 4 向下取整为 2。",
+   "answer": "ByteBuffer.allocate(10) 时 asIntBuffer().limit() == 2。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-172",
+   "topic": 172,
+   "title": "Java 172：内存映射文件读取",
+   "verdict": "capacity-not-updated",
+   "rowSeverity": "high",
+   "note": "Twelve-byte records need the 24-byte capacity raised to 36. The answer omits the capacity change and the remaining guard.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "写入时多 putInt(checksum)；读取时 int id = getInt(), value = getInt(); getInt() 跳过校验位。",
+     "quoteSha256": "4aeb831b9087f313f0729f2e5f22d8721ba9473109fe3ccc6aa8d205da6075bc"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "answer",
+     "quote": "写入时多 putInt(checksum)；读取时 int id = getInt(), value = getInt(); getInt() 跳过校验位。",
+     "quoteSha256": "4aeb831b9087f313f0729f2e5f22d8721ba9473109fe3ccc6aa8d205da6075bc"
+    }
+   ],
+   "prompt": "给每条记录加一个 4 字节的校验位，让记录变成 12 字节并重新解析。",
+   "hint": "putInt(id).putInt(value).putInt(id ^ value) 写入，读取时跳过第三个 int。",
+   "answer": "写入时多 putInt(checksum)；读取时 int id = getInt(), value = getInt(); getInt() 跳过校验位。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-173",
+   "topic": 173,
+   "title": "Java 173：DataOutputStream 写二进制协议",
+   "verdict": "reader-only-and-unbounded",
+   "rowSeverity": "high",
+   "note": "The answer gives only the reader, needs a StandardCharsets import, and allocates new byte[length] from an unchecked length.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "int length = in.readInt(); byte[] raw = new byte[length]; in.readFully(raw); String name = new String(raw, StandardCharsets.UTF_8);",
+     "quoteSha256": "e282e691c61157d644c0b077d6cc561645fdd44e9eb8819b8dd0345e52b085ec"
+    },
+    {
+     "code": "MISSING_IMPORT",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "int length = in.readInt(); byte[] raw = new byte[length]; in.readFully(raw); String name = new String(raw, StandardCharsets.UTF_8);",
+     "quoteSha256": "e282e691c61157d644c0b077d6cc561645fdd44e9eb8819b8dd0345e52b085ec"
+    },
+    {
+     "code": "ANSWER_INCOMPLETE",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "int length = in.readInt(); byte[] raw = new byte[length]; in.readFully(raw); String name = new String(raw, StandardCharsets.UTF_8);",
+     "quoteSha256": "e282e691c61157d644c0b077d6cc561645fdd44e9eb8819b8dd0345e52b085ec"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "answer",
+     "quote": "int length = in.readInt(); byte[] raw = new byte[length]; in.readFully(raw); String name = new String(raw, StandardCharsets.UTF_8);",
+     "quoteSha256": "e282e691c61157d644c0b077d6cc561645fdd44e9eb8819b8dd0345e52b085ec"
+    }
+   ],
+   "prompt": "把 writeUTF 换成「先写 int 长度再写 UTF-8 字节」，说明为什么能突破 65535 限制。",
+   "hint": "out.writeInt(nameBytes.length); out.write(nameBytes); 读取时先 readInt 再 readFully。",
+   "answer": "int length = in.readInt(); byte[] raw = new byte[length]; in.readFully(raw); String name = new String(raw, StandardCharsets.UTF_8);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-177",
+   "topic": 177,
+   "title": "Java 177：UTF-8 BOM 的识别与剥离",
+   "verdict": "statement-instead-of-method",
+   "rowSeverity": "high",
+   "note": "Prompt asks for a method. The answer is one statement that calls the existing stripBom helper.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "String clean = new String(stripBom(withBom), StandardCharsets.UTF_8);",
+     "quoteSha256": "2ae8feab8befc35eee538cbce9d01d3fccdde47433d162423bf73bb43dd7ff47"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "prompt",
+     "quote": "写一个方法，把带 BOM 的字节数组转成不带 BOM 的字符串。",
+     "quoteSha256": "ca81ce14d35364f44c189b147f75e7322a6fc5189db303355ffaeac7ce076104"
+    }
+   ],
+   "prompt": "写一个方法，把带 BOM 的字节数组转成不带 BOM 的字符串。",
+   "hint": "先 stripBom 再 new String(..., UTF_8)。",
+   "answer": "String clean = new String(stripBom(withBom), StandardCharsets.UTF_8);",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-178",
+   "topic": 178,
+   "title": "Java 178：乱码是怎么产生的",
+   "verdict": "unverified-number",
+   "rowSeverity": "medium",
+   "note": "Both lengths equal eight only for the exact replacement text grade A+ with its space and plus sign.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "text = \"grade A+\"; 时两个长度都等于 8。",
+     "quoteSha256": "f5ad15c56a7eee4b0cf0c3cef3313cb3cd58810c29355df0c9d976ee75d38599"
+    },
+    {
+     "code": "UNVERIFIED_NUMERIC_CLAIM",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "text = \"grade A+\"; 时两个长度都等于 8。",
+     "quoteSha256": "f5ad15c56a7eee4b0cf0c3cef3313cb3cd58810c29355df0c9d976ee75d38599"
+    }
+   ],
+   "prompt": "把 text 换成只有 ASCII 的内容，观察 asciiBytes 与 utf8Bytes 是否相等。",
+   "hint": "ASCII 字符在 UTF-8 下就是 1 字节，长度相同。",
+   "answer": "text = \"grade A+\"; 时两个长度都等于 8。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-179",
+   "topic": 179,
+   "title": "Java 179：手写百分号编码",
+   "verdict": "decode-only",
+   "rowSeverity": "medium",
+   "note": "The answer shows the decode branch only. Encoding space as + and keeping a real + as %2B are not implemented.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "if (current == '+') { buffer[length++] = (byte) ' '; index++; continue; } 但这样原文里真实的 + 必须编码为 %2B。",
+     "quoteSha256": "c5cbefc84ca4d2e3da771048471c24d716ce228beb8627ed047f28fdc3eac597"
+    },
+    {
+     "code": "ANSWER_INCOMPLETE",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "if (current == '+') { buffer[length++] = (byte) ' '; index++; continue; } 但这样原文里真实的 + 必须编码为 %2B。",
+     "quoteSha256": "c5cbefc84ca4d2e3da771048471c24d716ce228beb8627ed047f28fdc3eac597"
+    }
+   ],
+   "prompt": "支持「+ 解码成空格」的表单风格，并说明它和标准 URL 编码的冲突。",
+   "hint": "在 decode 里遇到 + 时写入 0x20，编码端则要把空格写成 +。",
+   "answer": "if (current == '+') { buffer[length++] = (byte) ' '; index++; continue; } 但这样原文里真实的 + 必须编码为 %2B。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-181",
+   "topic": 181,
+   "title": "Java 181：手写十六进制编解码",
+   "verdict": "placeholder-in-answer",
+   "rowSeverity": "high",
+   "note": "The answer contains a literal builder.append(...) placeholder and omits the two-nibble append.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "for (int i = 0; i < data.length; i++) { if (i > 0) builder.append(' '); builder.append(...); }",
+     "quoteSha256": "dc075cfcefc243ce92e04b143b01543cb8f8a89d0a3e310ff3216b0ea6d13a66"
+    },
+    {
+     "code": "PLACEHOLDER",
+     "severity": "high",
+     "field": "answer",
+     "quote": "for (int i = 0; i < data.length; i++) { if (i > 0) builder.append(' '); builder.append(...); }",
+     "quoteSha256": "dc075cfcefc243ce92e04b143b01543cb8f8a89d0a3e310ff3216b0ea6d13a66"
+    },
+    {
+     "code": "ANSWER_INCOMPLETE",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "for (int i = 0; i < data.length; i++) { if (i > 0) builder.append(' '); builder.append(...); }",
+     "quoteSha256": "dc075cfcefc243ce92e04b143b01543cb8f8a89d0a3e310ff3216b0ea6d13a66"
+    }
+   ],
+   "prompt": "增加一个带分隔符的输出格式，例如 \"51 46 4c 49\"。",
+   "hint": "在循环里追加空格，注意不要留下结尾空格。",
+   "answer": "for (int i = 0; i < data.length; i++) { if (i > 0) builder.append(' '); builder.append(...); }",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-182",
+   "topic": 182,
+   "title": "Java 182：Base64 的三种变体",
+   "verdict": "out-of-scope-symbol",
+   "rowSeverity": "high",
+   "note": "standard is absent and the return sits in main, which is void. The expression needs a String-returning method.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "return standard.replace('+', '-').replace('/', '_');",
+     "quoteSha256": "2c3435bb5e60498542dfb152c1af0c389c500048729a7c4e7ba19c112cf64980"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "return standard.replace('+', '-').replace('/', '_');",
+     "quoteSha256": "2c3435bb5e60498542dfb152c1af0c389c500048729a7c4e7ba19c112cf64980"
+    },
+    {
+     "code": "RETURN_IN_VOID",
+     "severity": "high",
+     "field": "answer",
+     "quote": "return standard.replace('+', '-').replace('/', '_');",
+     "quoteSha256": "2c3435bb5e60498542dfb152c1af0c389c500048729a7c4e7ba19c112cf64980"
+    }
+   ],
+   "prompt": "写一个方法，把标准 Base64 字符串安全地转成 URL-safe 形式（不去填充）。",
+   "hint": "做字符替换即可：+ 换成 -，/ 换成 _。",
+   "answer": "return standard.replace('+', '-').replace('/', '_');",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-186",
+   "topic": 186,
+   "title": "Java 186：HMAC-SHA256 消息认证",
+   "verdict": "message-text-unverified",
+   "rowSeverity": "low",
+   "note": "The Answer quotes the exact message Empty key. The throw is expected, but the text is JDK-dependent and no run backs it.",
+   "findings": [
+    {
+     "code": "PROSE_CLAIM_UNVERIFIED",
+     "severity": "low",
+     "field": "answer",
+     "quote": "new SecretKeySpec(new byte[0], \"HmacSHA256\") 会抛 IllegalArgumentException: Empty key。",
+     "quoteSha256": "3aecad33ec196f9648772f02acb5fe65e48d8f789ea36a62c3ebb3f202864491"
+    }
+   ],
+   "prompt": "把密钥换成空字符串，观察结果是否仍然稳定，并解释安全性。",
+   "hint": "空密钥在 Java 里会抛 IllegalArgumentException（密钥长度为 0）。",
+   "answer": "new SecretKeySpec(new byte[0], \"HmacSHA256\") 会抛 IllegalArgumentException: Empty key。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-188",
+   "topic": 188,
+   "title": "Java 188：SecureRandom 生成密钥材料",
+   "verdict": "helper-absent",
+   "rowSeverity": "high",
+   "note": "The answer says to print hex, but the program has no hex helper for byte arrays.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "byte[] salt = new byte[32]; random.nextBytes(salt); 再用十六进制输出。",
+     "quoteSha256": "c4454b39e6e89dc77edfb969e4b13ff59c5aa9b38230b05cb9474f0c9fdac1a7"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "生成 32 字节盐并转成十六进制，说明为什么长度不是越长越好。",
+   "hint": "盐长度超过摘要块大小后收益递减，16~32 字节已足够。",
+   "answer": "byte[] salt = new byte[32]; random.nextBytes(salt); 再用十六进制输出。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-189",
+   "topic": 189,
+   "title": "Java 189：PBKDF2 口令派生",
+   "verdict": "answer-incomplete",
+   "rowSeverity": "medium",
+   "note": "The keyLength arithmetic is right. The answer drops the algorithm, iteration count and the finally clearPassword.",
+   "findings": [
+    {
+     "code": "ANSWER_INCOMPLETE",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "new PBEKeySpec(password.toCharArray(), salt, iterations, 128) 时 getEncoded().length == 16。",
+     "quoteSha256": "d2066d17d1f0a3b8596bb0cacb151662f7c503b0cd890357fffda6b1be7f24f3"
+    },
+    {
+     "code": "UNVERIFIED_NUMERIC_CLAIM",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "new PBEKeySpec(password.toCharArray(), salt, iterations, 128) 时 getEncoded().length == 16。",
+     "quoteSha256": "d2066d17d1f0a3b8596bb0cacb151662f7c503b0cd890357fffda6b1be7f24f3"
+    }
+   ],
+   "prompt": "把 keyLength 从 256 改成 128，观察输出长度变化。",
+   "hint": "128 位 = 16 字节。",
+   "answer": "new PBEKeySpec(password.toCharArray(), salt, iterations, 128) 时 getEncoded().length == 16。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-190",
+   "topic": 190,
+   "title": "Java 190：常量时间比较",
+   "verdict": "missing-method",
+   "rowSeverity": "high",
+   "note": "sha256 does not exist in the program, and NoSuchAlgorithmException handling is missing. Fixed digest length also does not prove the whole comparison is constant time.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "boolean ok = MessageDigest.isEqual(sha256(left), sha256(right)); 输出长度固定为 32 字节。",
+     "quoteSha256": "915334d07fa842a26a9b4a8a27036f7401ca7201f1ac4ec63a3cb1551ee5a2e4"
+    },
+    {
+     "code": "MISSING_SYMBOL",
+     "severity": "high",
+     "field": "answer",
+     "quote": "boolean ok = MessageDigest.isEqual(sha256(left), sha256(right)); 输出长度固定为 32 字节。",
+     "quoteSha256": "915334d07fa842a26a9b4a8a27036f7401ca7201f1ac4ec63a3cb1551ee5a2e4"
+    }
+   ],
+   "prompt": "把常量时间比较改成「先算摘要再比较摘要」，说明这样做的好处。",
+   "hint": "固定长度输出让长度差异也消失，但要多一次摘要计算。",
+   "answer": "boolean ok = MessageDigest.isEqual(sha256(left), sha256(right)); 输出长度固定为 32 字节。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-193",
+   "topic": 193,
+   "title": "Java 193：用 ZipOutputStream 打包",
+   "verdict": "wrong-entry-object",
+   "rowSeverity": "high",
+   "note": "The entry variable in the program belongs to the reader. setTimeLocal also needs a LocalDateTime import.",
+   "findings": [
+    {
+     "code": "MISSING_IMPORT",
+     "severity": "medium",
+     "field": "answer",
+     "quote": "entry.setTime(0L) 或 entry.setTimeLocal(LocalDateTime.of(2020,1,1,0,0)) 后归档可复现。",
+     "quoteSha256": "c6d78bc167577cba6ea24c7bd1a9c2a334abe49748bb75a4a3c7cd108d725add"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "给每个条目设置固定时间（setTime）并观察结果是否更需要它。",
+   "hint": "默认时间取当前时刻，会导致同样的输入产生不同的归档字节。",
+   "answer": "entry.setTime(0L) 或 entry.setTimeLocal(LocalDateTime.of(2020,1,1,0,0)) 后归档可复现。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-194",
+   "topic": 194,
+   "title": "Java 194：Deflater 与 Inflater 裸压缩",
+   "verdict": "peer-mismatch",
+   "rowSeverity": "high",
+   "note": "The program deflates with a zlib wrapper. Switching only the inflater to nowrap makes the pair inconsistent, and a gzip header is never handled.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Inflater inflater = new Inflater(true); 否则会抛「incorrect header check」。",
+     "quoteSha256": "cc5b2e3f4575742f4aac03f5fecba859767ca857efcfeee51bad7f6cf63b930a"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "改用 new Inflater(true) 去解 gzip 里的裸 deflate 数据，说明 nowrap 参数的意义。",
+   "hint": "nowrap=true 表示「没有 zlib 头」，zip 条目里存的就是这种裸流。",
+   "answer": "Inflater inflater = new Inflater(true); 否则会抛「incorrect header check」。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-198",
+   "topic": 198,
+   "title": "Java 198：ObjectInputFilter 白名单",
+   "verdict": "prompt-object-mismatch",
+   "rowSeverity": "high",
+   "note": "The program already runs Main$* with maxbytes=8 on the small Safe object. The prompt calls it a large object, and maxbytes counts bytes read at callbacks, not the whole stream.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "ObjectInputFilter.Config.createFilter(\"Main$*;maxbytes=64\")，超限时抛 InvalidClassException。",
+     "quoteSha256": "8953f44b05dc3952287cef154714f615506a4f64215f11aa9513baadf1072259"
+    },
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "code",
+     "quote": "",
+     "quoteSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+   ],
+   "prompt": "把过滤器改成 \"Main$*\" 并给 maxbytes=64，观察大对象是否被拒绝。",
+   "hint": "maxbytes 限制流的总字节数，超过会返回 REJECTED。",
+   "answer": "ObjectInputFilter.Config.createFilter(\"Main$*;maxbytes=64\")，超限时抛 InvalidClassException。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-199",
+   "topic": 199,
+   "title": "Java 199：record 与序列化",
+   "verdict": "marker-dropped",
+   "rowSeverity": "high",
+   "note": "The answer's one-line record omits implements Serializable, so using it literally breaks serialization.",
+   "findings": [
+    {
+     "code": "ANSWER_CONTRADICTS_PROGRAM",
+     "severity": "high",
+     "field": "answer",
+     "quote": "record User(String name, int level, String email) 后 components 变为 3。",
+     "quoteSha256": "92ab7b863f2faecae6c14543f354d950bea8dc55759bae5956a2b167be0fe031"
+    }
+   ],
+   "prompt": "给 User 增加一个 email 组件，观察序列化前后 components 与输出变化。",
+   "hint": "record 增加组件会自动改构造、访问器、equals 与 toString。",
+   "answer": "record User(String name, int level, String email) 后 components 变为 3。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-200",
+   "topic": 200,
+   "title": "Java 200：检查序列化契约",
+   "verdict": "needs-second-compilation",
+   "rowSeverity": "low",
+   "note": "Adding a field changes the computed UID, but one program cannot observe its own recompiled UID. The claim needs a second compilation or loader.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "增加 private long stamp; 后 getSerialVersionUID() 返回不同的值。",
+     "quoteSha256": "164b57c98a167bb38c9fb94e68848d7eb2ccc162b121614a24a8ce96f3bd78e0"
+    },
+    {
+     "code": "PROSE_CLAIM_UNVERIFIED",
+     "severity": "low",
+     "field": "answer",
+     "quote": "增加 private long stamp; 后 getSerialVersionUID() 返回不同的值。",
+     "quoteSha256": "164b57c98a167bb38c9fb94e68848d7eb2ccc162b121614a24a8ce96f3bd78e0"
+    }
+   ],
+   "prompt": "给 WithoutUid 增加一个字段，观察计算出的 UID 是否改变。",
+   "hint": "UID 基于字段签名计算，加字段必然改变结果。",
+   "answer": "增加 private long stamp; 后 getSerialVersionUID() 返回不同的值。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  },
+  {
+   "id": "java-tutorial-201",
+   "topic": 201,
+   "title": "Java 201：命名捕获组",
+   "verdict": "prose-fragment-only",
+   "rowSeverity": "low",
+   "note": "Answer is a Java expression with no program preserving it. The named groups and escapes are correct.",
+   "findings": [
+    {
+     "code": "PROSE_CODE_FRAGMENT",
+     "severity": "low",
+     "field": "answer",
+     "quote": "Pattern.compile(\"(?<year>\\\\d{4})-(?<month>\\\\d{2})-(?<day>\\\\d{2})\") 后用 group(\"year\")。",
+     "quoteSha256": "fdf88e2e4328378ecf3e58b69d5d3fbdd26047842248609c41aa535b3460d4eb"
+    }
+   ],
+   "prompt": "把日期正则改成命名分组，并用 group(\"year\") 取年份。",
+   "hint": "写法是 (?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})。",
+   "answer": "Pattern.compile(\"(?<year>\\\\d{4})-(?<month>\\\\d{2})-(?<day>\\\\d{2})\") 后用 group(\"year\")。",
+   "execution": {
+    "compile": "UNRUN",
+    "runtime": "UNRUN",
+    "OHOS": "UNRUN"
+   }
+  }
+ ]
+}

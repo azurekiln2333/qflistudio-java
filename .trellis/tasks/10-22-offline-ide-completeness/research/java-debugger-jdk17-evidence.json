@@ -1,0 +1,31 @@
+{
+  "date": "2026-10-22",
+  "runtime": "openjdk version \"17.0.20.1\" 2026-08-18\nOpenJDK Runtime Environment (build 17.0.20.1+1-1-24.04-Ubuntu)\nOpenJDK 64-Bit Server VM (build 17.0.20.1+1-1-24.04-Ubuntu, mixed mode, sharing)",
+  "host": "WSL qfli-java-build",
+  "helperSha256": "cfee369c27b85389b840eafeeb24eff023994cc4dba402314703553c17b5e503",
+  "sourceSha256": "7321da4657df2fc7f3757ee89b0823b25c248de7638dcb3d7f84b30fe375ad9f",
+  "checks": {
+    "ephemeralListener": true,
+    "breakpoint9": true,
+    "locals1": true,
+    "stepOver": true,
+    "stepInto": true,
+    "stack": true,
+    "locals6": true,
+    "stepOut": true,
+    "dynamicBreakpoint11": true,
+    "stdout": true,
+    "targetExit": true,
+    "helperExit": true,
+    "noHelperErrors": true
+  },
+  "ok": true,
+  "vm": {
+    "name": "OpenJDK 64-Bit Server VM",
+    "version": "17.0.20.1",
+    "canPopFrames": "true",
+    "canForceEarlyReturn": "true"
+  },
+  "targetStdout": "answer=6\n",
+  "targetStderr": ""
+}

@@ -1,5 +1,8 @@
 # Android OpenJDK 17
 
+Run this recipe only through GitHub Actions.
+Do not build it locally or in WSL.
+
 This builds the native, headless OpenJDK 17.0.20 toolchain for Android ARM64 and x86_64
 (API 28 or newer). Compilation uses HotSpot and the OpenJDK Java modules.
 

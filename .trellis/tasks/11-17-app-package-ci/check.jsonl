@@ -1,0 +1,2 @@
+{"file": ".trellis/spec/guides/cloud-only-delivery.md", "reason": "Cloud-only verification and current publication/preservation rules override legacy local recipes."}
+{"file": ".trellis/tasks/11-17-app-package-ci/prd.md", "reason": "Acceptance criteria A1-A10, subject to the explicit 2026-11-27 supersession note"}

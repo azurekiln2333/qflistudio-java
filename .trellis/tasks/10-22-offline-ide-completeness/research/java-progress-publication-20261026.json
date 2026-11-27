@@ -1,0 +1,51 @@
+{
+  "recordedUtc": "2026-10-25T23:04:58.176081+00:00",
+  "commit": "5cc53be254fa925d5675766e534f530e77be7a85",
+  "subject": "docs(task): record Java integration and remaining gates",
+  "files": [
+    ".trellis/tasks/10-22-offline-ide-completeness/implement.md"
+  ],
+  "pushes": {
+    "github": {
+      "exitCode": 0,
+      "force": false,
+      "remoteMain": "5cc53be254fa925d5675766e534f530e77be7a85",
+      "independentLsRemoteExitCode": 0
+    },
+    "gitee": {
+      "exitCode": 0,
+      "force": false,
+      "remoteMain": "5cc53be254fa925d5675766e534f530e77be7a85",
+      "independentLsRemoteExitCode": 0
+    },
+    "gitcode": {
+      "exitCode": 0,
+      "force": false,
+      "remoteMain": "5cc53be254fa925d5675766e534f530e77be7a85",
+      "independentLsRemoteExitCode": 0
+    },
+    "cnb": {
+      "exitCode": 0,
+      "force": false,
+      "remoteMain": "5cc53be254fa925d5675766e534f530e77be7a85",
+      "independentLsRemoteExitCode": 0
+    },
+    "gitlab": {
+      "exitCode": 0,
+      "force": false,
+      "remoteMain": "5cc53be254fa925d5675766e534f530e77be7a85",
+      "independentLsRemoteExitCode": 0
+    }
+  },
+  "integration": {
+    "grantEvent": 715,
+    "releaseEvent": 721,
+    "analysis": "No issues found",
+    "appPass": 8,
+    "coreJavaPass": 26,
+    "totalOrchestrationSeconds": 28.72,
+    "finalSenderTerminal": true,
+    "finalSenderExitCode": 0
+  },
+  "scope": "Documentation checkpoint only; full/current-Java17/contextual-exercise/OHOS gates remain open."
+}

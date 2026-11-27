@@ -1,0 +1,210 @@
+--- a/assets/content/tutorials.json
++++ b/assets/content/tutorials.json
+@@ -76633,7 +76633,7 @@
+           ],
+           "exercises": [
+             {
+-              "prompt": "把 42 输出成宽度 5、右侧补零的字符串。",
++              "prompt": "把 42 输出成宽度 5、左侧补零的字符串。",
+               "hint": "格式串用 %05d。",
+               "answer": "System.out.println(String.format(Locale.ROOT, \"%05d\", 42));"
+             }
+@@ -79231,7 +79231,7 @@
+             {
+               "prompt": "在同一临时目录里再创建一个子目录，写入一个文件，然后按「先文件后目录」的顺序删除。",
+               "hint": "Files.createDirectories 创建子目录，删除顺序必须由内向外。",
+-              "answer": "Path sub = Files.createDirectories(dir.resolve(\"sub\")); Files.delete(sub);"
++              "answer": "Path sub = Files.createDirectories(dir.resolve(\"sub\")); Path child = sub.resolve(\"note.txt\"); Files.writeString(child, \"练习\", StandardCharsets.UTF_8); Files.delete(child); Files.delete(sub);"
+             }
+           ]
+         }
+--- a/assets/tutorials/java.json
++++ b/assets/tutorials/java.json
+@@ -2426,7 +2426,7 @@
+           "inputFixtures": {},
+           "tasks": [
+             {
+-              "prompt": "把 42 输出成宽度 5、右侧补零的字符串。",
++              "prompt": "把 42 输出成宽度 5、左侧补零的字符串。",
+               "hint": "格式串用 %05d。",
+               "answer": "System.out.println(String.format(Locale.ROOT, \"%05d\", 42));"
+             }
+@@ -3688,7 +3688,7 @@
+             {
+               "prompt": "在同一临时目录里再创建一个子目录，写入一个文件，然后按「先文件后目录」的顺序删除。",
+               "hint": "Files.createDirectories 创建子目录，删除顺序必须由内向外。",
+-              "answer": "Path sub = Files.createDirectories(dir.resolve(\"sub\")); Files.delete(sub);"
++              "answer": "Path sub = Files.createDirectories(dir.resolve(\"sub\")); Path child = sub.resolve(\"note.txt\"); Files.writeString(child, \"练习\", StandardCharsets.UTF_8); Files.delete(child); Files.delete(sub);"
+             }
+           ]
+         },
+diff --git a/test/java_content_test.dart b/test/java_content_test.dart
+index 7731246..92c4d7c 100644
+--- a/test/java_content_test.dart
++++ b/test/java_content_test.dart
+@@ -10,6 +10,8 @@ import 'package:qfli_studio_core/models/tutorial.dart';
+ import 'package:qfli_studio_core/services/code_import_service.dart';
+ import 'package:qfli_studio_core/services/example_code_store.dart';
+ 
++import '../tool/java_content/java_topics.dart';
++
+ /// Integrity, migration and line-break regression for the Java content rewrite.
+ ///
+ /// Loads the **real bundled assets** so the records exercised here are exactly
+@@ -152,6 +154,119 @@ void main() {
+     });
+   });
+ 
++  group('Java contextual exercise integrity', () {
++    late Map<String, List<Map<String, dynamic>>> aggregateExercises;
++    late Map<String, List<Map<String, dynamic>>> legacyExercises;
++
++    setUpAll(() {
++      final aggregate =
++          jsonDecode(File('assets/content/tutorials.json').readAsStringSync())
++              as Map<String, dynamic>;
++      final legacy =
++          jsonDecode(File('assets/tutorials/java.json').readAsStringSync())
++              as Map<String, dynamic>;
++      final entries = (aggregate['entries'] as List).cast<Map>();
++      final javaEntries = entries.where((entry) => entry['language'] == 'java');
++      final legacyLessons = [
++        for (final chapter in (legacy['chapters'] as List).cast<Map>())
++          ...(chapter['lessons'] as List).cast<Map>(),
++      ];
++      expect(javaEntries, hasLength(280));
++      expect(legacyLessons, hasLength(280));
++      aggregateExercises = {
++        for (final entry in javaEntries)
++          entry['id'] as String: _exerciseObjects(
++            ((entry['lessons'] as List).single as Map)['exercises'],
++          ),
++      };
++      legacyExercises = {
++        for (final lesson in legacyLessons)
++          lesson['id'] as String: _exerciseObjects(lesson['tasks']),
++      };
++    });
++
++    test('all 280 exercise objects are complete and agree across mirrors', () {
++      final expectedIds = {for (final topic in javaTopics) topic.tutorialId};
++      expect(expectedIds, hasLength(280));
++      expect(aggregateExercises.keys.toSet(), expectedIds);
++      expect(legacyExercises.keys.toSet(), expectedIds);
++      var exerciseCount = 0;
++      for (final tutorial in javaTutorials) {
++        final tasks = aggregateExercises[tutorial.id]!;
++        expect(tasks, hasLength(1), reason: tutorial.id);
++        for (final task in tasks) {
++          expect(task.keys.toSet(), {'prompt', 'hint', 'answer'});
++          for (final field in task.entries) {
++            expect(field.value, isA<String>(), reason: tutorial.id);
++            expect(
++              (field.value as String).trim(),
++              isNotEmpty,
++              reason: '${tutorial.id}.${field.key}',
++            );
++          }
++        }
++        expect(legacyExercises[tutorial.id], tasks, reason: tutorial.id);
++        expect(
++          [
++            for (final task in tutorial.lessons.single.exercises)
++              {'prompt': task.prompt, 'hint': task.hint, 'answer': task.answer},
++          ],
++          tasks,
++          reason: '${tutorial.id} aggregate parser',
++        );
++        exerciseCount += tasks.length;
++      }
++      expect(exerciseCount, 280);
++    });
++
++    test('authored answers survive generation and fallback tasks stay relevant', () {
++      for (final topic in javaTopics) {
++        final tasks = aggregateExercises[topic.tutorialId]!;
++        if (topic.tasks.isNotEmpty) {
++          expect(
++            tasks,
++            [
++              for (final task in topic.tasks)
++                {'prompt': task.prompt, 'hint': task.hint, 'answer': task.answer},
++            ],
++            reason: '${topic.tutorialId} authored contextual task',
++          );
++        } else {
++          // Original lessons without an authored task use a concept-specific
++          // edit instruction. Check its relationship to the topic, rather than
++          // copying the generator's complete wording into this test.
++          expect(topic.id, inInclusiveRange(2, 100));
++          expect(tasks, hasLength(1), reason: topic.tutorialId);
++          expect(
++            tasks.single['answer'],
++            contains(topic.concepts.first),
++            reason: '${topic.tutorialId} fallback concept',
++          );
++        }
++      }
++    });
++
++    test('page adapter preserves all contextual exercise fields', () async {
++      final tutorial = await LocalContentAdapter.loadTutorial(
++        repository: AssetContentRepository(),
++        language: 'java',
++        displayName: 'Java',
++      );
++      expect(tutorial, isNotNull);
++      expect(tutorial!.chapters, hasLength(280));
++      for (final chapter in tutorial.chapters) {
++        expect(
++          [
++            for (final task in chapter.lessons.single.tasks)
++              {'prompt': task.prompt, 'hint': task.hint, 'answer': task.answer},
++          ],
++          aggregateExercises[chapter.id],
++          reason: '${chapter.id} display adapter',
++        );
++      }
++    });
++  });
++
+   group('Java content migration', () {
+     late Directory dir;
+ 
+@@ -354,3 +469,7 @@ Map<String, Object?> _json(ExampleCode example) => <String, Object?>{
+   'output': example.output,
+   if (example.sourceLessonId != null) 'sourceLessonId': example.sourceLessonId,
+ };
++
++List<Map<String, dynamic>> _exerciseObjects(Object? value) => [
++  for (final task in value as List) Map<String, dynamic>.from(task as Map),
++];
+diff --git a/tool/java_content/java_topics_collections.dart b/tool/java_content/java_topics_collections.dart
+index a97ad07..b6e8708 100644
+--- a/tool/java_content/java_topics_collections.dart
++++ b/tool/java_content/java_topics_collections.dart
+@@ -236,7 +236,7 @@ public class Main {
+     output: '[003.1]\n[ab    |]\n[    ab|]\nff-FF\n1,234,567\nid=7\n2.000',
+     pitfalls: <String>['用 %d 格式化小数会抛 IllegalFormatConversionException。', '忽略 Locale，导致小数点在某些区域变成逗号。'],
+     tasks: <JavaTask>[
+-      JavaTask(prompt: '把 42 输出成宽度 5、右侧补零的字符串。', hint: '格式串用 %05d。', answer: 'System.out.println(String.format(Locale.ROOT, "%05d", 42));'),
++      JavaTask(prompt: '把 42 输出成宽度 5、左侧补零的字符串。', hint: '格式串用 %05d。', answer: 'System.out.println(String.format(Locale.ROOT, "%05d", 42));'),
+     ],
+   ),
+   JavaTopic(
+diff --git a/tool/java_content/java_topics_io_time.dart b/tool/java_content/java_topics_io_time.dart
+index 2805342..8a91c55 100644
+--- a/tool/java_content/java_topics_io_time.dart
++++ b/tool/java_content/java_topics_io_time.dart
+@@ -87,7 +87,10 @@ public class Main {
+         prompt: '在同一临时目录里再创建一个子目录，写入一个文件，然后按「先文件后目录」的顺序删除。',
+         hint: 'Files.createDirectories 创建子目录，删除顺序必须由内向外。',
+         answer:
+-            'Path sub = Files.createDirectories(dir.resolve("sub")); Files.delete(sub);',
++            'Path sub = Files.createDirectories(dir.resolve("sub")); '
++            'Path child = sub.resolve("note.txt"); '
++            'Files.writeString(child, "练习", StandardCharsets.UTF_8); '
++            'Files.delete(child); Files.delete(sub);',
+       ),
+     ],
+   ),

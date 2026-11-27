@@ -1,5 +1,12 @@
 # Implementation plan: Java tutorial/example rewrite
 
+## Execution policy update - 2026-11-27
+
+The completed checklist and results below are historical evidence. Any future
+regeneration, formatting, analysis, tests, JDK verification or rendering must
+run on GitHub-hosted runners only. Do not reproduce these commands locally.
+Keep generated artifacts on GitHub and record the exact source/run evidence.
+
 ## Status
 
 Content, import/rename, inline run, spinner fix and verification are landed and
@@ -56,7 +63,7 @@ reported. See `research/java-content-final-report.md` and
 - Screenshots under `research/screenshots/` with provenance in
   `research/import-run-spinner-verification.md`.
 
-## Validation commands
+## Historical validation recipes (future runs are GitHub-hosted only)
 
 - Generator: `dart run tool/generate_java_content.dart`
 - Verifier: `dart run tool/verify_java_content.dart` (uses system JDK)

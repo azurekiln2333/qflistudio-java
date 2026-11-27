@@ -1,0 +1,100 @@
+{
+  "status": "PASS",
+  "scope": "README structural checks only, no SDK/runtime execution",
+  "codeBlocksPerFile": 6,
+  "matchingCodeBlocks": true,
+  "localLinksChecked": 18,
+  "links": [
+    {
+      "file": "README.md",
+      "target": "README.zh-TW.md"
+    },
+    {
+      "file": "README.md",
+      "target": "README.en.md"
+    },
+    {
+      "file": "README.md",
+      "target": "native/openjdk/README.md"
+    },
+    {
+      "file": "README.md",
+      "target": "native/openjdk/android/README.md"
+    },
+    {
+      "file": "README.md",
+      "target": "native/openjdk/ohos/README.md"
+    },
+    {
+      "file": "README.md",
+      "target": "LICENSE"
+    },
+    {
+      "file": "README.zh-TW.md",
+      "target": "README.md"
+    },
+    {
+      "file": "README.zh-TW.md",
+      "target": "README.en.md"
+    },
+    {
+      "file": "README.zh-TW.md",
+      "target": "native/openjdk/README.md"
+    },
+    {
+      "file": "README.zh-TW.md",
+      "target": "native/openjdk/android/README.md"
+    },
+    {
+      "file": "README.zh-TW.md",
+      "target": "native/openjdk/ohos/README.md"
+    },
+    {
+      "file": "README.zh-TW.md",
+      "target": "LICENSE"
+    },
+    {
+      "file": "README.en.md",
+      "target": "README.md"
+    },
+    {
+      "file": "README.en.md",
+      "target": "README.zh-TW.md"
+    },
+    {
+      "file": "README.en.md",
+      "target": "native/openjdk/README.md"
+    },
+    {
+      "file": "README.en.md",
+      "target": "native/openjdk/android/README.md"
+    },
+    {
+      "file": "README.en.md",
+      "target": "native/openjdk/ohos/README.md"
+    },
+    {
+      "file": "README.en.md",
+      "target": "LICENSE"
+    }
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "6935fd0a6a082e548c5d58deadae97302a9c638fe998a6c6c6d78820f6e043cd",
+      "lines": 169
+    },
+    {
+      "path": "README.zh-TW.md",
+      "sha256": "5b6bfd55f12b3fcc8fd351f0e8abae40d7dbfa5d7536f2dbe77c432e1f13541c",
+      "lines": 169
+    },
+    {
+      "path": "README.en.md",
+      "sha256": "d52c431822315a873adab60f7ae6f79dbc73839d977f2797a9bcd23638d74b25",
+      "lines": 163
+    }
+  ],
+  "finalTraditionalLabel": "簡體中文",
+  "verificationUtc": "2026-10-25T18:31:21.433296+00:00"
+}

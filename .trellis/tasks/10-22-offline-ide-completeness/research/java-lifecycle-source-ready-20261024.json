@@ -1,0 +1,12 @@
+{
+  "status": "SOURCE_READY_TESTS_UNRUN",
+  "generatedUtc": "2026-10-24T04:10:33.463030+00:00",
+  "paths": {
+    "lib/java_debugger.dart": "ed8b895352dcb961d8080ec0f2d0dd79a7b95051c48723dd83effa53f10d2bf8",
+    "lib/java_diagnostics.dart": "d80e60f3cf763d36e5198f724bdd591178ad00a40368d54125885621aec86d5f",
+    "test/java_studio_debugger_test.dart": "f39f1008f3bae015986c7c25b502bfb2aad8fa7b319b8c7083757854b92bb686",
+    "test/java_diagnostics_test.dart": "831a2d49af34cc0b570b7eff75136b1b9eea52eeb161fbdb821c47e0d9e78128",
+    ".trellis/spec/backend/java-analysis-debug.md": "62429e5f8f39a83dc9d6a787321b905c287fee83dab475bfc52e7a22f574e0ab",
+    ".trellis/spec/backend/java-editor-debugger.md": "f7042398b929a550192c123e01e22846f2c077b35d2dab473534ddf382ab875b"
+  }
+}

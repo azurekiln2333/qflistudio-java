@@ -1,9 +1,8 @@
 # Native builds on GitHub
 
-The native workflow builds the mobile OpenJDK runtimes on GitHub. Download its
-staged inputs to build the app locally without keeping an OpenJDK compiler
-environment. The workflow produces native JDK inputs; APK and HAP packaging
-remains a separate application build.
+The native workflow builds the mobile OpenJDK runtimes on GitHub.
+Keep staged inputs on GitHub Actions and pass them to the package workflow.
+Do not download native inputs or build the app on a local workstation.
 
 | Platform | ABI | VM |
 | --- | --- | --- |

@@ -1,5 +1,15 @@
 # Design and change boundary
 
+## Execution policy update - 2026-11-27
+
+Run all remaining validation, generators, analysis, JVM probes, tests and builds
+on GitHub-hosted runners only. The original host/device procedures below are
+historical design evidence, not permission for local execution. Do not start
+WSL, emulators or device probes here. Runtime gates remain open without current
+authorized cloud evidence. Keep artifacts on GitHub. Only the coordinator owns
+Git writes; publication is GitHub-only through the shared push gate. Retain
+remote branches. This supersedes older staging/push directions below.
+
 ## Ownership
 
 All standalone products remain in scope, jointly delivered by their current roots. C root is sole common-core UI writer (see global qfli-core-release-sync and D:/MyNewProjects/qfli-core-release-sync.md). Java changes only its own repository and exclusive Java content authoring/generation/test paths in core. Never modify another language's payload or core editor APIs independently.
