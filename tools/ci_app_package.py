@@ -911,7 +911,8 @@ def collect(args, manifest):
                                              ignore_cleanup_errors=True) as work:
                 created = installers.create(
                     platform=args.platform, arch=args.arch, bundle=bundle, staging=staging,
-                    reports=reports, work=Path(work), version=version, run=run, root=ROOT)
+                    reports=reports, work=Path(work), version=version, run=run, root=ROOT,
+                    redact=redact)
             # Capture the finalized payload, including unsigned iOS frameworks,
             # after platform installer preparation has finished.
             intermediate = args.output / 'intermediates'

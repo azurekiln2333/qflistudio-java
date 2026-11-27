@@ -494,6 +494,60 @@ have passed.
 - Production signing, notarization and device/installer execution are separate
   unverified gates. This task does not supply credentials.
 
+## Windows installer failure diagnostics
+
+### 1. Scope and trigger
+
+At migration SHA `ee89d2c18a5ec8f564f92ec49c430011f727658a`, Windows
+job `140522495071` built the application and installer, then silent installation
+returned `5`. That exit alone does not identify the failing operation. Keep
+the install failure and expose its detailed log before choosing a remedy.
+
+### 2. Signatures
+
+`ci_app_installers.create(..., redact=redact)` receives the existing packaging
+redactor. `emit_windows_installer_diagnostics(reports, redact)` handles only
+`inno-run.log` and `inno-install.log`. The caller supplies the same redactor
+used for command output; the installer module must not invent a second one.
+
+### 3. Contract
+
+When installation raises, decode UTF-16 with a BOM, otherwise UTF-8 with an
+optional BOM, then Windows-1252 if UTF-8 decoding fails. Sanitize the decoded
+text before writing the retained UTF-8 report or emitting the complete text.
+Wrap each report in a random Actions stop/resume block and
+`WINDOWS_INSTALL_DIAGNOSTIC_BEGIN/END <filename>` markers. Do not truncate.
+Keep the original exception even if reading or emitting diagnostics fails.
+
+### 4. Error matrix
+
+| Condition | Result |
+| --- | --- |
+| Install fails and logs exist | Emit sanitized diagnostics; re-raise install failure |
+| Known log is absent | Name the missing report; retain install failure |
+| Diagnostic collection fails | Emit a fixed notice; retain original exception |
+| Install succeeds | Require payload equality and successful uninstall as before |
+
+### 5. Good, base and bad cases
+
+Good: a detailed UTF-16 error remains readable inside stop-safe markers, with
+credentials removed. Base: missing sidecar still leaves a failed installation.
+Bad: treating exit `5`, a diagnostic report, or a compiled EXE as acceptance.
+
+### 6. Hosted tests
+
+Mock compilation and a failing installation on the hosted source runner.
+Assert complete long-log output, redaction, retained UTF-8 text, marker order
+and propagation of the original exception. Cover absent/unreadable diagnostics.
+A real Windows package run must still pass installation, payload comparison
+and uninstall; a mocked regression establishes none of those platform results.
+
+### 7. Wrong versus correct
+
+Wrong: infer an installer cause from code `5` and bypass installation. Correct:
+surface the exact sanitized sidecar, preserve failure, then remedy the observed
+operation through a reviewed change and new hosted run.
+
 ## Primary tooling references
 
 - GitHub Actions artifact concepts and retention:

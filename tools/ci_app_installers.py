@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import plistlib
 import re
+import secrets
 import shutil
 import stat
 import time
@@ -237,6 +238,37 @@ def prepare_windows_runtime(bundle):
     return {name: digest(bundle / name) for name in VC_RUNTIME}
 
 
+def emit_windows_installer_diagnostics(reports, redact):
+    """Expose only the two known Inno logs through the shared redactor."""
+    for name in ('inno-run.log', 'inno-install.log'):
+        path = Path(reports) / name
+        if not path.is_file():
+            print(f'Windows installer diagnostic unavailable: {name}', flush=True)
+            continue
+        data = path.read_bytes()
+        if data.startswith((b'\xff\xfe', b'\xfe\xff')):
+            body = data.decode('utf-16', errors='replace')
+        else:
+            try:
+                body = data.decode('utf-8-sig')
+            except UnicodeDecodeError:
+                body = data.decode('cp1252', errors='replace')
+        body = redact(body)
+        # The /LOG sidecar is written by Inno, not the command runner. Sanitize
+        # the retained report too, before exposing the complete decoded text.
+        path.write_text(body, encoding='utf-8')
+        token = 'qfli-inno-' + secrets.token_hex(16)
+        print('::group::Windows installer diagnostic ' + name, flush=True)
+        print('::stop-commands::' + token, flush=True)
+        try:
+            print(f'WINDOWS_INSTALL_DIAGNOSTIC_BEGIN {name}', flush=True)
+            print(body, end='' if body.endswith('\n') else '\n', flush=True)
+            print(f'WINDOWS_INSTALL_DIAGNOSTIC_END {name}', flush=True)
+        finally:
+            print('::' + token + '::', flush=True)
+            print('::endgroup::', flush=True)
+
+
 def windows(job):
     compilers = [root / 'Inno Setup 6/ISCC.exe' for root in program_files()]
     if shutil.which('ISCC'):
@@ -266,8 +298,17 @@ def windows(job):
     destination = job.staging / (base + '.exe')
     installed = job.work / 'installed'
     flags = ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-']
-    job.run([destination, *flags, f'/DIR={installed}',
-             f'/LOG={job.reports / "inno-install.log"}'], job.reports / 'inno-run.log', timeout=900)
+    try:
+        job.run([destination, *flags, f'/DIR={installed}',
+                 f'/LOG={job.reports / "inno-install.log"}'],
+                job.reports / 'inno-run.log', timeout=900)
+    except Exception:
+        try:
+            emit_windows_installer_diagnostics(job.reports, job.redact)
+        except Exception:
+            # Diagnostics must never replace the original installer failure.
+            print('Windows installer diagnostics could not be emitted.', flush=True)
+        raise
     try:
         actual = {name: value for name, value in inventory(installed).items()
                   if not re.fullmatch(r'unins\d{3}\.(exe|dat|msg)', name, re.I)}
@@ -286,12 +327,12 @@ def windows(job):
              'installation': 'cloud_install_uninstall_verified_gui_not_launched'}]
 
 
-def create(*, platform, arch, bundle, staging, reports, work, version, run, root):
+def create(*, platform, arch, bundle, staging, reports, work, version, run, root, redact):
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         raise RuntimeError('Installer creation is allowed only on GitHub Actions')
     job = SimpleNamespace(platform=platform, arch=arch, bundle=Path(bundle), staging=Path(staging),
                           reports=Path(reports), work=Path(work), version=version,
-                          run=run, root=Path(root))
+                          run=run, root=Path(root), redact=redact)
     result = {'ios': ios, 'macos': macos, 'linux': linux, 'windows': windows}[platform](job)
     for item in result:
         path = job.staging / item['file']

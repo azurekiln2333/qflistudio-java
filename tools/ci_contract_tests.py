@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cloud-only regression tests for packaging contracts (no SDK or network)."""
 
-from contextlib import redirect_stdout
+from contextlib import ExitStack, redirect_stdout
 import hashlib
 import io
 import json
@@ -452,6 +452,90 @@ class PackagingContracts(unittest.TestCase):
             with zipfile.ZipFile(destination) as archive:
                 self.assertEqual(archive.read('Payload/Runner.app/Runner'), b'unsigned-test-payload')
                 self.assertTrue(stat.S_ISLNK(archive.getinfo('Payload/Runner.app/alias').external_attr >> 16))
+
+    def windows_install_failure(self, *, sidecar=None, broken_diagnostics=False):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            compiler = root / 'programs/Inno Setup 6/ISCC.exe'
+            compiler.parent.mkdir(parents=True)
+            compiler.write_bytes(b'compiler is mocked, never executed')
+            bundle, staging, reports, work = [root / name for name in
+                                             ('bundle', 'staging', 'reports', 'work')]
+            for path in (bundle, staging, reports, work):
+                path.mkdir()
+            install_error = RuntimeError('Install command failed (5)')
+
+            def run_command(command, log, **options):
+                if Path(command[0]) == compiler:
+                    return ''
+                self.assertEqual(Path(command[0]), staging / 'qflijvmx-windows-x64-setup.exe')
+                self.assertIn('/VERYSILENT', command)
+                self.assertIn('/DIR=' + str(work / 'installed'), command)
+                log.write_text('Mock installer stdout\n', encoding='utf-8')
+                if sidecar is not None:
+                    (reports / 'inno-install.log').write_bytes(sidecar)
+                raise install_error
+
+            output = io.StringIO()
+            with ExitStack() as stack:
+                stack.enter_context(mock.patch.dict(os.environ, {'GITHUB_ACTIONS': 'true'}))
+                stack.enter_context(mock.patch.object(installers, 'program_files',
+                                                     return_value=[root / 'programs']))
+                stack.enter_context(mock.patch.object(installers.shutil, 'which', return_value=None))
+                compare = stack.enter_context(mock.patch.object(installers, 'same_tree'))
+                inventory = stack.enter_context(mock.patch.object(installers, 'inventory'))
+                run = mock.Mock(side_effect=run_command)
+                if broken_diagnostics:
+                    stack.enter_context(mock.patch.object(Path, 'read_bytes',
+                                                         side_effect=OSError('diagnostic read failed')))
+                stack.enter_context(redirect_stdout(output))
+                with self.assertRaises(RuntimeError) as raised:
+                    installers.create(platform='windows', arch='x64', bundle=bundle,
+                                      staging=staging, reports=reports, work=work,
+                                      version={'name': '1.0.0', 'build': '1'}, run=run,
+                                      root=root, redact=app.redact)
+                self.assertIs(raised.exception, install_error)
+                self.assertEqual(run.call_count, 2)  # Compile and install, never uninstall.
+                compare.assert_not_called()
+                inventory.assert_not_called()
+            retained = reports / 'inno-install.log'
+            return output.getvalue(), (retained.read_text(encoding='utf-8')
+                                       if retained.is_file() and not broken_diagnostics else None)
+
+    def test_windows_install_failure_exposes_complete_sanitized_utf16_sidecar(self):
+        prefix = 'Detailed installation failure before the old tail limit\n'
+        content = (prefix + 'Public installer context\n' * 800
+                   + 'token=do-not-publish-this-value\n'
+                   + '::error::literal installer diagnostic\n'
+                   + 'Detailed installation failure at the end\n')
+        self.assertGreater(len(content), 12000)
+        output, retained = self.windows_install_failure(sidecar=content.encode('utf-16'))
+        expected = content.replace('token=do-not-publish-this-value',
+                                   '[sensitive diagnostic line redacted]')
+        self.assertEqual(retained, expected)
+        self.assertIn(expected, output)
+        self.assertNotIn('do-not-publish-this-value', output)
+        lines = output.splitlines()
+        for name in ('inno-run.log', 'inno-install.log'):
+            begin = lines.index('WINDOWS_INSTALL_DIAGNOSTIC_BEGIN ' + name)
+            end = lines.index('WINDOWS_INSTALL_DIAGNOSTIC_END ' + name)
+            stop = lines[begin - 1]
+            self.assertRegex(stop, r'^::stop-commands::qfli-inno-[0-9a-f]{32}$')
+            self.assertEqual(lines[end + 1], '::' + stop.removeprefix('::stop-commands::') + '::')
+        self.assertLess(lines.index('WINDOWS_INSTALL_DIAGNOSTIC_BEGIN inno-install.log'),
+                        lines.index('::error::literal installer diagnostic'))
+        self.assertLess(lines.index('::error::literal installer diagnostic'),
+                        lines.index('WINDOWS_INSTALL_DIAGNOSTIC_END inno-install.log'))
+
+    def test_windows_install_failure_reports_missing_sidecar_without_hiding_failure(self):
+        output, retained = self.windows_install_failure()
+        self.assertIsNone(retained)
+        self.assertIn('Windows installer diagnostic unavailable: inno-install.log', output)
+        self.assertIn('Mock installer stdout', output)
+
+    def test_windows_install_failure_survives_diagnostic_read_error(self):
+        output, _ = self.windows_install_failure(broken_diagnostics=True)
+        self.assertIn('Windows installer diagnostics could not be emitted.', output)
 
     def test_evidence_distinguishes_workflow_and_checkout_sha(self):
         repository = os.environ['GITHUB_REPOSITORY']
