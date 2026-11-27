@@ -1,0 +1,172 @@
+name: Cloud checks
+
+on:
+  push:
+    branches: [main, 'ci/app-package-*']
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'integration_test/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'ohos/**'
+      - 'linux/**'
+      - 'windows/**'
+      - 'macos/**'
+      - 'pubspec.*'
+      - 'analysis_options.yaml'
+      - 'native/openjdk/**'
+      - 'scripts/**'
+      - 'tool/verify_*'
+      - 'tools/ci_*'
+      - 'tools/prepare_javaee_packs.py'
+      - 'tools/*.lock.json'
+      - '.github/workflows/**'
+      - '.trellis/spec/backend/app-package-ci.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloud-check-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: Workflow and packaging contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: qflistudio-java
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node.js 24
+        with:
+          path: qflistudio-java
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0, Node.js 24
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v6, Node.js 24
+        with:
+          node-version: '24.14.1'
+      - name: Run checksum-pinned official actionlint on the hosted runner
+        env:
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          version=v1.7.12
+          curl --fail --location --retry 3 "https://github.com/rhysd/actionlint/releases/download/${version}/actionlint_${version#v}_linux_amd64.tar.gz" -o "$RUNNER_TEMP/actionlint.tar.gz"
+          printf '%s  %s\n' "$ACTIONLINT_SHA256" "$RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color .github/workflows/*.yml 2>&1 | tee "$RUNNER_TEMP/actionlint.log"
+      - name: Check action pins, Python, shell, whitespace and controlled Chinese
+        if: ${{ !cancelled() }}
+        env:
+          CHECK_BASE: ${{ github.event.before }}
+        run: python tools/ci_source_checks.py check 2>&1 | tee "$RUNNER_TEMP/source-checks.log"
+      - name: Run packaging helper regression tests in the cloud
+        if: ${{ !cancelled() }}
+        run: python tools/ci_contract_tests.py 2>&1 | tee "$RUNNER_TEMP/packaging-contracts.log"
+      - name: Install the pinned host transpiler on the cloud runner
+        if: ${{ !cancelled() }}
+        run: npm install --prefix "$RUNNER_TEMP/java-interop-tools" --no-save --ignore-scripts --package-lock=false typescript@4.9.5
+      - name: Run JavaScript host contracts in the cloud
+        if: ${{ !cancelled() }}
+        env:
+          QFLI_TYPESCRIPT: ${{ runner.temp }}/java-interop-tools/node_modules/typescript
+        run: node --test test/*.cjs 2>&1 | tee "$RUNNER_TEMP/host-contracts.log"
+      - name: Upload actual source-check reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node.js 24
+        with:
+          name: cloud-source-checks-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/actionlint.log
+            ${{ runner.temp }}/source-checks.log
+            ${{ runner.temp }}/packaging-contracts.log
+            ${{ runner.temp }}/host-contracts.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  flutter:
+    name: Flutter / ${{ matrix.check }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [analysis, tests]
+    defaults:
+      run:
+        working-directory: qflistudio-java
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      FLUTTER_STORAGE_BASE_URL: https://storage.googleapis.com
+      FLUTTER_OHOS_STORAGE_BASE_URL: https://flutter-ohos.obs.cn-south-1.myhuaweicloud.com
+      PUB_HOSTED_URL: https://pub.dev
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+      QFLI_TARGET: linux
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: qflistudio-java
+          persist-credentials: false
+      - name: Read immutable core pin from the shared CI helper
+        id: pins
+        run: python3 tools/ci_app_package.py targets --selection linux
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: azurekiln2333/qflistudio-core
+          ref: ${{ steps.pins.outputs.core_ref }}
+          path: qflistudio-core
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0, Node.js 24
+        with:
+          python-version: '3.12'
+      - name: Verify core and bootstrap the same pinned SDK as packages
+        run: |
+          python tools/ci_app_package.py init --output-dir "$RUNNER_TEMP/app-check"
+          python tools/ci_app_package.py setup-flutter --output-dir "$RUNNER_TEMP/app-check"
+      - name: Prepare locked offline assets and portable core dependencies
+        id: dependencies
+        run: python tools/ci_app_package.py prepare --output-dir "$RUNNER_TEMP/app-check"
+      - name: Analyze Flutter sources
+        id: analyze
+        if: matrix.check == 'analysis'
+        run: flutter analyze --no-pub --no-fatal-infos 2>&1 | tee "$RUNNER_TEMP/flutter-analyze.log"
+      - name: Run complete Flutter unit test suite
+        id: tests
+        if: matrix.check == 'tests'
+        run: flutter test --no-pub --reporter json 2>&1 | tee "$RUNNER_TEMP/flutter-tests.json"
+      - name: Surface failed Flutter tests
+        if: always() && steps.tests.outcome == 'failure'
+        run: python tools/ci_source_checks.py report-tests --log "$RUNNER_TEMP/flutter-tests.json"
+      - name: Record actual result and retention scope
+        if: always()
+        env:
+          CHECK_NAME: ${{ matrix.check }}
+          CHECK_RESULT: ${{ job.status }}
+        run: |
+          {
+            printf '\nFlutter %s: %s.\n' "$CHECK_NAME" "$CHECK_RESULT"
+            printf 'Core pin is provisional; final core migration is not accepted.\n'
+            printf 'Host source checks are not native device execution or six-platform package evidence.\n'
+            printf 'Reports explicitly request 14-day retention. Manual rerun is the fallback after expiry.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload Flutter reports and bootstrap provenance
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node.js 24
+        with:
+          name: flutter-${{ matrix.check }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/app-check/reports/
+            ${{ runner.temp }}/app-check/provenance.json
+            ${{ runner.temp }}/flutter-analyze.log
+            ${{ runner.temp }}/flutter-tests.json
+          if-no-files-found: warn
+          retention-days: 14

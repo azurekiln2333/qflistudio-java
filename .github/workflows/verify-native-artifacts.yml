@@ -18,20 +18,44 @@ permissions:
 
 jobs:
   verify:
-    # Push builds cover all four targets; filtered dispatch builds may lack OHOS.
+    # Push/scheduled builds cover all four targets; filtered dispatch may lack OHOS.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.event == 'push')
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'main' &&
+       (github.event.workflow_run.event == 'push' ||
+        github.event.workflow_run.event == 'schedule'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Check out verifier
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       - name: Download and verify OHOS artifacts
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ github.event.workflow_run.id || inputs.source_run || '' }}
-        run: python3 scripts/verify-ohos-artifact.py github
+        shell: bash
+        run: python3 scripts/verify-ohos-artifact.py github 2>&1 | tee "$RUNNER_TEMP/ohos-artifact-verification.log"
+      - name: Retain verification report, not downloaded runtime archives
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node.js 24
+        with:
+          name: ohos-verification-${{ github.event.workflow_run.id || inputs.source_run || github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ohos-artifact-verification.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Record verification scope and retention
+        if: always()
+        env:
+          VERIFY_STATUS: ${{ job.status }}
+          SOURCE_RUN: ${{ github.event.workflow_run.id || inputs.source_run || '' }}
+        run: |
+          {
+            printf '\nOHOS verification job status: %s. Native source run: %s.\n' "$VERIFY_STATUS" "$SOURCE_RUN"
+            printf 'Native artifacts request 14-day retention. Verification is not device execution.\n'
+            printf 'Inspect this run and regenerate expired inputs on GitHub before packaging.\n'
+          } >> "$GITHUB_STEP_SUMMARY"

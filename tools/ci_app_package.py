@@ -1,0 +1,1054 @@
+#!/usr/bin/env python3
+"""Build QFLIJVMX application packages on GitHub Actions and keep the evidence.
+
+Each job builds one target with the pinned Flutter-OH SDK. The helper stores
+packages, reports, provenance and checksums below build/app-package/<target>.
+
+Commands, in workflow order:
+
+    targets        write the job matrix for the selected target
+    init           create the output directory and the manifest
+    setup-ohos     download and verify the OHOS command-line tools
+    setup-flutter  check out and verify the pinned Flutter-OH SDK
+    native-inputs  restore the bundled JDK from a Native OpenJDK artifact
+    build          build, inspect and package the application
+    finalize       write provenance, checksums and the job summary
+
+Signing: the helper never reads local signing material. See SIGNING.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import shutil
+import struct
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import traceback
+import zipfile
+
+import ci_app_installers as installers
+import ci_native_inputs as native_inputs
+
+ROOT = Path(__file__).resolve().parents[1]
+PRODUCT = installers.PRODUCT
+PACKAGE = installers.PACKAGE
+BINARY = installers.BINARY
+CORE_REPOSITORY = 'azurekiln2333/qflistudio-core'
+CORE_COMMIT = '476a30acee21dc486ee2849dd8064a7be665e4d5'
+FLUTTER_REPOSITORY = 'https://gitcode.com/openharmony-tpc/flutter_flutter.git'
+FLUTTER_TAG = '3.41.10-ohos-1.0.1'
+FLUTTER_COMMIT = 'adaf911c35c9136a7d18fc424d714c9ec7724e60'
+TOOLING_REPOSITORY = 'https://gitcode.com/openharmony-sig/fluttertpc_dart_native'
+TOOLING_COMMIT = '9d2eaf45940e5042637b3387b18292ed39223a4a'
+ENGINE_COMMIT = '42d3d75a56efe1a2e9902f52dc8006099c45d937'
+OHOS_ENGINE_COMMIT = '3fb08d34b6f96a15fbb219b903c9d0ab37b6c2e0'
+DART_VERSION = '3.11.5'
+APP_DEPENDENCY_PATHS = {
+    'qfli_studio_core': '../qflistudio-core',
+    're_editor': '../qflistudio-core/vendor/re_editor',
+    'xterm': '../qflistudio-core/vendor/xterm',
+}
+OHOS_SDK_RELEASE = '26.0.0.821'
+OHOS_SDK_BASE = 'https://github.com/ErBWs/ohos-sdk/releases/download/' + OHOS_SDK_RELEASE
+OHOS_SDK_SHA256 = '0cbdf7ac5c1be1e42694d448ffaee0c0be0ba9a948197e2bc5b61ca5bdc481f2'
+OHOS_SDK_PARTS = {
+    'aa': '4321eb328558169e9531594139910a42b1c88057fb09f852be85ff2487e6adbc',
+    'ab': '26e9ae251e761fbc9ec4e7ad780b5b291130e7824af2324167530941e11ad592',
+}
+OHOS_API = '26'
+
+# One row for each package job. The workflow matrix is generated from this table.
+TARGETS = {
+    'android': {'platform': 'android', 'arch': 'universal', 'runner': 'ubuntu-24.04'},
+    'ios': {'platform': 'ios', 'arch': 'arm64', 'runner': 'macos-15-intel'},
+    'ohos': {'platform': 'ohos', 'arch': 'arm64-v8a', 'runner': 'ubuntu-24.04'},
+    'linux': {'platform': 'linux', 'arch': 'x64', 'runner': 'ubuntu-24.04'},
+    'windows': {'platform': 'windows', 'arch': 'x64', 'runner': 'windows-2025'},
+    'macos': {'platform': 'macos', 'arch': 'universal', 'runner': 'macos-15-intel'},
+}
+ANDROID_ABIS = ('arm64-v8a', 'armeabi-v7a', 'x86_64')
+ANDROID_BLOCKER = ('Universal Android APK blocked: armeabi-v7a has no reviewed native '
+                   'OpenJDK build/staging recipe and is excluded by application ABI filters. '
+                   'A separately reviewed native and application change is required. '
+                   'A two-ABI APK is not an accepted universal package.')
+SIGNING = {
+    'android': 'debug_key_for_testing_not_store_release',
+    'ios': 'unsigned_requires_signing_before_device_installation',
+    'ohos': 'unsigned_requires_signing_before_device_installation',
+    'macos': 'ad_hoc_not_notarized',
+    'linux': 'unsigned_package',
+    'windows': 'unsigned_executable_and_installer',
+}
+# Android and OHOS bundle the JDK. Desktop packages use a JDK of the host.
+JAVA_RUNTIME = {
+    'android': 'bundled_openjdk_from_native_artifact',
+    'ohos': 'bundled_openjdk_from_native_artifact',
+    'ios': 'none_ios_cannot_run_java',
+    'linux': 'host_jdk_required',
+    'windows': 'host_jdk_required',
+    'macos': 'host_jdk_required',
+}
+
+
+def digest(path):
+    with Path(path).open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+
+
+def redact(text):
+    """Remove credentials from a diagnostic before it leaves the job."""
+    text = re.sub(r'(?s)-----BEGIN [^-]*PRIVATE KEY-----.*?-----END [^-]*PRIVATE KEY-----',
+                  '[private key redacted]', text)
+    text = re.sub(
+        r'(?im)^.*(?:authorization\s*:|\b(?:[a-z_]*password|[a-z_]*token|'
+        r'[a-z_]*secret|keypass|storepass|private[_-]?key)["\']?\s*[:=]).*$',
+        '[sensitive diagnostic line redacted]', text)
+
+    def redact_url(match):
+        value = re.sub(r'(https?://)[^/@]+@', r'\1[redacted]@', match.group(0), flags=re.IGNORECASE)
+        return value.split('?', 1)[0] + ('?[redacted]' if '?' in value else '')
+
+    text = re.sub(r'https?://[^\s<>"\']+', redact_url, text, flags=re.IGNORECASE)
+    return re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', text)
+
+
+def annotate(level, message):
+    """Report through the checks API, which is readable without a job log."""
+    if os.environ.get('GITHUB_ACTIONS') != 'true':
+        return
+    message = redact(message)[-4000:]
+    # Escape data, in this order, so that output cannot become a workflow command.
+    message = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+    print(f'::{level}::{message}', flush=True)
+
+
+def run(command, log, *, cwd=ROOT, env=None, timeout=3600, level='error'):
+    """Keep the complete output in a report and propagate a command failure."""
+    command = [str(part) for part in command]
+    print('+ ' + ' '.join(command), flush=True)
+    log.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with log.open('w', encoding='utf-8') as stream:
+            stream.write('Command: ' + repr(command) + '\n\n')
+            stream.flush()
+            result = subprocess.run(command, cwd=cwd, env=env, stdout=stream,
+                                    stderr=subprocess.STDOUT, timeout=timeout, check=False)
+    finally:
+        # Also sanitize retained diagnostics when process startup or timeout raises.
+        output = redact(log.read_text(encoding='utf-8', errors='replace')) if log.exists() else ''
+        log.write_text(output, encoding='utf-8')
+        print(output[-12000:], flush=True)
+    body = output.split('\n\n', 1)[1] if '\n\n' in output else ''
+    if result.returncode:
+        annotate(level, f'Command failed ({result.returncode}); see {log.name}\n{body}')
+        raise RuntimeError(f'Command failed ({result.returncode}); see {log.name}')
+    return body
+
+
+def run_retry(command, log, *, attempts=3, pause=5, **options):
+    """Repeat a network command. Only the failure of the last attempt is an error."""
+    for attempt in range(1, attempts + 1):
+        last = attempt == attempts
+        try:
+            return run(command, log.with_name(f'{log.stem}-{attempt}{log.suffix}'),
+                       level='error' if last else 'warning', **options)
+        except (RuntimeError, subprocess.TimeoutExpired):
+            if last:
+                raise
+            time.sleep(pause)
+
+
+def git_head(directory):
+    return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=directory, text=True).strip()
+
+
+def flutter(args):
+    return args.flutter_root / 'bin' / ('flutter.bat' if os.name == 'nt' else 'flutter')
+
+
+def environment(platform):
+    result = os.environ.copy()
+    result.update({
+        'FLUTTER_STORAGE_BASE_URL': 'https://storage.googleapis.com',
+        'FLUTTER_OHOS_STORAGE_BASE_URL': 'https://flutter-ohos.obs.cn-south-1.myhuaweicloud.com',
+        'PUB_HOSTED_URL': 'https://pub.dev',
+        'FLUTTER_SUPPRESS_ANALYTICS': 'true',
+        'CI': 'true',
+    })
+    # Gradle and hvigor need Java 17. The hosted Linux image provides it.
+    java = result.get('JAVA_HOME_17_X64')
+    if platform in ('android', 'ohos') and java:
+        result['JAVA_HOME'] = java
+        result['PATH'] = str(Path(java) / 'bin') + os.pathsep + result['PATH']
+    # The native-input step uses this token. A build command must not receive it.
+    result.pop('GH_TOKEN', None)
+    return result
+
+
+def publish_environment(values, paths=()):
+    """Export variables and PATH entries to this process and to later steps."""
+    for key, value in values.items():
+        os.environ[key] = str(value)
+    if paths:
+        os.environ['PATH'] = os.pathsep.join(map(str, paths)) + os.pathsep + os.environ['PATH']
+    if 'GITHUB_ENV' in os.environ:
+        with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+            for key, value in values.items():
+                stream.write(f'{key}={value}\n')
+    if 'GITHUB_PATH' in os.environ:
+        with open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8') as stream:
+            for path in paths:
+                stream.write(str(path) + '\n')
+
+
+def select_targets(selection):
+    """Return the matrix rows for one target name, or for all targets."""
+    if selection in ('', 'all'):
+        names = list(TARGETS)
+    elif selection in TARGETS:
+        names = [selection]
+    else:
+        raise ValueError(f'Unknown target: {selection}')
+    return [{'target': name, **TARGETS[name]} for name in names]
+
+
+def write_targets(selection):
+    matrix = json.dumps({'include': select_targets(selection)})
+    print(matrix)
+    if 'GITHUB_OUTPUT' in os.environ:
+        with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as stream:
+            stream.write('matrix=' + matrix + '\n')
+            stream.write('core_ref=' + CORE_COMMIT + '\n')
+
+
+def initial_manifest(args):
+    server = os.environ.get('GITHUB_SERVER_URL', 'https://github.com')
+    repository = os.environ.get('GITHUB_REPOSITORY', '')
+    run_id = os.environ.get('GITHUB_RUN_ID', '')
+    return {
+        'schema': 1,
+        'product': PRODUCT,
+        'target': args.target,
+        'platform': args.platform,
+        'arch': args.arch,
+        'status': 'incomplete',
+        'repository': repository,
+        'commit': git_head(ROOT),
+        'ref': os.environ.get('GITHUB_REF', ''),
+        'run': {'id': run_id, 'attempt': os.environ.get('GITHUB_RUN_ATTEMPT', ''),
+                'url': f'{server}/{repository}/actions/runs/{run_id}' if run_id else ''},
+        'runner': {'os': os.environ.get('RUNNER_OS', ''), 'arch': os.environ.get('RUNNER_ARCH', ''),
+                   'image': os.environ.get('ImageOS', ''),
+                   'image_version': os.environ.get('ImageVersion', '')},
+        'core': {'repository': CORE_REPOSITORY, 'commit': CORE_COMMIT,
+                 'acceptance': 'provisional_baseline_final_migration_not_accepted',
+                 'baseline_check_run': '45689025146'},
+        'flutter': {'repository': FLUTTER_REPOSITORY, 'tag': FLUTTER_TAG, 'commit': FLUTTER_COMMIT,
+                    'engine': ENGINE_COMMIT, 'ohos_engine': OHOS_ENGINE_COMMIT,
+                    'tooling_dependency_override': TOOLING_COMMIT},
+        'signing': SIGNING[args.platform],
+        'java_runtime': JAVA_RUNTIME[args.platform],
+        'device_runtime_verified': False,
+        'analysis_and_tests': 'not_run_by_this_workflow',
+        'native_inputs': None,
+        'packages': [],
+        'artifact_retention_days': 14,
+        'cloud_validation': 'pending_actual_job_execution',
+    }
+
+
+def preflight(args, manifest):
+    # This deliberate blocker must not disappear merely because native_inputs
+    # later learns to parse an additional ELF class. Recipes and app filters
+    # need their own reviewed change before this contract can be lifted.
+    if args.platform == 'android':
+        manifest['blocker'] = ANDROID_BLOCKER
+        manifest['required_abis'] = list(ANDROID_ABIS)
+        raise RuntimeError(ANDROID_BLOCKER)
+    pubspec = (ROOT / 'pubspec.yaml').read_text(encoding='utf-8')
+    for required in ('path: ../qflistudio-core\n',
+                     'path: ../qflistudio-core/vendor/re_editor',
+                     'path: ../qflistudio-core/vendor/xterm'):
+        if required not in pubspec:
+            raise RuntimeError('Portable core, re_editor, and xterm sibling paths are not integrated')
+    manifest['preflight'] = 'passed'
+
+
+def init(args, manifest):
+    core = git_head(args.core)
+    if core != CORE_COMMIT:
+        raise RuntimeError(f'The core checkout is at {core}, not at the pinned commit')
+    manifest['core']['checkout_verified'] = True
+    if args.core.resolve() != ROOT.parent / 'qflistudio-core':
+        raise RuntimeError('Core must be checked out as the qflistudio-core sibling')
+
+
+def checkout_flutter_release(sdk, reports):
+    tag_ref = 'refs/tags/' + FLUTTER_TAG
+    # Flutter derives its SDK version from the release tag. A fetch into
+    # FETCH_HEAD keeps the commit but loses that version.
+    run_retry(['git', 'fetch', '--depth', '1', 'origin', f'{tag_ref}:{tag_ref}'],
+              reports / 'sdk-fetch.log', cwd=sdk, timeout=900)
+    tagged = run(['git', 'rev-parse', tag_ref + '^{commit}'],
+                 reports / 'sdk-tag-commit.log', cwd=sdk).strip()
+    if tagged != FLUTTER_COMMIT:
+        raise RuntimeError('The Flutter tag no longer matches the pinned commit')
+    run(['git', 'checkout', '--detach', tag_ref], reports / 'sdk-checkout.log', cwd=sdk)
+    if git_head(sdk) != FLUTTER_COMMIT:
+        raise RuntimeError('The Flutter checkout differs from the verified release tag')
+
+
+def validate_flutter_version(version):
+    # The verified Git tag is authoritative; the fork may report the upstream
+    # frameworkVersion. Still require the actual immutable framework revision.
+    if (version.get('frameworkRevision') != FLUTTER_COMMIT
+            or version.get('dartSdkVersion', '').split()[:1] != [DART_VERSION]):
+        raise RuntimeError('The Flutter or Dart version differs from the pinned release')
+
+
+def tooling_overrides():
+    text = 'dependency_overrides:\n'
+    for package in ('code_assets', 'hooks_runner'):
+        text += (f'  {package}:\n    git:\n'
+                 f'      url: {TOOLING_REPOSITORY}\n'
+                 f'      path: pkgs/{package}\n      ref: {TOOLING_COMMIT}\n')
+    return text
+
+
+def lock_package_blocks(lock, package):
+    """Read package records from Pub's generated lock format, not arbitrary YAML."""
+    return re.findall(r'(?ms)^  ' + re.escape(package) + r':\n(.*?)'
+                      r'(?=^[^ \t]|^  [a-zA-Z_][a-zA-Z0-9_]*:|\Z)', lock)
+
+
+def lock_scalar(block, key, indent):
+    values = re.findall(r'(?m)^' + ' ' * indent + re.escape(key) + r': *([^\r\n]+?) *$', block)
+    if len(values) != 1:
+        return None
+    value = values[0]
+    if len(value) >= 2 and value[0] in ('"', "'") and value[-1] == value[0]:
+        value = value[1:-1]
+    return value
+
+
+def validate_app_lock(lock):
+    """Require each effective path dependency in its own resolved package record."""
+    for package, path in APP_DEPENDENCY_PATHS.items():
+        blocks = lock_package_blocks(lock, package)
+        dependency = 'direct main' if package == 'qfli_studio_core' else 'direct overridden'
+        fields = ((4, 'source', 'path'), (4, 'dependency', dependency),
+                  (6, 'path', path), (6, 'relative', 'true'))
+        if len(blocks) != 1 or any(lock_scalar(blocks[0], key, indent) != expected
+                                   for indent, key, expected in fields):
+            raise RuntimeError('Resolved app lock must use the portable path for ' + package + ': ' + path)
+
+
+def report_resolved_lock(source, reports, name):
+    """Expose the full public lock in job logs without the command runner's tail cap."""
+    required_file(source)
+    text = source.read_text(encoding='utf-8')
+    if redact(text) != text:
+        raise RuntimeError('Resolved dependency lock contains sensitive or unsafe text; refusing to log it')
+    reports.mkdir(parents=True, exist_ok=True)
+    (reports / name).write_text(text, encoding='utf-8', newline='\n')
+    checksum = hashlib.sha256(text.encode('utf-8')).hexdigest()
+    size = len(text.encode('utf-8'))
+    # Stop Actions command parsing while printing complete source text. The
+    # random token cannot be supplied by a package record or a dependency URL.
+    token = 'qfli-lock-' + secrets.token_hex(16)
+    print('::group::Resolved dependency lock: ' + name, flush=True)
+    print('::stop-commands::' + token, flush=True)
+    try:
+        print(f'QFLI_LOCK_BEGIN {name} sha256={checksum} bytes={size}', flush=True)
+        print(text, end='' if text.endswith('\n') else '\n', flush=True)
+        print('QFLI_LOCK_END ' + name, flush=True)
+    finally:
+        print(f'::{token}::', flush=True)
+        print('::endgroup::', flush=True)
+    return text, {'report': 'reports/' + name, 'sha256': checksum, 'bytes': size,
+                  'encoding': 'utf-8', 'newlines': 'LF', 'job_log_marker': 'QFLI_LOCK_BEGIN ' + name}
+
+
+def tooling_resolved(locks):
+    """Reject missing, conflicting or partially matching tooling override identities."""
+    for package in ('code_assets', 'hooks_runner'):
+        blocks = [block for lock in locks for block in lock_package_blocks(lock, package)]
+        fields = ((4, 'source', 'git'), (6, 'url', TOOLING_REPOSITORY),
+                  (6, 'path', 'pkgs/' + package), (6, 'ref', TOOLING_COMMIT),
+                  (6, 'resolved-ref', TOOLING_COMMIT))
+        if not blocks or any(lock_scalar(block, key, indent) != expected
+                             for block in blocks for indent, key, expected in fields):
+            return False
+    return True
+
+
+def setup_flutter(args, manifest):
+    sdk = args.flutter_root
+    reports = args.output / 'reports'
+    sdk.mkdir(parents=True, exist_ok=True)
+    if not (sdk / '.git').exists():
+        run(['git', 'init', sdk], reports / 'sdk-init.log')
+        run(['git', 'remote', 'add', 'origin', FLUTTER_REPOSITORY],
+            reports / 'sdk-remote.log', cwd=sdk)
+    checkout_flutter_release(sdk, reports)
+    for name, expected in (('engine.version', ENGINE_COMMIT),
+                           ('engine.ohos.version', OHOS_ENGINE_COMMIT),
+                           ('engine.ohos.har.version', OHOS_ENGINE_COMMIT)):
+        if (sdk / 'bin/internal' / name).read_text(encoding='utf-8').strip() != expected:
+            raise RuntimeError(f'Unexpected Flutter engine identity: {name}')
+    overrides = tooling_overrides()
+    (sdk / 'packages/flutter_tools/pubspec_overrides.yaml').write_text(overrides, encoding='utf-8')
+    (reports / 'flutter-tool-pubspec-overrides.yaml').write_text(overrides, encoding='utf-8')
+    env = environment(args.platform)
+    publish_environment({'QFLI_FLUTTER_ROOT': sdk}, [sdk / 'bin'])
+    # Pub get regenerates every enabled platform. A job for another platform
+    # must not need an OHOS SDK only because the application has an ohos directory.
+    ohos_flag = '--enable-ohos' if args.platform == 'ohos' else '--no-enable-ohos'
+    run([flutter(args), 'config', '--no-analytics', ohos_flag], reports / 'flutter-config.log', env=env)
+    version = json.loads(run([flutter(args), '--version', '--machine'],
+                             reports / 'flutter-version.log', env=env))
+    validate_flutter_version(version)
+    manifest['flutter']['version'] = version
+    desktop = {'windows': '--enable-windows-desktop', 'linux': '--enable-linux-desktop',
+               'macos': '--enable-macos-desktop'}.get(args.platform)
+    if desktop:
+        run([flutter(args), 'config', desktop], reports / 'flutter-platform-config.log', env=env)
+    run([flutter(args), 'config', '--list'], reports / 'flutter-effective-config.log', env=env)
+    run([flutter(args), 'precache', '--' + args.platform], reports / 'flutter-precache.log', env=env)
+    locks = []
+    manifest['flutter']['resolved_locks'] = []
+    for source in (sdk / 'pubspec.lock', sdk / 'packages/flutter_tools/pubspec.lock'):
+        if source.exists():
+            name = 'flutter-root-pubspec.lock' if source.parent == sdk else 'flutter-tools-pubspec.lock'
+            text, evidence = report_resolved_lock(source, reports, name)
+            locks.append(text)
+            manifest['flutter']['resolved_locks'].append(evidence)
+    if not tooling_resolved(locks):
+        raise RuntimeError('The Flutter tooling lock did not resolve the pinned override')
+    manifest['flutter']['tooling_overrides_verified_in_lock'] = True
+
+
+def validate_ohos_sdk_metadata(metadata):
+    data = metadata.get('data', {}) if isinstance(metadata, dict) else {}
+    if not isinstance(data, dict) or str(data.get('apiVersion')) != OHOS_API:
+        raise RuntimeError('The OHOS SDK does not contain the expected API release')
+
+
+def setup_ohos(args, manifest):
+    if args.platform != 'ohos':
+        raise ValueError('The OHOS setup is valid only for the OHOS job')
+    reports = args.output / 'reports'
+    sdk_dir = Path(os.environ['RUNNER_TEMP']) / 'qfli-harmonyos-sdk'
+    sdk_dir.mkdir(parents=True, exist_ok=True)
+    archive = sdk_dir / 'ohos-sdk-linux-amd64.tar.gz'
+    with archive.open('wb') as combined:
+        for part, expected in OHOS_SDK_PARTS.items():
+            target = archive.with_name(archive.name + '.' + part)
+            run(['curl', '--fail', '--location', '--retry', '3', '--max-time', '1800',
+                 OHOS_SDK_BASE + '/' + target.name, '-o', target],
+                reports / f'ohos-download-{part}.log')
+            if digest(target) != expected:
+                raise RuntimeError(f'OHOS SDK checksum mismatch: part {part}')
+            with target.open('rb') as stream:
+                shutil.copyfileobj(stream, combined, 1024 * 1024)
+            target.unlink()
+    if digest(archive) != OHOS_SDK_SHA256:
+        raise RuntimeError('Combined OHOS SDK checksum mismatch')
+    with tarfile.open(archive, 'r:gz') as package:
+        package.extractall(sdk_dir, filter='data')
+    archive.unlink()
+    tools = sdk_dir / 'command-line-tools'
+    metadata = json.loads((tools / 'sdk/default/sdk-pkg.json').read_text(encoding='utf-8'))
+    validate_ohos_sdk_metadata(metadata)
+    write_json(reports / 'ohos-sdk-pkg.json', metadata)
+    publish_environment({'HOS_SDK_HOME': tools / 'sdk', 'DEVECO_SDK_HOME': tools / 'sdk',
+                         'DEVECO_NODE_HOME': tools / 'tool/node'},
+                        [tools / 'bin', tools / 'tool/node/bin'])
+    run([tools / 'bin/ohpm', '--version'], reports / 'ohpm-version.log')
+    run([tools / 'bin/hvigorw', '--version'], reports / 'hvigor-version.log')
+    manifest['ohos_sdk'] = {'release': OHOS_SDK_RELEASE, 'source': OHOS_SDK_BASE,
+                            'provenance': 'third_party_repackaged_mirror',
+                            'sha256': OHOS_SDK_SHA256, 'api': OHOS_API}
+
+
+OHOS_TARGET_SDK = '6.1.1(24)'
+OHOS_COMPATIBLE_SDK = '5.1.0(18)'
+ANDROID_PLATFORM = {'arm64-v8a': 'android-arm64', 'armeabi-v7a': 'android-arm',
+                    'x86_64': 'android-x64'}
+XCODE_ARCH = {'arm64': 'arm64', 'x64': 'x86_64', 'universal': 'arm64 x86_64'}
+PACK_ASSETS = ('assets/javaee8', 'assets/spring_boot/3.5.16')
+# platform: library directory and JDK data directory in the package, then the
+# staged library directory and the staged JDK data directory in the checkout.
+MOBILE_LAYOUT = {
+    'android': ('lib', 'assets', 'native/build/android/jniLibs', 'native/build/android/assets'),
+    'ohos': ('libs', 'resources/rawfile', 'ohos/entry/libs',
+             'ohos/entry/src/main/resources/rawfile'),
+}
+MOBILE_MARKER = {'android': 'AndroidManifest.xml', 'ohos': 'module.json'}
+BUNDLES = {
+    'windows': 'build/windows/x64/runner/Release',
+    'linux': 'build/linux/x64/release/bundle',
+    'macos': f'build/macos/Build/Products/Release/{PRODUCT}.app',
+    'ios': 'build/ios/iphoneos/Runner.app',
+}
+BUNDLE_FILES = {
+    'windows': (BINARY + '.exe', 'flutter_windows.dll', 'data/app.so', 'data/icudtl.dat'),
+    'linux': (BINARY, 'lib/libflutter_linux_gtk.so', 'lib/libapp.so', 'data/icudtl.dat'),
+    'macos': ('Contents/MacOS/' + PRODUCT, 'Contents/Info.plist',
+              'Contents/Frameworks/FlutterMacOS.framework/FlutterMacOS',
+              'Contents/Frameworks/App.framework/App'),
+    'ios': ('Runner', 'Info.plist', 'Frameworks/Flutter.framework/Flutter',
+            'Frameworks/App.framework/App'),
+}
+
+
+def strip_signing(profile):
+    """Remove every signing reference from an OHOS project profile."""
+    app = profile['app']
+    app['signingConfigs'] = []
+    for product in app['products']:
+        product.pop('signingConfig', None)
+        if (product.get('targetSdkVersion') != OHOS_TARGET_SDK
+                or product.get('compatibleSdkVersion') != OHOS_COMPATIBLE_SDK):
+            raise RuntimeError('Unexpected OHOS SDK targets. Review them before a build.')
+        # Hvigor selects the API of the verified command-line tools. An explicit
+        # numeric API conflicts with its version check.
+        product.pop('compileSdkVersion', None)
+    return profile
+
+
+def unsigned_ohos_profile():
+    """Change only a clean, disposable Actions checkout. Never change a developer profile."""
+    if os.environ.get('GITHUB_ACTIONS') != 'true':
+        raise RuntimeError('The unsigned OHOS profile requires a GitHub Actions checkout')
+    name = 'ohos/build-profile.json5'
+    status = subprocess.check_output(['git', 'status', '--porcelain', '--', name],
+                                     cwd=ROOT, text=True)
+    if status.strip():
+        raise RuntimeError('Refusing to overwrite a modified OHOS build profile')
+    path = ROOT / name
+    profile = strip_signing(json.loads(path.read_text(encoding='utf-8')))
+    path.write_text(json.dumps(profile, indent=2) + '\n', encoding='utf-8')
+
+
+def prepare_packs(reports, env):
+    """Create the ignored Java EE packs that pubspec.yaml declares as assets."""
+    report = reports / 'javaee-packs.json'
+    run_retry([sys.executable, ROOT / 'tools/prepare_javaee_packs.py', '--packs', 'all',
+               '--budget', '900', '--report', report],
+              reports / 'javaee-packs.log', pause=10, env=env, timeout=1200)
+    packs = json.loads(report.read_text(encoding='utf-8'))['packs']
+    return {name: pack['manifestEntries'] for name, pack in packs.items()}
+
+
+def build_command(platform, arch):
+    common = ['--release', '--target', 'lib/main.dart', '--no-pub']
+    if platform == 'android':
+        return ['apk', *common, '--target-platform',
+                ','.join(ANDROID_PLATFORM[abi] for abi in ANDROID_ABIS)]
+    if platform == 'ios':
+        return ['ios', *common, '--no-codesign']
+    if platform == 'ohos':
+        return ['hap', *common, '--no-codesign', '--target-platform', 'ohos-arm64']
+    return [platform, *common]
+
+
+def required_file(path):
+    if not path.is_file() or path.stat().st_size == 0:
+        raise RuntimeError(f'Missing or empty file: {path}')
+
+
+def pack_assets(names):
+    """Count the Java EE pack files among the Flutter assets of a package."""
+    counts = {}
+    for pack in PACK_ASSETS:
+        marker = f'flutter_assets/{pack}/'
+        counts[pack] = sum(1 for name in names if marker in name and not name.endswith('/'))
+        if not counts[pack]:
+            raise RuntimeError(f'The package holds no file from {pack}')
+    return counts
+
+
+def member_digest(archive, name):
+    hasher = hashlib.sha256()
+    with archive.open(name) as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            hasher.update(block)
+    return hasher.hexdigest()
+
+
+def inspect_mobile(package, platform, abi, root=ROOT):
+    """Inspect one required ABI without allowing a reduced universal ABI set."""
+    library_dir, data_dir, staged_libraries, staged_data = MOBILE_LAYOUT[platform]
+    staged = sorted(path.name for path in (root / staged_libraries / abi).glob('*.so'))
+    if not staged:
+        raise RuntimeError(f'No staged JDK library exists for {abi}')
+    required_file(package)
+    with zipfile.ZipFile(package) as archive:
+        damaged = archive.testzip()
+        if damaged:
+            raise RuntimeError(f'Damaged package entry: {damaged}')
+        names = set(archive.namelist())
+        if len(names) != len(archive.namelist()):
+            raise RuntimeError('Duplicate mobile package members')
+        libraries = {}
+        for name in names:
+            parts = name.split('/')
+            if len(parts) == 3 and parts[0] == library_dir and parts[2].endswith('.so'):
+                libraries.setdefault(parts[1], set()).add(parts[2])
+        expected_abis = set(ANDROID_ABIS) if platform == 'android' else {abi}
+        if set(libraries) != expected_abis:
+            raise RuntimeError(f'The package holds ABIs {sorted(libraries)}, expected {sorted(expected_abis)}')
+        present = libraries[abi]
+        missing = sorted({'libflutter.so', 'libapp.so', *staged} - present)
+        if missing:
+            raise RuntimeError(f'The package lacks the libraries {missing}')
+        if not any(name.startswith('libqfli_') for name in present):
+            raise RuntimeError('The package holds no libqfli_* library')
+        archive_name = f'{data_dir}/jdk-{abi}.zip'
+        for name in (archive_name, f'{data_dir}/jdk-{abi}.json', MOBILE_MARKER[platform]):
+            if name not in names:
+                raise RuntimeError(f'The package lacks {name}')
+        if platform == 'ohos':
+            if any(name.startswith('META-INF/') and name.upper().endswith(
+                    ('.RSA', '.DSA', '.EC', '.SF')) for name in names):
+                raise RuntimeError('Unsigned HAP unexpectedly contains signature metadata')
+            # OpenHarmony HapUtils places its 32-byte signature header directly
+            # before the ZIP central directory; unsigned ZIP/HAPs have no block.
+            with package.open('rb') as stream:
+                stream.seek(max(0, archive.start_dir - 32))
+                header = stream.read(32)
+                stream.seek(max(0, package.stat().st_size - 1024 * 1024))
+                tail = stream.read()
+            if header[12:28] in (b'HAP Sig Block 42', b'<hap sign block>') or b'hw signed app   ' in tail:
+                raise RuntimeError('Unsigned HAP unexpectedly contains an OpenHarmony signing block')
+        for name in staged:
+            if member_digest(archive, f'{library_dir}/{abi}/{name}') != digest(
+                    root / staged_libraries / abi / name):
+                raise RuntimeError(f'The packaged native library differs: {name}')
+        if member_digest(archive, f'{data_dir}/jdk-{abi}.json') != digest(
+                root / staged_data / f'jdk-{abi}.json'):
+            raise RuntimeError('The packaged JDK manifest differs from staged data')
+        packaged = member_digest(archive, archive_name)
+    if packaged != digest(root / staged_data / f'jdk-{abi}.zip'):
+        raise RuntimeError('The packaged JDK archive differs from the staged JDK archive')
+    return {'package': package.name, 'abi': abi, 'libraries': sorted(present),
+            'staged_jdk_libraries': staged, 'jdk_archive_sha256': packaged,
+            'javaee_pack_files': pack_assets(names), 'entries': len(names)}
+
+
+def inspect_bundle(bundle, args, reports):
+    """Check the engine, the application code and the assets of a built bundle."""
+    if not bundle.is_dir():
+        raise RuntimeError(f'Flutter did not produce {bundle.name}')
+    for name in BUNDLE_FILES[args.platform]:
+        required_file(bundle / name)
+    names = [path.relative_to(bundle).as_posix() for path in bundle.rglob('*') if path.is_file()]
+    result = {'bundle': bundle.name, 'files': len(names), 'javaee_pack_files': pack_assets(names)}
+    if args.platform == 'linux':
+        for path in sorted(bundle.rglob('*')):
+            if not path.is_file() or path.is_symlink():
+                continue
+            with path.open('rb') as stream:
+                header = stream.read(64)
+            if header.startswith(b'\x7fELF') and (
+                    len(header) < 64 or header[:6] != b'\x7fELF\x02\x01'
+                    or struct.unpack_from('<H', header, 18)[0] != 62):
+                raise RuntimeError(f'Linux bundle has a non-x86_64 ELF: {path.name}')
+        result['architectures'] = ['x86_64']
+    if args.platform == 'windows':
+        for path in sorted(bundle.rglob('*')):
+            if not path.is_file() or path.suffix.lower() not in ('.exe', '.dll'):
+                continue
+            with path.open('rb') as stream:
+                dos = stream.read(64)
+                if len(dos) < 64 or dos[:2] != b'MZ':
+                    raise RuntimeError(f'Invalid Windows executable: {path.name}')
+                stream.seek(struct.unpack_from('<I', dos, 60)[0])
+                pe = stream.read(6)
+            if len(pe) != 6 or pe[:4] != b'PE\0\0' or struct.unpack_from('<H', pe, 4)[0] != 0x8664:
+                raise RuntimeError(f'Windows bundle has a non-x86_64 PE: {path.name}')
+        result['architectures'] = ['x86_64']
+    if args.platform in ('macos', 'ios'):
+        expected = set(XCODE_ARCH[args.arch].split())
+        binaries = []
+        # Every shipped Mach-O (including plugins and framework executables)
+        # must contain both slices in the universal macOS distribution.
+        magic = {b'\xcf\xfa\xed\xfe', b'\xfe\xed\xfa\xcf',
+                 b'\xca\xfe\xba\xbe', b'\xbe\xba\xfe\xca',
+                 b'\xca\xfe\xba\xbf', b'\xbf\xba\xfe\xca'}
+        for path in sorted(bundle.rglob('*')):
+            if not path.is_file() or path.is_symlink():
+                continue
+            with path.open('rb') as stream:
+                if stream.read(4) not in magic:
+                    continue
+            archs = run(['lipo', '-archs', path],
+                        reports / f'binary-archs-{len(binaries)}.log').split()
+            if set(archs) != expected:
+                raise RuntimeError(f'{path.relative_to(bundle)} has {archs}, expected {sorted(expected)}')
+            binaries.append(path.relative_to(bundle).as_posix())
+        if not binaries:
+            raise RuntimeError('No Mach-O executable found in application bundle')
+        result['architectures'] = sorted(expected)
+        result['inspected_macho'] = binaries
+    if args.platform == 'macos':
+        run(['codesign', '--verify', '--deep', '--strict', '--verbose=2', bundle],
+            reports / 'codesign-verify.log')
+        run(['codesign', '--display', '--verbose=4', bundle], reports / 'codesign-identity.log')
+        result['signature'] = 'ad_hoc_deep_strict_verification_passed'
+    return result
+
+
+def archive_directory(directory, destination, top):
+    # Tar keeps the executable modes of the Linux bundle through the artifact upload.
+    with tarfile.open(destination, 'w:gz', dereference=False) as archive:
+        archive.add(directory, arcname=top)
+    actual = {}
+    with tarfile.open(destination, 'r:gz') as archive:
+        for member in archive:
+            if member.isdir():
+                continue
+            if not member.name.startswith(top + '/'):
+                raise RuntimeError('Unexpected tar payload path')
+            name = member.name[len(top) + 1:]
+            if name in actual:
+                raise RuntimeError('Duplicate tar payload path')
+            if member.issym():
+                actual[name] = ('link', member.linkname)
+            elif member.islnk():
+                target = member.linkname.removeprefix(top + '/')
+                if not member.linkname.startswith(top + '/') or target not in actual:
+                    raise RuntimeError('Invalid tar hardlink target')
+                actual[name] = actual[target]
+            elif member.isfile():
+                with archive.extractfile(member) as stream:
+                    actual[name] = ('file', hashlib.file_digest(stream, 'sha256').hexdigest(),
+                                    bool(member.mode & 0o111))
+            else:
+                raise RuntimeError('Unsupported tar payload entry')
+    installers.same_tree(installers.inventory(directory), actual)
+
+
+def zip_directory(directory, destination, top):
+    with zipfile.ZipFile(destination, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+        for path in sorted(directory.rglob('*')):
+            if path.is_symlink():
+                raise RuntimeError('Portable Windows ZIP cannot dereference a bundle link')
+            if path.is_file():
+                archive.write(path, f'{top}/{path.relative_to(directory).as_posix()}')
+    actual = {}
+    with zipfile.ZipFile(destination) as archive:
+        if archive.testzip():
+            raise RuntimeError('Portable ZIP integrity check failed')
+        for info in archive.infolist():
+            name = info.filename.removeprefix(top + '/')
+            if name in actual or not info.filename.startswith(top + '/'):
+                raise RuntimeError('Unexpected or duplicate portable ZIP member')
+            with archive.open(info) as stream:
+                actual[name] = ('file', hashlib.file_digest(stream, 'sha256').hexdigest(), False)
+    installers.same_tree(installers.inventory(directory), actual, modes=False)
+
+
+def receipt(path, kind, verification):
+    return {'path': 'packages/' + path.name, 'format': kind, 'bytes': path.stat().st_size,
+            'sha256': digest(path), 'verification': verification}
+
+
+def mobile_package(args, stem):
+    if args.platform == 'android':
+        return [ROOT / 'build/app/outputs/flutter-apk/app-release.apk'], stem + '.apk'
+    return [ROOT / 'build/ohos/hap/entry-default-unsigned.hap',
+            ROOT / 'ohos/entry/build/default/outputs/default/entry-default-unsigned.hap'
+            ], stem + '-unsigned.hap'
+
+
+def collect(args, manifest):
+    reports = args.output / 'reports'
+    packages = args.output / 'packages'
+    if packages.exists():
+        raise RuntimeError('Refusing to stage into an existing packages directory')
+    version = installers.app_version(ROOT / 'pubspec.yaml')
+    manifest['application_version'] = f"{version['name']}+{version['build']}"
+    stem = f'{PACKAGE}-{args.platform}-{args.arch}'
+    # Every output is complete and inspected before its directory becomes uploadable.
+    with tempfile.TemporaryDirectory(prefix='app-package-', dir=args.output.parent) as staging:
+        staging = Path(staging)
+        receipts = []
+        if args.platform in MOBILE_LAYOUT:
+            choices, name = mobile_package(args, stem)
+            source = next((path for path in choices if path.is_file()), None)
+            if source is None:
+                raise RuntimeError('Flutter did not produce the expected package')
+            abis = ANDROID_ABIS if args.platform == 'android' else (args.arch,)
+            inspection = [inspect_mobile(source, args.platform, abi) for abi in abis]
+            intermediate = args.output / 'intermediates'
+            intermediate.mkdir(exist_ok=True)
+            with zipfile.ZipFile(source) as built, zipfile.ZipFile(
+                    intermediate / 'flutter-embedded.zip', 'w', zipfile.ZIP_DEFLATED) as saved:
+                selected = [item for item in built.infolist() if not item.is_dir() and (
+                    'flutter_assets/' in item.filename or item.filename.endswith(
+                        ('/libapp.so', '/libflutter.so')))]
+                if not selected:
+                    raise RuntimeError('Mobile package contains no Flutter intermediate payload')
+                for item in selected:
+                    native_inputs.safe_name(item.filename)
+                    with built.open(item) as src, saved.open(item.filename, 'w') as dst:
+                        shutil.copyfileobj(src, dst, 1024 * 1024)
+            manifest['flutter_intermediate'] = 'intermediates/flutter-embedded.zip'
+            shutil.copy2(source, staging / name)
+            receipts.append(receipt(staging / name, name.rsplit('.', 1)[1],
+                                    'content_inspected_installation_not_run'))
+        else:
+            bundle = ROOT / BUNDLES[args.platform]
+            if args.platform == 'windows':
+                manifest['windows_vc_runtime'] = installers.prepare_windows_runtime(bundle)
+            inspection = inspect_bundle(bundle, args, reports)
+            if args.platform == 'linux':
+                archive_directory(bundle, staging / (stem + '.tar.gz'), stem)
+                receipts.append(receipt(staging / (stem + '.tar.gz'), 'tar.gz',
+                                        'archive_read_back_payload_matched'))
+            elif args.platform == 'windows':
+                zip_directory(bundle, staging / (stem + '.zip'), stem)
+                receipts.append(receipt(staging / (stem + '.zip'), 'zip',
+                                        'archive_read_back_payload_matched'))
+            # Packaging tools work in a scratch directory that is never uploaded.
+            with tempfile.TemporaryDirectory(prefix='app-installer-', dir=args.output.parent,
+                                             ignore_cleanup_errors=True) as work:
+                created = installers.create(
+                    platform=args.platform, arch=args.arch, bundle=bundle, staging=staging,
+                    reports=reports, work=Path(work), version=version, run=run, root=ROOT)
+            # Capture the finalized payload, including unsigned iOS frameworks,
+            # after platform installer preparation has finished.
+            intermediate = args.output / 'intermediates'
+            intermediate.mkdir(exist_ok=True)
+            archive_directory(bundle, intermediate / (stem + '-flutter-bundle.tar.gz'), bundle.name)
+            manifest['flutter_intermediate'] = 'intermediates/' + stem + '-flutter-bundle.tar.gz'
+            write_json(reports / 'installer-inspection.json', created)
+            receipts += [receipt(staging / item['file'], item['format'], item['verification'])
+                         for item in created]
+        write_json(reports / 'package-inspection.json', inspection)
+        shutil.move(str(staging), packages)
+    manifest['packages'] = receipts
+
+
+def prepare(args, manifest):
+    reports = args.output / 'reports'
+    env = environment(args.platform)
+    manifest['javaee_packs'] = prepare_packs(reports, env)
+    run([flutter(args), 'pub', 'get'], reports / 'pub-get.log', env=env)
+    lock, evidence = report_resolved_lock(ROOT / 'pubspec.lock', reports, 'app-pubspec.lock')
+    manifest['resolved_app_lock'] = evidence
+    validate_app_lock(lock)
+    manifest['core']['resolved_overrides'] = ['re_editor', 'xterm']
+    manifest['core']['resolved_dependency_paths'] = dict(APP_DEPENDENCY_PATHS)
+    manifest['dependencies_prepared'] = True
+
+
+def build(args, manifest):
+    if git_head(args.core) != CORE_COMMIT:
+        raise RuntimeError('The core checkout differs from the pinned commit')
+    if git_head(args.flutter_root) != FLUTTER_COMMIT:
+        raise RuntimeError('The Flutter checkout differs from the pinned commit')
+    if args.platform in MOBILE_LAYOUT and not manifest.get('native_inputs'):
+        raise RuntimeError('The native-inputs step did not restore the bundled JDK')
+    reports = args.output / 'reports'
+    env = environment(args.platform)
+    if args.platform == 'ohos':
+        unsigned_ohos_profile()
+    if args.platform == 'ios':
+        # Do not allow an Xcode project default to introduce a signing identity.
+        env.update({'FLUTTER_XCODE_CODE_SIGNING_ALLOWED': 'NO',
+                    'FLUTTER_XCODE_CODE_SIGNING_REQUIRED': 'NO'})
+    if args.platform == 'macos':
+        # Release mode uses a generic macOS destination and both slices.
+        env.update({'FLUTTER_XCODE_ARCHS': XCODE_ARCH[args.arch],
+                    'FLUTTER_XCODE_ONLY_ACTIVE_ARCH': 'NO',
+                    'FLUTTER_XCODE_CODE_SIGN_IDENTITY': '-',
+                    'FLUTTER_XCODE_CODE_SIGN_STYLE': 'Manual',
+                    'FLUTTER_XCODE_CODE_SIGNING_REQUIRED': 'YES',
+                    'FLUTTER_XCODE_MACOSX_DEPLOYMENT_TARGET': '11.0'})
+    if not manifest.get('dependencies_prepared'):
+        prepare(args, manifest)
+    command = build_command(args.platform, args.arch)
+    run([flutter(args), 'build', *command], reports / f'build-{command[0]}.log',
+        env=env, timeout=5400)
+    if args.platform == 'macos':
+        run(['codesign', '--force', '--deep', '--preserve-metadata=entitlements,requirements,flags',
+             '--sign', '-', ROOT / BUNDLES['macos']],
+            reports / 'codesign-ad-hoc.log', env=env)
+    collect(args, manifest)
+    manifest['status'] = 'passed'
+    manifest['cloud_validation'] = 'release_build_and_package_content_inspection_passed'
+
+
+def invalidate_packages(args, manifest):
+    """Withdraw every package of this attempt after any failure."""
+    manifest['status'] = 'failed'
+    manifest['cloud_validation'] = 'failed_or_incomplete_not_accepted'
+    manifest['packages'] = []
+    (args.output / 'SHA256SUMS').unlink(missing_ok=True)
+    packages = args.output / 'packages'
+    if packages.exists():
+        # Delete only the directory of this attempt. Refuse a link to another place.
+        if packages.is_symlink() or packages.resolve().parent != args.output.resolve():
+            raise RuntimeError('Refusing to clean packages outside the output directory')
+        shutil.rmtree(packages)
+
+
+def summary_lines(target, manifest):
+    """Describe the result, the signing state and the validation scope of one job."""
+    def cell(value):
+        return redact(str(value)).replace('|', '\\|').replace('\r', ' ').replace('\n', ' ')
+
+    lines = [f'### {PRODUCT} `{target}`: {manifest["status"]}', '', '| Item | Value |', '|---|---|',
+             f'| Commit | `{manifest["commit"]}` |',
+             f'| Signing | `{manifest["signing"]}` |',
+             f'| Java runtime | `{manifest["java_runtime"]}` |',
+             f'| Validation scope | {manifest.get("cloud_validation", "not established")} |',
+             '| Device execution | not verified |',
+             '| Analysis and tests | not run by this workflow |']
+    native = manifest.get('native_inputs')
+    if native:
+        for item in native:
+            lines.append(f'| Native JDK source ({item["abi"]}) | run `{item["run_id"]}`, artifact '
+                         f'`{item["artifact"]}`, check `{item["recipe_check"]}` |')
+    lines += [f'| Core baseline | `{CORE_COMMIT}` (provisional; final migration pending) |',
+              '| Artifact retention | requested 14 days; expired artifacts require regeneration |']
+    if manifest.get('error'):
+        lines.append(f'| Failure | {cell(manifest["error"])[-600:]} |')
+    if manifest.get('package_artifact_url'):
+        lines += ['', '[Download accepted packages](' + manifest['package_artifact_url'] + ')']
+    if manifest['packages']:
+        lines += ['', '| Package | Format | Bytes | SHA-256 |', '|---|---|---|---|']
+        lines += [f'| `{Path(item["path"]).name}` | {item["format"]} | {item["bytes"]} | '
+                  f'`{item["sha256"]}` |' for item in manifest['packages']]
+    return lines
+
+
+def finalize(args, manifest):
+    if args.job_status != 'success' or manifest.get('status') != 'passed':
+        manifest.setdefault('error', 'A step failed before the package was complete. '
+                                     'See the annotations and the reports of this job.')
+        invalidate_packages(args, manifest)
+    licenses = args.output / 'licenses'
+    licenses.mkdir(exist_ok=True)
+    for source, name in ((ROOT / 'LICENSE', 'GPL-3.0.txt'), (args.core / 'LICENSE', 'Core-LICENSE.txt')):
+        if source.is_file():
+            shutil.copy2(source, licenses / name)
+    if 'GITHUB_STEP_SUMMARY' in os.environ:
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as stream:
+            stream.write('\n'.join(summary_lines(args.target, manifest)) + '\n')
+
+
+def write_checksums(output):
+    # The package artifact must not reference logs/intermediates uploaded elsewhere.
+    paths = [output / 'provenance.json']
+    paths += [path for directory in ('packages', 'licenses')
+              for path in (output / directory).rglob('*') if path.is_file()]
+    content = ''.join(f'{digest(path)}  {path.relative_to(output).as_posix()}\n'
+                      for path in sorted(paths))
+    (output / 'SHA256SUMS').write_text(content, encoding='utf-8', newline='\n')
+    intermediate = output / 'intermediates'
+    if intermediate.is_dir():
+        shutil.copy2(output / 'provenance.json', intermediate / 'provenance.json')
+        content = ''.join(f'{digest(path)}  {path.name}\n'
+                          for path in sorted(intermediate.iterdir())
+                          if path.is_file() and path.name != 'SHA256SUMS')
+        (intermediate / 'SHA256SUMS').write_text(content, encoding='utf-8', newline='\n')
+
+
+def restore_native(args, manifest):
+    if args.platform not in MOBILE_LAYOUT:
+        raise ValueError('Only Android and OHOS packages bundle the native JDK')
+    abis = ANDROID_ABIS if args.platform == 'android' else (args.arch,)
+    restored = []
+    source_run = args.native_run
+    for abi in abis:
+        item = native_inputs.restore(
+            platform=args.platform, abi=abi, root=ROOT, reports=args.output / 'reports',
+            repository=os.environ['GITHUB_REPOSITORY'], token=os.environ.get('GH_TOKEN', ''),
+            run_id=source_run, annotate=annotate)
+        source_run = str(item['run_id'])
+        restored.append(item)
+    manifest['native_inputs'] = restored
+
+
+COMMANDS = {'init': init, 'preflight': preflight, 'setup-flutter': setup_flutter,
+            'setup-ohos': setup_ohos, 'prepare': prepare,
+            'native-inputs': restore_native, 'build': build, 'finalize': finalize}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('command', choices=('targets', *COMMANDS))
+    parser.add_argument('--target', default=os.environ.get('QFLI_TARGET', ''))
+    parser.add_argument('--selection', default='all', help='target filter for the matrix')
+    parser.add_argument('--output-dir', type=Path)
+    parser.add_argument('--core', type=Path, default=ROOT.parent / 'qflistudio-core')
+    parser.add_argument('--flutter-root', type=Path, default=Path(os.environ.get(
+        'QFLI_FLUTTER_ROOT',
+        str(Path(os.environ.get('RUNNER_TEMP', tempfile.gettempdir())) / 'qfli-flutter-oh'))))
+    parser.add_argument('--native-run', default='', help='Native OpenJDK run to take inputs from')
+    parser.add_argument('--job-status', default='success',
+                        choices=('success', 'failure', 'cancelled'))
+    args = parser.parse_args()
+    if os.environ.get('GITHUB_ACTIONS') != 'true':
+        parser.error('This helper runs only on GitHub Actions; local validation is prohibited')
+    if args.command == 'targets':
+        try:
+            write_targets(args.selection)
+        except ValueError as error:
+            annotate('error', str(error))
+            raise
+        return
+    if args.target not in TARGETS:
+        parser.error('--target (or QFLI_TARGET) must name one of: ' + ', '.join(TARGETS))
+    args.platform = TARGETS[args.target]['platform']
+    args.arch = TARGETS[args.target]['arch']
+    args.output = (args.output_dir or ROOT / 'build/app-package' / args.target).resolve()
+    path = args.output / 'provenance.json'
+    if args.command == 'init' or not path.exists():
+        args.output.mkdir(parents=True, exist_ok=True)
+        manifest = initial_manifest(args)
+    else:
+        manifest = json.loads(path.read_text(encoding='utf-8'))
+    try:
+        manifest['stage'] = args.command
+        if args.command in ('native-inputs', 'setup-ohos', 'setup-flutter', 'prepare', 'build'):
+            preflight(args, manifest)
+        COMMANDS[args.command](args, manifest)
+        write_json(path, manifest)
+        if args.command == 'finalize':
+            write_checksums(args.output)
+    except Exception as error:
+        manifest['error'] = f'{args.command}: {error}'
+        failure = traceback.format_exc()
+        try:
+            invalidate_packages(args, manifest)
+        except Exception as cleanup_error:
+            manifest['package_cleanup_error'] = str(cleanup_error)
+        report = args.output / 'reports' / f'{args.command}-failure.txt'
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(redact(failure), encoding='utf-8')
+        write_json(path, manifest)
+        annotate('error', f'{args.target}: {args.command} failed: {error}')
+        raise
+
+
+if __name__ == '__main__':
+    main()

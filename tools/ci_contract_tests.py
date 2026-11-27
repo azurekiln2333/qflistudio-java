@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""Cloud-only regression tests for packaging contracts (no SDK or network)."""
+
+from contextlib import redirect_stdout
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import stat
+import struct
+import tarfile
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest import mock
+import zipfile
+
+import ci_app_installers as installers
+import ci_app_package as app
+import ci_cloud_evidence as evidence
+import ci_native_inputs as native
+
+
+class PackagingContracts(unittest.TestCase):
+    def test_exactly_six_platform_jobs(self):
+        rows = app.select_targets('all')
+        self.assertEqual({row['platform'] for row in rows},
+                         {'android', 'ios', 'ohos', 'linux', 'windows', 'macos'})
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(app.TARGETS['macos']['arch'], 'universal')
+        self.assertEqual(app.TARGETS['android']['arch'], 'universal')
+        with self.assertRaises(ValueError):
+            app.select_targets('android-arm64-v8a')
+
+    def test_android_is_fail_closed_not_two_abi_success(self):
+        manifest = {}
+        with self.assertRaisesRegex(RuntimeError, 'armeabi-v7a'):
+            app.preflight(SimpleNamespace(platform='android'), manifest)
+        self.assertEqual(manifest['required_abis'], ['arm64-v8a', 'armeabi-v7a', 'x86_64'])
+        self.assertIn('two-ABI', manifest['blocker'])
+        self.assertEqual(app.build_command('android', 'universal')[-1],
+                         'android-arm64,android-arm,android-x64')
+        self.assertNotIn('--split-per-abi', app.build_command('android', 'universal'))
+
+    def test_immutable_pins_and_portable_paths(self):
+        self.assertEqual(app.CORE_COMMIT, '476a30acee21dc486ee2849dd8064a7be665e4d5')
+        self.assertEqual(app.FLUTTER_COMMIT, 'adaf911c35c9136a7d18fc424d714c9ec7724e60')
+        self.assertEqual(app.FLUTTER_TAG, '3.41.10-ohos-1.0.1')
+        app.preflight(SimpleNamespace(platform='linux'), {})
+        with self.assertRaisesRegex(RuntimeError, 'pinned release'):
+            app.validate_flutter_version({'frameworkRevision': '0' * 40,
+                                          'dartSdkVersion': '3.11.5'})
+
+    def test_resolved_dependency_lock_is_package_specific(self):
+        self.assertEqual(app.APP_DEPENDENCY_PATHS, {
+            'qfli_studio_core': '../qflistudio-core',
+            're_editor': '../qflistudio-core/vendor/re_editor',
+            'xterm': '../qflistudio-core/vendor/xterm',
+        })
+        records = []
+        for package, path in app.APP_DEPENDENCY_PATHS.items():
+            dependency = 'direct main' if package == 'qfli_studio_core' else 'direct overridden'
+            records.append(f'  {package}:\n    dependency: "{dependency}"\n'
+                           f'    description:\n      path: "{path}"\n      relative: true\n'
+                           '    source: path\n    version: "1.0.0"\n')
+        lock = 'packages:\n' + ''.join(records) + 'sdks:\n  dart: ">=3.11.5 <4.0.0"\n'
+        app.validate_app_lock(lock)
+        invalid = [
+            '',
+            lock.replace('    source: path', '    source: hosted', 1),
+            lock.replace('../qflistudio-core/vendor/xterm', '../ignored') +
+            '# ../qflistudio-core/vendor/xterm\n',
+            lock.replace('      relative: true', '      relative: false', 1),
+            lock + '  xterm:\n    source: hosted\n',
+        ]
+        for text in invalid:
+            with self.subTest(lock=text), self.assertRaisesRegex(RuntimeError, 'Resolved app lock'):
+                app.validate_app_lock(text)
+
+    def test_resolved_lock_is_complete_in_logs_and_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, reports = root / 'pubspec.lock', root / 'reports'
+            with self.assertRaisesRegex(RuntimeError, 'Missing or empty file'):
+                app.report_resolved_lock(source, reports, 'app-pubspec.lock')
+            text = '# complete public lock\n' + '# content before tail limit\n' * 800 + 'packages: {}\n'
+            source.write_text(text, encoding='utf-8')
+            output = io.StringIO()
+            with redirect_stdout(output):
+                resolved, receipt = app.report_resolved_lock(source, reports, 'app-pubspec.lock')
+            self.assertEqual(resolved, text)
+            self.assertIn(text, output.getvalue())
+            self.assertEqual(receipt['sha256'], hashlib.sha256(text.encode('utf-8')).hexdigest())
+            self.assertEqual((reports / 'app-pubspec.lock').read_text(encoding='utf-8'), text)
+            self.assertIn('::stop-commands::qfli-lock-', output.getvalue())
+            self.assertIn('QFLI_LOCK_END app-pubspec.lock', output.getvalue())
+            source.write_text('url: https://user:password@example.invalid/repo\n', encoding='utf-8')
+            with redirect_stdout(io.StringIO()) as rejected, self.assertRaisesRegex(RuntimeError, 'unsafe text'):
+                app.report_resolved_lock(source, reports, 'unsafe.lock')
+            self.assertEqual(rejected.getvalue(), '')
+            self.assertFalse((reports / 'unsafe.lock').exists())
+
+    def test_prepare_requires_a_lock_after_pub_get(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            args = SimpleNamespace(platform='linux', output=root / 'output', flutter_root=root / 'sdk')
+            manifest = {'core': {}}
+            with mock.patch.object(app, 'ROOT', root), \
+                    mock.patch.object(app, 'prepare_packs', return_value={}), \
+                    mock.patch.object(app, 'run'), \
+                    self.assertRaisesRegex(RuntimeError, 'Missing or empty file'):
+                app.prepare(args, manifest)
+            self.assertNotIn('dependencies_prepared', manifest)
+
+    def test_sdk_identity_and_tooling_locks_reject_partial_matches(self):
+        app.validate_flutter_version({'frameworkRevision': app.FLUTTER_COMMIT,
+                                      'dartSdkVersion': app.DART_VERSION + ' (stable)'})
+        for version in ('3.11.50', '3.11.5-dev.1', ''):
+            with self.subTest(version=version), self.assertRaisesRegex(RuntimeError, 'pinned release'):
+                app.validate_flutter_version({'frameworkRevision': app.FLUTTER_COMMIT,
+                                              'dartSdkVersion': version})
+        lock = 'packages:\n' + ''.join(
+            f'  {package}:\n    dependency: "direct overridden"\n    description:\n'
+            f'      path: pkgs/{package}\n      ref: {app.TOOLING_COMMIT}\n'
+            f'      resolved-ref: {app.TOOLING_COMMIT}\n      url: {app.TOOLING_REPOSITORY}\n'
+            '    source: git\n    version: "1.0.0"\n'
+            for package in ('code_assets', 'hooks_runner'))
+        self.assertTrue(app.tooling_resolved([lock]))
+        self.assertFalse(app.tooling_resolved([]))
+        self.assertFalse(app.tooling_resolved([lock.replace(app.TOOLING_COMMIT, app.TOOLING_COMMIT + '0')]))
+        self.assertFalse(app.tooling_resolved([lock, lock.replace(app.TOOLING_COMMIT, '0' * 40)]))
+        self.assertFalse(app.tooling_resolved([lock.replace('pkgs/hooks_runner', 'pkgs/code_assets')]))
+        self.assertFalse(app.tooling_resolved([lock.replace('    source: git', '    source: hosted')]))
+
+    def test_host_contract_workflow_installs_the_required_transpiler(self):
+        workflow = (app.ROOT / '.github/workflows/cloud-checks.yml').read_text(encoding='utf-8')
+        self.assertIn('typescript@4.9.5', workflow)
+        self.assertIn('QFLI_TYPESCRIPT:', workflow)
+        self.assertLess(workflow.index('typescript@4.9.5'), workflow.index('node --test'))
+        for path in ('ohos/**', 'scripts/**', 'tool/verify_*'):
+            self.assertIn("- '" + path + "'", workflow)
+
+    def test_sanitized_ohos_profile_is_idempotent(self):
+        profile = {'app': {'signingConfigs': [], 'products': [{
+            'targetSdkVersion': app.OHOS_TARGET_SDK,
+            'compatibleSdkVersion': app.OHOS_COMPATIBLE_SDK}]}}
+        self.assertEqual(app.strip_signing(json.loads(json.dumps(profile))), profile)
+        dirty = json.loads(json.dumps(profile))
+        dirty['app']['signingConfigs'] = [{'name': 'do-not-use'}]
+        dirty['app']['products'][0]['signingConfig'] = 'do-not-use'
+        self.assertEqual(app.strip_signing(dirty), profile)
+
+    def test_unsafe_archive_paths_and_checksums_are_rejected(self):
+        for name in ('../escape', '/absolute', 'C:/escape', 'a\\escape', ''):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                native.safe_name(name)
+        with self.assertRaises(ValueError):
+            native.read_checksums('0' * 64 + '  provenance.json\n' +
+                                  '0' * 64 + '  provenance.json\n')
+        with self.assertRaises(ValueError):
+            native.require_https('http://storage.invalid/archive')
+        with self.assertRaises(ValueError):
+            native.require_https('https://user:pass@storage.invalid/archive')
+
+    def test_native_provenance_mismatch_is_rejected(self):
+        args = dict(platform='ohos', abi='arm64-v8a', repository='owner/repo',
+                    commit='a' * 40, recipe='b' * 64, inputs={'version': 1})
+        value = {'platform': 'ohos', 'abi': 'arm64-v8a', 'repository': 'owner/repo',
+                 'commit': 'a' * 40, 'recipe_sha256': 'b' * 64,
+                 'retained_inputs': {'version': 1}}
+        self.assertIsNone(native.check_provenance(value, **args))
+        value['recipe_sha256'] = 'c' * 64
+        self.assertIsNotNone(native.check_provenance(value, **args))
+        self.assertIn('native/openjdk/ci', native.recipe_paths('ohos'))
+        self.assertIn('native/openjdk/stage.ps1', native.recipe_paths('ohos'))
+
+    def test_artifact_checksum_corruption_is_rejected(self):
+        body = io.BytesIO()
+        names = {'openjdk-ohos-arm64-v8a-image.tar.gz': b'image',
+                 'openjdk-ohos-arm64-v8a-staged.tar.gz': b'staged',
+                 'provenance.json': b'{}'}
+        with zipfile.ZipFile(body, 'w') as archive:
+            for name, data in names.items():
+                archive.writestr(name, data)
+            archive.writestr('SHA256SUMS', ''.join(
+                f'{hashlib.sha256(data).hexdigest()}  {name}\n' for name, data in names.items()))
+        body.seek(0)
+        with zipfile.ZipFile(body) as archive:
+            provenance, staged = native.open_artifact(archive, 'ohos', 'arm64-v8a')
+            self.assertEqual(provenance, {})
+            self.assertTrue(staged.endswith('-staged.tar.gz'))
+        broken = io.BytesIO()
+        with zipfile.ZipFile(broken, 'w') as archive:
+            for name, data in names.items():
+                archive.writestr(name, data)
+            archive.writestr('SHA256SUMS', ''.join(
+                f'{"0" * 64}  {name}\n' for name in names))
+        broken.seek(0)
+        with zipfile.ZipFile(broken) as archive, self.assertRaisesRegex(ValueError, 'Checksum'):
+            native.open_artifact(archive, 'ohos', 'arm64-v8a')
+
+    def test_staged_wrong_architecture_rejected(self):
+        data = bytearray(64)
+        data[:6] = b'\x7fELF\x02\x01'
+        struct.pack_into('<H', data, 18, 62)
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode='w:gz') as archive:
+            info = tarfile.TarInfo('native/build/ohos/jniLibs/arm64-v8a/libjvm.so')
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
+        stream.seek(0)
+        with tempfile.TemporaryDirectory() as directory, self.assertRaisesRegex(ValueError, 'ELF'):
+            native.extract_staged(stream, Path(directory), 'ohos', 'arm64-v8a')
+
+    def test_ipa_keeps_modes_links_and_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bundle = root / 'Runner.app'
+            bundle.mkdir()
+            (bundle / 'Runner').write_bytes(b'unsigned-test-payload')
+            (bundle / 'Runner').chmod(0o755)
+            (bundle / 'alias').symlink_to('Runner')
+            destination = root / 'test.ipa'
+            installers.create_ipa(bundle, destination)
+            with zipfile.ZipFile(destination) as archive:
+                self.assertEqual(archive.read('Payload/Runner.app/Runner'), b'unsigned-test-payload')
+                self.assertTrue(stat.S_ISLNK(archive.getinfo('Payload/Runner.app/alias').external_attr >> 16))
+
+    def test_evidence_distinguishes_workflow_and_checkout_sha(self):
+        repository = os.environ['GITHUB_REPOSITORY']
+        class API:
+            def json(self, path):
+                if path.endswith('/jobs?per_page=100&page=1'):
+                    return {'total_count': 1, 'jobs': [{'id': 2, 'name': 'Package / linux',
+                            'status': 'completed', 'conclusion': 'success',
+                            'html_url': 'https://github.com/example/job', 'steps': []}]}
+                return {'name': 'Application packages', 'repository': {'full_name': repository},
+                        'status': 'completed', 'conclusion': 'failure', 'id': 1,
+                        'run_attempt': 1, 'head_sha': 'a' * 40, 'head_branch': 'main',
+                        'html_url': 'https://github.com/example/run', 'event': 'workflow_run'}
+            def artifacts(self, run_id):
+                return [{'id': 3, 'name': 'packages-linux-' + 'b' * 40 + '-1', 'expired': False}]
+        report = evidence.collect(API(), '1')
+        self.assertEqual(report['head_sha'], 'a' * 40)
+        self.assertEqual(report['platforms']['linux']['package_checkout_commits'], ['b' * 40])
+        self.assertTrue(report['platforms']['linux']['available'])
+        self.assertIn('blocked', report['platforms']['android']['acceptance'])
+
+    def test_tar_and_zip_payloads_are_read_back(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            bundle = root / 'bundle'
+            bundle.mkdir()
+            (bundle / 'app').write_bytes(b'compiled-payload')
+            (bundle / 'app').chmod(0o755)
+            app.archive_directory(bundle, root / 'bundle.tar.gz', 'bundle')
+            app.zip_directory(bundle, root / 'bundle.zip', 'bundle')
+            self.assertTrue((root / 'bundle.tar.gz').is_file())
+            self.assertTrue((root / 'bundle.zip').is_file())
+
+    def test_package_checksums_do_not_reference_other_artifacts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'packages').mkdir()
+            (root / 'packages/app.zip').write_bytes(b'package')
+            (root / 'reports').mkdir()
+            (root / 'reports/log.txt').write_text('diagnostic', encoding='utf-8')
+            (root / 'provenance.json').write_text('{}', encoding='utf-8')
+            app.write_checksums(root)
+            sums = native.read_checksums((root / 'SHA256SUMS').read_text(encoding='utf-8'))
+            self.assertEqual(set(sums), {'packages/app.zip', 'provenance.json'})
+
+
+if __name__ == '__main__':
+    if os.environ.get('GITHUB_ACTIONS') != 'true':
+        raise SystemExit('Run regression tests on GitHub Actions only; local validation is prohibited')
+    unittest.main(verbosity=2)

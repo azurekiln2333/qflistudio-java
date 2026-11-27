@@ -1,0 +1,398 @@
+# Application packaging and cloud-check contract
+
+## Scope and authorization
+
+This is the scoped design and execution note for CI peer w5W:p3 under
+`.trellis/tasks/11-26-github-cloud-migration`. Execution was authorized by the
+2026-11-27 unified migration directive. No new task is created. The original
+`11-17-app-package-ci/prd.md` remains the architecture/format authority. Its
+`audit.md` and `design.md` are absent. The migration task's `audit.md` supplies
+the recorded CI audit. No absence is treated as a passed gate.
+
+Ownership is `.github/workflows` except `interop-check.yml`, `tools/ci_*`, and
+this specification. The coordinator owns manifests, core path/version policy,
+Git operations, publication, source signing sanitization and final acceptance.
+No peer changes native recipes, Android ABI filters, other repositories or the
+target checkout. All builds, tests, analyzers, dependency hydration and artifact
+downloads run on GitHub, never on the local machine.
+
+## Behavior gap and design
+
+The initial drafts had eight architecture jobs, no application workflow, an
+incomplete native restore module and a missing installer module. The source now
+has six platform jobs. Keep `fail-fast: false`. A job uploads accepted packages only
+after release compilation and content inspection. Failures upload diagnostics
+and provenance, not a partial package labeled successful.
+
+| Platform | Architectures in one package | Required formats | Signing |
+| --- | --- | --- | --- |
+| Android | arm64-v8a, armeabi-v7a, x86_64 | universal APK | debug key, not store signing |
+| iOS | arm64 | IPA with Payload/Runner.app | unsigned |
+| OHOS | arm64-v8a | HAP | unsigned |
+| Linux | x86_64 | tar.gz and deb | unsigned |
+| Windows | x86_64 | ZIP and installer EXE | unsigned |
+| macOS | arm64 and x86_64 | universal app in DMG | ad hoc, not notarized |
+
+Android is an explicit hard blocker: the native build/staging recipes and the
+application ABI filters support only arm64-v8a and x86_64. Preflight must name
+the missing armeabi-v7a support and fail before downloading SDKs or native
+inputs. Do not upload a two-ABI APK as universal success. A sound 32-bit recipe
+and application integration require separate coordinator/native review.
+
+Use sibling checkouts `qflistudio-java` and `qflistudio-core`. The Dart package
+stays `qfli_studio_core`. The root application must override both `re_editor`
+and `xterm` to `../qflistudio-core/vendor/re_editor` and
+`../qflistudio-core/vendor/xterm`. A core package's overrides do not propagate
+to its consuming application. Verify the core checkout at immutable
+`476a30acee21dc486ee2849dd8064a7be665e4d5`. Core-check run `45689025146` reports
+success at that SHA. This is a provisional published baseline, not final core
+migration acceptance.
+
+Use the accepted Flutter-OHOS tag `3.41.10-ohos-1.0.1` and verify framework SHA
+`adaf911c35c9136a7d18fc424d714c9ec7724e60`. Its source metadata pins upstream
+engine `42d3d75a56efe1a2e9902f52dc8006099c45d937` and OHOS/har engine
+`3fb08d34b6f96a15fbb219b903c9d0ab37b6c2e0`. Keep the verified immutable native
+hooks tooling override instead of trusting its movable SDK dependency tag.
+`code_assets` and `hooks_runner` use repository
+`https://gitcode.com/openharmony-sig/fluttertpc_dart_native`, paths
+`pkgs/code_assets` and `pkgs/hooks_runner`, and exact ref/resolved-ref
+`9d2eaf45940e5042637b3387b18292ed39223a4a`. Reject conflicting tooling package
+records across the SDK locks. Dart's version token must equal `3.11.5`, not just
+start with that string. Verify all three engine identity files before SDK use.
+These checks preserve the accepted pins; they do not change native recipes.
+
+Native restore accepts only successful same-repository `Native OpenJDK` runs.
+Check runtime artifact names, expiry, API size/digest, internal SHA256SUMS,
+provenance, recipe/staging input identity, ELF architecture, legal/module data
+and OHOS mirror equality. Never authenticate a storage redirect with the API
+token. Reject diagnostic-only artifacts. Restore all required ABIs from one
+successful run. Do not silently fall back from an explicitly requested run.
+
+A weekly native build refreshes 14-day inputs. A successful trusted main native
+run can trigger packaging at its exact commit. Manual dispatch selects one
+platform or all six and can name a native source run. Checks have their own
+workflow and do not depend on an Android package becoming feasible.
+
+The unsigned OHOS path accepts an already-sanitized tracked profile, empties
+signingConfigs and removes product signingConfig only in the disposable cloud
+checkout. No signing secret or local certificate is loaded. Unsigned IPA/HAP,
+ad hoc DMG and unsigned EXE/DEB do not prove store readiness or installation.
+Desktop distributions require a host JDK. iOS has no Java runtime.
+
+## Executable cloud interface and dependency-lock evidence
+
+### 1. Scope and triggers
+
+This interface applies to `ci_app_package.py`, its owned workflows and
+`ci_contract_tests.py`. Every executable command below runs on GitHub-hosted
+runners only. Local activity is source review and scoped editing.
+
+`cloud-checks.yml` runs on main/CI-branch pushes to application, test, platform,
+native, script, helper and workflow paths, or manual dispatch. Include `ohos/**`
+so changed production host-contract sources cannot bypass the source job.
+Include `scripts/**` and `tool/verify_*` for verifier changes.
+`app-package.yml` also watches its imported OHOS verifier and `LICENSE`.
+Native completion uses the trusted main head SHA for the application checkout,
+not the default-branch workflow SHA. Failed/untrusted native completions do not
+start packaging. A filtered native dispatch may omit required OHOS inputs and
+must not be treated as a complete source run.
+
+### 2. Signatures
+
+- `python tools/ci_app_package.py targets --selection all|<target>` emits the
+  six-row matrix and immutable `core_ref` through `GITHUB_OUTPUT`.
+- `python tools/ci_app_package.py preflight|init|setup-flutter|prepare|build`
+  acts on `QFLI_TARGET`; `setup-ohos` and `native-inputs --native-run <id>`
+  supply mobile inputs. `finalize --job-status success|failure|cancelled`
+  withdraws packages after failed/incomplete builds.
+- `--output-dir <path>` selects reports/provenance output. Checks use
+  `$RUNNER_TEMP/app-check`; packages use `build/app-package/<target>`.
+- `validate_app_lock(text)` rejects missing/duplicate or incorrectly resolved
+  core, re_editor and xterm package records in Pub's generated lock format.
+- `report_resolved_lock(source, reports, name)` returns normalized lock text
+  and its evidence record. It does not download an artifact.
+
+### 3. Environment and evidence contract
+
+`GITHUB_ACTIONS=true`, `QFLI_TARGET`, `RUNNER_TEMP` and the standard GitHub
+repository/run environment identify the hosted invocation. Only native restore
+receives `GH_TOKEN`, with read-only Actions/contents access. Flutter subprocesses
+must not inherit that token. Keep the provisional core input and SDK pins above.
+The source job installs `typescript@4.9.5` in runner scratch storage and passes
+`QFLI_TYPESCRIPT` to `node --test test/*.cjs`. Node is `24.14.1`. The host tests'
+old workstation fallback is not a cloud dependency source.
+
+After successful application `flutter pub get`, require a nonempty lock file.
+Require each package's own `source: path`, expected relative path, and
+`relative: true`. Core is `direct main`; re_editor/xterm are
+`direct overridden`. A matching path elsewhere in the file is not proof.
+Always retain `reports/app-pubspec.lock`. Print its complete UTF-8/LF text in a
+log group, without the command runner's 12,000-character tail limit:
+
+```text
+QFLI_LOCK_BEGIN app-pubspec.lock sha256=<64-hex> bytes=<UTF-8-byte-count>
+<complete resolved pubspec.lock>
+QFLI_LOCK_END app-pubspec.lock
+```
+
+`resolved_app_lock` in provenance contains `report`, `sha256`, `bytes`,
+`encoding`, `newlines`, and `job_log_marker`. `core.resolved_dependency_paths`
+contains the three accepted package paths. SDK locks use the same log protocol
+with `flutter-root-pubspec.lock` / `flutter-tools-pubspec.lock`; their evidence
+records live in `flutter.resolved_locks`.
+
+Suppress Actions command interpretation with a random stop/resume token while
+printing lock text. Reject text that would need credential/control-character
+redaction before printing or copying it. Do not silently redact a lock and claim
+its bytes are exact. Publish public lock evidence before resolution validation
+so a mismatch remains diagnosable. A failed pub get is not resolved evidence.
+
+The coordinator reads job log output or GitHub log APIs and extracts only the
+application marker's contents. Normalize that text to UTF-8/LF before comparing
+the declared digest/byte count on GitHub. Review the generated lock for the same
+Java/core/SDK identities. Then the
+coordinator may update the stale committed `pubspec.lock` in a follow-up source
+change. Do not run local pub get, hand-invent transitive entries, or download a
+report/package artifact. Updating the lock requires renewed cloud checks.
+
+### 4. Validation and error matrix
+
+| Condition | Required behavior |
+| --- | --- |
+| Android ARMv7 recipe/application support absent | Explicit preflight failure before SDK/native downloads |
+| pub get fails | Preserve command failure; do not claim a resolved lock |
+| Resolved lock absent/empty | Fail; do not set `dependencies_prepared` |
+| Path appears in a comment or another package | Reject incorrectly resolved package record |
+| Tooling ref is only a prefix match or conflicts across locks | Reject SDK setup |
+| Lock contains credential-bearing or unsafe text | Fail before exposing or copying the text |
+| No pinned host transpiler or missing `QFLI_TYPESCRIPT` | Host source job is not a pass |
+| Native recipe/staging identity differs | Regenerate native inputs; do not bypass identity checks |
+| No new cloud run at the candidate revision | Report pending, never accepted |
+
+### 5. Good, base and bad cases
+
+- Good: a hosted pub get resolves both root overrides, prints complete lock
+  text with digest, and records exact Java/core/SDK identities.
+- Base: analysis and tests independently run the same bootstrap/prepare path.
+  Packaging uses it too; Android still stops before downloading SDKs.
+- Bad: an old lock lacks xterm, while its manifest already declares xterm.
+  Treat the committed lock as stale until cloud resolution and coordinator review.
+- Bad: a lock contains the expected tooling SHA followed by extra characters,
+  or one SDK lock disagrees with another. Neither is the immutable pinned input.
+
+### 6. Required tests and assertion points
+
+Run `python tools/ci_contract_tests.py` in the hosted source job only. Regressions
+assert package-specific path/source identity, missing-lock failure after pub get,
+complete log text beyond 12,000 characters, digest equality, sensitive-text
+refusal, exact Dart/tooling identity and host-transpiler wiring. Existing tests
+retain the six-target matrix, Android ABI blocker, native corruption/ELF rejection,
+IPA modes/links, installer archive read-back and cross-run evidence distinction.
+Run actionlint, Python/shell checks, complete Flutter analysis/tests, native
+verification and real installer inspections on GitHub before acceptance.
+
+### 7. Wrong versus correct
+
+Wrong: copy a lock into a GitHub artifact and require a local artifact download
+to repair the source lock. Correct: expose the full resolved lock in job logs
+with immutable input identities and a checksum, then review a source-only update.
+
+Wrong: search a whole lock for a path or a SHA substring. Correct: bind each
+path/ref to its package record, reject conflicting values and fail closed.
+
+## Scoped implementation plan
+
+1. Complete verified native artifact selection/restoration without changing
+   native build recipes.
+2. Convert the existing package helper to six platform targets and the accepted
+   core/Flutter pins. Add fail-closed architecture and portable-path preflight.
+3. Supply real IPA, DEB, EXE and DMG recipes. Inspect universal Mach-O slices,
+   bundled engine/assets/native JDK bytes and package inventories.
+4. Add cloud source checks and Flutter analysis/tests using the same SDK/core
+   bootstrap. Publish actual reports, not synthetic success markers.
+5. Wire package, intermediate and failure-evidence artifacts, checksums,
+   provenance, summaries and weekly native refresh.
+6. Perform text-only review locally. Leave syntax, lint, tests, compilation and
+   package validation for GitHub after the coordinator's push gate.
+7. Record actual run/job conclusions and artifact expiry through the metadata-only
+   Cloud evidence follow-up. Do not download package bytes to the workstation.
+8. Report every pending cloud gate and provide actual run IDs only when observed.
+
+## Implemented workflow wiring (not cloud acceptance)
+
+- `cloud-checks.yml`: independent source-contract job and hosted Flutter analysis
+  and complete-test jobs. The source job installs/passes the pinned host
+  transpiler. Both Flutter jobs bootstrap the same helper/core pins as packaging;
+  neither waits for Android packaging.
+- `native-build.yml`: unchanged four supported native recipes, manual filters,
+  weekly main refresh and 360-minute hosted compilation timeout.
+- `verify-native-artifacts.yml`: trusted successful main push/schedule follow-up,
+  manual source-run fallback and retained verification text (not redundant native
+  archive uploads).
+- `app-package.yml`: exactly six platform matrix rows, fail-fast disabled,
+  architecture preflight, verified native restore, release compilation,
+  installers, checksummed package/intermediate artifacts and failure diagnostics.
+- `cloud-evidence.yml`: follows completed owned main workflows or a manual run ID.
+  `ci_cloud_evidence.py` records actual jobs, artifact IDs/digests/expiry and
+  missing/failed platforms without downloading runtime or package contents.
+- `ci_contract_tests.py`: cloud-only regressions for the six-target matrix,
+  Android blocker, immutable pins, sanitized OHOS profile, archive traversal,
+  checksum corruption, wrong ELF architecture, IPA modes/links, tar/ZIP read-back,
+  cross-run evidence identity and artifact-local checksum inventories.
+
+Package content inspection includes native ELF/PE identity, all shipped macOS
+Mach-O slices, packaged mobile JDK hashes and data manifests, OHOS signature-block
+absence, IPA payload identity, tar/ZIP read-back, DEB extraction identity and
+read-only DMG verification. The IPA recipe removes pre-existing framework
+signatures in the disposable cloud bundle, rejects provisioning profiles and
+rechecks Mach-O load commands without a key. The Windows cloud recipe silently installs and
+uninstalls its EXE in job scratch storage and compares payloads; it does not
+launch the GUI. These are recipe intentions until actual cloud execution passes.
+
+## Evidence availability, retention and regeneration
+
+GitHub's default artifact retention is 90 days. Every workflow here instead
+sets `retention-days: 14` explicitly for packages, Flutter intermediates,
+diagnostics and check reports. Existing native artifacts also explicitly use
+14 days. A repository default does not replace an action's individual retention
+value; the permitted repository/organization maximum still bounds that value.
+Keep explicit settings so retention is reviewable and storage usage remains
+bounded. Check each artifact's actual `expires_at` in the API.
+Artifact expiry is independent of source retention. Download links
+appear in the run summary only after upload; a failed or skipped upload has no
+successful package link. GitHub access and a non-expired artifact are required.
+No local artifact download is authorized by this contract.
+
+Preserve run ID, attempt, head SHA, workflow/job conclusion, artifact ID/name,
+API digest, expiry, package checksums, signing state and native source run in
+handoff evidence. A source workflow is not run evidence. A failed run with logs
+is not an accepted installer. Never invent a run ID or infer device execution.
+
+After expiry, dispatch `Native OpenJDK` on the desired published main commit,
+wait for success and OHOS verification, then dispatch application packaging
+with that source run. Recipe mismatch requires regeneration, not bypassing the
+check. Weekly schedules are best effort: GitHub may delay them, and public
+repository schedules can be disabled after 60 days without repository activity.
+Do not treat schedules as an availability guarantee. Manual `workflow_dispatch`
+on main is the required fallback when a schedule is disabled, missed or fails.
+
+## Observed baseline evidence (metadata only, 2026-11-27)
+
+The GitHub API reports Native OpenJDK run `44166620205` successful at
+`41cbb8c502e86b4300394359eb0509f4dd42ba0f`. Runtime artifacts are currently
+reported unexpired; no archive bytes were downloaded locally.
+
+| Runtime artifact | Artifact ID | Actual expiry (UTC) |
+| --- | --- | --- |
+| native-android-arm64-v8a-41cbb8c502e86b4300394359eb0509f4dd42ba0f | 14367735489 | 2026-12-01T20:25:30Z |
+| native-android-x86_64-41cbb8c502e86b4300394359eb0509f4dd42ba0f | 14368115439 | 2026-12-01T20:28:23Z |
+| native-ohos-arm64-v8a-41cbb8c502e86b4300394359eb0509f4dd42ba0f | 14365932630 | 2026-12-01T20:18:37Z |
+| native-ohos-x86_64-41cbb8c502e86b4300394359eb0509f4dd42ba0f | 14367425051 | 2026-12-01T20:19:57Z |
+
+These are old native outputs, not a six-platform installer run or validation of
+the new workflow source. Core-check run `45689025146` was independently queried:
+completed/success at provisional core `476a30acee21dc486ee2849dd8064a7be665e4d5`.
+All newly authored workflow/helper checks and package runs remain pending.
+
+## Scoped implementation handoff
+
+The CI peer changed only these assigned source files:
+
+- `.github/workflows/app-package.yml` (new)
+- `.github/workflows/cloud-checks.yml` (new)
+- `.github/workflows/cloud-evidence.yml` (new)
+- `.github/workflows/native-build.yml` (refresh trigger/timeout/evidence only)
+- `.github/workflows/verify-native-artifacts.yml` (trusted refresh follow-up/report retention)
+- `tools/ci_app_package.py` (completed existing draft)
+- `tools/ci_native_inputs.py` (completed existing draft)
+- `tools/ci_app_installers.py` (new)
+- `tools/ci_source_checks.py` (new)
+- `tools/ci_contract_tests.py` (new)
+- `tools/ci_cloud_evidence.py` (new)
+- this spec (new scoped plan/design/limits/evidence notes)
+
+`interop-check.yml`, native recipe files, platform source, pubspec files, target
+checkout and other repositories were not edited by this peer. Other agents'
+concurrent edits are not part of this handoff. No local validation, build,
+dependency installation, artifact download, Git staging/commit/merge/push or
+delete was performed. Failed exact-text edits were read back before retry;
+the corrected edits were confirmed through text reads, not executed.
+
+The 2026-11-27 scoped check follow-up edited exactly:
+
+- `.github/workflows/app-package.yml` (verifier and license trigger paths)
+- `.github/workflows/cloud-checks.yml` (source triggers, Node pin, host transpiler)
+- `tools/ci_app_package.py` (full lock logs/provenance and exact resolved identities)
+- `tools/ci_contract_tests.py` (cloud-only regression source)
+- `.trellis/spec/backend/app-package-ci.md` (this contract and handoff)
+
+The follow-up read all owned workflow/helper contracts and installer source.
+It did not edit native recipes, installer implementations, ABI filters, manifests
+or other peers' files. No new workflow was dispatched in this source-only round.
+All new assertions and recipes still need actual hosted-run results.
+
+Coordinator cloud sequence after publication:
+
+1. Observe/dispatch Cloud checks at the published Java SHA. Record the source,
+   Flutter analysis and Flutter tests job conclusions independently. Read the
+   `QFLI_LOCK_BEGIN app-pubspec.lock` log group and record its digest. The
+   coordinator owns the generated-lock follow-up change and renewed checks.
+2. Observe/dispatch Native OpenJDK on main with platform/ABI all. Record all four
+   supported native job conclusions, runtime artifact IDs and expiry.
+3. Observe Verify OHOS artifacts or dispatch it with the full native run ID.
+4. Observe Application packages from native completion or dispatch target all
+   with the native run ID. Android must report its deliberate blocked preflight;
+   acceptance remains blocked even if the other five platform jobs succeed.
+5. Read Cloud evidence JSON/Markdown and actual package/Flutter artifact
+   inventories. Resolve any lint/build/inspection failures in source through a
+   renewed coordinator gate. Do not treat metadata collection as content proof.
+6. Record signing limits, production/device gates and final core acceptance
+   separately. Retain only exact observed run IDs and conclusions.
+
+Remaining implementation outside this ownership is the separately reviewed
+Android arm32 runtime/staging/application change and any coordinator-approved
+root dependency override/pin updates. Remaining work within CI ownership is
+cloud-driven correction of actual failures, not a claim that unexecuted recipes
+have passed.
+
+## Pending acceptance gates
+
+- Coordinator publication through the shared push gate; no peer Git mutation.
+- GitHub actionlint, Python/shell syntax, workflow action pins, whitespace and
+  applicable controlled-Chinese checks.
+- GitHub helper regression tests, complete Flutter analysis/tests and host
+  contract checks at the newly published Java SHA.
+- Fresh native build/verification for the published recipe identity and
+  non-expired artifact inventories.
+- Real iOS, OHOS, Linux, Windows and universal macOS package runs, content
+  inspection, intermediate uploads and checksummed provenance.
+- Android reviewed 32-bit runtime/staging/application support; until then its
+  platform job must fail explicitly.
+- Cloud-resolved application lock text/digest and coordinator review of the
+  stale committed lock; no local dependency resolution or artifact download.
+- Final core migration acceptance and a coordinated immutable pin update.
+- Production signing, notarization and device/installer execution are separate
+  unverified gates. This task does not supply credentials.
+
+## Primary tooling references
+
+- GitHub Actions artifact concepts and retention:
+  https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts
+- Flutter macOS deployment:
+  https://docs.flutter.dev/deployment/macos
+- Apple universal binary requirements:
+  https://developer.apple.com/documentation/apple-silicon/building-a-universal-macos-binary
+- Debian dpkg-deb build and root ownership:
+  https://manpages.debian.org/bookworm/dpkg/dpkg-deb.1.en.html
+- Inno Setup architecture policy and official example:
+  https://jrsoftware.org/inno-setup/documentation/topic_setup_architecturesallowed.htm
+  https://github.com/jrsoftware/issrc/blob/main/Examples/64Bit.iss
+- OpenHarmony unsigned-HAP block identification:
+  https://github.com/openharmony/developtools_hapsigner/blob/master/hapsigntool/hap_sign_tool_lib/src/main/java/com/ohos/hapsigntool/hap/utils/HapUtils.java
+- GitHub scheduled-workflow limitations:
+  https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+- GitHub per-artifact retention:
+  https://docs.github.com/en/actions/how-tos/writing-workflows/choosing-what-your-workflow-does/storing-and-sharing-data-from-a-workflow
+
+Consulted these primary documents and accepted SDK source metadata during
+implementation. Local review is text-only; no local validation is claimed.

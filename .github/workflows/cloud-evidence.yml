@@ -1,0 +1,45 @@
+name: Cloud evidence
+
+on:
+  workflow_run:
+    workflows: [Native OpenJDK, Verify OHOS artifacts, Cloud checks, Application packages]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Completed owned GitHub workflow run ID (metadata only, no package download)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  evidence:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out trusted default-branch evidence collector
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node.js 24
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Collect actual conclusions, artifacts, digests and expiry
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ github.event.workflow_run.id || inputs.source_run }}
+        run: python3 tools/ci_cloud_evidence.py --source-run "$SOURCE_RUN" --output "$RUNNER_TEMP/cloud-evidence"
+      - name: Upload observed cloud evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node.js 24
+        with:
+          name: cloud-evidence-${{ github.event.workflow_run.id || inputs.source_run }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cloud-evidence/
+          if-no-files-found: error
+          retention-days: 14

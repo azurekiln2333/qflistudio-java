@@ -6,6 +6,10 @@ on:
     paths:
       - 'native/openjdk/**'
       - '.github/workflows/native-build.yml'
+  # Refresh retained runtime inputs before their requested 14-day expiry.
+  # Schedules run on the default branch and may be delayed by GitHub.
+  schedule:
+    - cron: '23 5 * * 2'
   workflow_dispatch:
     inputs:
       platform:
@@ -60,7 +64,8 @@ jobs:
     name: ${{ matrix.platform }} / ${{ matrix.abi }}
     needs: targets
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    # Native make images can take several hours on a cold hosted runner.
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.targets.outputs.matrix) }}
@@ -96,6 +101,14 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Record runtime artifact availability
+        if: success()
+        run: |
+          {
+            printf '\nRuntime inputs request 14-day retention. Regenerate with Native OpenJDK on main after expiry.\n'
+            printf 'Run: %s/%s/actions/runs/%s (attempt %s).\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+            printf 'A successful runtime artifact is not device or application-package evidence.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Collect diagnostics
         if: always()
         run: bash native/openjdk/ci/collect-logs.sh

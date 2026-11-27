@@ -1,0 +1,194 @@
+name: Application packages
+
+on:
+  push:
+    branches: [main, 'ci/app-package-*']
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'ohos/**'
+      - 'linux/**'
+      - 'windows/**'
+      - 'macos/**'
+      - 'pubspec.*'
+      - 'LICENSE'
+      - 'scripts/verify-ohos-artifact.py'
+      - 'tools/ci_*'
+      - 'tools/prepare_javaee_packs.py'
+      - 'tools/*.lock.json'
+      - '.github/workflows/app-package.yml'
+  workflow_run:
+    workflows: [Native OpenJDK]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: One platform package or all six (Android is blocked pending reviewed 32-bit JDK support)
+        type: choice
+        options: [all, android, ios, ohos, linux, windows, macos]
+        default: all
+      native_run:
+        description: Successful main Native OpenJDK run ID (blank selects a recipe-compatible unexpired run)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: app-package-${{ github.event.workflow_run.head_sha || github.sha }}-${{ inputs.target || 'all' }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  targets:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      core_ref: ${{ steps.select.outputs.core_ref }}
+    steps:
+      - name: Check out exact application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, Node.js 24
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          path: qflistudio-java
+          persist-credentials: false
+      - name: Select six-platform matrix and immutable core input
+        id: select
+        working-directory: qflistudio-java
+        env:
+          SELECTION: ${{ inputs.target || 'all' }}
+        run: python3 tools/ci_app_package.py targets --selection "$SELECTION"
+
+  package:
+    name: Package / ${{ matrix.target }}
+    needs: targets
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.targets.outputs.matrix) }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: qflistudio-java
+    env:
+      QFLI_TARGET: ${{ matrix.target }}
+      PYTHONUTF8: '1'
+      FLUTTER_STORAGE_BASE_URL: https://storage.googleapis.com
+      FLUTTER_OHOS_STORAGE_BASE_URL: https://flutter-ohos.obs.cn-south-1.myhuaweicloud.com
+      PUB_HOSTED_URL: https://pub.dev
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+    steps:
+      - name: Check out exact application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          path: qflistudio-java
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0, Node.js 24
+        with:
+          python-version: '3.12'
+      - name: Fail closed on unsupported package architectures
+        run: python tools/ci_app_package.py preflight
+      - name: Check out provisional published core baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: azurekiln2333/qflistudio-core
+          ref: ${{ needs.targets.outputs.core_ref }}
+          path: qflistudio-core
+          persist-credentials: false
+      - name: Initialize provenance and verify sibling checkout
+        run: python tools/ci_app_package.py init
+      - name: Restore verified native JDK input on the cloud runner
+        if: matrix.platform == 'android' || matrix.platform == 'ohos'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NATIVE_RUN: ${{ github.event.workflow_run.id || inputs.native_run || '' }}
+        run: python tools/ci_app_package.py native-inputs --native-run "$NATIVE_RUN"
+      - name: Install Linux desktop prerequisites on the cloud runner
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang cmake ninja-build pkg-config libgtk-3-dev libstdc++-12-dev libsecret-1-dev dpkg-dev
+      - name: Set up checksum-pinned unsigned OHOS toolchain
+        if: matrix.platform == 'ohos'
+        run: python tools/ci_app_package.py setup-ohos
+      - name: Set up the accepted immutable Flutter-OHOS SDK
+        run: python tools/ci_app_package.py setup-flutter
+      - name: Compile release and inspect all required package formats
+        id: build
+        run: python tools/ci_app_package.py build
+      - name: Finalize honest result, signing limits and checksums
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: python tools/ci_app_package.py finalize --job-status "$JOB_STATUS"
+      - name: Upload accepted packages only
+        id: package_upload
+        if: success() && steps.build.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, Node.js 24
+        with:
+          name: packages-${{ matrix.target }}-${{ github.event.workflow_run.head_sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            qflistudio-java/build/app-package/${{ matrix.target }}/packages/
+            qflistudio-java/build/app-package/${{ matrix.target }}/licenses/
+            qflistudio-java/build/app-package/${{ matrix.target }}/provenance.json
+            qflistudio-java/build/app-package/${{ matrix.target }}/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Upload checksummed Flutter intermediates
+        id: intermediate_upload
+        if: success() && steps.build.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flutter-intermediate-${{ matrix.target }}-${{ github.event.workflow_run.head_sha || github.sha }}-${{ github.run_attempt }}
+          path: qflistudio-java/build/app-package/${{ matrix.target }}/intermediates/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Upload diagnostic evidence, including failed preflight
+        id: evidence_upload
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-evidence-${{ matrix.target }}-${{ github.event.workflow_run.head_sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            qflistudio-java/build/app-package/${{ matrix.target }}/reports/
+            qflistudio-java/build/app-package/${{ matrix.target }}/provenance.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Record actual artifact links and upload outcomes
+        if: always()
+        env:
+          PACKAGE_URL: ${{ steps.package_upload.outputs.artifact-url }}
+          PACKAGE_ID: ${{ steps.package_upload.outputs.artifact-id }}
+          PACKAGE_DIGEST: ${{ steps.package_upload.outputs.artifact-digest }}
+          INTERMEDIATE_URL: ${{ steps.intermediate_upload.outputs.artifact-url }}
+          EVIDENCE_URL: ${{ steps.evidence_upload.outputs.artifact-url }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          python - <<'PY'
+          import json, os
+          evidence = {key: os.environ.get(key, '') for key in (
+              'PACKAGE_URL', 'PACKAGE_ID', 'PACKAGE_DIGEST', 'INTERMEDIATE_URL', 'EVIDENCE_URL', 'JOB_STATUS')}
+          evidence['retention_days_requested'] = 14
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as stream:
+              stream.write('\n### Artifact upload evidence\n\n')
+              stream.write('```json\n' + json.dumps(evidence, indent=2) + '\n```\n')
+              stream.write('Links require repository access and unexpired artifacts. '
+                           'Missing package URL means no accepted package was uploaded. '
+                           'No device execution is established.\n')
+          PY
