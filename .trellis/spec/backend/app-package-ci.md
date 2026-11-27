@@ -44,7 +44,7 @@ stays `qfli_studio_core`. The root application must override both `re_editor`
 and `xterm` to `../qflistudio-core/vendor/re_editor` and
 `../qflistudio-core/vendor/xterm`. A core package's overrides do not propagate
 to its consuming application. Verify the core checkout at immutable
-`1ae4674a4b153701b0c3b3ff04b1a1b77a318611`, authorized by the final core wave
+`8e031313ffc8d531c5a6b4d131f721f35da04c86`, authorized by the second core wave
 on 2026-11-28. This supersedes the earlier core-last pin. Historical results
 below retain their original revisions; new consumer results must use this pin.
 
@@ -118,7 +118,7 @@ must not be treated as a complete source run.
 `GITHUB_ACTIONS=true`, `QFLI_TARGET`, `RUNNER_TEMP` and the standard GitHub
 repository/run environment identify the hosted invocation. Only native restore
 receives `GH_TOKEN`, with read-only Actions/contents access. Flutter subprocesses
-must not inherit that token. Keep the authorized final core wave and SDK pins above.
+must not inherit that token. Keep the authorized second core wave and SDK pins above.
 The source job installs `typescript@4.9.5` in runner scratch storage and passes
 `QFLI_TYPESCRIPT` to `node --test test/*.cjs`. Node is `24.14.1`. The host tests'
 old workstation fallback is not a cloud dependency source.
@@ -488,7 +488,7 @@ have passed.
   platform job must fail explicitly.
 - Cloud-resolved application lock text/digest and coordinator review of the
   stale committed lock; no local dependency resolution or artifact download.
-- The authorized final core wave pin is `1ae4674a4b153701b0c3b3ff04b1a1b77a318611`.
+- The authorized second core wave pin is `8e031313ffc8d531c5a6b4d131f721f35da04c86`.
   Consumer CI evidence must record this exact revision.
 - Production signing, notarization and device/installer execution are separate
   unverified gates. This task does not supply credentials.
@@ -639,7 +639,7 @@ implementation. Local review is text-only; no local validation is claimed.
 ### Scope and trigger
 
 Every Java platform uses the pinned OHOS Flutter SDK. At final core
-`1ae4674a4b153701b0c3b3ff04b1a1b77a318611`, its consumer contract requires
+`8e031313ffc8d531c5a6b4d131f721f35da04c86`, its consumer contract requires
 explicit preparation before consumer analysis, tests or compilation.
 
 ### Signature

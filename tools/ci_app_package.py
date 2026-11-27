@@ -43,8 +43,8 @@ PRODUCT = installers.PRODUCT
 PACKAGE = installers.PACKAGE
 BINARY = installers.BINARY
 CORE_REPOSITORY = 'azurekiln2333/qflistudio-core'
-CORE_COMMIT = '1ae4674a4b153701b0c3b3ff04b1a1b77a318611'
-CORE_ACCEPTANCE = 'authorized_final_core_ref_wave_20261128'
+CORE_COMMIT = '8e031313ffc8d531c5a6b4d131f721f35da04c86'
+CORE_ACCEPTANCE = 'authorized_final_core_ref_wave_2_20261128'
 FLUTTER_REPOSITORY = 'https://gitcode.com/openharmony-tpc/flutter_flutter.git'
 FLUTTER_TAG = '3.41.10-ohos-1.0.1'
 FLUTTER_COMMIT = 'adaf911c35c9136a7d18fc424d714c9ec7724e60'
@@ -1025,7 +1025,7 @@ def summary_lines(target, manifest):
             lines.append(f'| Native JDK source ({item["abi"]}) | run `{item["run_id"]}`, artifact '
                          f'`{item["artifact"]}`, check `{item["recipe_check"]}` |')
     lines += [
-        f'| Core pin | `{CORE_COMMIT}` (authorized final core wave, 2026-11-28) |',
+        f'| Core pin | `{CORE_COMMIT}` (authorized second core wave, 2026-11-28) |',
         '| Artifact retention | requested 14 days; expired artifacts require regeneration |',
     ]
     if manifest.get('error'):

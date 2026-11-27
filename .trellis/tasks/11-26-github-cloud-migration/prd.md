@@ -16,9 +16,9 @@ failures once. A failure proven at pre-migration GitHub main becomes a dated
 follow-up, never an invented pass. This supersedes earlier all-CI prerequisites
 for migration handoff while preserving delivery and cleanup limits.
 
-The subprojects-first checkpoint used core `476a30a`. The authorized core wave
+The subprojects-first checkpoint used core `476a30a`. The authorized second core wave
 of 2026-11-28 now pins Java to
-`1ae4674a4b153701b0c3b3ff04b1a1b77a318611`. Publish one pin-only commit through
+`8e031313ffc8d531c5a6b4d131f721f35da04c86`. Publish one pin-only commit through
 the gate, renew destination parity and ACK, and record CI at that consumer SHA.
 Dated inventory notes retain their original core revisions and observations.
 

@@ -15,7 +15,7 @@
 
 1. Start 11-26-java-github-consolidation. Inventory live refs and preserve source/Trellis work. Review generated-file exclusions.
 2. Review unique changes and reconcile accepted histories into main. Coordinate shared dependency paths and other writers.
-3. Start 11-26-java-cloud-delivery. Apply the authorized 2026-11-28 core wave pin `1ae4674a4b153701b0c3b3ff04b1a1b77a318611` in one pin-only commit. Renew gate publication, target parity/ACK and final consumer CI evidence. Run all checks/builds/tests in GitHub Actions.
+3. Start 11-26-java-cloud-delivery. Apply the authorized 2026-11-28 second core wave pin `8e031313ffc8d531c5a6b4d131f721f35da04c86` in one pin-only commit. Renew gate publication, target parity/ACK and final consumer CI evidence. Run all checks/builds/tests in GitHub Actions.
 4. Write the exact-HEAD request to D:/MyNewProjects/_orchestra/push/qflistudio-java.json. Only the orchestrator may push. Read its result and observe actual cloud jobs. Remedy failures with reviewed commits and renewed gate requests.
 5. Start 11-26-java-clone-handoff. Pull the exact verified main into the clean destination and compare all preserved inventories.
 6. Send final Herdr handoff and obtain acknowledgement. Keep signing/device/run blockers explicit.
