@@ -160,7 +160,8 @@ class PackagingContracts(unittest.TestCase):
                     (sdk / 'bin/internal' / name).write_text(value + '\n', encoding='utf-8')
                 (sdk / 'pubspec.lock').write_text(root_lock, encoding='utf-8')
                 (tools / 'pubspec.lock').write_text(active_lock, encoding='utf-8')
-                args = SimpleNamespace(platform='linux', flutter_root=sdk, output=root / 'out')
+                args = SimpleNamespace(platform='linux', flutter_root=sdk, output=root / 'out',
+                                       core=root / 'qflistudio-core')
                 (args.output / 'reports').mkdir(parents=True)
                 manifest = {'flutter': {}}
 
@@ -193,6 +194,61 @@ class PackagingContracts(unittest.TestCase):
         setup('packages:\n  code_assets:\n    source: hosted\n', tooling_lock())
         # A correct root lock cannot hide a conflicting active tooling lock.
         setup(tooling_lock(), tooling_lock(bad=True), expected_error=True)
+
+    def test_setup_flutter_prepares_ohos_core_after_lock_verification_and_propagates_failure(self):
+        for platform in ('windows', 'ohos'):
+            for rejected in (False, True):
+                with self.subTest(platform=platform, rejected=rejected), \
+                        tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    sdk = root / 'flutter'
+                    (sdk / '.git').mkdir(parents=True)
+                    (sdk / 'packages/flutter_tools').mkdir(parents=True)
+                    (sdk / 'bin/internal').mkdir(parents=True)
+                    for name, value in (('engine.version', app.ENGINE_COMMIT),
+                                        ('engine.ohos.version', app.OHOS_ENGINE_COMMIT),
+                                        ('engine.ohos.har.version', app.OHOS_ENGINE_COMMIT)):
+                        (sdk / 'bin/internal' / name).write_text(value + '\n', encoding='utf-8')
+                    for path in (sdk / 'pubspec.lock', sdk / 'packages/flutter_tools/pubspec.lock'):
+                        path.write_text('packages: {}\n', encoding='utf-8')
+                    args = SimpleNamespace(platform=platform, flutter_root=sdk, output=root / 'out',
+                                           core=root / 'qflistudio-core')
+                    reports = args.output / 'reports'
+                    reports.mkdir(parents=True)
+                    manifest = {'flutter': {}}
+                    env = {'QFLI_TEST_ENV': 'preserved'}
+                    failure = RuntimeError('core preparation rejected the SDK')
+                    command = [app.sys.executable, '-B', args.core / 'tool/ci/prepare_flutter_core.py',
+                               '--flavor', 'ohos', '--sdk-root', sdk,
+                               '--sdk-revision', app.FLUTTER_COMMIT]
+
+                    def run_command(actual, log, **options):
+                        if '--version' in actual:
+                            return json.dumps({'frameworkRevision': app.FLUTTER_COMMIT,
+                                               'dartSdkVersion': app.DART_VERSION + ' (stable)'})
+                        if actual == command:
+                            self.assertTrue(manifest['flutter']['tooling_overrides_verified_in_lock'])
+                            self.assertEqual(log, reports / 'core-flutter-preparation.log')
+                            self.assertIs(options['env'], env)
+                            if rejected:
+                                raise failure
+                        return ''
+
+                    with mock.patch.object(app, 'checkout_flutter_release'), \
+                            mock.patch.object(app, 'environment', return_value=env), \
+                            mock.patch.object(app, 'publish_environment'), \
+                            mock.patch.object(app, 'tooling_resolved', return_value=True), \
+                            mock.patch.object(app, 'run', side_effect=run_command) as run, \
+                            redirect_stdout(io.StringIO()):
+                        if rejected:
+                            with self.assertRaises(RuntimeError) as caught:
+                                app.setup_flutter(args, manifest)
+                            self.assertIs(caught.exception, failure)
+                        else:
+                            app.setup_flutter(args, manifest)
+                    expected = mock.call(command, reports / 'core-flutter-preparation.log', env=env)
+                    self.assertEqual(run.call_args_list.count(expected), 1)
+                    self.assertEqual(run.call_args_list[-1], expected)
 
     def test_host_contract_workflow_installs_the_required_transpiler(self):
         workflow = (app.ROOT / '.github/workflows/cloud-checks.yml').read_text(encoding='utf-8')

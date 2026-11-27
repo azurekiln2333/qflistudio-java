@@ -200,3 +200,33 @@ independently of CI. Record final-SHA cloud evidence and section-3 failure
 classification before `done.json`; otherwise record the remaining delivery
 blocker explicitly. Do not delete the old source or archive this parent while
 its cloud/device acceptance gates remain open.
+
+## Final core wave and acceptance ruling (2026-11-28)
+
+Pin-only commit `12ef51644d8813a6d82cc62122e7b16aa2fed9a8` selects authorized
+core `1ae4674a4b153701b0c3b3ff04b1a1b77a318611`. Shared gate passed at
+02:41:36 +08:00. A separate reviewed follow-up invokes core's required OHOS
+preparation after SDK/active-lock verification, with a focused hosted regression.
+The preparation hook and fixture received independent text review with no
+blocking finding. No local executable validation establishes this result.
+
+The Java ruling of 01:15 accepts the 53 failures reproduced by comparison run
+`46006598973` as pre-existing follow-ups. At diagnostic checkpoint `996287b`,
+run `46033376037` / test job `140622547068` has 52 failed suite/name pairs, all
+within that accepted set; zero extras. This does not transfer a result to the
+new core wave. Final consumer CI must compare its own failure set.
+
+At pre-migration `18b8c661c3681756a85bce8666fbcc280d033117`, the application
+packaging workflow and packaging helpers did not exist. The only workflows
+were Native OpenJDK and Verify OHOS artifacts. The latter's success at run
+`44169728170` / job `134345296762` verifies native archives, not HAP members or
+Windows installation. Under ruling item 3, the current Windows rename failure
+and OHOS saved-HAP-byte mismatch are follow-ups, with all strict checks retained.
+Android ARMv7 remains the established baseline follow-up. None is a package pass.
+
+External exact evidence is retained in `_orchestra/status/` under
+`qflistudio-java.windows-baseline-disposition.md`,
+`qflistudio-java.ohos-baseline-disposition.md`, and
+`qflistudio-java.flutter-final-disposition.md`. Final-SHA hosted results, target
+parity and renewed owner ACK remain required before the external done marker.
+All recovery reuse, signing/device and cleanup holds remain unchanged.

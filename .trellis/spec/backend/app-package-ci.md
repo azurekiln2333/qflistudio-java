@@ -633,3 +633,52 @@ mutation observations, review a remedy, then require a new hosted package pass.
 
 Consulted these primary documents and accepted SDK source metadata during
 implementation. Local review is text-only; no local validation is claimed.
+
+## Final-core preparation contract (2026-11-28)
+
+### Scope and trigger
+
+Every Java platform uses the pinned OHOS Flutter SDK. At final core
+`1ae4674a4b153701b0c3b3ff04b1a1b77a318611`, its consumer contract requires
+explicit preparation before consumer analysis, tests or compilation.
+
+### Signature
+
+At the end of `setup_flutter`, invoke the current Python executable with `-B`,
+`<core>/tool/ci/prepare_flutter_core.py --flavor ohos --sdk-root <sdk>` and
+`--sdk-revision adaf911c35c9136a7d18fc424d714c9ec7724e60`.
+
+### Contracts
+
+Use the existing sanitized subprocess runner and environment after active-lock
+verification. Keep output in `reports/core-flutter-preparation.log`. Core's
+script requires `GITHUB_ACTIONS=true` and `RUNNER_ENVIRONMENT=github-hosted`.
+OHOS mode verifies the original native view and preserves its bytes. Desktop
+package targets also select OHOS flavor because they use that same fork SDK.
+
+### Validation and errors
+
+SDK revision/flavor mismatch, source drift or missing inputs fail preparation.
+Propagate that failure before app preparation or checks; never catch it as a
+successful SDK bootstrap. Successful invocation retains the core JSON receipt
+in the log; it does not imply a consumer suite or device pass.
+
+### Good, baseline and bad cases
+
+Good: verify active SDK lock, prepare the exact core with OHOS flavor, then run
+the consumer. Baseline: older checkpoints lack this explicit call and retain
+that historical limitation. Bad: choose official flavor based on Windows as
+package target, or assume updating the checkout pin performs preparation.
+
+### Required hosted tests
+
+The focused mocked setup regression covers Windows and OHOS targets, successful
+and rejected preparation, exact command/log/environment, active-lock ordering,
+one invocation and unchanged exception propagation. Actual hosted bootstrap and
+consumer jobs must also record the final core/SDK identities.
+
+### Wrong and correct
+
+Wrong: start analysis after changing only `CORE_COMMIT`. Correct: explicitly
+invoke the accepted core preparation script before consumer commands. Do not
+modify core sources in the local workspace or silently replace its native view.

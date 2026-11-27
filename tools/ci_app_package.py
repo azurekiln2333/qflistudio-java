@@ -467,6 +467,10 @@ def setup_flutter(args, manifest):
     if not tooling_resolved(active_locks):
         raise RuntimeError('The active Flutter tooling lock did not resolve the pinned override')
     manifest['flutter']['tooling_overrides_verified_in_lock'] = True
+    # Every Java target uses the pinned OHOS SDK, including desktop jobs.
+    run([sys.executable, '-B', args.core / 'tool/ci/prepare_flutter_core.py',
+         '--flavor', 'ohos', '--sdk-root', sdk, '--sdk-revision', FLUTTER_COMMIT],
+        reports / 'core-flutter-preparation.log', env=env)
 
 
 def validate_ohos_sdk_metadata(metadata):
