@@ -3,6 +3,7 @@
 
 import argparse
 import ast
+import csv
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,84 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+RECOVERY_ROOT = '.trellis/tasks/11-26-github-cloud-migration/research/recovered-source/'
+RECOVERY_DISPOSITION = ROOT / (RECOVERY_ROOT + 'disposition.csv')
+NEW_CURATED_NOTES = {
+    RECOVERY_ROOT + 'direct/content-import-acceptance.md',
+    RECOVERY_ROOT + 'direct/startup-acceptance.md',
+}
+
+
+def historical_payload_paths():
+    """Return only exact inert payload paths from the reviewed disposition ledger."""
+    if not RECOVERY_DISPOSITION.is_file():
+        return set()
+    with RECOVERY_DISPOSITION.open('r', encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream)
+        paths = set()
+        for row in rows:
+            destination = (row.get('recoveryDestination') or '').replace('\\', '/')
+            if (row.get('disposition') == 'private-original-curated'
+                    or not destination.startswith(RECOVERY_ROOT)
+                    or destination in NEW_CURATED_NOTES):
+                continue
+            paths.add(destination)
+        return paths
+
+
+def diff_base():
+    """Return a usable push base, or None for the bounded HEAD fallback."""
+    base = os.environ.get('CHECK_BASE', '').strip()
+    if not base or set(base) == {'0'}:
+        return None
+    result = subprocess.run(
+        ['git', 'rev-parse', '--verify', f'{base}^{{commit}}'],
+        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    return base if result.returncode == 0 else None
+
+
+def diff_paths():
+    """List changed paths across the push, with a safe shallow/fresh-HEAD fallback."""
+    base = diff_base()
+    if base:
+        command = ['git', 'diff', '--name-only', '--diff-filter=ACMR', '-z', base, 'HEAD']
+    else:
+        command = ['git', 'diff-tree', '--root', '--no-commit-id', '--name-only',
+                   '--diff-filter=ACMR', '-r', '-z', 'HEAD']
+    return [ROOT / item for item in subprocess.check_output(
+        command, cwd=ROOT).decode('utf-8').split('\0') if item]
+
+
+def changed_files():
+    return diff_paths()
+
+
+def check_diff_whitespace():
+    """Check the push range, excluding only exact historical payload paths."""
+    base = diff_base()
+    historical = historical_payload_paths()
+    changed = diff_paths()
+    for path in changed:
+        relative = path.relative_to(ROOT).as_posix()
+        if relative in historical:
+            continue
+        if base:
+            command = ['git', 'diff', '--check', '--diff-filter=ACMR', base, 'HEAD', '--', relative]
+        else:
+            command = ['git', 'diff-tree', '--root', '--no-commit-id', '--check',
+                       '--diff-filter=ACMR', '-r', 'HEAD', '--', relative]
+        subprocess.run(command, cwd=ROOT, check=True)
+
+
+def is_historical_payload(path):
+    """Match only ledger-listed payloads, never archive documentation or ledgers."""
+    try:
+        relative = path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return False
+    return relative in historical_payload_paths()
 
 
 def tracked_files():
@@ -18,20 +97,9 @@ def tracked_files():
         ['git', 'ls-files', '-z'], cwd=ROOT).decode('utf-8').split('\0') if item]
 
 
-def changed_files():
-    base = os.environ.get('CHECK_BASE', '')
-    if base and set(base) != {'0'}:
-        command = ['git', 'diff', '--name-only', '--diff-filter=ACMR', '-z', base, 'HEAD']
-    else:
-        command = ['git', 'diff-tree', '--root', '--no-commit-id', '--name-only',
-                   '--diff-filter=ACMR', '-r', '-z', 'HEAD']
-    return [ROOT / item for item in subprocess.check_output(command, cwd=ROOT).decode(
-        'utf-8').split('\0') if item]
-
-
 def check():
     files = tracked_files()
-    subprocess.run(['git', 'show', '--format=', '--check', 'HEAD'], cwd=ROOT, check=True)
+    check_diff_whitespace()
     for path in files:
         relative = path.relative_to(ROOT).as_posix()
         python_source = (relative.startswith(('tools/ci_', 'native/openjdk/', 'scripts/'))
@@ -48,8 +116,9 @@ def check():
     # Lint only changed Chinese Markdown. Existing unrelated authored documents
     # are not rewritten by the packaging peer. A failure remains a real gate.
     for path in changed_files():
-        if path.is_file() and path.suffix == '.md' and re.search(
-                r'[\u3400-\u9fff]', path.read_text(encoding='utf-8')):
+        if (path.is_file() and path.suffix == '.md'
+                and not is_historical_payload(path)
+                and re.search(r'[\u3400-\u9fff]', path.read_text(encoding='utf-8'))):
             subprocess.run([sys.executable, str(ROOT / 'scripts/ste-lint-zh.py'), str(path)],
                            cwd=ROOT, check=True)
     print('Cloud source checks completed; no compilation or device result is implied.')

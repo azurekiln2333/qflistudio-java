@@ -23,7 +23,9 @@ on:
       - 'tools/prepare_javaee_packs.py'
       - 'tools/*.lock.json'
       - '.github/workflows/**'
-      - '.trellis/spec/backend/app-package-ci.md'
+      - '.trellis/**'
+      - '.gitattributes'
+      - 'AGENTS.md'
   workflow_dispatch:
 
 permissions:
@@ -71,6 +73,9 @@ jobs:
       - name: Run packaging helper regression tests in the cloud
         if: ${{ !cancelled() }}
         run: python tools/ci_contract_tests.py 2>&1 | tee "$RUNNER_TEMP/packaging-contracts.log"
+      - name: Check inert recovery archive contracts in the cloud
+        if: ${{ !cancelled() }}
+        run: python tools/ci_recovery_contract_tests.py 2>&1 | tee "$RUNNER_TEMP/recovery-contracts.log"
       - name: Install the pinned host transpiler on the cloud runner
         if: ${{ !cancelled() }}
         run: npm install --prefix "$RUNNER_TEMP/java-interop-tools" --no-save --ignore-scripts --package-lock=false typescript@4.9.5
@@ -88,6 +93,7 @@ jobs:
             ${{ runner.temp }}/actionlint.log
             ${{ runner.temp }}/source-checks.log
             ${{ runner.temp }}/packaging-contracts.log
+            ${{ runner.temp }}/recovery-contracts.log
             ${{ runner.temp }}/host-contracts.log
           if-no-files-found: warn
           retention-days: 14
@@ -154,7 +160,7 @@ jobs:
         run: |
           {
             printf '\nFlutter %s: %s.\n' "$CHECK_NAME" "$CHECK_RESULT"
-            printf 'Core pin is provisional; final core migration is not accepted.\n'
+            printf 'Core 476a30a is accepted for this migration; the final core bump is a follow-up.\n'
             printf 'Host source checks are not native device execution or six-platform package evidence.\n'
             printf 'Reports explicitly request 14-day retention. Manual rerun is the fallback after expiry.\n'
           } >> "$GITHUB_STEP_SUMMARY"
