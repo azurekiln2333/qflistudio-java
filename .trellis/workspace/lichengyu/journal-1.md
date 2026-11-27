@@ -412,3 +412,23 @@ acceptance gates are not complete. No commit or publication claim is made.
 - Run all syntax/content/analysis/tests in GitHub Actions at the reviewed commit.
 - Preserve coordinator-owned parent plans/audit/branches/cloud evidence and
   other peers' native-startup/app-package specs and application/CI changes.
+
+## Session 12: Coordinated Java migration implementation
+
+Date: 2026-11-27. Branch: main. Status: in progress.
+
+The coordinator fast-forwarded release work, reconciled background interop,
+committed portable core/vendor paths, added hosted delivery/check workflows,
+redacted private configuration and preserved portable Trellis knowledge.
+Commits: 468561d, e38420d, 81be244, 051ca90, 2a32e68.
+
+All four Herdr Pi used gpt-6.1-sol with scoped ownership. Source/text review,
+private backups and exact-path preservation are recorded in the active task.
+Transient concurrency/upstream errors were retried before any model fallback.
+No local product build/test or dependency operation ran. One accidental local
+Git whitespace check is disclosed in implementation-checkpoint.md.
+
+GitHub publication, exact-candidate cloud evidence, resolved app lock, Android
+ARMv7, final core input and target handoff remain open. Do not archive this task
+or delete the old checkout. Continue from the active task checkpoint and the
+external orchestra progress file.

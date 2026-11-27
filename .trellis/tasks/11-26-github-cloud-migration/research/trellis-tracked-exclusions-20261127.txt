@@ -1,0 +1,14 @@
+.trellis/tasks/10-22-offline-ide-completeness/research/java-baseline-jdk17.json
+.trellis/tasks/10-22-offline-ide-completeness/research/java-debugger-ohos.jpeg
+.trellis/tasks/10-22-offline-ide-completeness/research/java-final-analysis.log
+.trellis/tasks/10-22-offline-ide-completeness/research/java-final-core-content-tests.log
+.trellis/tasks/10-22-offline-ide-completeness/research/java-final-full-test-supplementary-failure.log
+.trellis/tasks/10-22-offline-ide-completeness/research/java-final-full-test.log
+.trellis/tasks/10-22-offline-ide-completeness/research/java-final-host17-audit.json
+.trellis/tasks/10-22-offline-ide-completeness/research/java-final-host17-rerun.json
+.trellis/tasks/10-22-offline-ide-completeness/research/java-host17-audit.json
+.trellis/tasks/10-22-offline-ide-completeness/research/java-main-ohos.jpeg
+.trellis/tasks/10-22-offline-ide-completeness/research/java-ohos-x64-catalog-before-tmp-fix.json
+.trellis/tasks/10-22-offline-ide-completeness/research/java-ohos-x64-catalog-final.json
+.trellis/tasks/10-22-offline-ide-completeness/research/java-ohos-x64-runtime-acceptance.json
+.trellis/tasks/10-22-offline-ide-completeness/research/java-tools-ohos.jpeg
