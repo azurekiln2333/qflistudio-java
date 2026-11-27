@@ -53,7 +53,7 @@ export default class InteropAbility extends UIAbility {
     // run therefore finishes while this ability still holds the foreground,
     // hands the result to Studio in one event, and terminates.
     windowStage.loadContent('pages/InteropIdle', (error: BusinessError | null) => {
-      if (error !== null) {
+      if (error !== null && error !== undefined && Number(error.code) !== 0) {
         console.error(`QFLI_INTEROP_WINDOW_FAILED ${error.code}`);
       }
     });

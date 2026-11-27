@@ -55,6 +55,24 @@
             ]
           }
         ]
+      },
+      {
+        "name": "InteropBackgroundAbility",
+        "srcEntry": "./ets/interop/InteropBackgroundAbility.ets",
+        "description": "$string:InteropAbility_desc",
+        "icon": "$media:icon",
+        "label": "$string:InteropAbility_label",
+        "startWindowIcon": "$media:icon",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": true,
+        "launchType": "singleton",
+        "skills": [
+          {
+            "actions": [
+              "action.system.qfli.interop.background.request"
+            ]
+          }
+        ]
       }
     ],
     "requestPermissions": [

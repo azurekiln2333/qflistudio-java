@@ -9,7 +9,7 @@
  * re-validates every restored path, compiles with the bundled JDK and runs the
  * entry class.
  *
- * Rules here mirror `qfli_studio_core/lib/interop/interop_protocol.dart`. A rule
+ * Rules here mirror `qflistudio-core/lib/interop/interop_protocol.dart`. A rule
  * on only one side is a hole, so change both together.
  */
 import { common, Want } from '@kit.AbilityKit';

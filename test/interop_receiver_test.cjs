@@ -118,13 +118,47 @@ function receiver(programs, options = {}) {
     payloadUri: 'file://project.zip',
   };
   return {
-    calls, processes,
+    calls, processes, request,
+    parse: (parameters) => module.exports.parseRequest(parameters),
+    validatePath: (name) => module.exports.validatePath(name),
     run: () => module.exports.compileAndRun(context, request,
       { root: '/project', entry: '/project/Main.java', sources: ['/project/Main.java'] }),
   };
 }
 
 const compiled = { states: [{ exit: 0 }] };
+
+test('shared parser retains release validation for both interop transports', () => {
+  const fixture = receiver([]);
+  const parameters = { ...fixture.request, protocol: 'qfli-interop/1' };
+  assert.equal(fixture.parse(parameters).payloadUri, 'file://project.zip');
+  assert.equal(fixture.parse({ ...parameters, stdin: '😀'.repeat(1024) }).stdin.length, 2048);
+  for (const timeoutMs of [999, 120001, 1000.5, NaN, Infinity]) {
+    assert.throws(() => fixture.parse({ ...parameters, timeoutMs }),
+      (error) => error.code === 'bad_request');
+  }
+  assert.throws(() => fixture.parse({ ...parameters, stdin: '😀'.repeat(1025) }),
+    (error) => error.code === 'payload_too_large');
+  for (const patch of [
+    { stdin: 'input\u0000tail' }, { bridgeAction: 'unregistered.action' },
+    { sessionToken: 'short' }, { callerBundle: 'com.example.other' },
+    { payloadUri: '/not/granted.zip' }, { entry: 'Main\n.java' },
+  ]) {
+    assert.throws(() => fixture.parse({ ...parameters, ...patch }));
+  }
+  const { payloadUri, ...probe } = parameters;
+  assert.equal(fixture.parse({ ...probe, action: 'analyze' }).payloadUri, '');
+  assert.equal(fixture.calls.starts.length, 0);
+});
+
+test('shared path validation rejects traversal and control characters', () => {
+  const fixture = receiver([]);
+  fixture.validatePath('demo/Main.java');
+  for (const name of ['../Main.java', '/Main.java', 'a//Main.java', '.hidden/Main.java',
+    'C:/Main.java', 'a\\Main.java', 'Main\u0001.java', 'a/./Main.java']) {
+    assert.throws(() => fixture.validatePath(name), (error) => error.code === 'bad_request');
+  }
+});
 
 test('final output drains beyond 64 KiB without splitting UTF-8', async () => {
   const output = `${'a'.repeat(65535)}😀${'b'.repeat(70000)}结束`;

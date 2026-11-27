@@ -1,13 +1,24 @@
-name: Java foreground interop
+name: Java OHOS interop
 
 on:
   push:
     branches: [main, 'release/**']
     paths:
       - 'ohos/entry/src/main/ets/**'
+      - 'ohos/entry/src/main/module.json5'
       - 'ohos/entry/src/main/resources/base/profile/main_pages.json'
       - 'test/*ability*.cjs'
-      - 'test/interop_receiver_test.cjs'
+      - 'test/*interop*.cjs'
+      - 'tool/verify_*background*'
+      - '.github/workflows/interop-check.yml'
+  pull_request:
+    paths:
+      - 'ohos/entry/src/main/ets/**'
+      - 'ohos/entry/src/main/module.json5'
+      - 'ohos/entry/src/main/resources/base/profile/main_pages.json'
+      - 'test/*ability*.cjs'
+      - 'test/*interop*.cjs'
+      - 'tool/verify_*background*'
       - '.github/workflows/interop-check.yml'
   workflow_dispatch:
 
@@ -28,6 +39,10 @@ jobs:
       - name: Install the pinned host transpiler
         run: npm install --prefix "$RUNNER_TEMP/java-interop-tools" --no-save --ignore-scripts --package-lock=false typescript@4.9.5
       - name: Execute production native entry and interop handlers with system doubles
-        run: |
-          export QFLI_TYPESCRIPT="$RUNNER_TEMP/java-interop-tools/node_modules/typescript"
-          node --test test/native_entry_ability_test.cjs test/interop_receiver_test.cjs
+        env:
+          QFLI_TYPESCRIPT: ${{ runner.temp }}/java-interop-tools/node_modules/typescript
+        run: node --test test/native_entry_ability_test.cjs test/interop_receiver_test.cjs test/interop_ability_test.cjs
+      - name: Execute production background streaming and cancellation contracts
+        env:
+          QFLI_TYPESCRIPT: ${{ runner.temp }}/java-interop-tools/node_modules/typescript
+        run: node tool/verify_interop_background.cjs

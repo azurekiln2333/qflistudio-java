@@ -167,3 +167,24 @@ test('standalone native page registry exposes the local entry and plain interop 
   assert.match(interopPage, /@Entry\s+@Component\s+struct InteropIdle/);
   assert.doesNotMatch(interopPage, /import\s+.*flutter_ohos|FlutterPage\s*\(/);
 });
+
+test('foreground and background interop retain separate exported singleton actions', () => {
+  const source = fs.readFileSync(path.join(root, 'ohos/entry/src/main/module.json5'), 'utf8');
+  const manifest = vm.runInNewContext(`(${source})`).module;
+  assert.equal(manifest.mainElement, 'EntryAbility');
+  assert.equal(manifest.abilities.map((ability) => ability.name).sort().join(','),
+    'EntryAbility,InteropAbility,InteropBackgroundAbility');
+  for (const [name, action] of [
+    ['InteropAbility', 'action.system.qfli.interop.request'],
+    ['InteropBackgroundAbility', 'action.system.qfli.interop.background.request'],
+  ]) {
+    const ability = manifest.abilities.find((candidate) => candidate.name === name);
+    assert.equal(ability.exported, true);
+    assert.equal(ability.launchType, 'singleton');
+    assert.equal(ability.srcEntry, `./ets/interop/${name}.ets`);
+    assert.equal(ability.skills.flatMap((skill) => skill.actions).join(','), action);
+    assert.equal(fs.existsSync(path.join(root, 'ohos/entry/src/main', ability.srcEntry)), true);
+  }
+  assert.equal((manifest.extensionAbilities || []).length, 0,
+    'do not claim an unimplemented windowless background service');
+});
