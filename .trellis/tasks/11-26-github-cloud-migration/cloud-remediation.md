@@ -1,0 +1,138 @@
+# Cloud remediation after source migration
+
+Date: 2026-11-27. Coordinator: Herdr `w5W:p1`.
+
+## Accepted migration checkpoint
+
+The shared push gate accepted
+`7c6cafd905e5f26acde3d37cdf576903e044ba16` at 19:26:05 +08:00.
+Source, GitHub main and destination had tree
+`8507da28df8d44f949f9deceba95410aab6b20f2`, 1,084 tracked entries and
+714 Trellis entries. Both working trees were clean. Destination `w6P:p1`
+independently acknowledged that commit and its GitHub-only origin. The
+external `qflistudio-java.migrated.json` was written at 19:42 +08:00.
+This checkpoint does not accept all cloud delivery gates. New commits require
+another push gate, target fast-forward, parity check and destination ACK.
+
+Core `476a30acee21dc486ee2849dd8064a7be665e4d5` remains the accepted
+dependency. The final core bump is follow-up work under `core-last.md`.
+
+## Observed cloud results at the checkpoint
+
+| Workflow or job | Run / job | Observation |
+| --- | --- | --- |
+| Cloud checks | 45990448264 | Failed overall |
+| Workflow and packaging contracts | 140476621849 | Passed, including inert recovery contracts |
+| Flutter analysis | 140476622196 | Passed |
+| Flutter tests | 140476622168 | Failed; source/environment classification remains explicit |
+| Application packages | 45990448453 | Failed overall |
+| Linux package | 140476835360 | Passed with package and intermediate artifacts |
+| macOS package | 140476835060 | Passed with package and intermediate artifacts |
+| iOS package | 140476835145 | Passed with package and intermediate artifacts |
+| OHOS package | 140476835132 | Compiled unsigned HAP, then failed library comparison |
+| Windows initial package | 140476835157 | Failed during qfli_git dependency checkout: Filename too long |
+| Windows one permitted retry | 140489968442 | Failed with the same long-path error |
+| Android package | 140476835137 | Explicit missing ARMv7 preflight failure |
+| Cloud evidence | 45991753740 | Metadata collection passed; not a product test pass |
+
+Linux, macOS and iOS artifacts expire on 2026-12-11 according to the API.
+Their package IDs are respectively `15193877253`, `15194781234` and
+`15195236166`. Their Flutter intermediate IDs are `15194171126`,
+`15194197207` and `15194537717`. Artifact metadata is not a local payload
+inspection. macOS is ad hoc signed. iOS is unsigned. Store/device acceptance
+is not established.
+
+Native run `45966775345` and OHOS verification `45968648636` passed at the
+earlier `67a04f07b5bab18aa7d8be75d041cb1621a88cf5` revision. No native or
+verifier run at the checkpoint revision was observed. Retain exact source-run
+and recipe-compatibility evidence when reusing those unexpired inputs.
+
+## Reviewed finite source corrections
+
+- OHOS inspection used a post-build glob of project libraries as its JDK
+  inventory. That included Flutter `libapp.so`, which is not a restored JDK
+  library. The correction uses exactly one matching pre-build
+  `native_inputs.files` record and saved runtime/data hashes. It preserves
+  strict JDK equality, OHOS mirror identity, ABI coverage and unsigned-HAP
+  checks. It records packaged Flutter/plugin ELF identity separately. No
+  stripping or transform exception is accepted.
+- Hosted regressions cover real collection wiring, synthetic changed Flutter
+  bytes, missing/ambiguous provenance, runtime/data tampering and invalid ELF
+  headers. P4 reviewed P5's three-file batch. The missing fixture output
+  directory was corrected before publication. No local test pass is claimed.
+- Windows setup now enables `core.longpaths` and a short runner-local
+  `PUB_CACHE` before checkout and dependency resolution. The failing revision
+  `697291a27818612ae9dc53d83d4f99fa5887908e` belongs to `qfli_git`, not core.
+  The sole infrastructure retry was consumed before this configuration fix.
+- The application lock is restored from successful analysis job
+  `140476622196`. Its complete log declares SHA-256
+  `4233225e9bf0abe6becca12c0d721c2c618ce0c7a9cc906c354d20b568a49f45`,
+  18,203 UTF-8/LF bytes. It adds 17 missing package records, including the
+  vendored xterm path and pinned qfli_git dependency. Existing records and
+  manifest pins are unchanged. New hosted preparation must re-emit the lock
+  digest; local byte equality has not been claimed.
+
+P4 found no remaining blocking source issue in the finite OHOS, lock and
+Windows batches. The baseline diagnostic harness is reviewed separately.
+All corrected source still needs exact-candidate hosted results.
+
+## Flutter baseline classification
+
+P4 compared pre-migration main
+`18b8c661c3681756a85bce8666fbcc280d033117` with the checkpoint. Their entire
+`lib/` tree is identical, as are the named failing Dart tests. Equal source
+does not establish an observed historical pass or failure.
+
+Source explains old fixture/contract contradictions for test events
+51, 284, 301, 302, 330 and 353: exception-type expectation, default classpath
+entry, explicit root context argument, empty injected dependencies and `.zip`
+fixtures that a `.jar` collector excludes. IDs 256 and 396 remain dependent
+on runtime/filesystem or lazy widget behavior. Other failing events retain
+their own evidence gaps. No production guard is weakened to hide a failure.
+
+A manual hosted diagnostic compares current source with fixed old app source
+under the same current harness, lock, accepted core and SDK. It must retain
+both actual test exits and complete failure names/messages. This is an
+old-source/current-environment comparison, not a pristine historical run.
+Until its evidence is reviewed, unresolved failures cannot be called proven
+baseline follow-ups.
+
+The bounded diagnostic candidate is now frozen for coordinator publication:
+
+- `.github/workflows/flutter-baseline.yml` blob
+  `568a67502566be588103a4fb8aad0124af5a18fa`.
+- `tools/ci_flutter_baseline.py` blob
+  `b53cde056f15e8cc2bd4e291f87dfae42af687a4`.
+
+P4's delta-only text review found no concrete issue in this pair. The helper
+prints the complete redacted ordered transcript, including JSON `print` events,
+inside stop-safe markers. Before source substitution it creates a disclosed
+runner-only `qfli_studio_core` symlink to the single accepted
+`qflistudio-core` checkout, verifies the resolved target and core SHA
+`476a30acee21dc486ee2849dd8064a7be665e4d5`, and records the adapter in the
+context. It does not rewrite old source or check out a second core. These are
+compatibility adapters for current-environment evidence, not historical-main
+reconstruction.
+
+The hosted actionlint/source-contract result, the two full-suite arm results,
+matching lock/core/SDK/JDK/runner identities and complete transcript markers
+remain pending. A missing optional fixture is disclosed and supplies no pass.
+
+Android ARMv7 is separately proven absent from the pre-migration Gradle ABI
+filter and native recipe. It remains a follow-up and is never counted as
+a successful three-ABI universal package.
+
+## Preservation and next handoff
+
+All 27 generated roots remain KEEP. The observed 7,648,387,381 logical bytes
+are not reclaimable disk capacity. Four OHOS totals remain unknown. Both
+linked worktrees depend on the source Git directory. Keep stash/backup refs,
+private originals, recovery receipts and all five core reuse holds.
+No WSL storage was opened, started, moved or deleted in this continuation.
+
+The destination stays frozen while the source coordinator prepares cloud
+corrections. After gate publication, update target parity and ACK promptly,
+independently of CI. Record final-SHA cloud evidence and section-3 failure
+classification before `done.json`; otherwise record the remaining delivery
+blocker explicitly. Do not delete the old source or archive this parent while
+its cloud/device acceptance gates remain open.

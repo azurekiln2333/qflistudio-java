@@ -1,0 +1,82 @@
+name: Flutter old-source comparison
+
+# Controlled current-environment evidence, never a pristine historical run.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-baseline-${{ github.sha }}-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    name: Full Flutter suite / ${{ matrix.arm }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [current, old-source-current-environment]
+    defaults:
+      run:
+        working-directory: qflistudio-java
+        shell: bash
+    env:
+      PYTHONUTF8: '1'
+      FLUTTER_STORAGE_BASE_URL: https://storage.googleapis.com
+      FLUTTER_OHOS_STORAGE_BASE_URL: https://flutter-ohos.obs.cn-south-1.myhuaweicloud.com
+      PUB_HOSTED_URL: https://pub.dev
+      FLUTTER_SUPPRESS_ANALYTICS: 'true'
+      QFLI_TARGET: linux
+      QFLI_BASELINE_ARM: ${{ matrix.arm }}
+      QFLI_BASELINE_HARNESS_SHA: ${{ github.sha }}
+    steps:
+      - name: Check out the same immutable current harness with full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: qflistudio-java
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up the same Python as Cloud checks
+        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - name: Read the accepted immutable core pin from the current helper
+        id: pins
+        run: python tools/ci_app_package.py targets --selection linux
+      - name: Check out the same accepted migration core in both arms
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: azurekiln2333/qflistudio-core
+          ref: ${{ steps.pins.outputs.core_ref }}
+          path: qflistudio-core
+          persist-credentials: false
+      - name: Verify core and bootstrap the existing pinned Flutter SDK
+        run: |
+          python tools/ci_app_package.py init --output-dir "$RUNNER_TEMP/flutter-baseline"
+          python tools/ci_app_package.py setup-flutter --output-dir "$RUNNER_TEMP/flutter-baseline"
+      - name: Prepare current locked assets and dependencies before source substitution
+        run: python tools/ci_app_package.py prepare --output-dir "$RUNNER_TEMP/flutter-baseline"
+      - name: Record identities and select only the fixed application source paths
+        run: python tools/ci_flutter_baseline.py stage --output-dir "$RUNNER_TEMP/flutter-baseline"
+      - name: Run the complete Flutter suite without hiding its exit status
+        id: tests
+        run: python tools/ci_flutter_baseline.py tests --output-dir "$RUNNER_TEMP/flutter-baseline"
+      - name: Always emit every failed test name and error in job logs
+        if: always()
+        env:
+          BASELINE_JOB_STATUS: ${{ job.status }}
+          BASELINE_TEST_STEP_OUTCOME: ${{ steps.tests.outcome }}
+        run: python tools/ci_flutter_baseline.py report --output-dir "$RUNNER_TEMP/flutter-baseline"
+      - name: Retain exact test output, results, locks and bootstrap reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flutter-baseline-${{ matrix.arm }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/flutter-baseline/
+          if-no-files-found: warn
+          retention-days: 14
