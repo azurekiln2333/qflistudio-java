@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:qfli_java/java_catalog_audit.dart';
 import 'package:qfli_studio_core/services/studio_profile.dart';
 
-import '../../qfli_studio_core/tool/verify_java_content.dart' as host;
+import '../../qflistudio-core/tool/verify_java_content.dart' as host;
 
 void main() {
   group('exhaustive shipped Java inventory', () {

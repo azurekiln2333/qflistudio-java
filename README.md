@@ -38,25 +38,23 @@ QFLIJVMX 是一个离线 Java 编辑器。
 
 ```text
 checkout-parent/
-  qfli_studio_core/
-  qfli_java/
+  qflistudio-core/
+  qflistudio-java/
 ```
 
 `pubspec.yaml` 通过路径依赖引用共享内核。
-编辑器补丁位于 `../qfli_studio_core/vendor/re_editor`。
+编辑器补丁位于 `../qflistudio-core/vendor/re_editor`。
+终端补丁位于 `../qflistudio-core/vendor/xterm`。
+应用清单声明这两个覆盖项。
 
 ## 准备
 
 本项目要求 Dart `^3.11.5`。
-请使用满足该约束的 Flutter SDK。
-在本仓库运行以下命令。
-
-```bash
-flutter pub get
-flutter run -d DEVICE_ID
-```
-
-把 `DEVICE_ID` 换成目标设备标识。
+GitHub Actions 安装固定版本的 SDK。
+本机仅编辑源码与查看 Git 状态。
+本机不得构建、测试或安装依赖。
+本机不得下载产物或启动 WSL。
+完整规则见 [AGENTS.md](AGENTS.md)。
 
 ## 桌面 JDK
 
@@ -97,9 +95,10 @@ HarmonyOS 使用 Zero 解释器。
 镜像 ABI 必须与目标设备匹配。
 程序通过真实版本探测后才报告 JDK 可用。
 
-先构建平台镜像。
-再按构建说明暂存镜像。
-最后打包应用。
+云端工作流构建平台镜像。
+打包工作流验证原生输入。
+打包工作流生成应用安装包。
+以下构建说明仅供云端运行器使用。
 
 - [原生 JDK 概览](native/openjdk/README.md)
 - [Android 构建](native/openjdk/android/README.md)
@@ -107,38 +106,36 @@ HarmonyOS 使用 Zero 解释器。
 
 ## 检查与测试
 
-在本仓库运行以下命令。
-
-```bash
-flutter analyze
-flutter test
-```
-
+所有分析与测试均在 GitHub Actions 运行。
+通过 GitHub API 查看结果。
+产物保留在 GitHub。
 主机测试不证明设备行为。
-在共享内核仓库验收内容目录。
+设备验收入口保留为源码。
+本轮未执行设备验收。
 
-```bash
-dart run tool/verify_java_content.dart "JDK17_HOME"
-```
+## 云端交付
 
-把 `JDK17_HOME` 换成真实 JDK 17 的根目录。
-验收覆盖 280 个主题主程序。
-这些程序对应 1120 处内容片段。
+工作流位于 [.github/workflows](.github/workflows)。
+云端构建 native 与 Flutter 中间产物。
+安装包应附带校验和及来源记录。
+下表列出交付契约。
+它不代表六端已通过验收。
 
-用临时入口验收目标设备。
+| 平台 | 安装包契约 | 签名状态 |
+| --- | --- | --- |
+| Windows | ZIP、EXE | 未签名 |
+| Linux | tar.gz、deb | 未签名 |
+| macOS | 通用 DMG | 临时签名 |
+| iOS | IPA | 未签名 |
+| Android | 三种 ABI 的通用 APK | 调试签名 |
+| OHOS | arm64 HAP | 未签名 |
 
-```bash
-flutter run -t tools/java_catalog_ohos_smoke.dart -d DEVICE_ID
-flutter run -t tools/jdk_smoke.dart -d DEVICE_ID
-flutter run -t tools/java_runtime_acceptance.dart -d DEVICE_ID
-```
-
-三个入口分别验收内容目录、JDK、诊断与调试。
-验收后，重新安装正常入口。
-
-```bash
-flutter run -t lib/main.dart -d DEVICE_ID
-```
+Android 尚缺 armeabi-v7a 原生输入。
+六端安装包验收尚未完成。
+未签名安装包不代表生产安装可用。
+工作流记录产物保留期。
+产物过期后须在云端重新构建。
+实际记录见 [云端证据](.trellis/tasks/11-26-github-cloud-migration/cloud-evidence.md)。
 
 ## Java EE 环境
 
@@ -151,12 +148,8 @@ flutter run -t lib/main.dart -d DEVICE_ID
 | `javaee8` | Tomcat 9、Servlet、JSP、EL、JSTL |
 | `spring-boot` | Spring Boot 3、Spring MVC、JSON |
 
-开发阶段按锁文件下载依赖。
-
-```powershell
-python tools/prepare_javaee_packs.py --packs all
-python tools/prepare_javaee_packs.py --packs all --verify-only
-```
+云端工作流按锁文件下载依赖。
+云端工作流校验离线包。
 
 运行阶段不下载依赖。
 点击编辑器的运行按钮。

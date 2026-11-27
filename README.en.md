@@ -33,25 +33,22 @@ Check out the shared core beside it.
 
 ```text
 checkout-parent/
-  qfli_studio_core/
-  qfli_java/
+  qflistudio-core/
+  qflistudio-java/
 ```
 
 `pubspec.yaml` references the core through a path dependency.
-The editor override is `../qfli_studio_core/vendor/re_editor`.
+The editor override is `../qflistudio-core/vendor/re_editor`.
+The terminal override is `../qflistudio-core/vendor/xterm`.
+Both overrides belong in the application manifest.
 
 ## Setup
 
 The project requires Dart `^3.11.5`.
-Use a Flutter SDK that satisfies that constraint.
-Run these commands in this repository.
-
-```bash
-flutter pub get
-flutter run -d DEVICE_ID
-```
-
-Replace `DEVICE_ID` with the target device identifier.
+GitHub Actions installs the pinned SDK.
+Use the local checkout only for source editing and Git inspection.
+Do not build, test, install dependencies, download artifacts or start WSL locally.
+See [AGENTS.md](AGENTS.md) for the complete policy.
 
 ## Desktop JDK
 
@@ -92,9 +89,9 @@ HarmonyOS uses the Zero interpreter.
 The image ABI must match the target device.
 The app reports the JDK as available only after real version probes pass.
 
-Build the platform image first.
-Stage it as described in the build recipe.
-Then package the app.
+Hosted workflows build the platform images.
+Packaging verifies the native inputs before producing application packages.
+The following build recipes are for hosted runners only.
 
 - [Native JDK overview](native/openjdk/README.md)
 - [Android build recipe](native/openjdk/android/README.md)
@@ -102,37 +99,34 @@ Then package the app.
 
 ## Checks and tests
 
-Run these commands in this repository.
-
-```bash
-flutter analyze
-flutter test
-```
-
+Run all analysis and tests through GitHub Actions.
+Read results through the GitHub API and retain artifacts on GitHub.
 Host tests do not establish device behavior.
-Run catalog acceptance from the shared-core repository.
+Device acceptance entry points remain as source, but no device acceptance
+was performed in this migration.
 
-```bash
-dart run tool/verify_java_content.dart "JDK17_HOME"
-```
+## Cloud delivery
 
-Replace `JDK17_HOME` with the root of a real JDK 17 installation.
-Acceptance covers 280 topic primary programs across 1120 catalog snippet entries.
+Workflows live under [.github/workflows](.github/workflows).
+Hosted runners produce native and Flutter intermediates.
+Packages must include checksums and provenance.
+The table describes the delivery contract, not a claim that all six targets pass.
 
-Use the temporary entry points to check a target device.
+| Platform | Package contract | Signing state |
+| --- | --- | --- |
+| Windows | ZIP and EXE | Unsigned |
+| Linux | tar.gz and deb | Unsigned |
+| macOS | Universal DMG | Ad hoc |
+| iOS | IPA | Unsigned |
+| Android | Universal APK for three ABIs | Debug |
+| OHOS | arm64 HAP | Unsigned |
 
-```bash
-flutter run -t tools/java_catalog_ohos_smoke.dart -d DEVICE_ID
-flutter run -t tools/jdk_smoke.dart -d DEVICE_ID
-flutter run -t tools/java_runtime_acceptance.dart -d DEVICE_ID
-```
-
-These entries check the catalog, JDK, diagnostics and debugging.
-Restore the normal entry after acceptance.
-
-```bash
-flutter run -t lib/main.dart -d DEVICE_ID
-```
+Android still lacks armeabi-v7a native inputs.
+Six-platform installer acceptance remains incomplete.
+Unsigned output does not establish production installation readiness.
+Workflows record artifact retention; regenerate expired outputs on hosted runners.
+See the [cloud evidence](.trellis/tasks/11-26-github-cloud-migration/cloud-evidence.md)
+for observed revisions, runs and limitations.
 
 ## Java EE environment
 
@@ -144,12 +138,8 @@ configuration. It can create a basic project.
 | `javaee8` | Tomcat 9, Servlet, JSP, EL and JSTL |
 | `spring-boot` | Spring Boot 3, Spring MVC and JSON |
 
-Prepare dependencies from the lock files during development:
-
-```powershell
-python tools/prepare_javaee_packs.py --packs all
-python tools/prepare_javaee_packs.py --packs all --verify-only
-```
+Hosted workflows download dependencies from the lock files and verify the
+offline packs.
 
 The runtime downloads no dependencies. Use the editor's Run button to start
 the project. Use Stop to end the service. Services bind only to `127.0.0.1`.

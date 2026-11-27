@@ -38,25 +38,23 @@ QFLIJVMX 是一個離線 Java 編輯器。
 
 ```text
 checkout-parent/
-  qfli_studio_core/
-  qfli_java/
+  qflistudio-core/
+  qflistudio-java/
 ```
 
 `pubspec.yaml` 透過路徑相依引用共享核心。
-編輯器修補位於 `../qfli_studio_core/vendor/re_editor`。
+編輯器修補位於 `../qflistudio-core/vendor/re_editor`。
+終端修補位於 `../qflistudio-core/vendor/xterm`。
+應用程式清單宣告這兩個覆寫項。
 
 ## 準備
 
 本專案要求 Dart `^3.11.5`。
-請使用滿足該約束的 Flutter SDK。
-在本儲存庫執行下列命令。
-
-```bash
-flutter pub get
-flutter run -d DEVICE_ID
-```
-
-把 `DEVICE_ID` 換成目標裝置識別碼。
+GitHub Actions 安裝固定版本的 SDK。
+本機僅編輯原始碼與查看 Git 狀態。
+本機不得建置、測試或安裝相依套件。
+本機不得下載產物或啟動 WSL。
+完整規則見 [AGENTS.md](AGENTS.md)。
 
 ## 桌面 JDK
 
@@ -97,9 +95,10 @@ HarmonyOS 使用 Zero 解譯器。
 映像 ABI 必須與目標裝置相符。
 程式通過真實版本探測後才回報 JDK 可用。
 
-先建置平台映像。
-再依建置說明暫存映像。
-最後封裝應用程式。
+雲端工作流程建置平台映像。
+封裝工作流程驗證原生輸入。
+封裝工作流程產生應用程式安裝包。
+以下建置說明僅供雲端執行器使用。
 
 - [原生 JDK 概覽](native/openjdk/README.md)
 - [Android 建置](native/openjdk/android/README.md)
@@ -107,38 +106,36 @@ HarmonyOS 使用 Zero 解譯器。
 
 ## 檢查與測試
 
-在本儲存庫執行下列命令。
-
-```bash
-flutter analyze
-flutter test
-```
-
+所有分析與測試均在 GitHub Actions 執行。
+透過 GitHub API 查看結果。
+產物保留在 GitHub。
 主機測試不證明裝置行為。
-在共享核心儲存庫驗收內容目錄。
+裝置驗收入口保留為原始碼。
+本輪未執行裝置驗收。
 
-```bash
-dart run tool/verify_java_content.dart "JDK17_HOME"
-```
+## 雲端交付
 
-把 `JDK17_HOME` 換成真實 JDK 17 的根目錄。
-驗收涵蓋 280 個主題主程式。
-這些程式對應 1120 處內容片段。
+工作流程位於 [.github/workflows](.github/workflows)。
+雲端建置 native 與 Flutter 中間產物。
+安裝包應附帶校驗和及來源記錄。
+下表列出交付契約。
+它不代表六端已通過驗收。
 
-用臨時入口驗收目標裝置。
+| 平台 | 安裝包契約 | 簽章狀態 |
+| --- | --- | --- |
+| Windows | ZIP、EXE | 未簽章 |
+| Linux | tar.gz、deb | 未簽章 |
+| macOS | 通用 DMG | 臨時簽章 |
+| iOS | IPA | 未簽章 |
+| Android | 三種 ABI 的通用 APK | 偵錯簽章 |
+| OHOS | arm64 HAP | 未簽章 |
 
-```bash
-flutter run -t tools/java_catalog_ohos_smoke.dart -d DEVICE_ID
-flutter run -t tools/jdk_smoke.dart -d DEVICE_ID
-flutter run -t tools/java_runtime_acceptance.dart -d DEVICE_ID
-```
-
-三個入口分別驗收內容目錄、JDK、診斷與偵錯。
-驗收後，重新安裝正常入口。
-
-```bash
-flutter run -t lib/main.dart -d DEVICE_ID
-```
+Android 尚缺 armeabi-v7a 原生輸入。
+六端安裝包驗收尚未完成。
+未簽章安裝包不代表生產安裝可用。
+工作流程記錄產物保留期。
+產物過期後須在雲端重新建置。
+實際記錄見 [雲端證據](.trellis/tasks/11-26-github-cloud-migration/cloud-evidence.md)。
 
 ## Java EE 環境
 
@@ -151,12 +148,8 @@ flutter run -t lib/main.dart -d DEVICE_ID
 | `javaee8` | Tomcat 9、Servlet、JSP、EL、JSTL |
 | `spring-boot` | Spring Boot 3、Spring MVC、JSON |
 
-開發階段依鎖定檔下載相依套件。
-
-```powershell
-python tools/prepare_javaee_packs.py --packs all
-python tools/prepare_javaee_packs.py --packs all --verify-only
-```
+雲端工作流程依鎖定檔下載相依套件。
+雲端工作流程校驗離線包。
 
 執行階段不下載相依套件。
 點選編輯器的執行按鈕。

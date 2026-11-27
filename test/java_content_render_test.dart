@@ -197,7 +197,7 @@ Future<void> _loadFonts() async {
   final mono = FontLoader(EditorFonts.bundledFamily)
     ..addFont(
       _fontBytes(
-        '../qfli_studio_core/assets/fonts/roboto_mono/static/RobotoMono-Regular.ttf',
+        '../qflistudio-core/assets/fonts/roboto_mono/static/RobotoMono-Regular.ttf',
       ),
     );
   final icons = FontLoader('MaterialIcons')
@@ -239,7 +239,7 @@ void _installAssetHandler() {
     // Core assets live in the sibling package; resolve them from there.
     final file = File(relative).existsSync()
         ? File(relative)
-        : File('../qfli_studio_core/$relative');
+        : File('../qflistudio-core/$relative');
     if (!file.existsSync()) return null;
     return ByteData.sublistView(Uint8List.fromList(file.readAsBytesSync()));
   });
