@@ -89,6 +89,16 @@ jobs:
       PUB_HOSTED_URL: https://pub.dev
       FLUTTER_SUPPRESS_ANALYTICS: 'true'
     steps:
+      - name: Enable Windows long paths and short Pub cache on the cloud runner
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: ${{ runner.temp }}
+        run: |
+          git config --global core.longpaths true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pubCache = Join-Path $env:RUNNER_TEMP 'pub'
+          New-Item -ItemType Directory -Force -Path $pubCache | Out-Null
+          Add-Content -Path $env:GITHUB_ENV -Value "PUB_CACHE=$pubCache" -Encoding utf8
       - name: Check out exact application source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
