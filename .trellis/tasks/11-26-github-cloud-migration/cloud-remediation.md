@@ -124,6 +124,70 @@ a successful three-ABI universal package.
 
 ## Preservation and next handoff
 
+### Published checkpoint ee89d2c and finite diagnostics follow-up
+
+The shared gate accepted `ee89d2c18a5ec8f564f92ec49c430011f727658a` at
+21:04:41 +08:00 on 2026-11-27. Source, GitHub and target matched tree
+`1505a5d408bb09d5efd6ab264628493809562544`, with 1,087 tracked entries and
+715 Trellis entries. Both worktrees were clean. The target supplied a corrected
+full-SHA acknowledgement. The external migrated marker records this checkpoint.
+
+Cloud checks `46003986511` passed source contracts (`140522424199`) and analysis
+(`140522423749`), while Flutter tests (`140522424100`) failed. Hosted preparation
+re-emitted application lock digest `4233225e9bf0abe6becca12c0d721c2c618ce0c7a9cc906c354d20b568a49f45`
+and 18,203 bytes, matching the reviewed source receipt.
+
+Application packages `46003986164` passed Linux (`140522495092`) and macOS
+(`140522495067`). iOS initially failed SDK host DNS; its sole infrastructure
+retry (`140538892405`) passed. Android (`140522495116`) retains its documented
+pre-migration ARMv7 gap. OHOS (`140522495020`) built an unsigned HAP, then failed
+the strict saved-runtime comparison on `libasound.so`. Windows (`140522495071`)
+passed checkout and compilation but its Inno installation returned exit `5`.
+Neither failure is accepted as an infrastructure-only or baseline exception.
+
+Manual full-suite comparison `46006598973` used this exact harness SHA. Current
+job `140531210065` failed 53 tests. The old-source job first failed preparation
+on Maven HTTP 429. Its sole retry (`140556550860`) completed the full suite
+using fixed old source `18b8c661c3681756a85bce8666fbcc280d033117` and reported
+the same 53 suite/name pairs. The recorded core, SDK, JDK, runner image and lock
+identities match. Fifty-one reporter errors/stacks match exactly; two differ
+only in temporary-directory names. This is an old-source/current-environment
+reproduction, not a pristine historical environment or a successful suite.
+The old and current test trees retain their historical sibling-path differences.
+The disclosed runner-only alias supplies the old sibling name without rewriting
+tests. No production guard or test expectation was changed to manufacture a pass.
+The external `qflistudio-java.ci-ee89d2c.md` retains the complete failure sets,
+identity comparison and artifact metadata. Cloud evidence collectors
+`46004756329` and `46005733440` passed as metadata collectors only.
+
+The next Windows change exposes complete sanitized Inno logs without changing
+install arguments or acceptance. Its hosted regression sources received
+independent text review; new source checks and actual Windows execution remain
+pending. The exact exit-5 cause is still unknown. The OHOS investigation is
+recorded in `research/ohos-strip-20261127.md`; unsupported documentation claims
+were withdrawn and no strip configuration was changed. The library hash gate
+remains strict. Further changes require toolchain evidence and hosted results.
+
+The follow-up now includes a bounded OHOS diagnostic helper. When inspection
+fails, it reports saved/canonical/project-mirror/HAP JDK hashes and finite
+installed toolchain source excerpts. It uses the existing validator/redactor,
+confines discovery to the known SDK/project roots, and records unavailable or
+truncated evidence. It does not execute toolchain sources or change stripping.
+The caller re-raises the original package failure even if diagnostics fail.
+Separate hosted regressions cover observations, redaction, missing/duplicate
+inputs, source confinement and exception preservation. Their source is reviewed
+locally; only GitHub execution can provide validation evidence.
+
+Independent text review found no concrete blocker in this diagnostic batch.
+Before publication the coordinator inadvertently invoked `git diff --check`
+locally. This violated the cloud-only rule, was stopped, and supplies no
+acceptance evidence. No product build, test, analyzer, dependency operation
+or artifact download occurred. All executable acceptance remains hosted.
+
+Any new diagnostic commit is outside the clean ee89d2c parity receipt. It needs
+its own gate, target fast-forward and ACK, followed by hosted evidence. Until
+those complete, use the external blocked record rather than `done.json`.
+
 All 27 generated roots remain KEEP. The observed 7,648,387,381 logical bytes
 are not reclaimable disk capacity. Four OHOS totals remain unknown. Both
 linked worktrees depend on the source Git directory. Keep stash/backup refs,

@@ -548,6 +548,70 @@ Wrong: infer an installer cause from code `5` and bypass installation. Correct:
 surface the exact sanitized sidecar, preserve failure, then remedy the observed
 operation through a reviewed change and new hosted run.
 
+## OHOS native mismatch diagnostics
+
+### 1. Scope and trigger
+
+OHOS job `140522495020` built an unsigned HAP and then failed the saved JDK
+hash comparison on `libasound.so`. A mismatch alone does not identify its
+cause. On an OHOS inspection exception, collect bounded hosted diagnostics
+and re-raise the original exception. Keep every package acceptance check.
+
+### 2. Signatures
+
+`ci_ohos_diagnostics.capture_failure(*, package, abi, native_records, root,
+reports, redact, validate_native)` receives the existing package redactor
+and saved-native validator. It must run only with `GITHUB_ACTIONS=true`.
+The module does not import or execute the application helper or toolchain.
+
+### 3. Contract
+
+Use the saved native inventory as the reference. Report current canonical,
+project-mirror and HAP member hashes separately. They are observations, never
+replacement expected hashes. Report only finite relevant configuration and
+installed toolchain sources from the current SDK/project roots. Missing,
+unsupported or inaccessible evidence stays explicit; do not infer effective
+strip settings from an example or silently obtain a second toolchain.
+
+Sanitize retained text and complete job-log diagnostics with the supplied
+redactor. Use random Actions stop/resume markers. Do not execute strip, change
+configuration, copy package payloads into reports or inspect private roots.
+The complete report includes explicitly bounded source excerpts: 512 KiB per
+source, 160 selected lines and 20,000 characters, with truncation recorded.
+Package discovery stops at depth six, 1,024 entries or 12 matching sources.
+Native observations stop at 128 libraries and 512 MiB per copy/member. No
+intermediate-directory discovery occurs in this diagnostic.
+
+### 4. Error matrix
+
+| Condition | Result |
+| --- | --- |
+| Inspection fails; diagnostics succeed | Retain observations; re-raise original inspection failure |
+| Saved provenance is invalid | Report unavailable reference identity; retain original failure |
+| Toolchain source cannot be located | Record discovery limit; make no configuration claim |
+| Diagnostic read/write/emission fails | Preserve original inspection exception |
+| Inspection succeeds | Normal acceptance path; diagnostics add no new waiver |
+
+### 5. Good, base and bad cases
+
+Good: saved input matches the canonical copy but a mirror or HAP differs;
+record those distinct values. Base: toolchain source is unavailable, so the
+cause remains unknown. Bad: set expected hashes to freshly observed bytes or
+accept a changed JDK library because stripping seems plausible.
+
+### 6. Hosted tests
+
+Run `tools/ci_ohos_diagnostics_tests.py` in the hosted source job. Exercise
+synthetic mismatch reporting, sanitization, safe log boundaries, unavailable
+evidence and original-exception preservation. A real OHOS package run must
+still meet saved-runtime equality; mocked diagnostics cannot establish it.
+
+### 7. Wrong versus correct
+
+Wrong: assume `strip: false` has the required semantics and weaken the hash
+comparison. Correct: expose the actual installed source/configuration and
+mutation observations, review a remedy, then require a new hosted package pass.
+
 ## Primary tooling references
 
 - GitHub Actions artifact concepts and retention:

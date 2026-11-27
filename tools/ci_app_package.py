@@ -36,6 +36,7 @@ import zipfile
 
 import ci_app_installers as installers
 import ci_native_inputs as native_inputs
+import ci_ohos_diagnostics as ohos_diagnostics
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCT = installers.PRODUCT
@@ -874,8 +875,19 @@ def collect(args, manifest):
             if source is None:
                 raise RuntimeError('Flutter did not produce the expected package')
             abis = ANDROID_ABIS if args.platform == 'android' else (args.arch,)
-            inspection = [inspect_mobile(source, args.platform, abi, manifest.get('native_inputs'))
-                          for abi in abis]
+            try:
+                inspection = [inspect_mobile(source, args.platform, abi, manifest.get('native_inputs'))
+                              for abi in abis]
+            except Exception:
+                if args.platform == 'ohos':
+                    try:
+                        ohos_diagnostics.capture_failure(
+                            package=source, abi=args.arch, native_records=manifest.get('native_inputs'),
+                            root=ROOT, reports=reports, redact=redact,
+                            validate_native=mobile_native_hashes)
+                    except Exception:
+                        pass  # Diagnostic failure must never mask the original inspection failure.
+                raise
             intermediate = args.output / 'intermediates'
             intermediate.mkdir(exist_ok=True)
             with zipfile.ZipFile(source) as built, zipfile.ZipFile(
