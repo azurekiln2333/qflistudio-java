@@ -203,6 +203,122 @@ with immutable input identities and a checksum, then review a source-only update
 Wrong: search a whole lock for a path or a SHA substring. Correct: bind each
 path/ref to its package record, reject conflicting values and fail closed.
 
+## Mobile package identity after native restore
+
+### 1. Scope and observed failure
+
+This finite correction belongs to peer w5W:p5 under the migration task. Its
+only candidate files are `tools/ci_app_package.py`, `tools/ci_contract_tests.py`
+and this specification. It changes no workflow, dependency pin, native recipe,
+platform configuration or lock file. Local work is source review and editing.
+
+P2's read-only log inspection at Java revision
+`7c6cafd905e5f26acde3d37cdf576903e044ba16`, Application packages run
+`45990448453`, OHOS job `140476835132`, reports:
+
+```text
+✓ Built build/ohos/hap/entry-default-unsigned.hap (149.9MB).
+ohos: build failed: The packaged native library differs: libapp.so
+```
+
+That is compilation evidence, not accepted package inspection. The old helper
+called every post-build `ohos/entry/libs/<abi>/*.so` a staged JDK library.
+Flutter writes application/native-asset output into that directory. Its
+`libapp.so` comparison therefore did not establish JDK artifact corruption.
+P4 independently confirmed this source boundary before reviewing the fix.
+The queried build segment contains no `StripNativeLibs` or `DoNativeStrip`
+entry. Neither that absence nor the hash mismatch proves which transformation
+ran. Do not label this run as a proven strip result.
+
+### 2. Signatures
+
+- `mobile_native_hashes(records, platform, abi)` returns the canonical JDK
+  library-name/hash map and its expected package-member/hash map.
+- `inspect_mobile(package, platform, abi, native_records)` requires the saved
+  `manifest['native_inputs']` list. `collect()` passes it explicitly. There is
+  no post-build filesystem fallback.
+
+### 3. Provenance and package contract
+
+`ci_native_inputs.restore()` already saves `files` before Flutter builds. It is
+an exact repository-relative-path to lowercase SHA-256 map, not a post-build
+inventory. Restoration verifies artifact/recipe identity, ELF architecture and
+OHOS original/mirror equality. Keep that producer and its checks unchanged.
+Require exactly one record matching `(platform, abi)`. Derive direct-child
+`.so` names only from `native/build/<platform>/jniLibs/<abi>/` keys. Require
+`libqfli_java.so`, `libqfli_javac.so` and `libjvm.so`. Reject Flutter engine/AOT
+names as JDK inputs. Require canonical `native/build/<platform>/assets/`
+`jdk-<abi>.zip` and `.json` hashes. For OHOS, require the exact corresponding
+`ohos/entry/libs/<abi>/` and rawfile mirror paths with equal recorded hashes.
+Reject missing, malformed, nested or unexpected paths. Compare package JDK
+libraries/data to these saved hashes, never freshly hashed mutable mirrors.
+No JDK mismatch receives a stripping or other transform exception.
+
+Independently require every packaged library in the selected ABI to have a
+64-byte ELF64 little-endian header and the expected `e_machine`. Retain exact
+ABI coverage, required Flutter/JDK members, unsigned-HAP checks, ZIP integrity,
+Java EE assets and data checks. `package-inspection.json` retains
+`staged_jdk_libraries`, `native_comparison`, `native_files_sha256` and
+`packaged_elf`. The last field maps every library name, including `libapp.so`,
+`libflutter.so`, `libqfli_ohos.so` and plugins when present, to its package
+`member`, `elf_class`, `byte_order`, `machine`, `bytes` and `sha256`.
+Flutter/plugin identity is reported separately, not compared to the JDK input
+artifact. Existing `flutter-embedded.zip` retains exact packaged Flutter bytes.
+This establishes packaged content identity, not device runtime or equivalence
+to an unstripped build output.
+
+### 4. Validation and error matrix
+
+| Condition | Required behavior |
+| --- | --- |
+| Missing or multiple matching restore records | Fail closed before inspecting package content |
+| Missing/malformed hashes, incomplete JDK inventory, unequal or missing OHOS mirrors | Reject native-input provenance |
+| Flutter/plugin files appear in mutable project libs | Do not add them to the saved JDK inventory |
+| Packaged JDK library, manifest or data ZIP differs from a saved hash | Fail, even if both filesystem copies were changed |
+| Packaged Flutter/plugin/JDK ELF has wrong class, endian or machine | Fail package inspection |
+| Hvigor transforms a real JDK library | Keep exact-hash failure; a new equivalence contract needs separate hosted evidence |
+
+### 5. Good, base and bad cases
+
+- Good: packaged Flutter AOT bytes differ from a synthetic pre-package copy,
+  while every verified JDK library/data hash still matches. Record packaged
+  Flutter ELF identity without calling it a JDK mismatch.
+- Base: exactly one complete restore record supplies all runtime/data hashes.
+- Bad: mutated `libjvm.so` is also copied over both staged copies. Saved hashes
+  still reject it. Missing or duplicate provenance is not permission to glob.
+
+### 6. Required hosted regression and acceptance
+
+The existing hosted source job runs `python tools/ci_contract_tests.py`.
+Source regressions cover mixed JDK/Flutter/plugin libraries, synthetic Flutter
+transformation, absent/ambiguous/malformed provenance, canonical/mirror shape,
+JDK library/manifest/archive tampering, and invalid packaged ELF class/endian/
+machine. They assert expected digests come from saved restore values. The
+synthetic ELF fixture is not a native build or a reproduction of Hvigor strip.
+
+After coordinator publication, require hosted source checks and a real OHOS
+package run at the new revision. Record run/job IDs, native source run,
+inspection result, package checksums and signing limits. This source correction
+has no passing cloud result yet. Unsigned installation and device execution
+remain open gates. No local checks or artifact downloads are authorized.
+
+### 7. Wrong versus correct and source evidence
+
+Wrong: glob the populated project libs directory and compare every `.so` to
+its mutable post-build copy. Correct: use the pre-build verified native hash
+map only for JDK equality, and inspect/report package ELF identity separately.
+Wrong: accept a different JDK hash because Hvigor may strip it. Correct: retain
+the failure until a separately reviewed hosted equivalence contract exists.
+
+Pinned primary Flutter source inspected read-only:
+`https://raw.gitcode.com/openharmony-tpc/flutter_flutter/raw/adaf911c35c9136a7d18fc424d714c9ec7724e60/packages/flutter_tools/lib/src/ohos/ohos_builder.dart`.
+Its `cleanAndCopyFlutterAsset` copies AOT `app.so` to project `libapp.so` and
+copies native assets into project libs. Installed Hvigor source
+`tasks/worker/native-strip.js` invokes SDK `llvm-strip --keep-section=.permission`
+into its stripped-output directory and can copy instead. That installed source
+is explanatory, not proof of the exact cloud toolchain/task path or a new pin.
+The fix neither reproduces nor disables that operation.
+
 ## Scoped implementation plan
 
 1. Complete verified native artifact selection/restoration without changing

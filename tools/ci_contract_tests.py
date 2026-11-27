@@ -274,6 +274,171 @@ class PackagingContracts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, self.assertRaisesRegex(ValueError, 'ELF'):
             native.extract_staged(stream, Path(directory), 'ohos', 'arm64-v8a')
 
+    @staticmethod
+    def mobile_fixture(root):
+        """Create source-only synthetic OHOS inputs for hosted contract tests."""
+        platform, abi = 'ohos', 'arm64-v8a'
+
+        def elf(payload):
+            header = bytearray(64)
+            header[:6] = b'\x7fELF\x02\x01'
+            struct.pack_into('<H', header, 18, native.MACHINE[abi])
+            return bytes(header) + payload
+
+        prefixes, data_files = native.allowed_members(platform, abi)
+        runtime = {name: elf(name.encode('ascii'))
+                   for name in ('libjvm.so', 'libqfli_java.so', 'libqfli_javac.so')}
+        data = {'zip': b'verified JDK data archive', 'json': b'{"version":1}'}
+        files = {}
+        for prefix in prefixes:
+            for name, body in runtime.items():
+                files[prefix + name] = hashlib.sha256(body).hexdigest()
+                path = root / (prefix + name)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(body)
+        for name in data_files:
+            body = data[name.rsplit('.', 1)[1]]
+            files[name] = hashlib.sha256(body).hexdigest()
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(body)
+        records = [{'platform': platform, 'abi': abi, 'files': files}]
+        payload = {f'libs/{abi}/{name}': body for name, body in runtime.items()}
+        payload.update({f'resources/rawfile/jdk-{abi}.{kind}': body
+                        for kind, body in data.items()})
+        payload['module.json'] = b'{}'
+        for pack in app.PACK_ASSETS:
+            payload[f'resources/rawfile/flutter_assets/{pack}/fixture'] = b'asset'
+        for name in ('libapp.so', 'libflutter.so', 'libqfli_ohos.so', 'libplugin.so'):
+            original = elf(b'same-build unstripped ' + name.encode('ascii'))
+            # Model packaging changing a Flutter/plugin ELF, without claiming
+            # these synthetic bytes reproduce any real Hvigor strip algorithm.
+            payload[f'libs/{abi}/{name}'] = elf(b'same-build packaged ' + name.encode('ascii'))
+            path = root / f'ohos/entry/libs/{abi}/{name}'
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(original)
+        return records, payload
+
+    @staticmethod
+    def write_mobile_fixture(package, payload):
+        with zipfile.ZipFile(package, 'w') as archive:
+            for name, body in payload.items():
+                archive.writestr(name, body)
+
+    def test_mobile_jdk_uses_prebuild_hashes_not_flutter_output_glob(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            records, payload = self.mobile_fixture(root)
+            abi = 'arm64-v8a'
+            package = root / 'build/ohos/hap/entry-default-unsigned.hap'
+            package.parent.mkdir(parents=True)
+            self.write_mobile_fixture(package, payload)
+            (root / 'pubspec.yaml').write_text('version: 1.0.0+1\n', encoding='utf-8')
+            args = SimpleNamespace(platform='ohos', arch=abi, output=root / 'output')
+            args.output.mkdir()
+            manifest = {'native_inputs': records}
+            with mock.patch.object(app, 'ROOT', root):
+                app.collect(args, manifest)
+            result, = json.loads((args.output / 'reports/package-inspection.json').read_text(encoding='utf-8'))
+            self.assertEqual(len(manifest['packages']), 1)
+            with zipfile.ZipFile(args.output / manifest['flutter_intermediate']) as embedded:
+                self.assertEqual(embedded.read(f'libs/{abi}/libapp.so'), payload[f'libs/{abi}/libapp.so'])
+                self.assertEqual(embedded.read(f'libs/{abi}/libflutter.so'), payload[f'libs/{abi}/libflutter.so'])
+            self.assertEqual(result['staged_jdk_libraries'],
+                             ['libjvm.so', 'libqfli_java.so', 'libqfli_javac.so'])
+            self.assertEqual(result['native_comparison'],
+                             'verified_prebuild_native_inputs_files_sha256')
+            self.assertNotEqual(app.digest(root / f'ohos/entry/libs/{abi}/libapp.so'),
+                                result['packaged_elf']['libapp.so']['sha256'])
+            for name in ('libapp.so', 'libflutter.so', 'libqfli_ohos.so', 'libplugin.so'):
+                self.assertNotIn(name, result['staged_jdk_libraries'])
+                self.assertNotIn(f'libs/{abi}/{name}', result['native_files_sha256'])
+                identity = result['packaged_elf'][name]
+                self.assertEqual(identity['member'], f'libs/{abi}/{name}')
+                self.assertEqual(identity['elf_class'], 64)
+                self.assertEqual(identity['byte_order'], 'little')
+                self.assertEqual(identity['machine'], native.MACHINE[abi])
+                self.assertEqual(identity['sha256'], hashlib.sha256(payload[identity['member']]).hexdigest())
+                self.assertEqual(identity['bytes'], len(payload[identity['member']]))
+
+    def test_mobile_native_provenance_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            records, payload = self.mobile_fixture(root)
+            package = root / 'unsigned.hap'
+            self.write_mobile_fixture(package, payload)
+            abi = 'arm64-v8a'
+            canonical = f'native/build/ohos/jniLibs/{abi}/libjvm.so'
+            mirror = f'ohos/entry/libs/{abi}/libjvm.so'
+            invalid = [None, [], {}, [records[0], records[0]],
+                       [{'platform': 'ohos', 'abi': 'x86_64', 'files': records[0]['files']}],
+                       [{'platform': 'ohos', 'abi': abi}],
+                       [{'platform': 'ohos', 'abi': abi, 'files': []}]]
+            for missing in (canonical, mirror, f'native/build/ohos/assets/jdk-{abi}.zip',
+                            f'ohos/entry/src/main/resources/rawfile/jdk-{abi}.json'):
+                changed = json.loads(json.dumps(records))
+                del changed[0]['files'][missing]
+                invalid.append(changed)
+            for path, value in ((canonical, 'not-a-digest'), (mirror, '0' * 64),
+                                (f'native/build/ohos/jniLibs/{abi}/nested/extra.so', '0' * 64),
+                                (f'native/build/ohos/jniLibs/{abi}/libapp.so', '0' * 64),
+                                ('unexpected/path', '0' * 64)):
+                changed = json.loads(json.dumps(records))
+                changed[0]['files'][path] = value
+                invalid.append(changed)
+            for index, value in enumerate(invalid):
+                with self.subTest(case=index), self.assertRaisesRegex(RuntimeError, 'native-input provenance'):
+                    app.inspect_mobile(package, 'ohos', abi, value)
+
+    def test_mobile_native_tamper_cannot_redefine_saved_hashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            records, payload = self.mobile_fixture(root)
+            abi = 'arm64-v8a'
+            cases = [(f'libs/{abi}/libjvm.so',
+                      (f'native/build/ohos/jniLibs/{abi}/libjvm.so',
+                       f'ohos/entry/libs/{abi}/libjvm.so'), 'native library differs'),
+                     (f'resources/rawfile/jdk-{abi}.json',
+                      (f'native/build/ohos/assets/jdk-{abi}.json',
+                       f'ohos/entry/src/main/resources/rawfile/jdk-{abi}.json'), 'JDK manifest differs'),
+                     (f'resources/rawfile/jdk-{abi}.zip',
+                      (f'native/build/ohos/assets/jdk-{abi}.zip',
+                       f'ohos/entry/src/main/resources/rawfile/jdk-{abi}.zip'), 'JDK archive differs')]
+            package = root / 'tampered.hap'
+            for member, staged_paths, error in cases:
+                with self.subTest(member=member):
+                    changed = dict(payload)
+                    changed[member] += b'tampered after native restore'
+                    # Mutating both source copies must not bless changed package
+                    # bytes. Only the saved restore hashes remain authoritative.
+                    for path in staged_paths:
+                        (root / path).write_bytes(changed[member])
+                    self.write_mobile_fixture(package, changed)
+                    with mock.patch.object(app, 'ROOT', root), self.assertRaisesRegex(RuntimeError, error):
+                        app.inspect_mobile(package, 'ohos', abi, records)
+
+    def test_mobile_flutter_and_plugin_elf_identity_is_not_a_hash_bypass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            records, payload = self.mobile_fixture(root)
+            package = root / 'bad-elf.hap'
+            abi = 'arm64-v8a'
+            for name in ('libapp.so', 'libflutter.so', 'libqfli_ohos.so', 'libplugin.so'):
+                member = f'libs/{abi}/{name}'
+                wrong_machine = bytearray(payload[member])
+                struct.pack_into('<H', wrong_machine, 18, 62)
+                wrong_class = bytearray(payload[member])
+                wrong_class[4] = 1
+                wrong_endian = bytearray(payload[member])
+                wrong_endian[5] = 2
+                for body in (b'not ELF', wrong_machine, wrong_class, wrong_endian):
+                    with self.subTest(name=name, header=bytes(body[:20])):
+                        changed = dict(payload)
+                        changed[member] = bytes(body)
+                        self.write_mobile_fixture(package, changed)
+                        with self.assertRaisesRegex(RuntimeError, 'packaged ELF'):
+                            app.inspect_mobile(package, 'ohos', abi, records)
+
     def test_ipa_keeps_modes_links_and_bytes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

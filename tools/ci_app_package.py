@@ -617,12 +617,51 @@ def member_digest(archive, name):
     return hasher.hexdigest()
 
 
-def inspect_mobile(package, platform, abi, root=ROOT):
-    """Inspect one required ABI without allowing a reduced universal ABI set."""
-    library_dir, data_dir, staged_libraries, staged_data = MOBILE_LAYOUT[platform]
-    staged = sorted(path.name for path in (root / staged_libraries / abi).glob('*.so'))
-    if not staged:
-        raise RuntimeError(f'No staged JDK library exists for {abi}')
+def mobile_native_hashes(records, platform, abi):
+    """Bind packaged JDK files to the verified restore, before Flutter writes libs."""
+    error = f'Invalid native-input provenance for {platform}/{abi}'
+    if not isinstance(records, list):
+        raise RuntimeError(f'{error}: missing restore records')
+    matches = [item for item in records if isinstance(item, dict)
+               and item.get('platform') == platform and item.get('abi') == abi]
+    if len(matches) != 1:
+        raise RuntimeError(f'{error}: expected exactly one restore record')
+    files = matches[0].get('files')
+    if not isinstance(files, dict) or not files:
+        raise RuntimeError(f'{error}: missing pre-build file hashes')
+    prefixes, data_files = native_inputs.allowed_members(platform, abi)
+    libraries = {name[len(prefixes[0]):]: value for name, value in files.items()
+                 if isinstance(name, str) and name.startswith(prefixes[0])}
+    if not {'libqfli_java.so', 'libqfli_javac.so', 'libjvm.so'} <= libraries.keys():
+        raise RuntimeError(f'{error}: incomplete JDK library inventory')
+    if any(not re.fullmatch(r'[^/\\:]+\.so', name) for name in libraries):
+        raise RuntimeError(f'{error}: invalid JDK library path')
+    if {'libapp.so', 'libflutter.so'} & libraries.keys():
+        raise RuntimeError(f'{error}: Flutter libraries are not native JDK inputs')
+    canonical = {prefixes[0] + name: value for name, value in libraries.items()}
+    canonical.update({name: files.get(name) for name in data_files[:2]})
+    expected_files = dict(canonical)
+    if platform == 'ohos':
+        expected_files.update({prefixes[1] + name: value for name, value in libraries.items()})
+        expected_files.update({mirror: canonical[source]
+                               for source, mirror in zip(data_files[:2], data_files[2:])})
+    if set(files) != set(expected_files):
+        raise RuntimeError(f'{error}: incomplete or unexpected restored paths')
+    if any(not isinstance(value, str) or not re.fullmatch(r'[a-f0-9]{64}', value)
+           or files[name] != value for name, value in expected_files.items()):
+        raise RuntimeError(f'{error}: invalid hashes or unequal OHOS mirrors')
+    library_dir, data_dir = MOBILE_LAYOUT[platform][:2]
+    packaged = {f'{library_dir}/{abi}/{name}': value for name, value in libraries.items()}
+    packaged.update({f'{data_dir}/jdk-{abi}.{kind}': canonical[source]
+                     for kind, source in zip(('zip', 'json'), data_files[:2])})
+    return libraries, packaged
+
+
+def inspect_mobile(package, platform, abi, native_records):
+    """Inspect packaged ELF files separately from the pre-build JDK inventory."""
+    library_dir, data_dir = MOBILE_LAYOUT[platform][:2]
+    native_libraries, expected_hashes = mobile_native_hashes(native_records, platform, abi)
+    staged = sorted(native_libraries)
     required_file(package)
     with zipfile.ZipFile(package) as archive:
         damaged = archive.testzip()
@@ -662,18 +701,32 @@ def inspect_mobile(package, platform, abi, root=ROOT):
                 tail = stream.read()
             if header[12:28] in (b'HAP Sig Block 42', b'<hap sign block>') or b'hw signed app   ' in tail:
                 raise RuntimeError('Unsigned HAP unexpectedly contains an OpenHarmony signing block')
+        packaged_elf = {}
+        for name in sorted(present):
+            member = f'{library_dir}/{abi}/{name}'
+            with archive.open(member) as stream:
+                header = stream.read(64)
+            if (len(header) < 64 or header[:6] != b'\x7fELF\x02\x01'
+                    or struct.unpack_from('<H', header, 18)[0] != native_inputs.MACHINE[abi]):
+                raise RuntimeError(f'The packaged ELF is not {abi}: {member}')
+            packaged_elf[name] = {
+                'member': member, 'elf_class': 64, 'byte_order': 'little',
+                'machine': struct.unpack_from('<H', header, 18)[0],
+                'bytes': archive.getinfo(member).file_size, 'sha256': member_digest(archive, member),
+            }
         for name in staged:
-            if member_digest(archive, f'{library_dir}/{abi}/{name}') != digest(
-                    root / staged_libraries / abi / name):
+            if packaged_elf[name]['sha256'] != native_libraries[name]:
                 raise RuntimeError(f'The packaged native library differs: {name}')
-        if member_digest(archive, f'{data_dir}/jdk-{abi}.json') != digest(
-                root / staged_data / f'jdk-{abi}.json'):
-            raise RuntimeError('The packaged JDK manifest differs from staged data')
+        manifest_name = f'{data_dir}/jdk-{abi}.json'
+        if member_digest(archive, manifest_name) != expected_hashes[manifest_name]:
+            raise RuntimeError('The packaged JDK manifest differs from verified native input')
         packaged = member_digest(archive, archive_name)
-    if packaged != digest(root / staged_data / f'jdk-{abi}.zip'):
-        raise RuntimeError('The packaged JDK archive differs from the staged JDK archive')
+        if packaged != expected_hashes[archive_name]:
+            raise RuntimeError('The packaged JDK archive differs from verified native input')
     return {'package': package.name, 'abi': abi, 'libraries': sorted(present),
             'staged_jdk_libraries': staged, 'jdk_archive_sha256': packaged,
+            'native_comparison': 'verified_prebuild_native_inputs_files_sha256',
+            'native_files_sha256': expected_hashes, 'packaged_elf': packaged_elf,
             'javaee_pack_files': pack_assets(names), 'entries': len(names)}
 
 
@@ -821,7 +874,8 @@ def collect(args, manifest):
             if source is None:
                 raise RuntimeError('Flutter did not produce the expected package')
             abis = ANDROID_ABIS if args.platform == 'android' else (args.arch,)
-            inspection = [inspect_mobile(source, args.platform, abi) for abi in abis]
+            inspection = [inspect_mobile(source, args.platform, abi, manifest.get('native_inputs'))
+                          for abi in abis]
             intermediate = args.output / 'intermediates'
             intermediate.mkdir(exist_ok=True)
             with zipfile.ZipFile(source) as built, zipfile.ZipFile(
