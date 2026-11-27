@@ -1,5 +1,30 @@
 # Migration audit evidence
 
+## Published checkpoint - 2026-11-27
+
+The shared gate accepted `67a04f07b5bab18aa7d8be75d041cb1621a88cf5` at
+16:34:51 +08:00, with no problems or warnings. The coordinator independently
+queried GitHub main, then fast-forwarded the clean destination from `18b8c66`.
+Source and destination had tree `aa54021f7325042beb960ef7c06934a887126345`,
+966 identical tracked entries and 597 Trellis entries. Both porcelain outputs
+were empty at inspection. Target Codex w6P:p1 independently confirmed the
+same checkpoint through Herdr. Target origin fetch and push are GitHub-only.
+Source retains its five legacy remotes; no non-GitHub publication occurred.
+
+Native run `45966775345` and OHOS verifier `45968648636` succeeded. Interop
+run `45966774971` succeeded. Cloud checks `45966775631` failed on two EOF
+blank lines and SDK tooling lock resolution. Package runs `45966774824` and
+`45968648558` failed. No successful six-platform installer result is implied.
+See `cloud-evidence.md` for the artifact and job ledger.
+
+The 17:00 core-last ruling accepts core
+`476a30acee21dc486ee2849dd8064a7be665e4d5` for this migration. Final core
+publication and the consumer pin bump are follow-up work, not current blockers.
+Recovery publication and real package/check results remain open. The original
+source directory, linked worktrees, private backups and all cleanup holds remain.
+
+The inventory below is dated historical evidence and predates this checkpoint.
+
 ## Dated Git and dependency inventory — 2026-11-27
 
 Herdr peer `w5W:p5` rechecked Git metadata at 15:29–15:38 +08:00

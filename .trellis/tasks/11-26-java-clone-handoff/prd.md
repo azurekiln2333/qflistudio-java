@@ -23,4 +23,6 @@ Verify the GitHub-only E drive clone, enforce cloud-only rules, hand off to dest
 
 ## Notes
 
-- This child remains in planning. Its parent owns final review and integration approval.
+- Unified migration execution is approved. The first checkpoint sync and
+  independent destination acknowledgement cover `67a04f0`. Final acceptance
+  remains with the parent after renewed cloud validation and recovery review.

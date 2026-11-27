@@ -1,5 +1,31 @@
 # Branch and worktree preservation
 
+## Coordinator refresh after publication - 2026-11-27
+
+All five live unfiltered remote queries succeeded again after the first gate.
+GitHub main is `67a04f07b5bab18aa7d8be75d041cb1621a88cf5`. Its release branch
+remains `60d97c783f29da767fafe503980812101f6aa61f`, already integrated into
+main. The tag remains `5cc53be254fa925d5675766e534f530e77be7a85`.
+The other four remotes still advertise only main at
+`18b8c661c3681756a85bce8666fbcc280d033117`, already in main ancestry. No
+new branch or tag was advertised. No remote branch was deleted or rewritten.
+
+Local release, backup and stash identities remain as inventoried below.
+Release worktree is clean at `60d97c7`. Native worktree remains detached at
+`a0e8899` with the same two dirty archived-task paths. Both worktrees and the
+source Git directory remain protected. No stash replay or removal occurred.
+
+Target fast-forwarded to the published checkpoint. Source and target tree
+`aa54021f7325042beb960ef7c06934a887126345` had 966 identical entries,
+including 597 Trellis entries; both were clean at that inspection. Destination
+Codex independently confirmed this through Herdr. Target origin fetch and push
+are GitHub-only; source retains all five configured remotes. Later CI and
+recovery edits require another publication and parity check.
+
+Core `476a30acee21dc486ee2849dd8064a7be665e4d5` is now an accepted migration
+input under the user core-last ruling. A later core pin bump is follow-up work.
+Earlier final-core/publication statements below are dated historical findings.
+
 ## Inventory boundary — 2026-11-27
 
 Peer: Herdr `w5W:p5`. Live remote queries ran at 15:29–15:30 +08:00

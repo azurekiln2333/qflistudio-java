@@ -20,7 +20,7 @@ Each platform needs actual run evidence, checksums, provenance and signing state
 
 Use GitHub origin only. After preservation and cloud validation, update a clean clone with fast-forward-only pull. Compare full commit IDs, tree IDs, tracked-file contents and durable Trellis inventories. Volatile Git metadata and excluded build caches are outside equality.
 
-Core coordinator confirmed target sibling qflistudio-core. Keep package name qfli_studio_core; use ../qflistudio-core and explicit application overrides for ../qflistudio-core/vendor/re_editor and ../qflistudio-core/vendor/xterm. Dependency overrides in the core package do not propagate to the application. Coordinate CI checkout paths and script callers in the same change. The reported core baseline is not the final accepted migration SHA; pin only an explicitly verified integration input. Resolve the application lock on GitHub and inspect its package-specific path blocks and logged digest before preserving the generated lock text in Git.
+Core coordinator confirmed target sibling qflistudio-core. Keep package name qfli_studio_core; use ../qflistudio-core and explicit application overrides for ../qflistudio-core/vendor/re_editor and ../qflistudio-core/vendor/xterm. Dependency overrides in the core package do not propagate to the application. Coordinate CI checkout paths and script callers in the same change. Pin Java migration workflows to accepted GitHub core main commit `476a30acee21dc486ee2849dd8064a7be665e4d5`. Keep that pin through Java migration acceptance; bumping `CORE_REF` after the final core push is a follow-up, not a blocker. Resolve the application lock on GitHub and inspect its package-specific path blocks and logged digest before preserving the generated lock text in Git.
 
 Track persistent rules prohibiting local builds, tests, analyzers, dependency hydration, emulators and artifact downloads. Permit source editing, read-only Git/source inspection and GitHub control commands. Ensure both Codex and Pi receive the policy through repository instructions.
 
@@ -29,4 +29,3 @@ Track persistent rules prohibiting local builds, tests, analyzers, dependency hy
 Record pre-merge heads and worktree ownership. Abort an unpushed conflicted merge normally. Use follow-up commits or reviewed reverts after publication; never rewrite shared main.
 
 Do not delete the old checkout until the destination acknowledges verification. Identify registered WSL distributions and VHD paths before ordinary directory cleanup. Shared distributions require owner coordination. Never recursively remove a build directory containing a registered VHD or unique source.
-

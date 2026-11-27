@@ -4,6 +4,22 @@
 
 Preserve Java source and Trellis progress on GitHub main, audit six-platform cloud delivery, verify the E drive clone and prepare Herdr handoff and safe cleanup.
 
+## Current coordination decision - 2026-11-27
+
+The user requires subprojects to finish before core. Core commit
+`476a30acee21dc486ee2849dd8064a7be665e4d5` is the accepted Java migration
+input. A final core migration SHA is not a prerequisite. Record a later
+CORE_REF bump as follow-up work. This supersedes earlier final-core gates in
+dated inventory notes without changing their historical observations.
+
+Published checkpoint `67a04f07b5bab18aa7d8be75d041cb1621a88cf5` reached source,
+GitHub and destination. Both Git trees were
+`aa54021f7325042beb960ef7c06934a887126345`, with 966 identical tracked entries
+and 597 Trellis entries. Both worktrees were clean at inspection. Destination
+Codex w6P:p1 independently acknowledged that checkpoint through Herdr. This
+does not accept the still-failing cloud checks/packages or unresolved recovery
+publication. Subsequent changes require a new gate, cloud evidence and sync.
+
 ## Confirmed scope
 
 - The source repository is `D:/MyNewProjects/qfli_java`.
