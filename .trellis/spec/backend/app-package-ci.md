@@ -45,8 +45,8 @@ and `xterm` to `../qflistudio-core/vendor/re_editor` and
 `../qflistudio-core/vendor/xterm`. A core package's overrides do not propagate
 to its consuming application. Verify the core checkout at immutable
 `476a30acee21dc486ee2849dd8064a7be665e4d5`. Core-check run `45689025146` reports
-success at that SHA. This is a provisional published baseline, not final core
-migration acceptance.
+success at that SHA. This is the accepted core-last baseline. The final core
+bump is a follow-up and does not block this migration.
 
 Use the accepted Flutter-OHOS tag `3.41.10-ohos-1.0.1` and verify framework SHA
 `adaf911c35c9136a7d18fc424d714c9ec7724e60`. Its source metadata pins upstream
@@ -57,8 +57,9 @@ hooks tooling override instead of trusting its movable SDK dependency tag.
 `https://gitcode.com/openharmony-sig/fluttertpc_dart_native`, paths
 `pkgs/code_assets` and `pkgs/hooks_runner`, and exact ref/resolved-ref
 `9d2eaf45940e5042637b3387b18292ed39223a4a`. Reject conflicting tooling package
-records across the SDK locks. Dart's version token must equal `3.11.5`, not just
-start with that string. Verify all three engine identity files before SDK use.
+records in the active `packages/flutter_tools` lock. The root SDK lock is retained
+as evidence, but its separate reference graph is not an active bootstrap identity.
+Dart's version token must equal `3.11.5`, not just start with that string. Verify all three engine identity files before SDK use.
 These checks preserve the accepted pins; they do not change native recipes.
 
 Native restore accepts only successful same-repository `Native OpenJDK` runs.
@@ -117,7 +118,8 @@ must not be treated as a complete source run.
 `GITHUB_ACTIONS=true`, `QFLI_TARGET`, `RUNNER_TEMP` and the standard GitHub
 repository/run environment identify the hosted invocation. Only native restore
 receives `GH_TOKEN`, with read-only Actions/contents access. Flutter subprocesses
-must not inherit that token. Keep the provisional core input and SDK pins above.
+must not inherit that token. Keep the accepted core-last baseline and SDK pins
+above. The final core bump follows the other repositories and is not a blocker.
 The source job installs `typescript@4.9.5` in runner scratch storage and passes
 `QFLI_TYPESCRIPT` to `node --test test/*.cjs`. Node is `24.14.1`. The host tests'
 old workstation fallback is not a cloud dependency source.
@@ -136,10 +138,12 @@ QFLI_LOCK_END app-pubspec.lock
 ```
 
 `resolved_app_lock` in provenance contains `report`, `sha256`, `bytes`,
-`encoding`, `newlines`, and `job_log_marker`. `core.resolved_dependency_paths`
-contains the three accepted package paths. SDK locks use the same log protocol
-with `flutter-root-pubspec.lock` / `flutter-tools-pubspec.lock`; their evidence
-records live in `flutter.resolved_locks`.
+`encoding`, `newlines`, and `job_log_marker`. The active Flutter bootstrap lock is `flutter-tools-pubspec.lock`, because
+`bin/internal/shared.sh` runs `pub upgrade` in `packages/flutter_tools`. Retain
+`flutter-root-pubspec.lock` as complete evidence, but do not require its
+repository reference graph to match the active tooling graph. The active lock
+must bind each tooling package to the exact repository, subpath, `ref`, and
+`resolved-ref` listed above.
 
 Suppress Actions command interpretation with a random stop/resume token while
 printing lock text. Reject text that would need credential/control-character
@@ -163,7 +167,7 @@ report/package artifact. Updating the lock requires renewed cloud checks.
 | pub get fails | Preserve command failure; do not claim a resolved lock |
 | Resolved lock absent/empty | Fail; do not set `dependencies_prepared` |
 | Path appears in a comment or another package | Reject incorrectly resolved package record |
-| Tooling ref is only a prefix match or conflicts across locks | Reject SDK setup |
+| Active Flutter tooling record is missing or conflicts with its repository/path/ref/resolved-ref pins | Reject SDK setup |
 | Lock contains credential-bearing or unsafe text | Fail before exposing or copying the text |
 | No pinned host transpiler or missing `QFLI_TYPESCRIPT` | Host source job is not a pass |
 | Native recipe/staging identity differs | Regenerate native inputs; do not bypass identity checks |
@@ -171,21 +175,20 @@ report/package artifact. Updating the lock requires renewed cloud checks.
 
 ### 5. Good, base and bad cases
 
-- Good: a hosted pub get resolves both root overrides, prints complete lock
-  text with digest, and records exact Java/core/SDK identities.
-- Base: analysis and tests independently run the same bootstrap/prepare path.
-  Packaging uses it too; Android still stops before downloading SDKs.
-- Bad: an old lock lacks xterm, while its manifest already declares xterm.
-  Treat the committed lock as stale until cloud resolution and coordinator review.
-- Bad: a lock contains the expected tooling SHA followed by extra characters,
-  or one SDK lock disagrees with another. Neither is the immutable pinned input.
+- Good: the active `flutter_tools` lock resolves both tooling overrides with
+  exact identities. The root SDK lock remains complete diagnostic evidence.
+- Bad: the active tooling lock contains the expected SHA followed by extra
+  characters, a wrong package path, or a conflicting repository. Reject setup.
+- Base: an unrelated root SDK lock may use hosted tooling records because
+  Flutter's bootstrap does not use that lock for `flutter_tools`.
 
 ### 6. Required tests and assertion points
 
 Run `python tools/ci_contract_tests.py` in the hosted source job only. Regressions
-assert package-specific path/source identity, missing-lock failure after pub get,
-complete log text beyond 12,000 characters, digest equality, sensitive-text
-refusal, exact Dart/tooling identity and host-transpiler wiring. Existing tests
+assert package-specific app path/source identity, active Flutter tooling lock
+identity, missing-lock failure after pub get, complete log text beyond 12,000
+characters, digest equality, sensitive-text refusal, exact Dart/tooling identity
+and host-transpiler wiring. Existing tests
 retain the six-target matrix, Android ABI blocker, native corruption/ELF rejection,
 IPA modes/links, installer archive read-back and cross-run evidence distinction.
 Run actionlint, Python/shell checks, complete Flutter analysis/tests, native
@@ -370,7 +373,8 @@ have passed.
   platform job must fail explicitly.
 - Cloud-resolved application lock text/digest and coordinator review of the
   stale committed lock; no local dependency resolution or artifact download.
-- Final core migration acceptance and a coordinated immutable pin update.
+- The accepted core-last baseline remains `476a30acee21dc486ee2849dd8064a7be665e4d5`.
+  The final core bump is a follow-up, not a blocker.
 - Production signing, notarization and device/installer execution are separate
   unverified gates. This task does not supply credentials.
 

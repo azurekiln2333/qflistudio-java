@@ -43,6 +43,7 @@ PACKAGE = installers.PACKAGE
 BINARY = installers.BINARY
 CORE_REPOSITORY = 'azurekiln2333/qflistudio-core'
 CORE_COMMIT = '476a30acee21dc486ee2849dd8064a7be665e4d5'
+CORE_ACCEPTANCE = 'accepted_core_last_baseline_final_core_bump_follow_up_not_blocker'
 FLUTTER_REPOSITORY = 'https://gitcode.com/openharmony-tpc/flutter_flutter.git'
 FLUTTER_TAG = '3.41.10-ohos-1.0.1'
 FLUTTER_COMMIT = 'adaf911c35c9136a7d18fc424d714c9ec7724e60'
@@ -254,7 +255,7 @@ def initial_manifest(args):
                    'image': os.environ.get('ImageOS', ''),
                    'image_version': os.environ.get('ImageVersion', '')},
         'core': {'repository': CORE_REPOSITORY, 'commit': CORE_COMMIT,
-                 'acceptance': 'provisional_baseline_final_migration_not_accepted',
+                 'acceptance': CORE_ACCEPTANCE,
                  'baseline_check_run': '45689025146'},
         'flutter': {'repository': FLUTTER_REPOSITORY, 'tag': FLUTTER_TAG, 'commit': FLUTTER_COMMIT,
                     'engine': ENGINE_COMMIT, 'ohos_engine': OHOS_ENGINE_COMMIT,
@@ -317,6 +318,20 @@ def validate_flutter_version(version):
     if (version.get('frameworkRevision') != FLUTTER_COMMIT
             or version.get('dartSdkVersion', '').split()[:1] != [DART_VERSION]):
         raise RuntimeError('The Flutter or Dart version differs from the pinned release')
+
+
+def write_tooling_overrides(path, overrides):
+    """Apply the pinned native-tooling override to one SDK package root."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(overrides, encoding='utf-8')
+
+
+def sdk_lock_sources(sdk):
+    """Return SDK locks and identify the lock used by Flutter's bootstrap."""
+    return (
+        (sdk / 'pubspec.lock', 'flutter-root-pubspec.lock', False),
+        (sdk / 'packages/flutter_tools/pubspec.lock', 'flutter-tools-pubspec.lock', True),
+    )
 
 
 def tooling_overrides():
@@ -410,7 +425,10 @@ def setup_flutter(args, manifest):
         if (sdk / 'bin/internal' / name).read_text(encoding='utf-8').strip() != expected:
             raise RuntimeError(f'Unexpected Flutter engine identity: {name}')
     overrides = tooling_overrides()
-    (sdk / 'packages/flutter_tools/pubspec_overrides.yaml').write_text(overrides, encoding='utf-8')
+    # Flutter's bin/internal/shared.sh runs pub upgrade in flutter_tools. The
+    # root lock is a repository reference lock, not the active tool graph.
+    write_tooling_overrides(
+        sdk / 'packages/flutter_tools/pubspec_overrides.yaml', overrides)
     (reports / 'flutter-tool-pubspec-overrides.yaml').write_text(overrides, encoding='utf-8')
     env = environment(args.platform)
     publish_environment({'QFLI_FLUTTER_ROOT': sdk}, [sdk / 'bin'])
@@ -429,15 +447,24 @@ def setup_flutter(args, manifest):
     run([flutter(args), 'config', '--list'], reports / 'flutter-effective-config.log', env=env)
     run([flutter(args), 'precache', '--' + args.platform], reports / 'flutter-precache.log', env=env)
     locks = []
+    active_locks = []
     manifest['flutter']['resolved_locks'] = []
-    for source in (sdk / 'pubspec.lock', sdk / 'packages/flutter_tools/pubspec.lock'):
+    manifest['flutter']['lock_authority'] = 'packages/flutter_tools/pubspec.lock'
+    for source, name, active in sdk_lock_sources(sdk):
         if source.exists():
-            name = 'flutter-root-pubspec.lock' if source.parent == sdk else 'flutter-tools-pubspec.lock'
             text, evidence = report_resolved_lock(source, reports, name)
             locks.append(text)
+            if active:
+                active_locks.append(text)
             manifest['flutter']['resolved_locks'].append(evidence)
-    if not tooling_resolved(locks):
-        raise RuntimeError('The Flutter tooling lock did not resolve the pinned override')
+    if len(locks) != 2 or len(active_locks) != 1:
+        raise RuntimeError('The Flutter SDK bootstrap must expose root and flutter_tools locks')
+    # Flutter's bin/internal/shared.sh runs pub upgrade in flutter_tools. The
+    # root lock is a repository reference lock and is not the active tool
+    # package graph. Validate its evidence, but do not require its unrelated
+    # development graph to match the active tooling override.
+    if not tooling_resolved(active_locks):
+        raise RuntimeError('The active Flutter tooling lock did not resolve the pinned override')
     manifest['flutter']['tooling_overrides_verified_in_lock'] = True
 
 
@@ -926,8 +953,10 @@ def summary_lines(target, manifest):
         for item in native:
             lines.append(f'| Native JDK source ({item["abi"]}) | run `{item["run_id"]}`, artifact '
                          f'`{item["artifact"]}`, check `{item["recipe_check"]}` |')
-    lines += [f'| Core baseline | `{CORE_COMMIT}` (provisional; final migration pending) |',
-              '| Artifact retention | requested 14 days; expired artifacts require regeneration |']
+    lines += [
+        f'| Core baseline | `{CORE_COMMIT}` (accepted core-last baseline; final core bump is a follow-up, not a blocker) |',
+        '| Artifact retention | requested 14 days; expired artifacts require regeneration |',
+    ]
     if manifest.get('error'):
         lines.append(f'| Failure | {cell(manifest["error"])[-600:]} |')
     if manifest.get('package_artifact_url'):

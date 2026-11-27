@@ -102,7 +102,7 @@ jobs:
           python-version: '3.12'
       - name: Fail closed on unsupported package architectures
         run: python tools/ci_app_package.py preflight
-      - name: Check out provisional published core baseline
+      - name: Check out accepted migration core pin
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: azurekiln2333/qflistudio-core

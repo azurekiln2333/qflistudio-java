@@ -133,6 +133,67 @@ class PackagingContracts(unittest.TestCase):
         self.assertFalse(app.tooling_resolved([lock.replace('pkgs/hooks_runner', 'pkgs/code_assets')]))
         self.assertFalse(app.tooling_resolved([lock.replace('    source: git', '    source: hosted')]))
 
+    def test_setup_flutter_uses_active_lock_and_retains_both_lock_receipts(self):
+        def tooling_lock(*, bad=False):
+            records = []
+            for package in ('code_assets', 'hooks_runner'):
+                ref = '0' * 40 if bad and package == 'code_assets' else app.TOOLING_COMMIT
+                records.append(
+                    f'  {package}:\n    dependency: "direct overridden"\n'
+                    f'    description:\n      path: "pkgs/{package}"\n'
+                    f'      ref: "{ref}"\n      resolved-ref: "{ref}"\n'
+                    f'      url: "{app.TOOLING_REPOSITORY}"\n'
+                    '    source: git\n    version: "1.0.0"\n')
+            return 'packages:\n' + ''.join(records) + 'sdks:\n  dart: ">=3.11.5 <4.0.0"\n'
+
+        def setup(root_lock, active_lock, *, expected_error=False):
+            with tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                sdk = root / 'flutter'
+                (sdk / '.git').mkdir(parents=True)
+                tools = sdk / 'packages/flutter_tools'
+                tools.mkdir(parents=True)
+                for name, value in (('engine.version', app.ENGINE_COMMIT),
+                                    ('engine.ohos.version', app.OHOS_ENGINE_COMMIT),
+                                    ('engine.ohos.har.version', app.OHOS_ENGINE_COMMIT)):
+                    (sdk / 'bin/internal').mkdir(parents=True, exist_ok=True)
+                    (sdk / 'bin/internal' / name).write_text(value + '\n', encoding='utf-8')
+                (sdk / 'pubspec.lock').write_text(root_lock, encoding='utf-8')
+                (tools / 'pubspec.lock').write_text(active_lock, encoding='utf-8')
+                args = SimpleNamespace(platform='linux', flutter_root=sdk, output=root / 'out')
+                (args.output / 'reports').mkdir(parents=True)
+                manifest = {'flutter': {}}
+
+                def run_command(command, *unused, **options):
+                    if '--version' in command:
+                        return json.dumps({'frameworkRevision': app.FLUTTER_COMMIT,
+                                           'dartSdkVersion': app.DART_VERSION + ' (stable)'})
+                    return ''
+
+                with mock.patch.object(app, 'checkout_flutter_release'), \
+                        mock.patch.object(app, 'environment', return_value={}), \
+                        mock.patch.object(app, 'publish_environment'), \
+                        mock.patch.object(app, 'run', side_effect=run_command), \
+                        redirect_stdout(io.StringIO()):
+                    if expected_error:
+                        with self.assertRaisesRegex(RuntimeError, 'active Flutter tooling lock'):
+                            app.setup_flutter(args, manifest)
+                    else:
+                        app.setup_flutter(args, manifest)
+                self.assertEqual(len(manifest['flutter']['resolved_locks']), 2)
+                self.assertTrue((args.output / 'reports/flutter-root-pubspec.lock').is_file())
+                self.assertTrue((args.output / 'reports/flutter-tools-pubspec.lock').is_file())
+                self.assertEqual(manifest['flutter']['lock_authority'],
+                                 'packages/flutter_tools/pubspec.lock')
+                self.assertEqual(manifest['flutter'].get('tooling_overrides_verified_in_lock', False),
+                                 not expected_error)
+
+        # The root SDK reference lock may use hosted records. The active tool
+        # lock must satisfy the exact pinned git identity.
+        setup('packages:\n  code_assets:\n    source: hosted\n', tooling_lock())
+        # A correct root lock cannot hide a conflicting active tooling lock.
+        setup(tooling_lock(), tooling_lock(bad=True), expected_error=True)
+
     def test_host_contract_workflow_installs_the_required_transpiler(self):
         workflow = (app.ROOT / '.github/workflows/cloud-checks.yml').read_text(encoding='utf-8')
         self.assertIn('typescript@4.9.5', workflow)
