@@ -1,0 +1,12 @@
+feat(backup): export and restore whole application data as qfliz
+
+Replace Settings project JSON actions with background ZIP backups of confirmed
+private roots, including binary resources and runtime data, with root app_info.json.
+Stage imports without changing live stores; restore before startup with recoverable
+transactions and a cold restart gate. Validate checksums, paths and product identity,
+preserve original data on interruption and rebase explicit private path references.
+
+Validation: core 570 tests passed (1 Unix-specific test skipped on Windows),
+Java 84 tests passed, and core/Java static analysis passed.
+
+Co-Authored-By: Claude <noreply@anthropic.com>

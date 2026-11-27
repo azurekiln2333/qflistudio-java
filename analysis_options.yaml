@@ -17,6 +17,9 @@ analyzer:
     # Spring Boot proof project). It is not product source, so it must not make
     # `flutter analyze` noisy or fail the gate.
     - build/**
+    # Inert historical snapshots retain unresolved imports and source variants.
+    # GitHub checks their preservation ledger without treating them as app code.
+    - .trellis/tasks/11-26-github-cloud-migration/research/recovered-source/**
 
 linter:
   # The lint rules applied to this project can be customized in the

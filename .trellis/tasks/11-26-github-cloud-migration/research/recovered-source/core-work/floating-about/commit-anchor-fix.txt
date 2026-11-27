@@ -1,0 +1,7 @@
+fix(editor): keep restore toggles anchored to the right edge
+
+Preserve the measured right edge and vertical center when collapsing or
+expanding the global editor control, then clamp its new bounds. Replace
+the fullscreen/code toggle icons with rounded directional chevrons.
+
+Co-Authored-By: Claude <noreply@anthropic.com>

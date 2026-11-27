@@ -1,0 +1,7 @@
+#!/bin/sh
+exec /usr/bin/clang++ \
+  --target=aarch64-linux-android28 \
+  --sysroot=/HISTORICAL_ANDROID_SDK_DO_NOT_RUN/ndk/27.0.12077973/toolchains/llvm/prebuilt/windows-x86_64/sysroot \
+  -resource-dir=/HISTORICAL_ANDROID_SDK_DO_NOT_RUN/ndk/27.0.12077973/toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18 \
+  --rtlib=compiler-rt \
+  -fuse-ld=lld -stdlib=libc++ "$@"

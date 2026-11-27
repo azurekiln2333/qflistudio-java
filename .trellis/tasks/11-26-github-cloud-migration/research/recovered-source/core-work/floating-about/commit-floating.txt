@@ -1,0 +1,7 @@
+feat(editor): allow moving and collapsing the restore control
+
+Keep the global restore control mounted across editor and modal transitions.
+Preserve dragged position and circle mode, clamp measured bounds and accumulate
+all pointer updates before a frame. Cover retained state and animation regressions.
+
+Co-Authored-By: Claude <noreply@anthropic.com>

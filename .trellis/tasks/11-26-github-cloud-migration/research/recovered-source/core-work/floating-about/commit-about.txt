@@ -1,0 +1,6 @@
+feat(settings): show product details on a dedicated About page
+
+Open a secondary page from existing About entry points while preserving active
+product identity, version and licenses. Cover Back, offline products and large text.
+
+Co-Authored-By: Claude <noreply@anthropic.com>

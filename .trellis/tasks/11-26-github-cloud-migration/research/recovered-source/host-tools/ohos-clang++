@@ -1,0 +1,8 @@
+#!/bin/sh
+exec /usr/bin/clang++ \
+  --target=x86_64-linux-ohos \
+  --sysroot=/HISTORICAL_HOST_ROOT_DO_NOT_RUN/qfli-ohos-sdk/sysroot \
+  -resource-dir=/HISTORICAL_HOST_ROOT_DO_NOT_RUN/qfli-ohos-sdk/llvm/lib/clang/15.0.4 \
+  -isystem /HISTORICAL_HOST_ROOT_DO_NOT_RUN/qfli-ohos-sdk/llvm/include/c++/v1 \
+  -L/HISTORICAL_HOST_ROOT_DO_NOT_RUN/qfli-ohos-sdk/llvm/lib/x86_64-linux-ohos \
+  -fuse-ld=lld -stdlib=libc++ "$@"
