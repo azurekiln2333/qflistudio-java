@@ -69,7 +69,7 @@ switch for a normal build; with it off every call is a single `const` check.
 
 ### On-device result (release build)
 
-`flutter build hap --release` → installed on 192.168.68.207:46551 (14u) → opened
+`flutter build hap --release` → installed on `<redacted device address>` (14u) → opened
 the same project from the home page 3–5 times.
 
 **Verdict: the stutter is gone.** No `QFLI_PERF` profile build was needed — the

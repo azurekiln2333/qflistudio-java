@@ -8,14 +8,14 @@
 #   Open the desired page on the phone first; this script does not navigate it.
 #   powershell -File tools/power-report/capture_scenario.ps1 -Scenario list
 #
-# Notes proven on device 192.168.68.207:46551 (MRT-AL10, API 26):
+# Notes proven on device <redacted device address> (MRT-AL10, API 26):
 #   * The working invocation is `hdc -t <t> shell SP_daemon <flags>`.
 #   * -f (frames), -c (cpu) and -p (power) CAN be combined in ONE invocation, so
 #     one 30 s run yields all three sections on a single, aligned time window.
 #   * Not every device supports -p; a missing -p section is reported, not faked.
 
 param(
-    [string]$Target = '192.168.68.207:46551',
+    [string]$Target = $env:QFLI_HDC_TARGET,
     [string]$Package = 'com.azurekiln.qfli.java',
     [ValidateSet('list', 'detail', 'copy', 'clear-external', 'offscreen', 'reenter')]
     [string]$Scenario = 'list',
@@ -29,7 +29,11 @@ function Invoke-SpDaemon {
     param([string[]]$SpArgs)
     # SP_daemon must be run through the device shell; passing its flags straight
     # to hdc would send them to hdc itself.
-    & hdc -t $Target shell SP_daemon @SpArgs 2>&1
+    if ([string]::IsNullOrWhiteSpace($Target)) {
+        & hdc shell SP_daemon @SpArgs 2>&1
+    } else {
+        & hdc -t $Target shell SP_daemon @SpArgs 2>&1
+    }
 }
 
 $notes = @{

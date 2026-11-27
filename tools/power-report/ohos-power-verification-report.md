@@ -8,7 +8,7 @@
 
 ## 设备与安装包
 
-- 无线调试目标：`192.168.68.207:46551`。旧端口 46661 已失效，后续实际连接和采样均使用 46551。
+- 无线调试目标：`<redacted device address>`。旧端口已失效，后续实际连接和采样均使用更新后的端口。
 - 型号：MRT-AL10；API 26；系统构建参数返回 `MRT-AL10 7.0.0.109(SP6C00E105R7P2)`；采样时屏幕坐标为 1272 × 2860。
 - 与原报告的 HarmonyOS 6.1.1.120 / 2832 × 1280 环境不同，不能视为原环境的同条件复测。
 - 实际安装并启动：`com.azurekiln.qfli.java`，版本 1.0.0 / versionCode 1。已有 `com.azurekiln.qfli.jvmx` 是另一个应用，本轮没有卸载或清除其数据。
@@ -22,7 +22,7 @@
 页面提前摆到指定状态，等待页面切换、键盘和提示条等有限动画结束，再采集约 30 秒。采样使用：
 
 ```powershell
-hdc -t 192.168.68.207:46551 shell SP_daemon -N 30 -PKG com.azurekiln.qfli.java -f -c -p -print
+hdc shell SP_daemon -N 30 -PKG com.azurekiln.qfli.java -f -c -p -print
 ```
 
 `-f -c -p` 可在这台设备上组合使用。FPS、CPU 和电池读数来自同一次采集。
@@ -85,7 +85,7 @@ hdc -t 192.168.68.207:46551 shell SP_daemon -N 30 -PKG com.azurekiln.qfli.java -
 powershell -File tools/power-report/capture_scenario.ps1 -Scenario list
 ```
 
-可将 `list` 改为 `detail`、`copy`、`clear-external` 或 `reenter`。无线调试端口变了就加 `-Target 192.168.68.207:新端口`。脚本只采样，不会自动切换页面，也不会仅凭 `-Scenario` 判断页面是否正确。
+可将 `list` 改为 `detail`、`copy`、`clear-external` 或 `reenter`。可用 `-Target` 指定无线调试目标，或设置 `QFLI_HDC_TARGET` 环境变量。脚本只采样，不会自动切换页面，也不会仅凭 `-Scenario` 判断页面是否正确。
 
 3. 查看输出的 FPS 最大值和非零样本数、进程 CPU 最高值及原始电池范围。完整数据保存到 `captures/`；缺少数字读数会明确显示“无样本”，不会算作 0 FPS。
 4. 判断原质量问题是否通过，需在原质量平台重跑“前台不可见动效”检测。若复现，用原生帧追踪确认 `FlutterSurface / XComponent` 的具体 surface 及 buffer 提交，不能只看整屏刷新率。
