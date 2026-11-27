@@ -11,7 +11,56 @@ Exact authored-only inventory at the backup root:
 The durable receipt's **Exact authored file inventory** section mirrors those
 124 source-relative paths and source/copy lengths without raw payloads.
 
-## Scope and status
+## Dated correction and CI-decoupled boundary — 2026-11-27
+
+This correction uses p4's completed 18:50–18:53 +08:00 Git observation and
+the accepted frozen recovery handoff. It adds no inventory, source/private
+payload read, generated-root traversal, validation, copy, move or deletion.
+Only this report, `branches.md` and `audit.md` are edited in this correction.
+All counts and byte totals below keep their original observation dates.
+
+The 116-path recovery candidate set now contains 108 inert payload snapshots,
+with dispositions for all 124 inputs. Sixteen original private bodies remain
+outside Git with curated intent in provenance. All 21 core Dart variants are
+retained: 15 covered candidates, one duplicate and five unresolved reuse holds.
+The accepted inert-archive publication review is not feature integration,
+whole-file supersession, original-byte equality, license or runtime approval.
+Gated publication and fresh-clone availability require coordinator evidence.
+Do not publish private originals, replay recovered helpers or retire originals.
+
+The 17:00 core-last ruling accepts
+`476a30acee21dc486ee2849dd8064a7be665e4d5` for migration. Final core publication
+and the consumer pin bump are follow-up. This supersedes the older
+final-core-unavailable blocker below without clearing any source/reuse hold.
+
+The 18:50 ruling in `D:/MyNewProjects/_orchestra/decisions/ci-decoupled.md`
+allows source migration to finish independently of pending CI. Once reviewed
+publication, exact pushed-SHA/tree parity, committed rules, preservation records
+and destination acknowledgement exist, the coordinator may record
+`migrated.json` with pending CI IDs. `done.json` needs final-SHA CI evidence
+and failure triage. Migration-caused failures still require correction and a
+new gate. No marker or new parity result is claimed by this report.
+
+**CI decoupling is not cleanup clearance.** All 27 exact generated roots
+remain KEEP. Four OHOS totals remain unknown after six skipped reparse entries.
+The future release map and acceptance fields below remain empty. Root-specific
+hosted regeneration, fresh writer/path review, backup receipts and separate
+literal-path owner release still precede any future cleanup operation.
+
+The source `.git` still serves both linked worktrees. Native-worktree
+`results.md` lacks main's later historical cloud-only warning; the old claim
+that both dirty task records equal current main is stale. Preserve the
+worktrees, two dirty records, recovery stash and backup identity. No reset,
+worktree retirement or old source-root removal is authorized.
+
+Keep the registered
+`build/wsl/qfli-java-build/ext4.vhdx`, the whole `build/core-work/`, original
+private/raw capture roots, external backups, other distributions and other
+repositories excluded. No WSL, `build/wsl`, raw or generated root was accessed
+in this correction. The future procedure remains unexecuted and supplies no
+current deletion or movement authorization.
+
+## Scope and status — historical preservation and metadata rounds
 
 The initial report was a read-only inventory and an unexecuted preservation
 plan. Its claim that external `backup-manifest.json` existed was incorrect.
@@ -146,8 +195,9 @@ Regeneration status codes apply to the table:
   `.github/workflows/cloud-checks.yml` performs hosted dependency preparation,
   analysis and tests. `.github/workflows/app-package.yml` performs hosted
   builds and captures intermediates through `tools/ci_app_package.py`.
-  Exact historical cache bytes need not recur. No accepted candidate run or
-  final core migration input is established here. Android packaging remains
+  Exact historical cache bytes need not recur. No accepted candidate run is
+  established by this inventory. The later core-last ruling accepts the core
+  input without releasing any generated root. Android packaging remains
   blocked on reviewed armeabi-v7a native/application support.
 - **N — Native recipe with historical hosted evidence only.**
   `.github/workflows/native-build.yml` and `native/openjdk/ci/` provide the
@@ -159,9 +209,10 @@ Regeneration status codes apply to the table:
   `tools/prepare_javaee_packs.py --packs all`, called by the hosted package
   helper, uses `tools/javaee8.lock.json` and `tools/spring_boot.lock.json`.
   Preserve those locks and preparation source. Do not run hydration locally.
-- **S — Probe regeneration unproved.** Four probe source files have private
-  source-hold copies. A reviewed cloneable source disposition and a hosted
-  compilation recipe/run for this exact probe output remain open.
+- **S — Probe regeneration unproved.** The four probe source files now have
+  inert recovery candidates as well as private source-hold copies. Gated
+  cloneable availability and a hosted recipe/run for this exact compiled output
+  remain separate evidence gaps. No compiled output is cleared for retirement.
 - **C — Interpreter cache only.** Python may recreate bytecode from reviewed
   source during permitted hosted execution. These cache bytes are not a
   portable dependency, source backup or cloud acceptance result.
@@ -245,15 +296,18 @@ The manifest lists each exact source, destination and byte length. The authored
 copy set totals 124 files, 716,472 bytes. These are private preservation copies,
 not publication clearance or permission to execute historical recipes.
 
-**Cloneable-source preservation is still open.** The authored-only CSV is at
+**Cloneable-source publication still needs coordinator evidence.** The earlier
+private-hold inventory below is historical. The completed recovery batch now
+maps all 124 inputs to 108 inert payload candidates or 16 private-original
+curated dispositions in `research/recovered-source/disposition.csv`.
+See `research/recovered-source-review.md` for the accepted review and limits.
+That finite candidate set is not a completed publication or retirement receipt.
+
+The authored-only CSV is at
 `D:/MyNewProjects/_migration-backup/qflistudio-java-20261127/authored-source-hold-manifest-20261127.csv`.
-The durable receipt mirrors all 124 paths/lengths for publication review.
-Coordinator/core owner must map accepted payloads to reviewed versioned source,
-inert patches or exact published provenance outside ignored build/capture
-trees. Redact private identifiers and machine paths first. Record each accepted
-destination or superseding immutable revision. Do not force-add `build/`, bulk
-publish the private hold or count an inventory as source payload preservation.
-Retain originals until per-file disposition and fresh-clone preservation exist.
+The durable receipt mirrors all 124 paths/lengths. Do not force-add `build/`,
+bulk publish the private hold or count an inventory as payload preservation.
+Retain originals until gated cloneable preservation and separate owner release.
 
 ## Core-work source comparison and disposition
 
@@ -263,9 +317,11 @@ last-fetched `refs/remotes/github/main` at
 `573d1b6eecf1c2b392ad753264a5a09f62f8335e`. These are historical observations,
 not current remote proof. Latest core progress and parent task records were
 read during this follow-up. Implementation has resumed and the task is
-`in_progress`. The prior stay-in-planning blocker is superseded. **Final
-accepted core migration SHA is still unavailable.** Do not promote the review
-baseline or an observed in-flight SHA to the final Java dependency pin.
+`in_progress`. The prior stay-in-planning blocker is superseded. The later
+17:00 core-last ruling accepts published core
+`476a30acee21dc486ee2849dd8064a7be665e4d5` as the migration input. Final core
+publication and the consumer pin bump are follow-up, not migration blockers.
+This does not authorize substitution of another in-flight SHA or source reuse.
 
 All 21 staged-source Dart files had current/published-path counterparts in the
 initial comparison. Only
@@ -317,9 +373,11 @@ is authoritative for these five unresolved whole-file/behavior variants:
 
 The coordinator corrected its earlier forwarded list to this ledger. That
 superseded list did not release any preservation hold. All 20 non-identical
-originals remain pending core-owner disposition. **Archive-only acceptance is
-blocked for all 20 variants and helpers.** Source-hold copies are not a final
-retirement decision. Completion prose does not prove every variant superseded.
+originals remain held against deletion or overwrite. The completed inert
+recovery candidates and accepted publication review supersede the earlier
+blanket archive-only publication blocker. They do not resolve the five reuse
+holds, approve helper replay or establish whole-file supersession. Source-hold
+copies and completion prose remain insufficient for original retirement.
 
 ## Merge-backup disposition
 

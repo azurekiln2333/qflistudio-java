@@ -1,5 +1,46 @@
 # Migration audit evidence
 
+## Dated correction and CI-decoupled status — 2026-11-27
+
+Peer `w5W:p4` uses the completed 18:50–18:53 +08:00 Git observation for this
+correction. No new inventory or validation accompanies this text update.
+Source main was `ec941dd0757b9773cd96c8ffa1b220a3bb397d9f`, tree
+`1926b86c61d9c98ad1a3ccead1f05f966662ea96`. Live GitHub main remained
+`67a04f07b5bab18aa7d8be75d041cb1621a88cf5`, so source was one commit ahead.
+Concurrent CI/recovery edits were uncommitted. These are dated facts, not a
+later HEAD, publication, clean-state or destination-parity claim.
+
+All five live remote queries succeeded with unchanged release/tag identities.
+Release remained clean at `60d97c7`. Native remained detached at `a0e8899`
+with two dirty archived-task records. The earlier claim that both records
+match current main is superseded: `results.md` lacks main's cloud-only
+historical warning, while `task.json` still matches. Both worktrees depend
+on source `.git`. Backup/stash identities remain preserved. Three stashed
+interop source files still differ from main; no stash replay/drop or worktree
+retirement is authorized. See [branches.md](branches.md) for exact identities.
+
+The frozen recovery record now supplies 108 inert payload candidates and
+124 per-input dispositions in a 116-path candidate set. The independent
+publication review is accepted with its limits. This is not published-clone,
+content-equivalence, runtime, license or cleanup acceptance. All five core
+reuse holds, the 16 private original bodies and every raw/generated exclusion
+remain. See `research/recovered-source-review.md` and [cleanup.md](cleanup.md).
+
+The 18:50 ruling in `D:/MyNewProjects/_orchestra/decisions/ci-decoupled.md`
+requires non-CI work to proceed without waiting for cloud runs. After reviewed
+source publication, exact pushed-SHA/tree parity, committed cloud-only rules,
+preservation/cleanup records and destination acknowledgement, the coordinator
+may record `migrated.json` with CI pending. `done.json` additionally requires
+final-SHA CI evidence and the ruling's failure triage. Migration-caused
+failures still require correction and another publication gate. Neither
+marker is asserted by this audit update. No cloud failure is relabelled passed.
+
+Core `476a30acee21dc486ee2849dd8064a7be665e4d5` is accepted for migration;
+final core publication/pin replacement is follow-up, not a current blocker.
+CI decoupling does not relax generated-path regeneration, owner-release or
+WSL/worktree protections for any future cleanup. Target and storage state
+were not re-inspected. No deletion, movement or Git write was performed.
+
 ## Published checkpoint - 2026-11-27
 
 The shared gate accepted `67a04f07b5bab18aa7d8be75d041cb1621a88cf5` at
@@ -107,12 +148,16 @@ Four existing Herdr Pi peers used gpt-6.1-sol. All communication used Herdr. One
 
 ## Current completion gates — 2026-11-27
 
-Migration is not complete. The local release fast-forward and later
-coordinator interop commit are recorded. The dated remote/target inventory does
-not establish final parity. Remaining source review and durable Trellis
-publication still require coordinator disposition. Preserve the recovery stash,
-duplicate-tree backup identity and linked worktrees. Final core input, cloud
-delivery evidence, source/GitHub/destination parity and destination acknowledgement
-remain open.
+Non-CI migration acceptance is not declared here. The dated checkpoint proves
+parity only for `67a04f0`, not later source/recovery edits. Coordinator source
+review, gated publication, exact pushed-SHA/tree parity, committed cloud-only
+rules, preservation records and destination acknowledgement remain the
+non-CI acceptance steps. CI may remain pending in `migrated.json` under the
+18:50 ruling. Final-SHA evidence and failure triage remain requirements for
+`done.json` and honest delivery reporting. The accepted core pin is available;
+the final core bump is not a migration blocker.
+
+Preserve the recovery stash, duplicate-tree backup identity and linked
+worktrees. Preserve every generated/private/raw and core-reuse hold.
 The 2026-11-26 WSL observations above were not rechecked in this round. They
 supply no permission to start, move, unregister or delete WSL storage.

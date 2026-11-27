@@ -35,6 +35,11 @@ must stay outside Git. See the preservation and publication review reports.
 
 ## Acceptance gates
 
+The 2026-11-27 18:50 CI-decoupled ruling allows gated source migration,
+target parity and handoff to complete while hosted delivery remains pending.
+The external `migrated.json` records that boundary. `done.json` requires the
+final-SHA evidence and failure dispositions described in the ruling.
+
 - Publish only through the orchestra exact-SHA push gate. Its one-shot
   processor remains available even though the scheduler loop was stopped.
 - Record actual hosted source, helper, interop, Flutter and package results.
@@ -43,8 +48,9 @@ must stay outside Git. See the preservation and publication review reports.
   its path identities and digest before updating the committed lock text.
 - Android requires a reviewed armeabi-v7a native/staging/application design.
   Current preflight fails explicitly rather than weakening the three-ABI contract.
-- Core `476a30acee21dc486ee2849dd8064a7be665e4d5` remains provisional. Core
-  implementation has resumed, but no final accepted migration SHA is available.
+- Core `476a30acee21dc486ee2849dd8064a7be665e4d5` is the accepted migration
+  input under the 2026-11-27 core-last ruling. The final core bump is follow-up,
+  not a prerequisite for this migration.
 - The core report retains five unresolved variants. Inert source preservation
   does not approve integration, supersession, deletion or helper replay.
 - Verify destination HEAD/tree, clean status, GitHub-only origin and Herdr

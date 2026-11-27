@@ -1,5 +1,77 @@
 # Branch and worktree preservation
 
+## Coordinator semantic disposition — 2026-11-27
+
+Stash `7157534e50b7ae29acbfc7bad1a7b8b904f4fce2` was applied during release
+integration and reconciled in `468561dc2013c0b39ff532f65f48591ad5e83047`.
+The three differing shared interop files intentionally keep release retry,
+validation, deadline/reaping and lifecycle guards. Background transport remains
+additive with the unreaped-scratch fix. See `interop-review.md` for the exact
+file decisions. The resulting interop run `45966774971` passed at published
+`67a04f07b5bab18aa7d8be75d041cb1621a88cf5`; this is host coverage, not device
+acceptance. Do not replay the pre-reconciliation stash over those decisions.
+Keep the stash and external bundle as recovery history without treating their
+old differing blobs as an unmerged feature branch. No stash is dropped.
+
+The native worktree's missing historical warning is documentation drift.
+Its authored result body and task state were preserved in main. Keep that
+worktree and its patch until a separate retirement decision because it depends
+on source `.git`. The duplicate-tree backup ref also remains recovery history.
+
+## Dated peer correction — 2026-11-27
+
+Peer `w5W:p4` recorded the following Git-only snapshot at 18:50–18:53
++08:00. This documentation correction uses that completed observation. It
+adds no new inventory, target inspection, validation or Git mutation.
+
+- Source main was `ec941dd0757b9773cd96c8ffa1b220a3bb397d9f`, tree
+  `1926b86c61d9c98ad1a3ccead1f05f966662ea96`, with concurrent uncommitted
+  CI/recovery work. Live GitHub main remained
+  `67a04f07b5bab18aa7d8be75d041cb1621a88cf5`: source was one commit ahead,
+  zero behind. These are not final publication or clean-tree claims.
+- All five unfiltered live remote queries succeeded. GitHub still advertised
+  release `60d97c783f29da767fafe503980812101f6aa61f` and tag
+  `5cc53be254fa925d5675766e534f530e77be7a85`. The four legacy remotes still
+  advertised only main `18b8c661c3681756a85bce8666fbcc280d033117`. No unique
+  new advertised branch/tag or ref loss was observed. Source retained all five
+  fetch/push configurations. Remote changes remain coordinator-owned.
+- The release worktree was clean at `60d97c7`. The native worktree remained
+  detached at `a0e8899`, with only its archived `results.md` and `task.json`
+  dirty. Release, native HEAD and the native-input tag remain in main ancestry.
+  Both linked worktrees still resolve their common Git directory to
+  `D:/MyNewProjects/qfli_java/.git`; retain the source root and both worktrees.
+- **Correction to the older two-file equality claim:** native-worktree
+  `task.json` still matches main's corresponding content. Its `results.md`
+  lacks the five-line cloud-only historical warning now in main. The older
+  statement that both dirty files equal current main is no longer current.
+  Preserve both dirty records and the external patch pending owner disposition;
+  do not reset, replay or retire that worktree from this comparison.
+- Backup ref `dbf265692a33678756d597dca4131a9e8dc0e3e0` retains one distinct
+  history commit outside main. Its tree `9d86ad22f7792b7a3047608b2540096ac68a90ad`
+  still equals the tree of main ancestor
+  `fc7cddd537247b1453afee8368f6bbbeb0fdc801`. Preserve the historical identity
+  and private bundle. Do not merge duplicate file history merely for retention.
+- Stash `7157534e50b7ae29acbfc7bad1a7b8b904f4fce2` is unchanged. It retains
+  the five tracked and three formerly untracked paths listed below. Main
+  contains the three formerly untracked paths, but the stashed `JavaBridge.ets`,
+  `InteropAbility.ets` and `InteropReceiver.ets` still differ from main.
+  Path presence is not semantic supersession. Keep the stash without pop,
+  replay or drop until the coordinator records that disposition.
+
+The 18:50 ruling in `D:/MyNewProjects/_orchestra/decisions/ci-decoupled.md`
+separates source migration from cloud-delivery completion. Finish reviewed
+publication, exact pushed-SHA/tree parity, committed cloud-only rules and
+source-preservation records, then obtain the destination acknowledgement.
+The coordinator may record `migrated.json` with pending CI run IDs once those
+non-CI gates pass. `done.json` additionally needs final-SHA CI evidence and
+failure triage. Migration-caused failures still require correction and a new
+gate. This ruling does not authorize a push, declare parity or release cleanup.
+
+Core `476a30acee21dc486ee2849dd8064a7be665e4d5` remains accepted for migration;
+its final bump is follow-up. No target metadata was rechecked in this round.
+All source, worktree, stash, backup, generated/private and WSL cleanup holds
+remain. Later commits require their own coordinator publication/parity record.
+
 ## Coordinator refresh after publication - 2026-11-27
 
 All five live unfiltered remote queries succeeded again after the first gate.
@@ -122,7 +194,7 @@ This recovery snapshot is not a final reviewed source commit.
 | --- | --- | --- |
 | `D:/MyNewProjects/qfli_java` | Main `60d97c783f29da767fafe503980812101f6aa61f`, tree `804e84e517afc1a73264d1262a0231029c8535ea` | Dirty. At 15:30:29 +08:00, porcelain listed 579 paths: 14 staged, 52 unstaged tracked and 513 untracked, with no staged/unstaged overlap. Other writers remain active. These counts do not inventory ignored files. The committed tree is not the pending working tree. |
 | `D:/MyNewProjects/_wt/release-v5.0.5/qfli_java` | Release `60d97c783f29da767fafe503980812101f6aa61f`, tree `804e84e517afc1a73264d1262a0231029c8535ea` | Clean for tracked and untracked Git status. Keep intact. |
-| `D:/MyNewProjects/qfli_java-native-ci` | Detached `a0e8899b377f6066bf5d512d1cd88e5d1b146290`, tree `30c32bd5c3529dffcf1298f47e6b4bd2035489c0` | HEAD is an ancestor of local main. Two unstaged modified files remain: `.trellis/tasks/archive/2026-11/11-17-native-github-build/results.md` and `.trellis/tasks/archive/2026-11/11-17-native-github-build/task.json`. Both current file blobs equal their committed local-main blobs. No unique current file snapshot at those paths. Keep the worktree and external patch intact. |
+| `D:/MyNewProjects/qfli_java-native-ci` | Detached `a0e8899b377f6066bf5d512d1cd88e5d1b146290`, tree `30c32bd5c3529dffcf1298f47e6b4bd2035489c0` | HEAD is an ancestor of local main. Two unstaged modified files remain: `.trellis/tasks/archive/2026-11/11-17-native-github-build/results.md` and `.trellis/tasks/archive/2026-11/11-17-native-github-build/task.json`. Both file blobs matched local main at this historical inventory only; the later correction above supersedes that equality for `results.md`. No unique file snapshot was identified at those paths in that inventory. Keep the worktree and external patch intact. |
 
 Both linked worktrees use `D:/MyNewProjects/qfli_java/.git` as their common
 Git directory. Do not delete the source directory while those links remain.

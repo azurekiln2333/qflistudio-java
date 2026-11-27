@@ -6,6 +6,16 @@ Preserve Java source and Trellis progress on GitHub main, audit six-platform clo
 
 ## Current coordination decision - 2026-11-27
 
+The 18:50 CI-decoupled ruling separates source migration from delivery checks.
+After gated publication, clean source/target parity, branch dispositions,
+cloud-only rules, cleanup documentation and destination acknowledgement,
+record `qflistudio-java.migrated.json` without waiting for CI. Record CI run IDs
+and pending conclusions separately. `done.json` additionally needs final-SHA
+CI evidence. Fix migration-caused failures now. Retry infrastructure-only
+failures once. A failure proven at pre-migration GitHub main becomes a dated
+follow-up, never an invented pass. This supersedes earlier all-CI prerequisites
+for migration handoff while preserving delivery and cleanup limits.
+
 The user requires subprojects to finish before core. Core commit
 `476a30acee21dc486ee2849dd8064a7be665e4d5` is the accepted Java migration
 input. A final core migration SHA is not a prerequisite. Record a later
