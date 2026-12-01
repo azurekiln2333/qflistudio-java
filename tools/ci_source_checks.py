@@ -102,7 +102,7 @@ def check():
     check_diff_whitespace()
     for path in files:
         relative = path.relative_to(ROOT).as_posix()
-        python_source = (relative.startswith(('tools/ci_', 'native/openjdk/', 'scripts/'))
+        python_source = (relative.startswith(('tools/ci_', 'native/openjdk/', 'scripts/', '.codex/hooks/'))
                          or relative == 'tools/prepare_javaee_packs.py')
         if python_source and path.suffix == '.py':
             ast.parse(path.read_text(encoding='utf-8-sig'), filename=relative)
@@ -113,13 +113,23 @@ def check():
                 match = re.search(r'\buses:\s*(\S+)', line)
                 if match and not re.fullmatch(r'[^\s@]+@[a-f0-9]{40}', match[1]):
                     raise RuntimeError(f'{relative}: action is not pinned by full SHA: {match[1]}')
-    # Lint only changed Chinese Markdown. Existing unrelated authored documents
-    # are not rewritten by the packaging peer. A failure remains a real gate.
-    for path in changed_files():
+    linter = ROOT / 'scripts/ste-lint-zh.py'
+    subprocess.run([sys.executable, str(linter), '--selftest'], cwd=ROOT, check=True)
+    # User READMEs use Chinese-smooth mode. Keep them covered on every source
+    # run, including changes to the linter itself. English README is not input.
+    readmes = {ROOT / 'docs/README.zh-CN.md', ROOT / 'docs/README.zh-TW.md'}
+    for path in sorted(set(changed_files()) | readmes):
         if (path.is_file() and path.suffix == '.md'
+                and path != ROOT / 'README.md'
                 and not is_historical_payload(path)
                 and re.search(r'[\u3400-\u9fff]', path.read_text(encoding='utf-8'))):
-            subprocess.run([sys.executable, str(ROOT / 'scripts/ste-lint-zh.py'), str(path)],
+            options = ['--mode', 'smooth'] if path in readmes else []
+            if path == ROOT / 'AGENTS.md':
+                # The user requires the collaboration policy verbatim. Its
+                # distinct check/verification terms cannot be normalized.
+                # Keep all structure/length/marketing rules active.
+                options = ['--mode', 'smooth']
+            subprocess.run([sys.executable, str(linter), *options, str(path)],
                            cwd=ROOT, check=True)
     print('Cloud source checks completed; no compilation or device result is implied.')
 

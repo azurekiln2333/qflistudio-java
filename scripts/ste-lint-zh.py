@@ -136,6 +136,7 @@ class Options:
     max_chars: int = 40
     baseline: int = 0
     disabled: frozenset = frozenset()
+    mode: str = "strict"
 
 
 @dataclass
@@ -211,7 +212,7 @@ def sentence_findings(
 ) -> List[Finding]:
     findings: List[Finding] = []
     stripped = sentence.strip()
-    if not stripped:
+    if not stripped or not CJK_RE.search(stripped):
         return findings
 
     def add(rule: str, message: str, match_text: str, rel: int) -> None:
@@ -368,7 +369,7 @@ def analyze(text: str, path: str = "<stdin>", opts: Optional[Options] = None) ->
                     line=line_no,
                     col=col,
                     rule="synonym-rotation",
-                    severity=RULE_SEVERITY["synonym-rotation"],
+                    severity=ADVISORY if o.mode == "smooth" else HARD,
                     message=f"同义轮换：{found} 混用。定一个名字全篇用它，建议「{keeper}」。",
                     match=member,
                 )
@@ -449,6 +450,8 @@ def selftest() -> int:
     check("干净文本没有发现", rules("打开配置文件。读取第三行。把结果写入日志。") == [])
     check("情态永不标记（可能已失败）", rules("请求可能已失败。") == [])
     check("代码块里的分号不算", rules("```\n先开票；再发货\n```") == [])
+    check("英文不适用中文句式规则", rules("Read the input; keep the original output.") == [])
+    check("混合文档保留中文检查", "semicolon" in rules("English; source.\n先开票；再发货。"))
     check("行内代码被屏蔽", rules("用 `a；b` 分隔即可。") == [])
     check("分号被判硬违规", "semicolon" in rules("先开票；再发货。"))
     check("名词化被判", "nominalization" in rules("我们需要对日志进行分析。"))
@@ -460,6 +463,14 @@ def selftest() -> int:
         "synonym-rotation" in rules("用户登录。用户退出。客户付款。"),
     )
     check("单一用词不报轮换", "synonym-rotation" not in rules("用户登录。用户退出。用户付款。"))
+    check(
+        "中文顺档将词汇轮换报告为建议",
+        all(f.severity == ADVISORY for f in analyze(
+            "检查文件。校验结果。", opts=Options(mode="smooth")))
+        and run_quiet("检查文件。校验结果。", Options(mode="smooth")) == 0,
+    )
+    check("中文顺档保留结构门槛", run_quiet("先开票；再发货。", Options(mode="smooth")) == 1)
+    check("中文顺档保留营销门槛", run_quiet("这是强大的工具。", Options(mode="smooth")) == 1)
     check(
         "后缀挡住假命中（客户端 ≠ 客户）",
         "synonym-rotation" not in rules("客户端版本过旧。客户端重试。用户登录。"),
@@ -514,6 +525,8 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--max-chars", type=int, default=40, help="句长上限（默认 40；程序步骤建议 25）")
     parser.add_argument("--baseline", type=int, default=0, help="容忍的硬违规数（存量文档接入用）")
     parser.add_argument("--disable", default="", help="要关掉的规则名，逗号分隔")
+    parser.add_argument("--mode", choices=("strict", "smooth"), default="strict",
+                        help="strict 保留严格词汇门槛，smooth 将同义轮换作为建议")
     parser.add_argument("--selftest", action="store_true", help="跑内置自检")
     parser.add_argument("--list-rules", action="store_true", help="列出规则与严重度")
     return parser.parse_args(argv)
@@ -534,7 +547,8 @@ def main(argv: Sequence[str]) -> int:
         print(f"未知规则名：{', '.join(unknown)}（用 --list-rules 看全部）", file=sys.stderr)
         return 2
 
-    opts = Options(max_chars=args.max_chars, baseline=args.baseline, disabled=disabled)
+    opts = Options(max_chars=args.max_chars, baseline=args.baseline, disabled=disabled,
+                   mode=args.mode)
     return run(args.files, opts, args.json, sys.stdout)
 
 
