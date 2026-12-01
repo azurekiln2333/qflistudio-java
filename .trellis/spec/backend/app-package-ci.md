@@ -1,5 +1,32 @@
 # Application packaging and cloud-check contract
 
+## Current Android release scope (user decision, 2026-12-02)
+
+The user explicitly approved one release APK for the supported `arm64-v8a`
+and `x86_64` architectures. The current target is `arm64-v8a-x86_64`, not
+`universal`. This decision supersedes the earlier three-ABI blocker throughout
+this specification for current delivery. The dated failures below retain their
+original scope and remain failed evidence.
+
+`ANDROID_ABIS` drives the Flutter target list, same-run native restoration and
+exact package ABI coverage. Both ABIs require verified native provenance,
+licenses/modules, ELF64 identity, saved JDK/data hash equality and all other
+package checks. Gradle keeps every packaged `.so` byte with
+`jniLibs.keepDebugSymbols += "**/*.so"`. Do not replace saved hashes with
+post-build copies or accept stripped JDK differences. Keep debug release signing
+and applicationId `com.azurekiln.qfli.jvmx` unchanged.
+
+Preflight/provenance and job summaries state the supported architectures and
+explicit ARMv7 follow-up. Hosted regressions require both native restore calls
+from one successful native run, both packaged ELF machine identities, rejection
+of missing/extra ABIs and rejection of native tampering for each supported ABI.
+A real hosted APK build, strict inspection and upload remain acceptance gates.
+
+Future work: add a separately reviewed ARMv7 OpenJDK recipe, pinned 32-bit
+inputs/notices, ELF32 staging/restore/package validation, Android launcher
+selection and hosted native/application evidence before offering a three-ABI
+universal APK. This rollout adds no ARMv7 recipe and claims no ARMv7 support.
+
 ## Scope and authorization
 
 This is the scoped design and execution note for CI peer w5W:p3 under
@@ -26,18 +53,17 @@ and provenance, not a partial package labeled successful.
 
 | Platform | Architectures in one package | Required formats | Signing |
 | --- | --- | --- | --- |
-| Android | arm64-v8a, armeabi-v7a, x86_64 | universal APK | debug key, not store signing |
+| Android | arm64-v8a, x86_64 | release APK, supported ABIs only | debug key, not store signing |
 | iOS | arm64 | IPA with Payload/Runner.app | unsigned |
 | OHOS | arm64-v8a | HAP | unsigned |
 | Linux | x86_64 | tar.gz and deb | unsigned |
 | Windows | x86_64 | ZIP and installer EXE | unsigned |
 | macOS | arm64 and x86_64 | universal app in DMG | ad hoc, not notarized |
 
-Android is an explicit hard blocker: the native build/staging recipes and the
-application ABI filters support only arm64-v8a and x86_64. Preflight must name
-the missing armeabi-v7a support and fail before downloading SDKs or native
-inputs. Do not upload a two-ABI APK as universal success. A sound 32-bit recipe
-and application integration require separate coordinator/native review.
+Historical Android scope required a three-ABI universal APK and failed
+preflight because the native recipes/staging and application support only
+arm64-v8a and x86_64. The 2026-12-02 user decision above replaces that blocker
+for current delivery. ARMv7 implementation remains separate reviewed work.
 
 Use sibling checkouts `qflistudio-java` and `qflistudio-core`. The Dart package
 stays `qfli_studio_core`. The root application must override both `re_editor`
@@ -162,7 +188,7 @@ report/package artifact. Updating the lock requires renewed cloud checks.
 
 | Condition | Required behavior |
 | --- | --- |
-| Android ARMv7 recipe/application support absent | Explicit preflight failure before SDK/native downloads |
+| A supported Android ABI lacks verified native inputs or package coverage differs from arm64-v8a/x86_64 | Fail restore/inspection; ARMv7 is separate follow-up |
 | pub get fails | Preserve command failure; do not claim a resolved lock |
 | Resolved lock absent/empty | Fail; do not set `dependencies_prepared` |
 | Path appears in a comment or another package | Reject incorrectly resolved package record |

@@ -12,7 +12,11 @@ from ci_native_inputs import GitHub
 
 WORKFLOWS = {'Native OpenJDK', 'Verify OHOS artifacts', 'Cloud checks', 'Application packages'}
 PLATFORMS = ('android', 'ios', 'ohos', 'linux', 'windows', 'macos')
-SIGNING = {'android': 'debug_key_only_when_unblocked', 'ios': 'unsigned', 'ohos': 'unsigned',
+ANDROID_ABIS = ['arm64-v8a', 'x86_64']
+ANDROID_ARCHITECTURE_SCOPE = 'supported_arm64_v8a_and_x86_64_only'
+ANDROID_ABI_FOLLOW_UP = ('armeabi-v7a requires a separate native, staging, application, '
+                         'hosted, and device review')
+SIGNING = {'android': 'debug_key_for_testing_not_store_release', 'ios': 'unsigned', 'ohos': 'unsigned',
            'linux': 'unsigned', 'windows': 'unsigned', 'macos': 'ad_hoc_not_notarized'}
 
 
@@ -75,7 +79,11 @@ def collect(api, run_id):
                                    'available': bool(packages) and all(not item.get('expired') for item in packages),
                                    'acceptance': 'pending_content_and_runtime_review'}
             if platform == 'android':
-                platforms[platform]['acceptance'] = 'blocked_missing_reviewed_armeabi_v7a_runtime'
+                platforms[platform].update({
+                    'supported_abis': list(ANDROID_ABIS),
+                    'architecture_scope': ANDROID_ARCHITECTURE_SCOPE,
+                    'follow_up': ANDROID_ABI_FOLLOW_UP,
+                })
         result['platforms'] = platforms
     return result
 
@@ -105,8 +113,9 @@ def main():
     lines += ['', 'All owned artifact uploads explicitly request 14 days, not the 90-day default. '
               'Read actual expiry above. Weekly refresh may be delayed or disabled after public-repository '
               'inactivity; use manual dispatch as fallback. No package bytes or device execution were verified '
-              'by this metadata collector. Android universal acceptance remains blocked by missing reviewed '
-              'armeabi-v7a runtime/staging/application support. Final core migration acceptance is pending.']
+              'by this metadata collector. Android release scope is arm64-v8a and x86_64. Android content and '
+              'runtime review remains pending. ARMv7 support is a separate follow-up; no three-ABI universal '
+              'acceptance is claimed. Final core migration acceptance is pending.']
     text = '\n'.join(lines) + '\n'
     (args.output / 'cloud-evidence.md').write_text(text, encoding='utf-8')
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as stream:

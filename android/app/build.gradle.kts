@@ -40,7 +40,8 @@ android {
 
     packaging {
         jniLibs.useLegacyPackaging = true
-        jniLibs.keepDebugSymbols += "**/libqfli_*.so"
+        // Retain verified native-input bytes for strict package hash inspection.
+        jniLibs.keepDebugSymbols += "**/*.so"
     }
 
     buildTypes {

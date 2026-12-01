@@ -67,20 +67,20 @@ OHOS_SDK_PARTS = {
 }
 OHOS_API = '26'
 
+ANDROID_ABIS = ('arm64-v8a', 'x86_64')
+ANDROID_FOLLOW_UP = ('Add a separately reviewed armeabi-v7a native JDK recipe, dependency '
+                     'inputs, ELF32 staging/restore, runtime selection and hosted acceptance '
+                     'before offering a three-ABI universal APK.')
+
 # One row for each package job. The workflow matrix is generated from this table.
 TARGETS = {
-    'android': {'platform': 'android', 'arch': 'universal', 'runner': 'ubuntu-24.04'},
+    'android': {'platform': 'android', 'arch': 'arm64-v8a-x86_64', 'runner': 'ubuntu-24.04'},
     'ios': {'platform': 'ios', 'arch': 'arm64', 'runner': 'macos-15-intel'},
     'ohos': {'platform': 'ohos', 'arch': 'arm64-v8a', 'runner': 'ubuntu-24.04'},
     'linux': {'platform': 'linux', 'arch': 'x64', 'runner': 'ubuntu-24.04'},
     'windows': {'platform': 'windows', 'arch': 'x64', 'runner': 'windows-2025'},
     'macos': {'platform': 'macos', 'arch': 'universal', 'runner': 'macos-15-intel'},
 }
-ANDROID_ABIS = ('arm64-v8a', 'armeabi-v7a', 'x86_64')
-ANDROID_BLOCKER = ('Universal Android APK blocked: armeabi-v7a has no reviewed native '
-                   'OpenJDK build/staging recipe and is excluded by application ABI filters. '
-                   'A separately reviewed native and application change is required. '
-                   'A two-ABI APK is not an accepted universal package.')
 SIGNING = {
     'android': 'debug_key_for_testing_not_store_release',
     'ios': 'unsigned_requires_signing_before_device_installation',
@@ -273,13 +273,12 @@ def initial_manifest(args):
 
 
 def preflight(args, manifest):
-    # This deliberate blocker must not disappear merely because native_inputs
-    # later learns to parse an additional ELF class. Recipes and app filters
-    # need their own reviewed change before this contract can be lifted.
     if args.platform == 'android':
-        manifest['blocker'] = ANDROID_BLOCKER
+        # User-approved release scope, 2026-12-02. This is not a three-ABI
+        # universal APK and does not establish ARMv7 runtime support.
         manifest['required_abis'] = list(ANDROID_ABIS)
-        raise RuntimeError(ANDROID_BLOCKER)
+        manifest['architecture_scope'] = 'supported_arm64_v8a_and_x86_64_only'
+        manifest['android_abi_follow_up'] = ANDROID_FOLLOW_UP
     pubspec = (ROOT / 'pubspec.yaml').read_text(encoding='utf-8')
     for required in ('path: ../qflistudio-core\n',
                      'path: ../qflistudio-core/vendor/re_editor',
@@ -518,8 +517,7 @@ def setup_ohos(args, manifest):
 
 OHOS_TARGET_SDK = '6.1.1(24)'
 OHOS_COMPATIBLE_SDK = '5.1.0(18)'
-ANDROID_PLATFORM = {'arm64-v8a': 'android-arm64', 'armeabi-v7a': 'android-arm',
-                    'x86_64': 'android-x64'}
+ANDROID_PLATFORM = {'arm64-v8a': 'android-arm64', 'x86_64': 'android-x64'}
 XCODE_ARCH = {'arm64': 'arm64', 'x64': 'x86_64', 'universal': 'arm64 x86_64'}
 PACK_ASSETS = ('assets/javaee8', 'assets/spring_boot/3.5.16')
 # platform: library directory and JDK data directory in the package, then the
@@ -1031,6 +1029,10 @@ def summary_lines(target, manifest):
         f'| Core pin | `{CORE_COMMIT}` (authorized second core wave, 2026-11-28) |',
         '| Artifact retention | requested 14 days; expired artifacts require regeneration |',
     ]
+    if manifest.get('required_abis'):
+        lines.append('| Supported package ABIs | ' + ', '.join(manifest['required_abis']) + ' |')
+    if manifest.get('android_abi_follow_up'):
+        lines.append('| ARMv7 follow-up | ' + cell(manifest['android_abi_follow_up']) + ' |')
     if manifest.get('error'):
         lines.append(f'| Failure | {cell(manifest["error"])[-600:]} |')
     if manifest.get('package_artifact_url'):
