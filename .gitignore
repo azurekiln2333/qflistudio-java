@@ -91,8 +91,7 @@ app.*.map.json
 # Local agent runtime metadata. Portable Trellis knowledge remains visible.
 /.agents/.runtime/
 /.dsh/
-/.trellis/.template-hashes.json
-/.trellis/.version
+# Track the reviewed Trellis version and portable template-digest baseline.
 # .trellis/.gitignore scopes identity, sessions, private data and generated evidence.
 # Track .trellis workflow/config, agents, scripts, specs, tasks, research and journals.
 
@@ -110,8 +109,21 @@ app.*.map.json
 /.gs.txt
 /.st.txt
 
-# Local agent configuration; never blanket-ignore durable task research.
-/.codex/
+# Publish only reviewed portable Codex configuration, roles and hooks.
+# All other Codex identity, credentials, history, sessions and caches stay local.
+/.codex/*
+!/.codex/config.toml
+!/.codex/hooks.json
+!/.codex/agents/
+/.codex/agents/*
+!/.codex/agents/trellis-check.toml
+!/.codex/agents/trellis-implement.toml
+!/.codex/agents/trellis-research.toml
+!/.codex/hooks/
+/.codex/hooks/*
+!/.codex/hooks/inject-subagent-context.py
+!/.codex/hooks/inject-workflow-state.py
+!/.codex/hooks/session-start.py
 /.trae/
 
 # Local agent process state and coordination markers
