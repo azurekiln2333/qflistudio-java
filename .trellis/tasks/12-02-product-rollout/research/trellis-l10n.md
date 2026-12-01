@@ -72,6 +72,51 @@ Local work was source/Git metadata inspection and scoped text editing only. No l
 
 Cloud acceptance for the changed role/hook/config publication remains pending coordinator publication and GitHub-hosted checks. Record the exact published SHA, workflow/run IDs, and job conclusions during integration. Source review and matching template hashes are not passing execution evidence.
 
-## UI-copy review status
+## UI-copy review and disposition
 
-The initial UI/resource search is complete. Its separately reported scope and source-based dispositions will be appended after the Trellis handoff so the publication units remain distinct.
+No qualifying defensive data-coverage/status copy was found in the owned repository scope. No UI/localization source edit is needed for rollout section 1.3.
+
+### Exact search scope
+
+| Root | Text files searched | Included extensions |
+| --- | --- | --- |
+| `lib/` | 22 | `.dart` |
+| `ohos/` | 39 | 14 `.ets`, 5 `.ts`, 10 `.json`, 10 `.json5` |
+| `assets/` | 0 | The only local asset is `app_icon.png`; no text catalog is present. |
+| `web/` | 1 | `manifest.json` |
+
+Search enumerated `.dart`, `.arb`, `.json`, `.json5`, `.xml`, `.strings`, `.ts`, `.ets`, and `.md`, excluding generated build/dependency directories. No `.arb` or `.strings` files are present in these roots. The reviewed localized resource paths are:
+
+- `ohos/AppScope/resources/base/element/string.json`
+- `ohos/entry/src/main/resources/base/element/string.json`
+- `ohos/entry/src/main/resources/en_US/element/string.json`
+- `ohos/entry/src/main/resources/zh_CN/element/string.json`
+- `ohos/entry/src/ohosTest/resources/base/element/string.json`
+
+The direct searches covered Chinese phrases for omitted/incomplete data, uncertainty, partial coverage, reference-only disclaimers, unavailable confirmation and future support. English searches included `may not`, `might not`, `may be`, `might be`, `partial`, `incomplete`, `coverage`, `not guaranteed`, `cannot guarantee`, `for reference only`, and `temporarily unavailable`. All returned user-facing candidates were inspected in their source context.
+
+### Preserved factual matches
+
+| Source | Match | Disposition |
+| --- | --- | --- |
+| `lib/java_developer_tools.dart:1265,1273,1276,1307` | Split-volume and ZIP64 archive rejection | Keep. The parser checks disk/directory/sentinel values and throws for unsupported formats. This is a concrete capability limit, not a data-coverage disclaimer. |
+| `lib/java_developer_tools.dart:991` | Truncated class-file structure | Keep. It reports invalid binary input. |
+| `lib/java_debugger_page.dart:417,604` | Not started / breakpoint not bound | Keep. These state labels reflect actual debugger lifecycle and class-load/line availability. |
+| `lib/java_web_environment_page.dart:602` | Project not yet checked | Keep. This is a truthful initial state with an explicit next action. |
+| `lib/java_web_templates.dart:326,337` | Environment not configured / service not started | Keep. These are explicit configuration and process states. |
+| `ohos/entry/src/main/ets/interop/InteropBackgroundRunner.ets:363` | Background-process exit not confirmed | Keep. `stopAndReap()` returned false. The runner reports failure and retains files instead of claiming cleanup or completion. Rewording it as a confirmed exit would change the fact. |
+| `ohos/entry/src/main/ets/interop/InteropBackgroundAbility.ets:120` | Callback is not guaranteed | Keep. This is a source comment about lifecycle handling, not UI copy. |
+| `lib/java_developer_tools.dart:633,1507` | Exception-name and manifest-format comments | Keep. Technical comments are outside the UI-copy rewrite. |
+
+`lib/main.dart:6-15,29-40` delegates the shared application shell and stores to `qfli_studio_core`; `lib/java_catalog_audit.dart:7,13,16-18` refers to shared content and catalogs. The core repository is outside this peer's write scope. No tutorial technical fact or shared-core translation was modified.
+
+P2 was notified through Herdr that p4 has no `lib/` source edits. The UI/l10n result was reported separately from the Trellis unit. The only follow-up candidate is this report; no `fix(l10n)` code commit is warranted without a qualifying defect.
+
+## Coordinator publication checkpoints
+
+Read-only Git history confirms separate coordinator commits:
+
+- `fefdd7e`: portable Codex agents/hooks and targeted ignore rules.
+- `f74c2b0`: reviewed Trellis template/version metadata and initial research.
+
+These commits are publication checkpoints, not a claim of passing GitHub-hosted verification. Hosted checks and final-main evidence remain integration gates.
