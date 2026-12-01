@@ -6,6 +6,10 @@ on:
     paths:
       - 'native/openjdk/**'
       - '.github/workflows/native-build.yml'
+  pull_request:
+    paths:
+      - 'native/openjdk/**'
+      - '.github/workflows/native-build.yml'
   # Refresh retained runtime inputs before their requested 14-day expiry.
   # Schedules run on the default branch and may be delayed by GitHub.
   schedule:

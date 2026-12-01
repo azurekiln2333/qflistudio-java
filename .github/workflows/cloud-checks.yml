@@ -26,6 +26,36 @@ on:
       - '.trellis/**'
       - '.gitattributes'
       - 'AGENTS.md'
+      - 'README.md'
+      - 'docs/**'
+      - '.codex/**'
+  pull_request:
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'integration_test/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'ohos/**'
+      - 'linux/**'
+      - 'windows/**'
+      - 'macos/**'
+      - 'pubspec.*'
+      - 'analysis_options.yaml'
+      - 'native/openjdk/**'
+      - 'scripts/**'
+      - 'tool/verify_*'
+      - 'tools/ci_*'
+      - 'tools/prepare_javaee_packs.py'
+      - 'tools/*.lock.json'
+      - '.github/workflows/**'
+      - '.trellis/**'
+      - '.gitattributes'
+      - 'AGENTS.md'
+      - 'README.md'
+      - 'docs/**'
+      - '.codex/**'
   workflow_dispatch:
 
 permissions:
@@ -68,7 +98,7 @@ jobs:
       - name: Check action pins, Python, shell, whitespace and controlled Chinese
         if: ${{ !cancelled() }}
         env:
-          CHECK_BASE: ${{ github.event.before }}
+          CHECK_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: python tools/ci_source_checks.py check 2>&1 | tee "$RUNNER_TEMP/source-checks.log"
       - name: Run packaging helper regression tests in the cloud
         if: ${{ !cancelled() }}
