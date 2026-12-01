@@ -1,0 +1,3 @@
+{"file":".trellis/spec/guides/cloud-only-delivery.md","reason":"Cloud evidence and exclusions"}
+{"file":".trellis/spec/backend/app-package-ci.md","reason":"Strict package acceptance"}
+{"file":".trellis/spec/frontend/index.md","reason":"Frontend behavior boundaries"}
