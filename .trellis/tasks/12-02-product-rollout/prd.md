@@ -18,9 +18,10 @@ copy and centrally consumable unsigned application artifacts.
    applicable version/template metadata. Preserve user `icon/` untracked.
 4. Replace defensive UI copy with factual coverage/status in matching locales.
    Preserve tutorial technical facts and meaningful uncertainty in content.
-5. Produce a release APK without production signing material. Preserve the
-   documented ARMv7 gap until genuine native support or an explicit product
-   decision resolves it. Do not hide or relabel failing acceptance checks.
+5. Produce a release APK for arm64-v8a and x86_64 without production signing
+   material. The user explicitly approved this two-ABI scope on 2026-12-02.
+   Three-ABI/ARMv7 support remains a separate follow-up. State the supported
+   architectures directly and retain strict checks for both shipped ABIs.
 6. Produce an unsigned OHOS HAP and APP with Hvigor assembleApp. Retain empty
    signingConfigs, bundleName com.azurekiln.qfli.java and strict native checks.
 7. Publish `.github/release-artifacts.json` with schema 1, main, correct workflow,
@@ -33,6 +34,12 @@ copy and centrally consumable unsigned application artifacts.
 10. Inventory branches, registered worktrees and open PRs. Retire merged branches;
     archive obsolete unmerged tips with pushed archive tags. Recycle temporary
     worktrees after detaching. Report worktrees outside Temp without moving them.
+11. Rewrite user-facing README.md in English, docs/README.zh-CN.md in Simplified
+    Chinese and docs/README.zh-TW.md in Taiwan Traditional Chinese. Apply rollout
+    section 5 and the approved ste-zh skill's Chinese-smooth mode. Use the actual
+    UI product name and aligned facts/sections. Move development/CI/signing and
+    acceptance information into docs/development.md without information loss.
+    Commit each document separately and update old references plus hosted lint.
 
 ## Acceptance
 
@@ -42,6 +49,8 @@ copy and centrally consumable unsigned application artifacts.
 - Task evidence records commits, run/job IDs, conclusions, signing status,
   branch dispositions and recycle paths.
 - No local build/test/analyzer/install/artifact download or WSL execution occurs.
+- Three user READMEs each contain 40-100 lines with the required language links,
+  accurate available features/platforms and a developer-documentation link.
 
 ## Boundaries and starting evidence
 
