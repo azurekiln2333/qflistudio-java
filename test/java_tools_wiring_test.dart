@@ -11,6 +11,8 @@ import 'package:qfli_studio_core/pages/quick_tools_page.dart';
 import 'package:qfli_studio_core/services/studio_profile.dart';
 import 'package:qfli_studio_core/store/project_store.dart';
 import 'package:qfli_studio_core/theme/app_theme.dart';
+import 'package:qfli_studio_core/tools/tool_state_store.dart';
+import 'package:qfli_studio_core/widgets/tools_browser.dart';
 
 /// Exercises the real shell tab with the Java profile, including its terminal
 /// callback, and keeps the standalone tools page route compatible.
@@ -19,7 +21,14 @@ void main() {
 
   late StudioProfile? originalProfile;
 
-  setUp(() => originalProfile = StudioProfile.current);
+  setUp(() async {
+    originalProfile = StudioProfile.current;
+    final state = ToolStateStore.instance;
+    await state.load();
+    await state.clearRecent();
+    await state.setDensity(ToolCardDensity.standard);
+    await state.setCardColumns(1);
+  });
   tearDown(() => StudioProfile.current = originalProfile);
 
   Future<void> mountTab(
@@ -58,12 +67,16 @@ void main() {
   }
 
   Finder gridScrollable() => find.descendant(
-    of: find.byType(JavaToolsGrid),
-    matching: find.byType(Scrollable),
+    of: find.byKey(const PageStorageKey<String>('tools-scroll')),
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget is Scrollable && widget.axisDirection == AxisDirection.down,
+    ),
   );
 
   Future<Finder> revealCard(WidgetTester tester, String title) async {
     final card = find.widgetWithText(ToolCard, title);
+    expect(gridScrollable(), findsOneWidget);
     await tester.scrollUntilVisible(card, 260, scrollable: gridScrollable());
     // scrollUntilVisible ends with a zero-duration ensureVisible/jumpTo. Lay
     // out that final scroll position before checking the card's hit target.
@@ -127,11 +140,15 @@ void main() {
   testWidgets('the tools tab contains one terminal and nineteen unique tools', (
     tester,
   ) async {
-    await mountTab(tester, size: const Size(1100, 2400), onOpenTerminal: () {});
+    await mountTab(tester, onOpenTerminal: () {});
 
+    // Sliver cards are lazy; check the rendered browser's full registry, then
+    // materialize and hit-test every card rather than counting mounted rows.
     final titles = tester
-        .widgetList<ToolCard>(find.byType(ToolCard))
-        .map((card) => card.title)
+        .widget<ToolsBrowser>(find.byType(ToolsBrowser))
+        .sections
+        .expand((section) => section.entries)
+        .map((entry) => entry.title)
         .toList();
     expect(titles, [
       '终端',
@@ -140,6 +157,9 @@ void main() {
     ]);
     expect(titles, hasLength(20));
     expect(titles.toSet(), hasLength(20));
+    for (final title in titles) {
+      await revealCard(tester, title);
+    }
   });
 
   testWidgets('a tool card on the tab opens its own page', (tester) async {
