@@ -7,6 +7,8 @@ import 'package:qfli_java/java_developer_tool_pages.dart';
 import 'package:qfli_java/java_tools_page.dart';
 import 'package:qfli_studio_core/widgets/tool_widgets.dart';
 import 'package:qfli_studio_core/services/picker_service.dart';
+import 'package:qfli_studio_core/tools/tool_state_store.dart';
+import 'package:qfli_studio_core/widgets/tools_browser.dart';
 
 /// Widget tests for the four developer-tool pages added to the Java tools tab.
 ///
@@ -97,17 +99,38 @@ void main() {
     testWidgets('the standalone grid renders every Java card directly', (
       tester,
     ) async {
-      await mount(
-        tester,
-        const Scaffold(body: JavaToolsGrid()),
-        size: const Size(1100, 2400),
-      );
-      for (final tool in javaTools) {
-        expect(find.text(tool.title), findsOneWidget);
-      }
+      final state = ToolStateStore.instance;
+      await state.load();
+      await state.clearRecent();
+      await state.setDensity(ToolCardDensity.standard);
+      await mount(tester, const Scaffold(body: JavaToolsGrid()));
       expect(find.text('Java'), findsOneWidget);
       expect(find.text('通用'), findsOneWidget);
-      expect(find.byType(ToolCard), findsNWidgets(javaTools.length + 9));
+      final browser = tester.widget<ToolsBrowser>(find.byType(ToolsBrowser));
+      expect(browser.sections.first.entries.map((entry) => entry.title), [
+        ...javaTools.map((tool) => tool.title),
+      ]);
+      expect(
+        browser.sections.expand((section) => section.entries),
+        hasLength(javaTools.length + 9),
+      );
+      final scrollable = find.descendant(
+        of: find.byKey(const PageStorageKey<String>('tools-scroll')),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable && widget.axisDirection == AxisDirection.down,
+        ),
+      );
+      expect(scrollable, findsOneWidget);
+      for (final section in browser.sections) {
+        for (final entry in section.entries) {
+          final card = find.widgetWithText(ToolCard, entry.title);
+          await tester.scrollUntilVisible(card, 260, scrollable: scrollable);
+          await tester.pump();
+          expect(card.hitTestable(), findsOneWidget);
+          expect(find.text(entry.title).hitTestable(), findsOneWidget);
+        }
+      }
     });
   });
 
