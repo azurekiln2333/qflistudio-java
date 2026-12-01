@@ -509,6 +509,61 @@ class PackagingContracts(unittest.TestCase):
                 self.assertEqual(archive.read('Payload/Runner.app/Runner'), b'unsigned-test-payload')
                 self.assertTrue(stat.S_ISLNK(archive.getinfo('Payload/Runner.app/alias').external_attr >> 16))
 
+    def test_collect_installer_scratch_parent_is_windows_only(self):
+        for platform in ('windows', 'linux', 'macos', 'ios'):
+            for has_runner_temp in (True, False):
+                with self.subTest(platform=platform, has_runner_temp=has_runner_temp), \
+                        tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    args = SimpleNamespace(platform=platform, arch=app.TARGETS[platform]['arch'],
+                                           output=root / 'checkout/build/app-package' / platform)
+                    args.output.mkdir(parents=True)
+                    (root / 'pubspec.yaml').write_text('version: 1.0.0+1\n', encoding='utf-8')
+                    runner_temp = root / 'runner-temp'
+                    runner_temp.mkdir()
+                    manifest = {}
+                    failure = RuntimeError('Installer boundary reached')
+                    with ExitStack() as stack:
+                        stack.enter_context(mock.patch.object(app, 'ROOT', root))
+                        stack.enter_context(mock.patch.dict(os.environ, {'RUNNER_TEMP': str(runner_temp)}))
+                        if not has_runner_temp:
+                            del os.environ['RUNNER_TEMP']
+                        stack.enter_context(mock.patch.object(app, 'inspect_bundle', return_value={}))
+                        stack.enter_context(mock.patch.object(installers, 'prepare_windows_runtime',
+                                                             return_value={}))
+                        stack.enter_context(mock.patch.object(app, 'zip_directory'))
+                        stack.enter_context(mock.patch.object(app, 'archive_directory'))
+                        stack.enter_context(mock.patch.object(app, 'receipt', return_value={}))
+                        create = stack.enter_context(mock.patch.object(installers, 'create',
+                                                                      side_effect=failure))
+                        scratch = stack.enter_context(mock.patch.object(
+                            app.tempfile, 'TemporaryDirectory', wraps=tempfile.TemporaryDirectory))
+                        expected_calls = [mock.call(prefix='app-package-', dir=args.output.parent)]
+                        if platform == 'windows' and not has_runner_temp:
+                            with self.assertRaises(KeyError) as caught:
+                                app.collect(args, manifest)
+                            self.assertEqual(caught.exception.args, ('RUNNER_TEMP',))
+                            create.assert_not_called()
+                        else:
+                            with self.assertRaises(RuntimeError) as caught:
+                                app.collect(args, manifest)
+                            self.assertIs(caught.exception, failure)
+                            parent = runner_temp if platform == 'windows' else args.output.parent
+                            expected_calls.append(mock.call(prefix='app-installer-', dir=parent,
+                                                            ignore_cleanup_errors=True))
+                            create.assert_called_once()
+                            options = create.call_args.kwargs
+                            self.assertEqual(options['work'].parent, parent)
+                            self.assertTrue(options['work'].name.startswith('app-installer-'))
+                            self.assertEqual(options['bundle'], root / app.BUNDLES[platform])
+                            self.assertEqual(options['staging'].parent, args.output.parent)
+                            self.assertEqual(options['reports'], args.output / 'reports')
+                            self.assertIs(options['run'], app.run)
+                            self.assertIs(options['redact'], app.redact)
+                        self.assertEqual(scratch.call_args_list, expected_calls)
+                    self.assertFalse((args.output / 'packages').exists())
+                    self.assertNotIn('packages', manifest)
+
     def windows_install_failure(self, *, sidecar=None, broken_diagnostics=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

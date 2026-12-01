@@ -1,3 +1,5 @@
 {"file":".trellis/spec/backend/native-ci.md","reason":"Native build, verified artifact and cloud evidence contract."}
+{"file":".trellis/spec/backend/app-package-ci.md","reason":"Installer validation, strict saved-native hashes and hosted regression contracts."}
+{"file":".trellis/spec/guides/cloud-only-delivery.md","reason":"Local source editing only; every executable validation runs on GitHub-hosted runners."}
 {"file":".trellis/tasks/11-26-github-cloud-migration/design.md","reason":"Migration ownership, preservation, cloud-only and rollback contract."}
 {"file":".trellis/tasks/11-26-github-cloud-migration/audit.md","reason":"Read-only Herdr evidence for branches, missing Trellis data, cloud gaps and cleanup risks."}

@@ -923,7 +923,10 @@ def collect(args, manifest):
                 receipts.append(receipt(staging / (stem + '.zip'), 'zip',
                                         'archive_read_back_payload_matched'))
             # Packaging tools work in a scratch directory that is never uploaded.
-            with tempfile.TemporaryDirectory(prefix='app-installer-', dir=args.output.parent,
+            # Keep Inno's install-validation destination below a short runner path.
+            installer_parent = (Path(os.environ['RUNNER_TEMP']) if args.platform == 'windows'
+                                else args.output.parent)
+            with tempfile.TemporaryDirectory(prefix='app-installer-', dir=installer_parent,
                                              ignore_cleanup_errors=True) as work:
                 created = installers.create(
                     platform=args.platform, arch=args.arch, bundle=bundle, staging=staging,

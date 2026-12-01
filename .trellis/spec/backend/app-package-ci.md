@@ -682,3 +682,96 @@ consumer jobs must also record the final core/SDK identities.
 Wrong: start analysis after changing only `CORE_COMMIT`. Correct: explicitly
 invoke the accepted core preparation script before consumer commands. Do not
 modify core sources in the local workspace or silently replace its native view.
+
+## Windows installer scratch path (2026-11-28)
+
+### Scope and trigger
+
+At Java `2d69d3f04d4ec83224859193529bc4f1aea5e803`, package job
+`140715395231` in run `46061107265` compiled the installer, then installation
+failed with MoveFile code 3 at a license destination 274 characters long.
+The deep checkout scratch root is the actionable path-length diagnosis. A new
+hosted installation must establish whether the path change resolves the fault.
+
+### Signature and environment
+
+`collect(args, manifest)` selects the installer temporary-directory parent.
+For `args.platform == 'windows'`, use `Path(os.environ['RUNNER_TEMP'])`.
+Other desktop platforms retain `args.output.parent`. Keep the existing
+`app-installer-` prefix and cleanup behavior.
+
+### Contract
+
+`RUNNER_TEMP` is supplied by the hosted runner. Keep installer work outside the
+deep repository checkout; reports and accepted packages stay at their existing
+paths. Do not rename, omit or rewrite long license members. Git's `core.longpaths`
+setting does not change the installer's temporary destination.
+
+### Validation and errors
+
+Missing `RUNNER_TEMP` must fail for Windows instead of silently selecting the
+deep checkout. Installation failure still propagates. Successful installation
+still requires exact payload equality and successful uninstall before upload.
+
+### Good, base and bad cases
+
+Good: Windows installation under the short runner scratch root preserves every
+license. Base: Linux/macOS scratch storage remains beside output. Bad: shorten
+license names or waive a failed installation to obtain a package upload.
+
+### Required hosted tests
+
+Exercise `collect()` with mocked installer execution to observe its actual work
+path for Windows and another desktop target. Run the existing contract suite on
+GitHub and then a real Windows package job. The mock does not prove installability.
+
+### Wrong versus correct
+
+Wrong: retry the identical long destination or remove the failing license.
+Correct: shorten only hosted installer scratch storage and retain all gates.
+
+## OHOS preserved native bytes (2026-11-28)
+
+### Scope and trigger
+
+At the same Java SHA, OHOS job `140715395286` built an unsigned HAP but its
+JDK library bytes differed from the saved native-input hashes. Source and
+project mirror hashes matched the saved inputs. The reduced HAP ELF sizes
+support a packaging transformation diagnosis. The bounded diagnostics did not
+capture the exact executed strip task, so that task is not asserted as observed.
+
+### Configuration signature
+
+Set `buildOption.nativeLib.debugSymbol` in `ohos/entry/build-profile.json5`
+to `{ strip: false, exclude: [] }`. Preserve the existing native-library filter.
+
+### Contract
+
+The installed Hvigor `6.26.4` schema captured by that hosted job says that when
+`strip` is false only the listed `exclude` entries are stripped. An empty list
+therefore requests that no native libraries be stripped. Do not infer its default
+from this schema or change the pinned toolchain/core while applying the override.
+
+### Validation and errors
+
+The real HAP must still pass every saved JDK/data hash, ELF, ABI, required-member,
+unsigned-package and ZIP check. Any remaining transformation fails inspection.
+Never replace expected hashes with new mirror/HAP observations.
+
+### Good, base and bad cases
+
+Good: the unsigned HAP preserves every saved JDK byte. Base: old reports retain
+their failed native-byte result. Bad: treat a plausible strip diagnosis as proof
+of an accepted HAP or as permission to ignore a mismatch.
+
+### Required hosted tests
+
+Run existing source/native-integrity regressions and a real OHOS package job at
+the published repair SHA. Record native selection, package inspection and
+signing limitations from that run. A source assertion of these configuration
+literals would not prove the toolchain honored them.
+
+### Wrong versus correct
+
+Wrong: weaken saved-hash equality to accept a transformed runtime. Correct:
+request preserved bytes at packaging time and keep the original strict comparison.
