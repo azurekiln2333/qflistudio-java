@@ -226,36 +226,42 @@ abstract final class JavaEePacks {
         'cannot be verified. Run tools/prepare_javaee_packs.py and rebuild. ($error)',
       );
     }
-    final decoded = jsonDecode(raw);
-    if (decoded is! Map || decoded['files'] is! List) {
-      throw JavaEePackException(
-        'The ${pack.profile} manifest.hashed.json is malformed: it must be an object '
-        'with a files list.',
-      );
-    }
-    final declaredPack = decoded['packId'];
-    if (declaredPack is String && declaredPack != pack.profile) {
-      throw JavaEePackException(
-        'The ${pack.profile} manifest.hashed.json declares packId $declaredPack.',
-      );
-    }
-    final entries = (decoded['files'] as List)
-        .map((item) => _packFileFromJson(item))
-        .toList(growable: false);
-    if (entries.isEmpty) {
-      throw JavaEePackException(
-        'The ${pack.profile} manifest.hashed.json is empty.',
-      );
-    }
-    for (final entry in entries) {
-      if (entry.sha256.isEmpty || entry.bytes < 0) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map || decoded['files'] is! List) {
         throw JavaEePackException(
-          'The ${pack.profile} entry ${entry.name} has no usable hash or byte count, so '
-          'the pack cannot be verified.',
+          'The ${pack.profile} manifest.hashed.json is malformed: it must be an object '
+          'with a files list.',
         );
       }
+      final declaredPack = decoded['packId'];
+      if (declaredPack is String && declaredPack != pack.profile) {
+        throw JavaEePackException(
+          'The ${pack.profile} manifest.hashed.json declares packId $declaredPack.',
+        );
+      }
+      final entries = (decoded['files'] as List)
+          .map((item) => _packFileFromJson(item))
+          .toList(growable: false);
+      if (entries.isEmpty) {
+        throw JavaEePackException(
+          'The ${pack.profile} manifest.hashed.json is empty.',
+        );
+      }
+      for (final entry in entries) {
+        if (entry.sha256.isEmpty || entry.bytes < 0) {
+          throw JavaEePackException(
+            'The ${pack.profile} entry ${entry.name} has no usable hash or byte count, so '
+            'the pack cannot be verified.',
+          );
+        }
+      }
+      return _manifestCache[pack.profile] = entries;
+    } on FormatException catch (error) {
+      throw JavaEePackException(
+        'The ${pack.profile} manifest.hashed.json is malformed: $error',
+      );
     }
-    return _manifestCache[pack.profile] = entries;
   }
 
   static JavaEePackFile _packFileFromJson(Object? item) {

@@ -488,6 +488,10 @@ void main() {
 
     tearDown(JavaEePacks.resetForTest);
 
+    test('invalid JSON is wrapped as a pack refusal', () {
+      expectRefused('{');
+    });
+
     test('a files field that is not a list', () {
       expectRefused('{"packId":"javaee8","files":"nope"}');
     });
