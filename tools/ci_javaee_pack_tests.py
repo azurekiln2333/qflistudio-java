@@ -4,7 +4,6 @@
 import hashlib
 import json
 import os
-from datetime import datetime, timezone
 from pathlib import Path
 import tempfile
 import unittest
@@ -93,9 +92,7 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(self.connections[0].requests[0][1], '/maven2/locked.jar')
 
     def test_retry_after_http_date_and_malformed_values(self):
-        fixed = datetime.fromtimestamp(1_800_000_010, tz=timezone.utc)
-        with mock.patch.object(packs.time, 'time', return_value=1_800_000_000), \
-                mock.patch.object(packs, 'parsedate_to_datetime', return_value=fixed):
+        with mock.patch.object(packs.time, 'time', return_value=60):
             self.assertEqual(
                 packs.retry_after_seconds('Thu, 01 Jan 1970 00:01:10 GMT'), 10.0)
             self.assertEqual(
