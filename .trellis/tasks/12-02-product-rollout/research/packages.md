@@ -88,30 +88,44 @@ The tracked profile has empty `signingConfigs` and no product signingConfig.
 The fixed bundleName is `com.azurekiln.qfli.java`. Keep both unchanged.
 
 The pinned Flutter SDK source at
-`adaf911c35c9136a7d18fc424d714c9ec7724e60` exposes an `assembleApp` Hvigor
-path in `packages/flutter_tools/lib/src/ohos/hvigor.dart`. It runs in the OHOS
-project with product default, release buildMode, no daemon, Flutter target and
-OHOS target-platform properties. Existing Flutter HAP preparation supplies
-compiled AOT/assets, native/plugin inputs and OHPM resolution before APP
-assembly. No second SDK or local installation is used.
+`adaf911c35c9136a7d18fc424d714c9ec7724e60` defines the exact `assembleApp`
+arguments in `packages/flutter_tools/lib/src/ohos/hvigor.dart` (`assembleApp`
+and `_appendCommands`). The exact invocation is `hvigorw assembleApp -p product=default -p buildMode=release --no-daemon -p FLUTTER_TARGET=lib/main.dart -p TARGET_PLATFORM=ohos-arm64 -p DART_OBFUSCATION=false -p TRACK_WIDGET_CREATION=false -p TREE_SHAKE_ICONS=true -p PACKAGE_CONFIG=.dart_tool/package_config.json`. Release `BuildInfo.toEnvironmentConfig` in `packages/flutter_tools/lib/src/build_info.dart` supplies the final four properties. `project.dart`
+`OhosProject.getSignedFile` (lines 1325-1337) selects direct Hvigor output
+`ohos/build/outputs/default/ohos-default-unsigned.app` for this profile.
+`hvigor.dart` copies it to `build/ohos/app/` only in Flutter's wrapper flow;
+this task invokes Hvigor directly. The Flutter HAP preparation supplies compiled
+AOT/assets, native and plugin inputs and OHPM resolution before APP assembly.
+The implementation reuses the same checksum-pinned SDK and invokes its
+`hvigorw` from PATH.
 
 The official OpenHarmony packing-tool source
-`adapter/ohos/Compressor.java` shows APP assembly can replace `pack.info` in
-inner HAPs. Whole-ZIP byte equality with the standalone HAP is therefore not a
-payload-identity contract. Inspect each inner HAP independently using the saved
-native hashes, then compare actual non-pack.info payload member hashes to the
-standalone HAP. Reject wrong bundle identity, signatures, malformed/duplicate
-archive members, wrong ABI/ELF and changed JDK/data bytes.
+`adapter/ohos/Compressor.java` (`compressPackinfoIntoHap`) copies every inner
+HAP member except `pack.info`, then writes the app's replacement `pack.info`.
+Its APP format can also include certificate and signature entries when signing
+inputs exist. Whole-ZIP byte equality with the standalone HAP is therefore not
+a payload-identity contract. Inspect each inner HAP independently using the
+saved native hashes, then compare every non-`pack.info` member hash with the
+standalone HAP. Reject wrong bundle identity, signature files or ZIP signing
+blocks, malformed/duplicate archive members, wrong ABI/ELF and changed JDK/data
+bytes. Keep signing inputs absent and empty `signingConfigs` unchanged. Extract
+the embedded HAP under a separate hosted scratch directory outside package
+staging. The final package directory contains only the receipted standalone
+HAP and APP. Hosted collection regression checks the exact two-file inventory;
+APP inspection also rejects zero or multiple embedded HAPs.
+Reject signer metadata only for recognized signer file names at the archive-root
+`META-INF/` location, then independently reject ZIP signing blocks and trailing
+bytes. Ordinary `.pem`, `.der` and `.mf` payload assets remain allowed.
 
 ## Manifest interface
 
-The approved schema is exactly schema 1, branch main, android/ohos workflow and
-artifact selectors, Android files/applicationId, OHOS bundleName/hap/app.
-Workflow filename is `app-package.yml`. Artifact selectors are
-`packages-android-*` and `packages-ohos-*`, not diagnostic/intermediate names.
-File globs remain `*.apk`, `*.hap` and `*.app` as specified by the source PRD.
-The workflow upload preserves its packages/ directory and checksum/provenance
-layout. The signing consumer must discover matching basenames recursively.
+The approved `.github/release-artifacts.json` schema is exactly schema 1,
+branch main, `app-package.yml`, Android artifact `packages-android-*` with
+`*.apk` and applicationId, and OHOS artifact `packages-ohos-*` with the fixed
+bundleName plus `*.hap` and `*.app`. Do not select diagnostic/intermediate
+artifacts. The workflow upload preserves its packages/ directory and
+checksum/provenance layout. The signing consumer must discover matching
+basenames recursively.
 
 ## Verification status
 

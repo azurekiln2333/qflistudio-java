@@ -66,6 +66,8 @@ OHOS_SDK_PARTS = {
     'ab': '26e9ae251e761fbc9ec4e7ad780b5b291130e7824af2324167530941e11ad592',
 }
 OHOS_API = '26'
+OHOS_BUNDLE_NAME = 'com.azurekiln.qfli.java'
+OHOS_APP_OUTPUT = Path('ohos/build/outputs/default/ohos-default-unsigned.app')
 
 ANDROID_ABIS = ('arm64-v8a', 'x86_64')
 ANDROID_FOLLOW_UP = ('Add a separately reviewed armeabi-v7a native JDK recipe, dependency '
@@ -596,6 +598,15 @@ def build_command(platform, arch):
     return [platform, *common]
 
 
+def ohos_app_command():
+    """Assemble the unsigned app container with the pinned Hvigor wrapper."""
+    return ['hvigorw', 'assembleApp', '-p', 'product=default', '-p', 'buildMode=release',
+            '--no-daemon', '-p', 'FLUTTER_TARGET=lib/main.dart',
+            '-p', 'TARGET_PLATFORM=ohos-arm64', '-p', 'DART_OBFUSCATION=false',
+            '-p', 'TRACK_WIDGET_CREATION=false', '-p', 'TREE_SHAKE_ICONS=true',
+            '-p', 'PACKAGE_CONFIG=.dart_tool/package_config.json']
+
+
 def required_file(path):
     if not path.is_file() or path.stat().st_size == 0:
         raise RuntimeError(f'Missing or empty file: {path}')
@@ -667,6 +678,8 @@ def inspect_mobile(package, platform, abi, native_records):
     staged = sorted(native_libraries)
     required_file(package)
     with zipfile.ZipFile(package) as archive:
+        if platform == 'ohos':
+            assert_unsigned_ohos_archive(package, archive)
         damaged = archive.testzip()
         if damaged:
             raise RuntimeError(f'Damaged package entry: {damaged}')
@@ -692,18 +705,14 @@ def inspect_mobile(package, platform, abi, native_records):
             if name not in names:
                 raise RuntimeError(f'The package lacks {name}')
         if platform == 'ohos':
-            if any(name.startswith('META-INF/') and name.upper().endswith(
-                    ('.RSA', '.DSA', '.EC', '.SF')) for name in names):
+            try:
+                module = json.loads(archive.read(MOBILE_MARKER[platform]))
+            except (UnicodeDecodeError, json.JSONDecodeError) as error:
+                raise RuntimeError('OHOS module metadata is invalid JSON') from error
+            if module.get('app', {}).get('bundleName') != OHOS_BUNDLE_NAME:
+                raise RuntimeError('The HAP bundleName differs from the approved application')
+            if any(is_ohos_signature_metadata(name) for name in names):
                 raise RuntimeError('Unsigned HAP unexpectedly contains signature metadata')
-            # OpenHarmony HapUtils places its 32-byte signature header directly
-            # before the ZIP central directory; unsigned ZIP/HAPs have no block.
-            with package.open('rb') as stream:
-                stream.seek(max(0, archive.start_dir - 32))
-                header = stream.read(32)
-                stream.seek(max(0, package.stat().st_size - 1024 * 1024))
-                tail = stream.read()
-            if header[12:28] in (b'HAP Sig Block 42', b'<hap sign block>') or b'hw signed app   ' in tail:
-                raise RuntimeError('Unsigned HAP unexpectedly contains an OpenHarmony signing block')
         packaged_elf = {}
         for name in sorted(present):
             member = f'{library_dir}/{abi}/{name}'
@@ -731,6 +740,137 @@ def inspect_mobile(package, platform, abi, native_records):
             'native_comparison': 'verified_prebuild_native_inputs_files_sha256',
             'native_files_sha256': expected_hashes, 'packaged_elf': packaged_elf,
             'javaee_pack_files': pack_assets(names), 'entries': len(names)}
+
+
+OHOS_SIGNATURE_METADATA_SUFFIXES = ('.RSA', '.DSA', '.EC', '.SF', '.P7B', '.SIG')
+OHOS_SIGNATURE_METADATA_NAMES = frozenset({
+    'certificate', 'signature', 'app-certificate', 'app-signature',
+})
+
+
+def is_ohos_signature_metadata(name):
+    """Match signer files in the conventional archive-root META-INF directory."""
+    parts = name.replace('\\', '/').split('/')
+    if len(parts) != 2 or parts[0].casefold() != 'meta-inf':
+        return False
+    basename = parts[1]
+    return (basename.casefold() in OHOS_SIGNATURE_METADATA_NAMES
+            or basename.upper().endswith(OHOS_SIGNATURE_METADATA_SUFFIXES))
+
+
+def archive_payload_hashes(archive):
+    """Validate ZIP member names and return exact hashes for regular files."""
+    if archive.testzip():
+        raise RuntimeError('Damaged OHOS package entry')
+    infos = archive.infolist()
+    names = [info.filename for info in infos]
+    if len(names) != len(set(names)):
+        raise RuntimeError('Duplicate OHOS package members')
+    files = {}
+    for info in infos:
+        name = info.filename
+        relative = name[:-1] if info.is_dir() and name.endswith('/') else name
+        try:
+            if native_inputs.safe_name(relative) != relative:
+                raise ValueError('Non-canonical member')
+        except ValueError as error:
+            raise RuntimeError(f'Unsafe OHOS package member: {name!r}') from error
+        if info.is_dir():
+            continue
+        if is_ohos_signature_metadata(name):
+            raise RuntimeError(f'Unsigned OHOS package contains signature metadata: {name}')
+        if (info.external_attr >> 16) & 0o170000 == 0o120000:
+            raise RuntimeError(f'OHOS package contains a symbolic link: {name}')
+        files[name] = member_digest(archive, name)
+    return files
+
+
+def assert_unsigned_ohos_archive(path, archive):
+    """Reject signature entries and unexplained bytes before the ZIP directory."""
+    for info in archive.infolist():
+        if is_ohos_signature_metadata(info.filename):
+            raise RuntimeError('Unsigned OHOS package contains signature metadata')
+    ranges = []
+    with Path(path).open('rb') as stream:
+        for info in archive.infolist():
+            stream.seek(info.header_offset)
+            header = stream.read(30)
+            if len(header) != 30 or header[:4] != b'PK\x03\x04':
+                raise RuntimeError('Invalid local ZIP header in OHOS package')
+            flags = int.from_bytes(header[6:8], 'little')
+            name_size = int.from_bytes(header[26:28], 'little')
+            extra_size = int.from_bytes(header[28:30], 'little')
+            end = info.header_offset + 30 + name_size + extra_size + info.compress_size
+            if flags & 0x08:
+                stream.seek(end)
+                descriptor = stream.read(4)
+                if descriptor == b'PK\x07\x08':
+                    end += 4
+                end += 20 if info.file_size > 0xFFFFFFFF or info.compress_size > 0xFFFFFFFF else 12
+            ranges.append((info.header_offset, end))
+    ranges.sort()
+    cursor = 0
+    for start, end in ranges:
+        if start != cursor or end < start:
+            raise RuntimeError('Unsigned OHOS package contains gaps or overlapping ZIP members')
+        cursor = end
+    if cursor != archive.start_dir:
+        raise RuntimeError('Unsigned OHOS package contains a signing block or trailing ZIP data')
+
+
+def bundle_names(value):
+    """Read the application identity from the pack.info summary."""
+    if not isinstance(value, dict):
+        return None
+    summary = value.get('summary')
+    if not isinstance(summary, dict):
+        return None
+    application = summary.get('app')
+    if not isinstance(application, dict):
+        return None
+    return application.get('bundleName')
+
+
+def inspect_ohos_app(package, hap, abi, native_records, scratch):
+    """Verify an unsigned APP embeds the inspected standalone HAP payload."""
+    required_file(package)
+    required_file(hap)
+    with zipfile.ZipFile(package) as app_archive:
+        assert_unsigned_ohos_archive(package, app_archive)
+        app_hashes = archive_payload_hashes(app_archive)
+        app_pack_info = app_hashes.get('pack.info')
+        if app_pack_info is None:
+            raise RuntimeError('OHOS APP lacks pack.info')
+        try:
+            app_info = json.loads(app_archive.read('pack.info'))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise RuntimeError('OHOS APP pack.info is invalid JSON') from error
+        if bundle_names(app_info) != OHOS_BUNDLE_NAME:
+            raise RuntimeError('The APP bundleName differs from the approved application')
+        hap_infos = [info for info in app_archive.infolist()
+                     if not info.is_dir() and info.filename.lower().endswith('.hap')]
+        if len(hap_infos) != 1:
+            raise RuntimeError(f'OHOS APP must contain exactly one HAP, found {len(hap_infos)}')
+        inner = scratch / 'app-entry.hap'
+        with app_archive.open(hap_infos[0]) as source, inner.open('wb') as destination:
+            shutil.copyfileobj(source, destination, 1024 * 1024)
+    inner_inspection = inspect_mobile(inner, 'ohos', abi, native_records)
+    with zipfile.ZipFile(hap) as standalone, zipfile.ZipFile(inner) as embedded:
+        standalone_hashes = archive_payload_hashes(standalone)
+        embedded_hashes = archive_payload_hashes(embedded)
+    if 'pack.info' not in embedded_hashes:
+        raise RuntimeError('APP HAP lacks pack.info')
+    standalone_payload = {name: value for name, value in standalone_hashes.items()
+                          if name != 'pack.info'}
+    embedded_payload = {name: value for name, value in embedded_hashes.items()
+                        if name != 'pack.info'}
+    if standalone_payload != embedded_payload:
+        raise RuntimeError('APP HAP payload differs from the standalone HAP outside pack.info')
+    return {'package': package.name, 'format': 'app', 'bundle_name': OHOS_BUNDLE_NAME,
+            'inner_hap': hap_infos[0].filename, 'inner_hap_inspection': inner_inspection,
+            'pack_info_sha256': app_pack_info,
+            'payload_comparison': 'all_inner_hap_members_sha256_except_pack.info',
+            'payload_members': len(standalone_payload), 'unsigned': True}
 
 
 def inspect_bundle(bundle, args, reports):
@@ -871,25 +1011,13 @@ def collect(args, manifest):
     with tempfile.TemporaryDirectory(prefix='app-package-', dir=args.output.parent) as staging:
         staging = Path(staging)
         receipts = []
-        if args.platform in MOBILE_LAYOUT:
+        if args.platform == 'android':
             choices, name = mobile_package(args, stem)
             source = next((path for path in choices if path.is_file()), None)
             if source is None:
                 raise RuntimeError('Flutter did not produce the expected package')
-            abis = ANDROID_ABIS if args.platform == 'android' else (args.arch,)
-            try:
-                inspection = [inspect_mobile(source, args.platform, abi, manifest.get('native_inputs'))
-                              for abi in abis]
-            except Exception:
-                if args.platform == 'ohos':
-                    try:
-                        ohos_diagnostics.capture_failure(
-                            package=source, abi=args.arch, native_records=manifest.get('native_inputs'),
-                            root=ROOT, reports=reports, redact=redact,
-                            validate_native=mobile_native_hashes)
-                    except Exception:
-                        pass  # Diagnostic failure must never mask the original inspection failure.
-                raise
+            inspection = [inspect_mobile(source, args.platform, abi, manifest.get('native_inputs'))
+                          for abi in ANDROID_ABIS]
             intermediate = args.output / 'intermediates'
             intermediate.mkdir(exist_ok=True)
             with zipfile.ZipFile(source) as built, zipfile.ZipFile(
@@ -907,6 +1035,52 @@ def collect(args, manifest):
             shutil.copy2(source, staging / name)
             receipts.append(receipt(staging / name, name.rsplit('.', 1)[1],
                                     'content_inspected_installation_not_run'))
+        elif args.platform == 'ohos':
+            choices, hap_name = mobile_package(args, stem)
+            hap = next((path for path in choices if path.is_file()), None)
+            app_package = ROOT / OHOS_APP_OUTPUT
+            if hap is None:
+                raise RuntimeError('Flutter did not produce the expected unsigned HAP')
+            try:
+                hap_inspection = inspect_mobile(hap, 'ohos', args.arch, manifest.get('native_inputs'))
+            except Exception:
+                try:
+                    ohos_diagnostics.capture_failure(
+                        package=hap, abi=args.arch, native_records=manifest.get('native_inputs'),
+                        root=ROOT, reports=reports, redact=redact,
+                        validate_native=mobile_native_hashes)
+                except Exception:
+                    pass  # Preserve the original HAP inspection error.
+                raise
+            if not app_package.is_file():
+                raise RuntimeError('Hvigor did not produce the expected unsigned APP')
+            with tempfile.TemporaryDirectory(prefix='ohos-app-inspection-',
+                                             dir=args.output.parent) as inspection_scratch:
+                app_inspection = inspect_ohos_app(
+                    app_package, hap, args.arch, manifest.get('native_inputs'),
+                    Path(inspection_scratch))
+            inspection = [hap_inspection, app_inspection]
+            intermediate = args.output / 'intermediates'
+            intermediate.mkdir(exist_ok=True)
+            with zipfile.ZipFile(hap) as built, zipfile.ZipFile(
+                    intermediate / 'flutter-embedded.zip', 'w', zipfile.ZIP_DEFLATED) as saved:
+                selected = [item for item in built.infolist() if not item.is_dir() and (
+                    'flutter_assets/' in item.filename or item.filename.endswith(
+                        ('/libapp.so', '/libflutter.so')))]
+                if not selected:
+                    raise RuntimeError('Mobile package contains no Flutter intermediate payload')
+                for item in selected:
+                    native_inputs.safe_name(item.filename)
+                    with built.open(item) as src, saved.open(item.filename, 'w') as dst:
+                        shutil.copyfileobj(src, dst, 1024 * 1024)
+            manifest['flutter_intermediate'] = 'intermediates/flutter-embedded.zip'
+            app_name = stem + '-unsigned.app'
+            shutil.copy2(hap, staging / hap_name)
+            shutil.copy2(app_package, staging / app_name)
+            receipts.append(receipt(staging / hap_name, 'hap',
+                                    'unsigned_inner_hap_and_native_payload_inspected'))
+            receipts.append(receipt(staging / app_name, 'app',
+                                    'unsigned_app_inner_hap_and_payload_inspected'))
         else:
             bundle = ROOT / BUNDLES[args.platform]
             if args.platform == 'windows':
@@ -985,6 +1159,9 @@ def build(args, manifest):
     command = build_command(args.platform, args.arch)
     run([flutter(args), 'build', *command], reports / f'build-{command[0]}.log',
         env=env, timeout=5400)
+    if args.platform == 'ohos':
+        run(ohos_app_command(), reports / 'build-app.log', cwd=ROOT / 'ohos',
+            env=env, timeout=5400)
     if args.platform == 'macos':
         run(['codesign', '--force', '--deep', '--preserve-metadata=entitlements,requirements,flags',
              '--sign', '-', ROOT / BUNDLES['macos']],
