@@ -103,6 +103,12 @@ jobs:
         env:
           CHECK_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: python tools/ci_source_checks.py check 2>&1 | tee "$RUNNER_TEMP/source-checks.log"
+      - name: Check the three user READMEs and their local links
+        if: ${{ !cancelled() }}
+        run: python tools/ci_readme_contracts.py 2>&1 | tee "$RUNNER_TEMP/readme-contracts.log"
+      - name: Test README contract diagnostics
+        if: ${{ !cancelled() }}
+        run: python tools/ci_readme_contract_tests.py 2>&1 | tee "$RUNNER_TEMP/readme-contract-tests.log"
       - name: Run packaging helper regression tests in the cloud
         if: ${{ !cancelled() }}
         run: python tools/ci_contract_tests.py 2>&1 | tee "$RUNNER_TEMP/packaging-contracts.log"
@@ -134,6 +140,8 @@ jobs:
           path: |
             ${{ runner.temp }}/actionlint.log
             ${{ runner.temp }}/source-checks.log
+            ${{ runner.temp }}/readme-contracts.log
+            ${{ runner.temp }}/readme-contract-tests.log
             ${{ runner.temp }}/packaging-contracts.log
             ${{ runner.temp }}/android-identity-contracts.log
             ${{ runner.temp }}/javaee-pack-contracts.log
