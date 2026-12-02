@@ -1,8 +1,11 @@
 # Java Cross-App Toolchain Research
 
-Date: 2026-12-02  
-Task: `.trellis/tasks/12-02-product-rollout`  
-Upstream contract: Section 4 of `.trellis/tasks/12-02-cross-app-toolchains/prd.md`  
+Date: 2026-12-02
+
+Task: `.trellis/tasks/12-02-product-rollout`
+
+Upstream contract: Section 4 of `.trellis/tasks/12-02-cross-app-toolchains/prd.md`
+
 Source checkout reviewed: `qflistudio-java`, HEAD `3351b62cb6385340d69702e83bc1d0efe283f2a5`
 
 ## Scope and implementation gate
