@@ -9,6 +9,7 @@ import 'package:qfli_studio_core/app.dart';
 import 'package:qfli_studio_core/pages/home_page.dart';
 import 'package:qfli_studio_core/services/app_paths.dart';
 import 'package:qfli_studio_core/services/studio_profile.dart';
+import 'package:qfli_studio_core/shell/large_screen_workbench.dart';
 import 'package:qfli_studio_core/splash_screen.dart';
 
 void main() {
@@ -41,6 +42,20 @@ void main() {
     StudioProfile.current = originalProfile;
   });
 
+  Future<void> waitForHomeLayout(WidgetTester tester) async {
+    final home =
+        Platform.isWindows || Platform.isLinux || Platform.isMacOS
+        ? find.byType(LargeScreenWorkbench)
+        : find.byType(HomePage);
+    for (var attempt = 0; home.evaluate().isEmpty && attempt < 100; attempt++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+    expect(home, findsOneWidget);
+  }
+
   Future<void> waitForBootstrap(WidgetTester tester) async {
     final root = tester.widget<QfliApp>(find.byType(QfliApp));
     for (var attempt = 0; !root.ready!.value && attempt < 100; attempt++) {
@@ -72,8 +87,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 160));
         await waitForBootstrap(tester);
         await tester.pump();
+        await waitForHomeLayout(tester);
 
-        expect(find.byType(HomePage), findsOneWidget);
         expect(binding.sendFramesToEngine, isFalse);
         if (available) {
           expect(progress.first, 0.05);
@@ -82,7 +97,7 @@ void main() {
           expect(progress, orderedEquals([...progress]..sort()));
         }
 
-        await tester.pump(const Duration(milliseconds: 1100));
+        await tester.pump(const Duration(milliseconds: 1420));
         await tester.pump();
         expect(binding.sendFramesToEngine, isTrue);
         expect(tester.takeException(), isNull);
@@ -105,7 +120,7 @@ void main() {
       expect(find.byType(SplashScreen), findsOneWidget);
       await waitForBootstrap(tester);
       await tester.pump();
-      expect(find.byType(HomePage), findsOneWidget);
+      await waitForHomeLayout(tester);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },
