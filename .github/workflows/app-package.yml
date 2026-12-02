@@ -59,8 +59,12 @@ permissions:
   actions: read
 
 concurrency:
-  group: app-package-${{ github.event.workflow_run.head_sha || github.sha }}-${{ inputs.target || 'all' }}-${{ github.event_name }}
-  cancel-in-progress: false
+  group: >-
+    ${{ github.event_name == 'pull_request'
+        && format('app-package-pr-{0}', github.event.pull_request.number)
+        || format('app-package-{0}-{1}-{2}', github.event.workflow_run.head_sha || github.sha,
+                  inputs.target || 'all', github.event_name) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   targets:

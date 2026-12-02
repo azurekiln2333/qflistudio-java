@@ -62,8 +62,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: cloud-check-${{ github.ref }}
-  cancel-in-progress: false
+  group: >-
+    ${{ github.event_name == 'pull_request'
+        && format('cloud-check-pr-{0}', github.event.pull_request.number)
+        || format('cloud-check-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   source:
