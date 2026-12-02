@@ -26,14 +26,47 @@ on:
       - '.trellis/**'
       - '.gitattributes'
       - 'AGENTS.md'
+      - 'README.md'
+      - 'docs/**'
+      - '.codex/**'
+  pull_request:
+    paths:
+      - 'lib/**'
+      - 'test/**'
+      - 'integration_test/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'ios/**'
+      - 'ohos/**'
+      - 'linux/**'
+      - 'windows/**'
+      - 'macos/**'
+      - 'pubspec.*'
+      - 'analysis_options.yaml'
+      - 'native/openjdk/**'
+      - 'scripts/**'
+      - 'tool/verify_*'
+      - 'tools/ci_*'
+      - 'tools/prepare_javaee_packs.py'
+      - 'tools/*.lock.json'
+      - '.github/workflows/**'
+      - '.trellis/**'
+      - '.gitattributes'
+      - 'AGENTS.md'
+      - 'README.md'
+      - 'docs/**'
+      - '.codex/**'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: cloud-check-${{ github.ref }}
-  cancel-in-progress: false
+  group: >-
+    ${{ github.event_name == 'pull_request'
+        && format('cloud-check-pr-{0}', github.event.pull_request.number)
+        || format('cloud-check-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   source:
@@ -68,11 +101,23 @@ jobs:
       - name: Check action pins, Python, shell, whitespace and controlled Chinese
         if: ${{ !cancelled() }}
         env:
-          CHECK_BASE: ${{ github.event.before }}
+          CHECK_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: python tools/ci_source_checks.py check 2>&1 | tee "$RUNNER_TEMP/source-checks.log"
+      - name: Check the three user READMEs and their local links
+        if: ${{ !cancelled() }}
+        run: python tools/ci_readme_contracts.py 2>&1 | tee "$RUNNER_TEMP/readme-contracts.log"
+      - name: Test README contract diagnostics
+        if: ${{ !cancelled() }}
+        run: python tools/ci_readme_contract_tests.py 2>&1 | tee "$RUNNER_TEMP/readme-contract-tests.log"
       - name: Run packaging helper regression tests in the cloud
         if: ${{ !cancelled() }}
         run: python tools/ci_contract_tests.py 2>&1 | tee "$RUNNER_TEMP/packaging-contracts.log"
+      - name: Run Android package identity regressions in the cloud
+        if: ${{ !cancelled() }}
+        run: python tools/ci_android_package_identity_tests.py 2>&1 | tee "$RUNNER_TEMP/android-identity-contracts.log"
+      - name: Run locked Java EE restore regressions in the cloud
+        if: ${{ !cancelled() }}
+        run: python tools/ci_javaee_pack_tests.py 2>&1 | tee "$RUNNER_TEMP/javaee-pack-contracts.log"
       - name: Run bounded OHOS diagnostics regressions in the cloud
         if: ${{ !cancelled() }}
         run: python tools/ci_ohos_diagnostics_tests.py 2>&1 | tee "$RUNNER_TEMP/ohos-diagnostics-contracts.log"
@@ -95,7 +140,11 @@ jobs:
           path: |
             ${{ runner.temp }}/actionlint.log
             ${{ runner.temp }}/source-checks.log
+            ${{ runner.temp }}/readme-contracts.log
+            ${{ runner.temp }}/readme-contract-tests.log
             ${{ runner.temp }}/packaging-contracts.log
+            ${{ runner.temp }}/android-identity-contracts.log
+            ${{ runner.temp }}/javaee-pack-contracts.log
             ${{ runner.temp }}/ohos-diagnostics-contracts.log
             ${{ runner.temp }}/recovery-contracts.log
             ${{ runner.temp }}/host-contracts.log
@@ -142,6 +191,11 @@ jobs:
         run: |
           python tools/ci_app_package.py init --output-dir "$RUNNER_TEMP/app-check"
           python tools/ci_app_package.py setup-flutter --output-dir "$RUNNER_TEMP/app-check"
+      - name: Cache locked Java EE downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/javaee-maven-cache
+          key: javaee-jars-v1-${{ runner.os }}-${{ hashFiles('qflistudio-java/tools/javaee8.lock.json', 'qflistudio-java/tools/spring_boot.lock.json') }}
       - name: Prepare locked offline assets and portable core dependencies
         id: dependencies
         run: python tools/ci_app_package.py prepare --output-dir "$RUNNER_TEMP/app-check"

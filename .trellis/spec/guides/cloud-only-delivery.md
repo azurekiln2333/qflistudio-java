@@ -37,6 +37,14 @@ scripts, every applicable spec, tasks and archives, authored research,
 reproduction fixtures, curated conclusions and developer journals. Portable
 shared skills under `.agents/skills/` remain tracking-eligible too.
 
+The user-approved 2026-12-02 rollout also tracks `.trellis/.version` and the
+reviewed `.trellis/.template-hashes.json`. This narrow template-state exception
+contains the updater version and relative template paths with SHA256 values.
+Keep the original upstream baseline hashes instead of replacing them with
+customized-file hashes. Portable `.codex` config, three role TOMLs and the
+three named Trellis hook scripts use the exact root `.gitignore` allowlist.
+Other local Codex and Trellis runtime state remains excluded.
+
 Do not blanket-ignore `research/`, scripts, specs or workspace journals.
 Classify files by content rather than extension alone. Source snapshots,
 fixture manifests and authored patches can be durable research. Retain
@@ -64,6 +72,16 @@ source, destination and reason in a backup manifest. Do not delete files. Do
 not move WSL storage, modify the target clone, or change another repository.
 
 ## Review gates
+
+The hosted source job parses tracked portable Codex Python hooks and runs the
+controlled-Chinese linter self-tests. Chinese README files in `docs/` use
+`--mode smooth`: synonym vocabulary findings are advisory, while sentence
+length, semicolons, nominalization, empty phrases and marketing remain gates.
+The user requires the collaboration policy in `AGENTS.md` verbatim, so that
+file uses the same vocabulary treatment without disabling structural rules.
+The English default README is not Chinese-lint input. Pure English sentences
+in mixed documents are outside the Chinese linter's scope. Existing historical
+payload exclusions stay exact and ledger-based.
 
 - Fresh clones expose durable research, scripts, specs and journals without
   force-adding ignored paths.

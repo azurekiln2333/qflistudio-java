@@ -56,7 +56,10 @@ void main() {
 
   /// A real ZIP so the namespace scan reads actual archive entries.
   String writeJar(String name, List<String> entries) {
-    final file = File(p.join(project.path, name));
+    final jarName = p.extension(name).toLowerCase() == '.zip'
+        ? p.setExtension(name, '.jar')
+        : name;
+    final file = File(p.join(project.path, jarName));
     file.parent.createSync(recursive: true);
     final archive = Archive();
     for (final entry in entries) {
@@ -94,9 +97,14 @@ void main() {
     webDrainWindow: drainWindow,
   );
 
-  Future<ProgramRunResult?> run(JavaProgramRunner instance) => instance.run(
+  Future<ProgramRunResult?> run(
+    JavaProgramRunner instance, {
+    String? entryFile,
+  }) => instance.run(
     projectPath: project.path,
-    entryFile: p.join(project.path, 'src/main/java/example/Application.java'),
+    entryFile:
+        entryFile ??
+        p.join(project.path, 'src/main/java/example/Application.java'),
   );
 
   Future<List<String>> readUntil(
@@ -168,6 +176,7 @@ void main() {
         expect(args.sublist(mainIndex + 1), <String>[
           '--server.address=127.0.0.1',
           '--server.port=8080',
+          '--server.servlet.context-path=',
         ]);
         final compileArgs = compiled.single.arguments;
         expect(
@@ -207,7 +216,11 @@ void main() {
                 profile, {
                 required includeDatabase,
                 required targetDirectory,
-              }) async => <String>[],
+              }) async => <String>[
+                writeJar('jars/boot.zip', <String>[
+                  'jakarta/servlet/x.class',
+                ]),
+              ],
           processFactory: (request) async {
             launches.add(request);
             return _FakeServer().handle;
@@ -410,7 +423,11 @@ void main() {
                 profile, {
                 required includeDatabase,
                 required targetDirectory,
-              }) async => <String>[],
+              }) async => <String>[
+                writeJar('jars/boot.zip', <String>[
+                  'jakarta/servlet/x.class',
+                ]),
+              ],
           processFactory: (request) async {
             launched = true;
             return _FakeServer().handle;
@@ -441,7 +458,11 @@ void main() {
                 profile, {
                 required includeDatabase,
                 required targetDirectory,
-              }) async => <String>[],
+              }) async => <String>[
+                writeJar('jars/boot.zip', <String>[
+                  'jakarta/servlet/x.class',
+                ]),
+              ],
           processFactory: (request) async {
             launched = true;
             return _FakeServer().handle;
@@ -752,7 +773,11 @@ void main() {
                 profile, {
                 required includeDatabase,
                 required targetDirectory,
-              }) async => <String>[],
+              }) async => <String>[
+                writeJar('jars/boot.zip', <String>[
+                  'jakarta/servlet/x.class',
+                ]),
+              ],
           processFactory: (request) async {
             launched = true;
             return _FakeServer().handle;
@@ -783,7 +808,11 @@ void main() {
                 profile, {
                 required includeDatabase,
                 required targetDirectory,
-              }) async => <String>[],
+              }) async => <String>[
+                writeJar('jars/boot.zip', <String>[
+                  'jakarta/servlet/x.class',
+                ]),
+              ],
           processFactory: (request) async {
             launched = true;
             return _FakeServer().handle;
@@ -1072,8 +1101,10 @@ void main() {
         final outside = Directory(p.join(root.path, 'outside_src'))
           ..createSync();
         File(
-          p.join(outside.path, 'Foreign.java'),
-        ).writeAsStringSync('class F {}');
+          p.join(outside.path, 'example/Application.java'),
+        )
+          ..createSync(recursive: true)
+          ..writeAsStringSync('package example;\n');
         final sourceRoot = Directory(p.join(project.path, 'src/main/java'));
         if (sourceRoot.existsSync()) sourceRoot.deleteSync(recursive: true);
         final link = Link(sourceRoot.path);
@@ -1410,8 +1441,10 @@ void main() {
 
     test('a non-Java entry never reaches the Web path', () async {
       writeConfig(<String, Object?>{});
+      write('README.md', '# Not Java');
       final result = await run(
         runner(processFactory: (request) async => _FakeServer().handle),
+        entryFile: p.join(project.path, 'README.md'),
       );
       expect(result, isNull);
     });

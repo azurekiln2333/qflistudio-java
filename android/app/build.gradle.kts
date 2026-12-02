@@ -40,11 +40,17 @@ android {
 
     packaging {
         jniLibs.useLegacyPackaging = true
-        jniLibs.keepDebugSymbols += "**/libqfli_*.so"
+        // Retain verified native-input bytes for strict package hash inspection.
+        jniLibs.keepDebugSymbols += "**/*.so"
     }
 
     buildTypes {
         release {
+            // Limit the release APK to the same native inputs verified by CI.
+            ndk {
+                abiFilters.clear()
+                abiFilters += listOf("arm64-v8a", "x86_64")
+            }
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")

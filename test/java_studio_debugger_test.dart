@@ -49,9 +49,14 @@ void main() {
     List<CodeDocumentSnapshot> documents = const [],
     bool stopOnEntry = false,
     JavaProgramRunner runner = const JavaProgramRunner(),
+    Future<void> Function(Directory directory)? scratchDirectoryDeleter,
   }) async {
     final debugger = JavaStudioDebugger(
-      debugger: JavaDebugger(temporaryDirectory: scratch.path, runner: runner),
+      debugger: JavaDebugger(
+        temporaryDirectory: scratch.path,
+        runner: runner,
+        scratchDirectoryDeleter: scratchDirectoryDeleter,
+      ),
     );
     final session = await debugger.launch(
       DebugLaunchRequest(
@@ -450,68 +455,81 @@ public class Main {
   test(
     'automatic cleanup failure retains ownership and failed stop/dispose can retry',
     () async {
-      final entry = write('Main.java', '''public class Main {
+      final entry = write('src/main/java/demo/Main.java', '''package demo;
+public class Main {
  public static void main(String[] args) { System.out.print("exited"); }
 }
 ''');
-      final cleanup = _FailCleanupOverrides(scratch.path, failures: 3);
-      await IOOverrides.runWithIOOverrides(() async {
-        final session = await launch(entry);
-        var done = false;
-        unawaited(
-          session.done.then((_) {
-            done = true;
-          }),
-        );
-        final state = await observe(session).until(
-          (s) =>
-              s.phase == DebugPhase.stopping &&
-              s.console.contains('controlled cleanup failure'),
-        );
-        expect(state.isTerminal, isFalse);
-        expect(state.pauseToken, isNull);
-        expect(state.frames, isEmpty);
-        expect(state.exitCode, isNull);
-        expect(done, isFalse);
-        expect(cleanup.attempts, 1);
-        expect(scratch.listSync(), isNotEmpty);
+      final cleanup = _FailScratchDeletion(failures: 3);
+      expect(
+        await FileSystemEntity.type(project.path, followLinks: false),
+        FileSystemEntityType.directory,
+      );
+      expect(
+        p.equals(
+          await Directory(project.path).resolveSymbolicLinks(),
+          project.path,
+        ),
+        isTrue,
+      );
+      final session = await launch(
+        entry,
+        scratchDirectoryDeleter: cleanup.delete,
+      );
+      var done = false;
+      unawaited(
+        session.done.then((_) {
+          done = true;
+        }),
+      );
+      final state = await observe(session).until(
+        (s) =>
+            s.phase == DebugPhase.stopping &&
+            s.console.contains('controlled cleanup failure'),
+      );
+      expect(state.isTerminal, isFalse);
+      expect(state.pauseToken, isNull);
+      expect(state.frames, isEmpty);
+      expect(state.exitCode, isNull);
+      expect(done, isFalse);
+      expect(cleanup.attempts, 1);
+      expect(scratch.listSync(), isNotEmpty);
 
-        final failure = throwsA(
-          isA<FileSystemException>().having(
-            (e) => e.message,
-            'message',
-            contains('controlled cleanup failure'),
-          ),
-        );
-        // Each attempt returns its actual failure promptly, while done remains
-        // pending. Neither retry is allowed to reuse a cached failed Future.
-        await expectLater(
-          session.stop().timeout(const Duration(seconds: 10)),
-          failure,
-        );
-        expect(cleanup.attempts, 2);
-        expect(done, isFalse);
-        await expectLater(
-          session.dispose().timeout(const Duration(seconds: 10)),
-          failure,
-        );
-        expect(cleanup.attempts, 3);
-        expect(session.snapshot.phase, DebugPhase.stopping);
-        expect(done, isFalse);
-        expect(scratch.listSync(), isNotEmpty);
+      final failure = throwsA(
+        isA<FileSystemException>().having(
+          (e) => e.message,
+          'message',
+          contains('controlled cleanup failure'),
+        ),
+      );
+      // Each attempt returns its actual failure promptly, while done remains
+      // pending. Neither retry is allowed to reuse a cached failed Future.
+      await expectLater(
+        session.stop().timeout(const Duration(seconds: 10)),
+        failure,
+      );
+      expect(cleanup.attempts, 2);
+      expect(done, isFalse);
+      await expectLater(
+        session.dispose().timeout(const Duration(seconds: 10)),
+        failure,
+      );
+      expect(cleanup.attempts, 3);
+      expect(session.snapshot.phase, DebugPhase.stopping);
+      expect(done, isFalse);
+      expect(scratch.listSync(), isNotEmpty);
 
-        await session.dispose().timeout(const Duration(seconds: 10));
-        await session.done;
-        expect(cleanup.attempts, 4);
-        expect(done, isTrue);
-        expect(session.snapshot.phase, DebugPhase.failed);
-        expect(session.snapshot.exitCode, 0);
-        expect(session.snapshot.stdout, 'exited');
-        expect(session.snapshot.console, contains('scratch cleanup failed'));
-        expect(scratch.listSync(), isEmpty);
-        await session.stop();
-        await session.dispose();
-      }, cleanup);
+      await session.dispose().timeout(const Duration(seconds: 10));
+      await session.done;
+      expect(cleanup.attempts, 4);
+      expect(done, isTrue);
+      expect(session.snapshot.phase, DebugPhase.failed);
+      expect(session.snapshot.exitCode, 0);
+      expect(session.snapshot.stdout, 'exited');
+      expect(session.snapshot.console, contains('scratch cleanup failed'));
+      expect(scratch.listSync(), isEmpty);
+      await session.stop();
+      await session.dispose();
     },
     timeout: const Timeout(Duration(seconds: 90)),
   );
@@ -1008,44 +1026,16 @@ class _CountingDebugger extends JavaDebugger {
   }
 }
 
-/// Real directories and real JVM workers, with only deletion of the backend's
-/// own scratch directory faulted. This also exercises the unobserved automatic
-/// stop path after actual target exit, rather than faking a completed session.
-final class _FailCleanupOverrides extends IOOverrides {
-  _FailCleanupOverrides(this.scratchPath, {required this.failures});
-  final String scratchPath;
+final class _FailScratchDeletion {
+  _FailScratchDeletion({required this.failures});
+
   final int failures;
   int attempts = 0;
 
-  @override
-  Directory createDirectory(String path) {
-    final directory = super.createDirectory(path);
-    return p.equals(path, scratchPath)
-        ? _FailCleanupDirectory(directory, this)
-        : directory;
-  }
-}
-
-class _FailCleanupDirectory extends Fake implements Directory {
-  _FailCleanupDirectory(this.directory, this.cleanup);
-  final Directory directory;
-  final _FailCleanupOverrides cleanup;
-
-  @override
-  String get path => directory.path;
-
-  @override
-  Future<Directory> createTemp([String? prefix]) async =>
-      _FailCleanupDirectory(await directory.createTemp(prefix), cleanup);
-
-  @override
-  Future<bool> exists() => directory.exists();
-
-  @override
-  Future<FileSystemEntity> delete({bool recursive = false}) async {
-    if (++cleanup.attempts <= cleanup.failures) {
-      throw FileSystemException('controlled cleanup failure', path);
+  Future<void> delete(Directory directory) async {
+    if (++attempts <= failures) {
+      throw FileSystemException('controlled cleanup failure', directory.path);
     }
-    return directory.delete(recursive: recursive);
+    await directory.delete(recursive: true);
   }
 }

@@ -466,13 +466,16 @@ void main() {
         final deadline = DateTime.now().add(const Duration(seconds: 10));
         final child = File(p.join(project.path, 'child.pid'));
         final started = File(p.join(project.path, 'child.started'));
-        while (!child.existsSync() || !started.existsSync()) {
+        while (true) {
+          if (child.existsSync() && started.existsSync()) {
+            childPid = int.tryParse(child.readAsStringSync().trim());
+            if (childPid != null) break;
+          }
           if (DateTime.now().isAfter(deadline)) {
             fail('Actual inherited-output descendant did not start');
           }
           await Future<void>.delayed(const Duration(milliseconds: 20));
         }
-        childPid = int.parse(child.readAsStringSync());
         await session.stop().timeout(const Duration(seconds: 10));
         await session.done.timeout(const Duration(seconds: 1));
         if (Platform.isWindows) {
@@ -487,7 +490,7 @@ void main() {
       } finally {
         final child = File(p.join(project.path, 'child.pid'));
         childPid ??= child.existsSync()
-            ? int.parse(child.readAsStringSync())
+            ? int.tryParse(child.readAsStringSync().trim())
             : null;
         if (childPid != null) await _stopDescendant(childPid);
         await log.close();

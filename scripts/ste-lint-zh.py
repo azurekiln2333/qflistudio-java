@@ -64,6 +64,29 @@ MARKETING_WORDS = (
     "极速", "超强", "极致体验", "降维打击",
 )
 
+# Normalize characters used by the controlled rule vocabularies. Each mapping
+# is one character to one character, so findings keep their original columns
+# and can display the text the author actually wrote.
+TRADITIONAL_TO_SIMPLIFIED = str.maketrans({
+    "無": "无", "縫": "缝", "強": "强", "賦": "赋", "閉": "闭",
+    "環": "环", "極": "极", "絲": "丝", "顛": "颠",
+    "領": "领", "頂": "顶", "級": "级", "獨": "独", "創": "创",
+    "體": "体", "維": "维", "擊": "击", "進": "进", "個": "个",
+    "給": "给", "開": "开", "檢": "检", "處": "处", "優": "优",
+    "驗": "验", "證": "证", "評": "评", "討": "讨", "論": "论",
+    "說": "说", "調": "调", "計": "计", "統": "统", "測": "测",
+    "試": "试", "對": "对", "確": "确", "認": "认", "審": "审",
+    "復": "复", "盤": "盘", "護": "护", "設": "设", "規": "规",
+    "劃": "划", "實": "实", "踐": "践", "嘗": "尝", "眾": "众",
+    "難": "难", "見": "见", "種": "种", "義": "义", "從": "从",
+    "綜": "综", "顯": "显", "總": "总", "來": "来", "戶": "户",
+    "終": "终", "刪": "删", "錯": "错", "誤": "误", "異": "异",
+    "報": "报", "現": "现", "運": "运", "執": "执", "儲": "储",
+    "變": "变", "關": "关", "適": "适", "當": "当", "時": "时",
+    "類": "类", "經": "经", "過": "过", "著": "着", "間": "间",
+    "點": "点", "碼": "码",
+})
+
 # 套话：删掉之后句子信息量不变。
 EMPTY_PHRASES = (
     "需要注意的是", "值得一提的是", "众所周知", "不难看出", "不言而喻",
@@ -136,6 +159,7 @@ class Options:
     max_chars: int = 40
     baseline: int = 0
     disabled: frozenset = frozenset()
+    mode: str = "strict"
 
 
 @dataclass
@@ -211,8 +235,9 @@ def sentence_findings(
 ) -> List[Finding]:
     findings: List[Finding] = []
     stripped = sentence.strip()
-    if not stripped:
+    if not stripped or not CJK_RE.search(stripped):
         return findings
+    normalized = sentence.translate(TRADITIONAL_TO_SIMPLIFIED)
 
     def add(rule: str, message: str, match_text: str, rel: int) -> None:
         if rule in opts.disabled:
@@ -246,31 +271,34 @@ def sentence_findings(
             0,
         )
 
-    for match in NOMINALIZATION_RE.finditer(sentence):
+    for match in NOMINALIZATION_RE.finditer(normalized):
+        original = sentence[match.start():match.end()]
         add(
             "nominalization",
-            f"虚动词 + 名词（「{match.group(0)}」）。直接用动词。",
-            match.group(0),
+            f"虚动词 + 名词（「{original}」）。直接用动词。",
+            original,
             match.start(),
         )
 
     for word in MARKETING_WORDS:
-        start = sentence.find(word)
+        start = normalized.find(word)
         if start >= 0:
+            original = sentence[start:start + len(word)]
             add(
                 "marketing-adjective",
                 "营销形容词。删掉，或换成撑得起这句话的测量值。",
-                word,
+                original,
                 start,
             )
 
     for phrase in EMPTY_PHRASES:
-        start = sentence.find(phrase)
+        start = normalized.find(phrase)
         if start >= 0:
+            original = sentence[start:start + len(phrase)]
             add(
                 "empty-phrase",
                 "套话。删掉，直接说事。",
-                phrase,
+                original,
                 start,
             )
 
@@ -282,19 +310,21 @@ def sentence_findings(
             match.start(),
         )
 
-    for match in COMPOUND_ASPECT_RE.finditer(sentence):
+    for match in COMPOUND_ASPECT_RE.finditer(normalized):
+        original = sentence[match.start():match.end()]
         add(
             "compound-aspect",
             "复合体貌。简单体貌够用就简化；表达当前相关性时保留并标注。",
-            match.group(0),
+            original,
             match.start(),
         )
 
-    for match in VAGUE_RE.finditer(sentence):
+    for match in VAGUE_RE.finditer(normalized):
+        original = sentence[match.start():match.end()]
         add(
             "vague-word",
             "含糊词。给出数量、范围或条件。",
-            match.group(0),
+            original,
             match.start(),
         )
 
@@ -323,8 +353,9 @@ def analyze(text: str, path: str = "<stdin>", opts: Optional[Options] = None) ->
     # group_index -> member -> [line, col, count]
     rotation_hits: Dict[int, Dict[str, List[int]]] = {}
     in_fence = False
+    lines = text.splitlines()
 
-    for line_no, raw in enumerate(text.splitlines(), 1):
+    for line_no, raw in enumerate(lines, 1):
         stripped = raw.strip()
         if stripped.startswith("```") or stripped.startswith("~~~"):
             in_fence = not in_fence
@@ -343,9 +374,10 @@ def analyze(text: str, path: str = "<stdin>", opts: Optional[Options] = None) ->
             for sent_offset, sentence in iter_sentences(body, base):
                 findings.extend(sentence_findings(sentence, sent_offset, line_no, path, o))
                 if "synonym-rotation" not in o.disabled:
+                    normalized = sentence.translate(TRADITIONAL_TO_SIMPLIFIED)
                     for group_index, group in enumerate(SYNONYM_GROUPS):
                         for member in group:
-                            positions = member_occurrences(sentence, member)
+                            positions = member_occurrences(normalized, member)
                             if positions:
                                 entry = rotation_hits.setdefault(group_index, {}).setdefault(
                                     member, [line_no, sent_offset + positions[0] + 1, 0]
@@ -368,9 +400,9 @@ def analyze(text: str, path: str = "<stdin>", opts: Optional[Options] = None) ->
                     line=line_no,
                     col=col,
                     rule="synonym-rotation",
-                    severity=RULE_SEVERITY["synonym-rotation"],
+                    severity=ADVISORY if o.mode == "smooth" else HARD,
                     message=f"同义轮换：{found} 混用。定一个名字全篇用它，建议「{keeper}」。",
-                    match=member,
+                    match=lines[line_no - 1][col - 1:col - 1 + len(member)],
                 )
             )
 
@@ -448,11 +480,52 @@ def selftest() -> int:
     print("受控中文 linter 自检：")
     check("干净文本没有发现", rules("打开配置文件。读取第三行。把结果写入日志。") == [])
     check("情态永不标记（可能已失败）", rules("请求可能已失败。") == [])
+    check("繁中保留情态", rules("請求可能已失敗。") == [])
     check("代码块里的分号不算", rules("```\n先开票；再发货\n```") == [])
+    check("英文不适用中文句式规则", rules("Read the input; keep the original output.") == [])
+    check("混合文档保留中文检查", "semicolon" in rules("English; source.\n先开票；再发货。"))
     check("行内代码被屏蔽", rules("用 `a；b` 分隔即可。") == [])
     check("分号被判硬违规", "semicolon" in rules("先开票；再发货。"))
     check("名词化被判", "nominalization" in rules("我们需要对日志进行分析。"))
     check("营销形容词被判", rules("这是一款无缝又强大的工具。").count("marketing-adjective") == 2)
+    traditional_marketing = analyze("這是強大的工具。", opts=Options(mode="smooth"))
+    check(
+        "繁中营销词保留原字与列位置",
+        len(traditional_marketing) == 1
+        and traditional_marketing[0].rule == "marketing-adjective"
+        and traditional_marketing[0].severity == HARD
+        and traditional_marketing[0].match == "強大"
+        and traditional_marketing[0].col == 3
+        and run_quiet("這是強大的工具。", Options(mode="smooth")) == 1,
+    )
+    traditional_nominalization = analyze("請先進行檢查。", opts=Options(mode="smooth"))
+    check(
+        "繁中名词化保留原字与列位置",
+        len(traditional_nominalization) == 1
+        and traditional_nominalization[0].rule == "nominalization"
+        and traditional_nominalization[0].severity == HARD
+        and traditional_nominalization[0].match == "進行檢查"
+        and traditional_nominalization[0].col == 3
+        and run_quiet("請先進行檢查。", Options(mode="smooth")) == 1,
+    )
+    traditional_empty_phrase = analyze("眾所周知，這很重要。", opts=Options(mode="smooth"))
+    check(
+        "繁中套话保留原字与列位置",
+        len(traditional_empty_phrase) == 1
+        and traditional_empty_phrase[0].rule == "empty-phrase"
+        and traditional_empty_phrase[0].match == "眾所周知"
+        and traditional_empty_phrase[0].col == 1,
+    )
+    traditional_synonym = analyze("用戶登入。客戶付款。", opts=Options(mode="smooth"))
+    check(
+        "繁中同义词保留原字与顺档严重度",
+        len(traditional_synonym) == 1
+        and traditional_synonym[0].rule == "synonym-rotation"
+        and traditional_synonym[0].severity == ADVISORY
+        and traditional_synonym[0].match == "客戶"
+        and traditional_synonym[0].col == 6
+        and run_quiet("用戶登入。客戶付款。", Options(mode="smooth")) == 0,
+    )
     check("套话被判", "empty-phrase" in rules("需要注意的是，缓存会过期。"))
     check("超长句被判", "long-sentence" in rules("把" + "很长的说明" * 9 + "写完了。"))
     check(
@@ -460,6 +533,14 @@ def selftest() -> int:
         "synonym-rotation" in rules("用户登录。用户退出。客户付款。"),
     )
     check("单一用词不报轮换", "synonym-rotation" not in rules("用户登录。用户退出。用户付款。"))
+    check(
+        "中文顺档将词汇轮换报告为建议",
+        all(f.severity == ADVISORY for f in analyze(
+            "检查文件。校验结果。", opts=Options(mode="smooth")))
+        and run_quiet("检查文件。校验结果。", Options(mode="smooth")) == 0,
+    )
+    check("中文顺档保留结构门槛", run_quiet("先开票；再发货。", Options(mode="smooth")) == 1)
+    check("中文顺档保留营销门槛", run_quiet("这是强大的工具。", Options(mode="smooth")) == 1)
     check(
         "后缀挡住假命中（客户端 ≠ 客户）",
         "synonym-rotation" not in rules("客户端版本过旧。客户端重试。用户登录。"),
@@ -514,6 +595,8 @@ def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("--max-chars", type=int, default=40, help="句长上限（默认 40；程序步骤建议 25）")
     parser.add_argument("--baseline", type=int, default=0, help="容忍的硬违规数（存量文档接入用）")
     parser.add_argument("--disable", default="", help="要关掉的规则名，逗号分隔")
+    parser.add_argument("--mode", choices=("strict", "smooth"), default="strict",
+                        help="strict 保留严格词汇门槛，smooth 将同义轮换作为建议")
     parser.add_argument("--selftest", action="store_true", help="跑内置自检")
     parser.add_argument("--list-rules", action="store_true", help="列出规则与严重度")
     return parser.parse_args(argv)
@@ -534,7 +617,8 @@ def main(argv: Sequence[str]) -> int:
         print(f"未知规则名：{', '.join(unknown)}（用 --list-rules 看全部）", file=sys.stderr)
         return 2
 
-    opts = Options(max_chars=args.max_chars, baseline=args.baseline, disabled=disabled)
+    opts = Options(max_chars=args.max_chars, baseline=args.baseline, disabled=disabled,
+                   mode=args.mode)
     return run(args.files, opts, args.json, sys.stdout)
 
 

@@ -6,6 +6,10 @@ on:
     paths:
       - 'native/openjdk/**'
       - '.github/workflows/native-build.yml'
+  pull_request:
+    paths:
+      - 'native/openjdk/**'
+      - '.github/workflows/native-build.yml'
   # Refresh retained runtime inputs before their requested 14-day expiry.
   # Schedules run on the default branch and may be delayed by GitHub.
   schedule:
@@ -27,8 +31,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: native-${{ github.workflow }}-${{ github.ref }}-${{ inputs.platform || 'all' }}-${{ inputs.abi || 'all' }}
-  cancel-in-progress: false
+  group: >-
+    ${{ github.event_name == 'pull_request'
+        && format('native-pr-{0}', github.event.pull_request.number)
+        || format('native-{0}-{1}-{2}-{3}', github.workflow, github.ref,
+                  inputs.platform || 'all', inputs.abi || 'all') }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   targets:

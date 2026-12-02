@@ -1,6 +1,6 @@
-# QFLIJVMX (qfli_java)
+# QFLIJVMX development notes
 
-[简体中文](README.md) · [繁體中文](README.zh-TW.md)
+[English README](../README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 QFLIJVMX is an offline Java editor.
 It compiles source with `javac`.
@@ -48,7 +48,7 @@ The project requires Dart `^3.11.5`.
 GitHub Actions installs the pinned SDK.
 Use the local checkout only for source editing and Git inspection.
 Do not build, test, install dependencies, download artifacts or start WSL locally.
-See [AGENTS.md](AGENTS.md) for the complete policy.
+See [AGENTS.md](../AGENTS.md) for the complete policy.
 
 ## Desktop JDK
 
@@ -93,9 +93,9 @@ Hosted workflows build the platform images.
 Packaging verifies the native inputs before producing application packages.
 The following build recipes are for hosted runners only.
 
-- [Native JDK overview](native/openjdk/README.md)
-- [Android build recipe](native/openjdk/android/README.md)
-- [HarmonyOS build recipe](native/openjdk/ohos/README.md)
+- [Native JDK overview](../native/openjdk/README.md)
+- [Android build recipe](../native/openjdk/android/README.md)
+- [HarmonyOS build recipe](../native/openjdk/ohos/README.md)
 
 ## Checks and tests
 
@@ -107,10 +107,11 @@ was performed in this migration.
 
 ## Cloud delivery
 
-Workflows live under [.github/workflows](.github/workflows).
+Workflows live under [`.github/workflows`](../.github/workflows).
 Hosted runners produce native and Flutter intermediates.
 Packages must include checksums and provenance.
-The table describes the delivery contract, not a claim that all six targets pass.
+The following table preserves the package proposal in the 2026-11-27 README
+snapshot at revision `e38420d`.
 
 | Platform | Package contract | Signing state |
 | --- | --- | --- |
@@ -121,11 +122,18 @@ The table describes the delivery contract, not a claim that all six targets pass
 | Android | Universal APK for three ABIs | Debug |
 | OHOS | arm64 HAP | Unsigned |
 
-Android still lacks armeabi-v7a native inputs.
-Six-platform installer acceptance remains incomplete.
+That README snapshot listed three Android ABIs and missing armeabi-v7a inputs.
+On 2026-12-02, the approved Android package scope changed to arm64-v8a and x86_64.
+On 2026-12-02, prerelease `native-build-inputs-v1` was the only published release.
+The prerelease, dated 2026-11-16, contains source and dependency archives,
+provenance, and SHA-256 checksums.
+It contains no application installers.
+The 2026-11-27 README listed six-platform installer acceptance as incomplete.
 Unsigned output does not establish production installation readiness.
+The private [qflistudio-release](https://github.com/azurekiln2333/qflistudio-release)
+repository owns production signing.
 Workflows record artifact retention; regenerate expired outputs on hosted runners.
-See the [cloud evidence](.trellis/tasks/11-26-github-cloud-migration/cloud-evidence.md)
+See the [cloud evidence](../.trellis/tasks/11-26-github-cloud-migration/cloud-evidence.md)
 for observed revisions, runs and limitations.
 
 ## Java EE environment
@@ -145,11 +153,12 @@ The runtime downloads no dependencies. Use the editor's Run button to start
 the project. Use Stop to end the service. Services bind only to `127.0.0.1`.
 
 Boot projects can opt into JDBC and MyBatis. Basic projects leave database
-dependencies disabled. qflisql owns the database. JDBC integration remains
-pending.
+dependencies disabled. qflisql owns the database.
+The 2026-11-27 README listed JDBC integration as pending.
 
-This environment covers Servlet and JSP. The project claims no full platform
-certification. Real HTTP acceptance and OHOS device acceptance remain pending.
+This environment covers Servlet and JSP.
+The 2026-11-27 README reported no full platform certification.
+It listed real HTTP acceptance and OHOS device acceptance as pending.
 
 ## Verification scope
 
@@ -164,16 +173,27 @@ Validate later revisions again on their target platforms.
 | 2026-09-30 | OpenHarmony 6.1.1.125, API 24, x86_64 | All eight in-app JDK checks passed. |
 | 2026-10-02 | Android, API 37, x86_64, 16 KiB pages | All eight in-app JDK checks passed. |
 
-## Pending work and limits
+## Acceptance items listed on 2026-11-27
 
-- Device acceptance of the shared-editor debugger in this app remains pending.
-- Complete acceptance of the exercise answers remains pending.
-- Android and HarmonyOS ARM64 physical-device execution is unverified.
-  Successful packaging does not establish a device pass.
-- Android API 28 execution is unverified.
-- Java execution is unavailable on iOS and Web.
+The following items come from the README snapshot at revision `e38420d`.
+
+- Device acceptance of the shared-editor debugger in this app remained pending.
+- Complete acceptance of the exercise answers remained pending.
+- Android and HarmonyOS ARM64 physical-device execution was unverified.
+  Packaging success did not establish a device pass.
+- Android API 28 execution was unverified.
+- Java execution remains unavailable on iOS and Web.
 
 ## License
 
-This project is licensed under the [GNU General Public License v3.0](LICENSE).
+Maintained implementation contracts:
+
+- [Mobile JDK](../.trellis/spec/backend/mobile-jdk.md)
+- [Java analysis and debugging](../.trellis/spec/backend/java-analysis-debug.md)
+- [Shared editor debugger](../.trellis/spec/backend/java-editor-debugger.md)
+- [Java catalog](../.trellis/spec/backend/java-catalog-audit.md)
+- [Java EE environment](../.trellis/spec/backend/javaee-environment.md)
+- [Application packaging](../.trellis/spec/backend/app-package-ci.md)
+
+This project is licensed under the [GNU General Public License v3.0](../LICENSE).
 Third-party components retain their respective licenses.

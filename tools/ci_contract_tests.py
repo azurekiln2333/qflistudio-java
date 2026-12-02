@@ -29,19 +29,59 @@ class PackagingContracts(unittest.TestCase):
                          {'android', 'ios', 'ohos', 'linux', 'windows', 'macos'})
         self.assertEqual(len(rows), 6)
         self.assertEqual(app.TARGETS['macos']['arch'], 'universal')
-        self.assertEqual(app.TARGETS['android']['arch'], 'universal')
+        self.assertEqual(app.TARGETS['android']['arch'], 'arm64-v8a-x86_64')
         with self.assertRaises(ValueError):
             app.select_targets('android-arm64-v8a')
 
-    def test_android_is_fail_closed_not_two_abi_success(self):
+    def test_android_release_explicitly_supports_two_reviewed_abis(self):
         manifest = {}
-        with self.assertRaisesRegex(RuntimeError, 'armeabi-v7a'):
-            app.preflight(SimpleNamespace(platform='android'), manifest)
-        self.assertEqual(manifest['required_abis'], ['arm64-v8a', 'armeabi-v7a', 'x86_64'])
-        self.assertIn('two-ABI', manifest['blocker'])
-        self.assertEqual(app.build_command('android', 'universal')[-1],
-                         'android-arm64,android-arm,android-x64')
-        self.assertNotIn('--split-per-abi', app.build_command('android', 'universal'))
+        app.preflight(SimpleNamespace(platform='android'), manifest)
+        self.assertEqual(manifest['preflight'], 'passed')
+        self.assertEqual(manifest['required_abis'], ['arm64-v8a', 'x86_64'])
+        self.assertEqual(manifest['architecture_scope'], 'supported_arm64_v8a_and_x86_64_only')
+        self.assertIn('armeabi-v7a', manifest['android_abi_follow_up'])
+        self.assertIn('ELF32', manifest['android_abi_follow_up'])
+        self.assertNotIn('blocker', manifest)
+        command = app.build_command('android', 'arm64-v8a-x86_64')
+        self.assertEqual(command[-1], 'android-arm64,android-x64')
+        self.assertNotIn('--split-per-abi', command)
+        self.assertIn('--release', command)
+        self.assertEqual(set(app.ANDROID_ABIS), set(native.MACHINE))
+
+    def test_android_package_preserves_verified_native_bytes(self):
+        gradle = (app.ROOT / 'android/app/build.gradle.kts').read_text(encoding='utf-8')
+        self.assertIn('jniLibs.keepDebugSymbols += "**/*.so"', gradle)
+        self.assertIn('abiFilters += listOf("arm64-v8a", "x86_64")', gradle)
+        self.assertIn('signingConfig = signingConfigs.getByName("debug")', gradle)
+
+    def test_ohos_assemble_app_uses_pinned_flutter_hvigor_properties(self):
+        self.assertEqual(app.ohos_app_command(), [
+            'hvigorw', 'assembleApp', '-p', 'product=default', '-p', 'buildMode=release',
+            '--no-daemon', '-p', 'FLUTTER_TARGET=lib/main.dart',
+            '-p', 'TARGET_PLATFORM=ohos-arm64', '-p', 'DART_OBFUSCATION=false',
+            '-p', 'TRACK_WIDGET_CREATION=false', '-p', 'TREE_SHAKE_ICONS=true',
+            '-p', 'PACKAGE_CONFIG=.dart_tool/package_config.json'])
+        self.assertEqual(app.OHOS_APP_OUTPUT,
+                         Path('ohos/build/outputs/default/ohos-default-unsigned.app'))
+        profile = json.loads((app.ROOT / 'ohos/build-profile.json5').read_text(encoding='utf-8'))
+        self.assertEqual(profile['app']['signingConfigs'], [])
+        self.assertNotIn('signingConfig', profile['app']['products'][0])
+
+    def test_android_restores_both_abis_from_one_verified_native_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            args = SimpleNamespace(platform='android', arch='arm64-v8a-x86_64',
+                                   output=Path(directory), native_run='')
+            manifest = {}
+            records = [{'abi': abi, 'run_id': 123} for abi in app.ANDROID_ABIS]
+            with mock.patch.dict(os.environ, {'GITHUB_REPOSITORY': 'owner/repo',
+                                              'GH_TOKEN': 'fixture-token'}), \
+                    mock.patch.object(native, 'restore', side_effect=records) as restore:
+                app.restore_native(args, manifest)
+        self.assertEqual(manifest['native_inputs'], records)
+        self.assertEqual([call.kwargs['abi'] for call in restore.call_args_list],
+                         list(app.ANDROID_ABIS))
+        self.assertEqual([call.kwargs['run_id'] for call in restore.call_args_list], ['', '123'])
+        self.assertEqual({call.kwargs['platform'] for call in restore.call_args_list}, {'android'})
 
     def test_immutable_pins_and_portable_paths(self):
         self.assertEqual(app.CORE_COMMIT, '8e031313ffc8d531c5a6b4d131f721f35da04c86')
@@ -331,9 +371,9 @@ class PackagingContracts(unittest.TestCase):
             native.extract_staged(stream, Path(directory), 'ohos', 'arm64-v8a')
 
     @staticmethod
-    def mobile_fixture(root):
-        """Create source-only synthetic OHOS inputs for hosted contract tests."""
-        platform, abi = 'ohos', 'arm64-v8a'
+    def mobile_fixture(root, platform='ohos', abi='arm64-v8a'):
+        """Create source-only synthetic mobile inputs for hosted contract tests."""
+        library_dir, data_dir, staged_dir = app.MOBILE_LAYOUT[platform][:3]
 
         def elf(payload):
             header = bytearray(64)
@@ -359,18 +399,24 @@ class PackagingContracts(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(body)
         records = [{'platform': platform, 'abi': abi, 'files': files}]
-        payload = {f'libs/{abi}/{name}': body for name, body in runtime.items()}
-        payload.update({f'resources/rawfile/jdk-{abi}.{kind}': body
-                        for kind, body in data.items()})
-        payload['module.json'] = b'{}'
+        payload = {f'{library_dir}/{abi}/{name}': body for name, body in runtime.items()}
+        payload.update({f'{data_dir}/jdk-{abi}.{kind}': body for kind, body in data.items()})
+        if platform == 'ohos':
+            payload[app.MOBILE_MARKER[platform]] = json.dumps({
+                'app': {'bundleName': app.OHOS_BUNDLE_NAME}}).encode('utf-8')
+            payload['pack.info'] = json.dumps({
+                'summary': {'app': {'bundleName': app.OHOS_BUNDLE_NAME}},
+                'packages': []}).encode('utf-8')
+        else:
+            payload[app.MOBILE_MARKER[platform]] = b'{}'
         for pack in app.PACK_ASSETS:
             payload[f'resources/rawfile/flutter_assets/{pack}/fixture'] = b'asset'
         for name in ('libapp.so', 'libflutter.so', 'libqfli_ohos.so', 'libplugin.so'):
             original = elf(b'same-build unstripped ' + name.encode('ascii'))
             # Model packaging changing a Flutter/plugin ELF, without claiming
             # these synthetic bytes reproduce any real Hvigor strip algorithm.
-            payload[f'libs/{abi}/{name}'] = elf(b'same-build packaged ' + name.encode('ascii'))
-            path = root / f'ohos/entry/libs/{abi}/{name}'
+            payload[f'{library_dir}/{abi}/{name}'] = elf(b'same-build packaged ' + name.encode('ascii'))
+            path = root / f'{staged_dir}/{abi}/{name}'
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(original)
         return records, payload
@@ -381,6 +427,134 @@ class PackagingContracts(unittest.TestCase):
             for name, body in payload.items():
                 archive.writestr(name, body)
 
+    @staticmethod
+    def write_ohos_app_fixture(package, embedded_hap, bundle_name=app.OHOS_BUNDLE_NAME,
+                               embedded_haps=None):
+        pack_info = json.dumps({'summary': {'app': {'bundleName': bundle_name}},
+                                'packages': []}).encode('utf-8')
+        with zipfile.ZipFile(package, 'w') as archive:
+            archive.writestr('pack.info', pack_info)
+            if embedded_haps is None:
+                archive.write(embedded_hap, 'entry-default-unsigned.hap')
+            else:
+                for index, inner_hap in enumerate(embedded_haps):
+                    archive.write(inner_hap, f'entry-{index}.hap')
+
+    def test_ohos_app_checks_inner_hap_and_all_payload_members(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            records, payload = self.mobile_fixture(root)
+            abi = 'arm64-v8a'
+            standalone = root / 'entry-default-unsigned.hap'
+            self.write_mobile_fixture(standalone, payload)
+            embedded_payload = dict(payload)
+            embedded_payload['pack.info'] = json.dumps({
+                'summary': {'app': {'bundleName': app.OHOS_BUNDLE_NAME}},
+                'packages': [], 'rewritten': True}).encode('utf-8')
+            embedded = root / 'embedded.hap'
+            self.write_mobile_fixture(embedded, embedded_payload)
+            package = root / 'unsigned.app'
+            self.write_ohos_app_fixture(package, embedded)
+            scratch = root / 'scratch'
+            scratch.mkdir()
+            result = app.inspect_ohos_app(package, standalone, abi, records, scratch)
+            self.assertEqual(result['bundle_name'], app.OHOS_BUNDLE_NAME)
+            self.assertEqual(result['payload_comparison'],
+                             'all_inner_hap_members_sha256_except_pack.info')
+            self.assertEqual(result['inner_hap_inspection']['native_comparison'],
+                             'verified_prebuild_native_inputs_files_sha256')
+
+            for inner_haps, expected in (([], 'exactly one HAP, found 0'),
+                                         ([embedded, embedded], 'exactly one HAP, found 2')):
+                with self.subTest(inner_hap_count=len(inner_haps)):
+                    self.write_ohos_app_fixture(
+                        package, None, embedded_haps=inner_haps)
+                    with self.assertRaisesRegex(RuntimeError, expected):
+                        app.inspect_ohos_app(package, standalone, abi, records, scratch)
+
+            changed_payload = dict(embedded_payload)
+            changed_payload[f'libs/{abi}/libapp.so'] += b'tampered Flutter payload'
+            self.write_mobile_fixture(embedded, changed_payload)
+            self.write_ohos_app_fixture(package, embedded)
+            with self.assertRaisesRegex(RuntimeError, 'payload differs'):
+                app.inspect_ohos_app(package, standalone, abi, records, scratch)
+
+            self.write_ohos_app_fixture(package, standalone, 'com.example.changed')
+            with self.assertRaisesRegex(RuntimeError, 'APP bundleName'):
+                app.inspect_ohos_app(package, standalone, abi, records, scratch)
+
+    def test_ohos_unsigned_inspection_rejects_signature_metadata_and_gap_blocks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            records, payload = self.mobile_fixture(root)
+            abi = 'arm64-v8a'
+            package = root / 'unsigned.hap'
+            asset_payload = dict(payload)
+            asset_payload.update({'resources/rawfile/ca.pem': b'CA certificate asset',
+                                  'resources/rawfile/ca.der': b'DER certificate asset',
+                                  'resources/rawfile/ca.mf': b'application asset'})
+            self.write_mobile_fixture(package, asset_payload)
+            with zipfile.ZipFile(package) as archive:
+                app.assert_unsigned_ohos_archive(package, archive)
+                app.archive_payload_hashes(archive)
+            self.assertEqual(app.inspect_mobile(package, 'ohos', abi, records)['abi'], abi)
+
+            signed_entry = dict(payload)
+            signed_entry['META-INF/CERT.P7B'] = b'certificate'
+            self.write_mobile_fixture(package, signed_entry)
+            with zipfile.ZipFile(package) as archive, self.assertRaisesRegex(
+                    RuntimeError, 'signature metadata'):
+                app.assert_unsigned_ohos_archive(package, archive)
+
+            self.write_mobile_fixture(package, payload)
+            raw = package.read_bytes()
+            with zipfile.ZipFile(package) as archive:
+                central = archive.start_dir
+            eocd = raw.rfind(b'PK\x05\x06')
+            signature_block = b'OpenHarmony signed package block'
+            changed = bytearray(raw[:central] + signature_block + raw[central:])
+            moved_eocd = eocd + len(signature_block)
+            central_offset = struct.unpack_from('<I', raw, eocd + 16)[0]
+            struct.pack_into('<I', changed, moved_eocd + 16,
+                             central_offset + len(signature_block))
+            package.write_bytes(changed)
+            with zipfile.ZipFile(package) as archive, self.assertRaisesRegex(
+                    RuntimeError, 'signing block'):
+                app.assert_unsigned_ohos_archive(package, archive)
+
+    def test_android_package_requires_exact_dual_abi_coverage_and_saved_native_hashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            records, payload = [], {}
+            for abi in app.ANDROID_ABIS:
+                restored, entries = self.mobile_fixture(root, 'android', abi)
+                records += restored
+                payload.update(entries)
+            package = root / 'release.apk'
+            for abi in app.ANDROID_ABIS:
+                self.write_mobile_fixture(package, payload)
+                result = app.inspect_mobile(package, 'android', abi, records)
+                self.assertEqual(result['abi'], abi)
+                self.assertEqual(result['packaged_elf']['libjvm.so']['machine'], native.MACHINE[abi])
+                self.assertEqual(result['native_comparison'],
+                                 'verified_prebuild_native_inputs_files_sha256')
+                changed = dict(payload)
+                changed[f'lib/{abi}/libjvm.so'] += b'tampered'
+                self.write_mobile_fixture(package, changed)
+                with self.assertRaisesRegex(RuntimeError, 'native library differs'):
+                    app.inspect_mobile(package, 'android', abi, records)
+            for abi in app.ANDROID_ABIS:
+                changed = {name: body for name, body in payload.items()
+                           if not name.startswith(f'lib/{abi}/')}
+                self.write_mobile_fixture(package, changed)
+                with self.assertRaisesRegex(RuntimeError, 'package holds ABIs'):
+                    app.inspect_mobile(package, 'android', app.ANDROID_ABIS[0], records)
+            changed = dict(payload)
+            changed['lib/armeabi-v7a/libjvm.so'] = b'unsupported ABI'
+            self.write_mobile_fixture(package, changed)
+            with self.assertRaisesRegex(RuntimeError, 'package holds ABIs'):
+                app.inspect_mobile(package, 'android', app.ANDROID_ABIS[0], records)
+
     def test_mobile_jdk_uses_prebuild_hashes_not_flutter_output_glob(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -389,14 +563,25 @@ class PackagingContracts(unittest.TestCase):
             package = root / 'build/ohos/hap/entry-default-unsigned.hap'
             package.parent.mkdir(parents=True)
             self.write_mobile_fixture(package, payload)
+            app_package = root / app.OHOS_APP_OUTPUT
+            app_package.parent.mkdir(parents=True)
+            self.write_ohos_app_fixture(app_package, package)
             (root / 'pubspec.yaml').write_text('version: 1.0.0+1\n', encoding='utf-8')
             args = SimpleNamespace(platform='ohos', arch=abi, output=root / 'output')
             args.output.mkdir()
             manifest = {'native_inputs': records}
             with mock.patch.object(app, 'ROOT', root):
                 app.collect(args, manifest)
-            result, = json.loads((args.output / 'reports/package-inspection.json').read_text(encoding='utf-8'))
-            self.assertEqual(len(manifest['packages']), 1)
+            inspections = json.loads(
+                (args.output / 'reports/package-inspection.json').read_text(encoding='utf-8'))
+            result = next(item for item in inspections if item['format'] == 'hap')
+            self.assertEqual({item['format'] for item in inspections}, {'hap', 'app'})
+            self.assertEqual({item['format'] for item in manifest['packages']}, {'hap', 'app'})
+            packaged_names = {Path(item['path']).name for item in manifest['packages']}
+            package_directory = args.output / 'packages'
+            self.assertEqual({path.name for path in package_directory.iterdir()}, packaged_names)
+            self.assertEqual(len(packaged_names), 2)
+            self.assertNotIn('app-entry.hap', packaged_names)
             with zipfile.ZipFile(args.output / manifest['flutter_intermediate']) as embedded:
                 self.assertEqual(embedded.read(f'libs/{abi}/libapp.so'), payload[f'libs/{abi}/libapp.so'])
                 self.assertEqual(embedded.read(f'libs/{abi}/libflutter.so'), payload[f'libs/{abi}/libflutter.so'])
@@ -666,7 +851,10 @@ class PackagingContracts(unittest.TestCase):
         self.assertEqual(report['head_sha'], 'a' * 40)
         self.assertEqual(report['platforms']['linux']['package_checkout_commits'], ['b' * 40])
         self.assertTrue(report['platforms']['linux']['available'])
-        self.assertIn('blocked', report['platforms']['android']['acceptance'])
+        self.assertEqual(report['platforms']['android']['acceptance'],
+                         'pending_content_and_runtime_review')
+        self.assertEqual(report['platforms']['android']['supported_abis'], ['arm64-v8a', 'x86_64'])
+        self.assertIn('armeabi-v7a', report['platforms']['android']['follow_up'])
 
     def test_tar_and_zip_payloads_are_read_back(self):
         with tempfile.TemporaryDirectory() as directory:

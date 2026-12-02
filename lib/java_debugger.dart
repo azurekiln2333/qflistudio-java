@@ -163,6 +163,7 @@ class JavaDebugger {
     this.sessionTimeout = const Duration(minutes: 20),
     this.maxOutputBytes = 1024 * 1024,
     this.temporaryDirectory,
+    this.scratchDirectoryDeleter,
   });
   final JavaProgramRunner runner;
   final Duration startupTimeout;
@@ -170,6 +171,11 @@ class JavaDebugger {
   final Duration sessionTimeout;
   final int maxOutputBytes;
   final String? temporaryDirectory;
+
+  /// Test seam for deleting the session-owned scratch after workers settle.
+  /// Null uses recursive deletion. The session still verifies removal before
+  /// confirming cleanup, including when a replacement returns successfully.
+  final Future<void> Function(Directory directory)? scratchDirectoryDeleter;
 
   /// Returns immediately so Stop is available during compilation and attach.
   JavaDebugSession launch({
@@ -1025,7 +1031,12 @@ class JavaDebugSession {
     }
     try {
       if (_directory != null && await _directory!.exists()) {
-        await _directory!.delete(recursive: true);
+        final deleteScratch = _debugger.scratchDirectoryDeleter;
+        if (deleteScratch == null) {
+          await _directory!.delete(recursive: true);
+        } else {
+          await deleteScratch(_directory!);
+        }
       }
       _cleanupConfirmed = _directory == null || !await _directory!.exists();
       if (!_cleanupConfirmed) {
@@ -1074,6 +1085,9 @@ import com.sun.jdi.connect.*;
 import com.sun.jdi.event.*;
 import com.sun.jdi.request.*;
 import com.sun.source.tree.CompilationUnitTree;
+import com.sun.source.tree.ExpressionTree;
+import com.sun.source.tree.IdentifierTree;
+import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.util.JavacTask;
 import javax.tools.*;
 import java.nio.charset.StandardCharsets;
@@ -1184,6 +1198,16 @@ public final class QfliJavaDebugger {
       return data;
     }
   }
+  // The AST pretty-printer escapes non-ASCII text. Use the identifiers that
+  // javac writes into binary names when matching a source to its class files.
+  static String packageName(ExpressionTree tree) {
+    if (tree == null) return "";
+    if (tree instanceof IdentifierTree identifier) return identifier.getName().toString();
+    if (tree instanceof MemberSelectTree member) {
+      return packageName(member.getExpression()) + "." + member.getIdentifier();
+    }
+    throw new IllegalArgumentException("Invalid package declaration");
+  }
   void indexSources() throws Exception {
     Map<String,String> originalByCopy=new HashMap<>(), originalByKey=new HashMap<>();
     List<File> copies=new ArrayList<>();
@@ -1201,7 +1225,7 @@ public final class QfliJavaDebugger {
         String original=originalByCopy.get(unit.getSourceFile().toUri().toString());
         if (original==null) throw new IllegalStateException("Unknown compiler source URI");
         String name=Path.of(original).getFileName().toString();
-        String pkg=unit.getPackageName()==null ? "" : unit.getPackageName().toString();
+        String pkg=packageName(unit.getPackageName());
         String key=pkg+"/"+name;
         if (originalByKey.put(key,original)!=null) throw new IllegalArgumentException("Ambiguous SourceFile identity: "+key);
         if (original.equals(entry)) entryClass=(pkg.isEmpty()?"":pkg+".")+name.substring(0,name.length()-5);

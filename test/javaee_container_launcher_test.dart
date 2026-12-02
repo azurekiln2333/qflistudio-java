@@ -248,6 +248,7 @@ void main() {
         'C:/bundle/b.jar',
         'C:/bundle/a.jar',
         'C:/proj/lib/app.jar',
+        'C:/proj/target/classes',
       ]);
     });
 

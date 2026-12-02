@@ -1,5 +1,32 @@
 # Application packaging and cloud-check contract
 
+## Current Android release scope (user decision, 2026-12-02)
+
+The user explicitly approved one release APK for the supported `arm64-v8a`
+and `x86_64` architectures. The current target is `arm64-v8a-x86_64`, not
+`universal`. This decision supersedes the earlier three-ABI blocker throughout
+this specification for current delivery. The dated failures below retain their
+original scope and remain failed evidence.
+
+`ANDROID_ABIS` drives the Flutter target list, same-run native restoration and
+exact package ABI coverage. Both ABIs require verified native provenance,
+licenses/modules, ELF64 identity, saved JDK/data hash equality and all other
+package checks. Gradle keeps every packaged `.so` byte with
+`jniLibs.keepDebugSymbols += "**/*.so"`. Do not replace saved hashes with
+post-build copies or accept stripped JDK differences. Keep debug release signing
+and applicationId `com.azurekiln.qfli.jvmx` unchanged.
+
+Preflight/provenance and job summaries state the supported architectures and
+explicit ARMv7 follow-up. Hosted regressions require both native restore calls
+from one successful native run, both packaged ELF machine identities, rejection
+of missing/extra ABIs and rejection of native tampering for each supported ABI.
+A real hosted APK build, strict inspection and upload remain acceptance gates.
+
+Future work: add a separately reviewed ARMv7 OpenJDK recipe, pinned 32-bit
+inputs/notices, ELF32 staging/restore/package validation, Android launcher
+selection and hosted native/application evidence before offering a three-ABI
+universal APK. This rollout adds no ARMv7 recipe and claims no ARMv7 support.
+
 ## Scope and authorization
 
 This is the scoped design and execution note for CI peer w5W:p3 under
@@ -26,18 +53,17 @@ and provenance, not a partial package labeled successful.
 
 | Platform | Architectures in one package | Required formats | Signing |
 | --- | --- | --- | --- |
-| Android | arm64-v8a, armeabi-v7a, x86_64 | universal APK | debug key, not store signing |
+| Android | arm64-v8a, x86_64 | release APK, supported ABIs only | debug key, not store signing |
 | iOS | arm64 | IPA with Payload/Runner.app | unsigned |
-| OHOS | arm64-v8a | HAP | unsigned |
+| OHOS | arm64-v8a | HAP and APP container embedding that HAP | unsigned |
 | Linux | x86_64 | tar.gz and deb | unsigned |
 | Windows | x86_64 | ZIP and installer EXE | unsigned |
 | macOS | arm64 and x86_64 | universal app in DMG | ad hoc, not notarized |
 
-Android is an explicit hard blocker: the native build/staging recipes and the
-application ABI filters support only arm64-v8a and x86_64. Preflight must name
-the missing armeabi-v7a support and fail before downloading SDKs or native
-inputs. Do not upload a two-ABI APK as universal success. A sound 32-bit recipe
-and application integration require separate coordinator/native review.
+Historical Android scope required a three-ABI universal APK and failed
+preflight because the native recipes/staging and application support only
+arm64-v8a and x86_64. The 2026-12-02 user decision above replaces that blocker
+for current delivery. ARMv7 implementation remains separate reviewed work.
 
 Use sibling checkouts `qflistudio-java` and `qflistudio-core`. The Dart package
 stays `qfli_studio_core`. The root application must override both `re_editor`
@@ -74,10 +100,37 @@ run can trigger packaging at its exact commit. Manual dispatch selects one
 platform or all six and can name a native source run. Checks have their own
 workflow and do not depend on an Android package becoming feasible.
 
-The unsigned OHOS path accepts an already-sanitized tracked profile, empties
-signingConfigs and removes product signingConfig only in the disposable cloud
-checkout. No signing secret or local certificate is loaded. Unsigned IPA/HAP,
-ad hoc DMG and unsigned EXE/DEB do not prove store readiness or installation.
+The tracked OHOS profile keeps `signingConfigs` empty and defines no
+product-level `signingConfig`. Preserve that profile. The unsigned OHOS path
+loads no signing secret or local certificate. Build the HAP with the pinned
+Flutter SDK, then run this Hvigor command from `ohos/`:
+
+```text
+hvigorw assembleApp -p product=default -p buildMode=release --no-daemon -p FLUTTER_TARGET=lib/main.dart -p TARGET_PLATFORM=ohos-arm64 -p DART_OBFUSCATION=false -p TRACK_WIDGET_CREATION=false -p TREE_SHAKE_ICONS=true -p PACKAGE_CONFIG=.dart_tool/package_config.json
+```
+
+Pass the pinned Flutter release properties `DART_OBFUSCATION=false`,
+`TRACK_WIDGET_CREATION=false`, `TREE_SHAKE_ICONS=true` and
+`PACKAGE_CONFIG=.dart_tool/package_config.json` to Hvigor, in addition to the
+target and product properties. Require the direct Hvigor output at
+`ohos/build/outputs/default/ohos-default-unsigned.app`. Inspect the standalone
+HAP and the APP's one embedded HAP against the same pre-build
+native-input hash record. Require bundleName `com.azurekiln.qfli.java` in the
+HAP module metadata and APP `pack.info`. Reject signature metadata, ZIP signing
+blocks, unsafe or duplicate entries, malformed archives, invalid ELF identities
+and any JDK library/data hash mismatch. APP assembly rewrites the inner HAP's
+`pack.info`; compare SHA-256 for every other inner-HAP file against the
+standalone HAP. Upload both inspected files as `*.hap` and `*.app`. Unsigned
+IPA/HAP/APP, ad hoc DMG and unsigned EXE/DEB do not prove store readiness or
+installation.
+
+Extract the embedded HAP into a dedicated hosted inspection scratch directory
+outside the final package staging directory. Keep only the declared standalone
+HAP and APP in `packages/`; the extracted HAP is inspection input, not a release
+artifact or receipt. Reject APP containers with zero or multiple inner HAPs.
+Match signer metadata only at archive-root `META-INF/` signing-file locations.
+The ZIP local-member layout check rejects signing blocks and trailing bytes
+independently. Keep ordinary `.pem`, `.der` and `.mf` assets.
 Desktop distributions require a host JDK. iOS has no Java runtime.
 
 ## Executable cloud interface and dependency-lock evidence
@@ -162,7 +215,7 @@ report/package artifact. Updating the lock requires renewed cloud checks.
 
 | Condition | Required behavior |
 | --- | --- |
-| Android ARMv7 recipe/application support absent | Explicit preflight failure before SDK/native downloads |
+| A supported Android ABI lacks verified native inputs or package coverage differs from arm64-v8a/x86_64 | Fail restore/inspection; ARMv7 is separate follow-up |
 | pub get fails | Preserve command failure; do not claim a resolved lock |
 | Resolved lock absent/empty | Fail; do not set `dependencies_prepared` |
 | Path appears in a comment or another package | Reject incorrectly resolved package record |
@@ -255,7 +308,7 @@ No JDK mismatch receives a stripping or other transform exception.
 
 Independently require every packaged library in the selected ABI to have a
 64-byte ELF64 little-endian header and the expected `e_machine`. Retain exact
-ABI coverage, required Flutter/JDK members, unsigned-HAP checks, ZIP integrity,
+ABI coverage, required Flutter/JDK members, unsigned-HAP/APP checks, ZIP integrity,
 Java EE assets and data checks. `package-inspection.json` retains
 `staged_jdk_libraries`, `native_comparison`, `native_files_sha256` and
 `packaged_elf`. The last field maps every library name, including `libapp.so`,
@@ -296,10 +349,11 @@ machine. They assert expected digests come from saved restore values. The
 synthetic ELF fixture is not a native build or a reproduction of Hvigor strip.
 
 After coordinator publication, require hosted source checks and a real OHOS
-package run at the new revision. Record run/job IDs, native source run,
-inspection result, package checksums and signing limits. This source correction
-has no passing cloud result yet. Unsigned installation and device execution
-remain open gates. No local checks or artifact downloads are authorized.
+package run at the new revision. Require both HAP and APP inspection receipts,
+both artifact checksums, the selected native source run, run/job IDs and signing
+limits. This source change has no passing cloud result yet. Unsigned installation
+and device execution remain open gates. No local checks or artifact downloads
+are authorized.
 
 ### 7. Wrong versus correct and source evidence
 
@@ -359,8 +413,9 @@ The fix neither reproduces nor disables that operation.
   cross-run evidence identity and artifact-local checksum inventories.
 
 Package content inspection includes native ELF/PE identity, all shipped macOS
-Mach-O slices, packaged mobile JDK hashes and data manifests, OHOS signature-block
-absence, IPA payload identity, tar/ZIP read-back, DEB extraction identity and
+Mach-O slices, packaged mobile JDK hashes and data manifests, OHOS HAP/APP
+unsigned identity and embedded-HAP payload equality, IPA payload identity,
+tar/ZIP read-back, DEB extraction identity and
 read-only DMG verification. The IPA recipe removes pre-existing framework
 signatures in the disposable cloud bundle, rejects provisioning profiles and
 rechecks Mach-O load commands without a key. The Windows cloud recipe silently installs and

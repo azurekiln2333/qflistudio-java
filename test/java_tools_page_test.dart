@@ -8,7 +8,9 @@ import 'package:qfli_java/java_web_environment_page.dart';
 import 'package:qfli_studio_core/pages/content_tools_pages.dart';
 import 'package:qfli_studio_core/pages/offline_tool_pages.dart';
 import 'package:qfli_studio_core/pages/tools_grid.dart';
+import 'package:qfli_studio_core/tools/tool_state_store.dart';
 import 'package:qfli_studio_core/widgets/tool_widgets.dart';
+import 'package:qfli_studio_core/widgets/tools_browser.dart';
 
 /// Widget tests for the redesigned tools page.
 ///
@@ -16,6 +18,35 @@ import 'package:qfli_studio_core/widgets/tool_widgets.dart';
 /// structure: every tool is laid out on the page itself, each card opens its
 /// own page, and the grid adapts to the window without overflowing.
 void main() {
+  setUp(() async {
+    final state = ToolStateStore.instance;
+    await state.load();
+    await state.clearRecent();
+    await state.setDensity(ToolCardDensity.standard);
+    await state.setCardColumns(1);
+  });
+
+  Finder gridScrollable() => find.descendant(
+    of: find.byKey(const PageStorageKey<String>('tools-scroll')),
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget is Scrollable && widget.axisDirection == AxisDirection.down,
+    ),
+  );
+
+  List<String> registeredSections(WidgetTester tester) => tester
+      .widget<ToolsBrowser>(find.byType(ToolsBrowser))
+      .sections
+      .map((section) => section.title)
+      .toList();
+
+  List<String> registeredTitles(WidgetTester tester) => tester
+      .widget<ToolsBrowser>(find.byType(ToolsBrowser))
+      .sections
+      .expand((section) => section.entries)
+      .map((entry) => entry.title)
+      .toList();
+
   // Wait for the route transition and the frame that hides its previous page.
   // A short fake-clock timeout keeps a persistent animation from hanging tests.
   Future<void> settle(WidgetTester tester) async {
@@ -58,14 +89,8 @@ void main() {
 
   Future<Finder> revealCard(WidgetTester tester, String title) async {
     final card = find.widgetWithText(ToolCard, title);
-    await tester.scrollUntilVisible(
-      card,
-      260,
-      scrollable: find.descendant(
-        of: find.byType(JavaToolsGrid),
-        matching: find.byType(Scrollable),
-      ),
-    );
+    expect(gridScrollable(), findsOneWidget);
+    await tester.scrollUntilVisible(card, 260, scrollable: gridScrollable());
     // The final ensureVisible jump needs a layout frame before hit testing.
     await tester.pump();
     expect(card.hitTestable(), findsOneWidget);
@@ -76,16 +101,20 @@ void main() {
   testWidgets('the page shows every tool card without opening anything', (
     tester,
   ) async {
-    // A tall window so the whole page lays out at once and every card is built.
-    await mount(tester, size: const Size(1100, 2400));
+    await mount(tester, size: const Size(360, 900));
 
     expect(find.text('工具'), findsOneWidget);
+    expect(find.text('Java'), findsOneWidget);
+    expect(
+      registeredSections(tester),
+      ['Java', '通用'],
+    );
+    expect(registeredTitles(tester), [
+      ...javaTools.map((tool) => tool.title),
+      ...commonTools.map((tool) => tool.title),
+    ]);
     for (final tool in [...javaTools, ...commonTools]) {
-      expect(
-        find.text(tool.title),
-        findsOneWidget,
-        reason: 'card for ${tool.title} is on the page',
-      );
+      await revealCard(tester, tool.title);
     }
     expect(javaTools.map((tool) => tool.title), [
       JavaIntegerToolPage.title,
@@ -102,21 +131,28 @@ void main() {
     expect(commonTools, hasLength(9));
     final titles = [...javaTools, ...commonTools].map((tool) => tool.title);
     expect(titles.toSet(), hasLength(19), reason: 'no duplicated tool cards');
-    expect(find.text('Java'), findsOneWidget);
-    expect(find.text('通用'), findsOneWidget);
   });
 
   testWidgets('there is no single wrapper card around the whole page', (
     tester,
   ) async {
-    // The regression this guards: the old page put everything inside one card
-    // behind a tab set. Cards are per-tool, so a window tall enough to build
-    // the whole page must show exactly one card per tool.
-    await mount(tester, size: const Size(1100, 2400));
+    await mount(tester);
+    expect(registeredTitles(tester), hasLength(19));
     expect(
-      find.byType(ToolCard),
-      findsNWidgets(javaTools.length + commonTools.length),
+      find.ancestor(
+        of: find.byType(ToolsBrowser),
+        matching: find.byType(ToolCard),
+      ),
+      findsNothing,
     );
+    for (final tool in [...javaTools, ...commonTools]) {
+      final card = await revealCard(tester, tool.title);
+      expect(
+        find.ancestor(of: card, matching: find.byType(ToolCard)),
+        findsNothing,
+        reason: '${tool.title} is a direct tool card, not a wrapper card',
+      );
+    }
   });
 
   testWidgets('tapping a card opens that tool page', (tester) async {
@@ -251,9 +287,12 @@ void main() {
     expect(first.right, lessThanOrEqualTo(360));
   });
 
-  testWidgets('a wide window lays the cards out in several columns', (
+  testWidgets('a wide window supports the saved two-column layout', (
     tester,
   ) async {
+    await tester.runAsync(
+      () => ToolStateStore.instance.setCardColumns(2),
+    );
     await mount(tester, size: const Size(1100, 900));
     final first = tester.getRect(find.byType(ToolCard).first);
     final second = tester.getRect(find.byType(ToolCard).at(1));
@@ -265,26 +304,25 @@ void main() {
 
   testWidgets('the page renders in dark mode', (tester) async {
     await mount(tester, size: const Size(1100, 2400), mode: ThemeMode.dark);
-    expect(
-      find.byType(ToolCard),
-      findsNWidgets(javaTools.length + commonTools.length),
-    );
+    expect(registeredTitles(tester), hasLength(19));
     // The scaffold adopted the dark scheme.
     final context = tester.element(find.byType(JavaToolsPage));
     expect(Theme.of(context).brightness, Brightness.dark);
+    for (final tool in [...javaTools, ...commonTools]) {
+      await revealCard(tester, tool.title);
+    }
   });
 
   testWidgets('the page scrolls to reach the last group', (tester) async {
     await mount(tester, size: const Size(420, 700));
-    final scrollable = find.byType(CustomScrollView);
+    final scrollable = find.byKey(
+      const PageStorageKey<String>('tools-scroll'),
+    );
     expect(scrollable, findsOneWidget);
     await tester.scrollUntilVisible(
       find.widgetWithText(ToolCard, commonTools.last.title),
       300,
-      scrollable: find.descendant(
-        of: scrollable,
-        matching: find.byType(Scrollable),
-      ),
+      scrollable: gridScrollable(),
     );
     await tester.pump();
     expect(

@@ -50,7 +50,18 @@ Initial coordinated writer: SQL coordinator, Herdr w62:p1, 2026-11-26.
 - Follow `.trellis/spec/guides/cloud-only-delivery.md` for durable knowledge, exclusions, and cloud evidence.
 - During coordinated migration, only the main coordinator owns Git staging, commits, merges, and the shared push gate. Peers report exact candidate paths and exclusions without Git writes.
 
-改写中文技术文本时套用受控中文规则：一句一动作、主动语态、一词一义（同一概念全篇同一个词）、不用分号连接动作、句长（指令 ≤ 25 字、说明 ≤ 40 字）、去掉虚动词（进行 / 加以 + 名词）、套话（需要注意的是、在一定程度上）、营销形容词（无缝、强大、赋能、闭环）与含糊词（若干、一些、相关）； 不得改动情态（可能 / 也许）：置信度是内容。机械首查仅在 GitHub Actions 中运行 python <repo>/scripts/ste-lint-zh.py <文件>。
+改写中文技术文本时套用受控中文规则。
+
+- 一句写一个动作，使用主动语态。
+- 同一概念全篇使用同一个词。
+- 不用分号连接动作。
+- 指令不超过 25 字，说明不超过 40 字。
+- 去掉虚动词，例如 `进行 / 加以 + 名词`。
+- 去掉套话，例如 `需要注意的是`、`在一定程度上`。
+- 去掉营销形容词，例如 `无缝`、`强大`、`赋能`、`闭环`。
+- 去掉含糊词，例如 `若干`、`一些`、`相关`。
+- 保留 `可能 / 也许` 的情态强度，置信度是内容。
+- 仅在 GitHub Actions 中运行机械首查：`python scripts/ste-lint-zh.py <文件>`。
 
 ## 协作规则（用户 2026-12-02 批准）
 
@@ -68,3 +79,4 @@ Initial coordinated writer: SQL coordinator, Herdr w62:p1, 2026-11-26.
 - 只保留 `main` 一个分支。分支合入 main 后，删除本地分支和远端分支，把对应的 worktree 移到 `E:\MyNewProjects\Temp\ARecyclerBin\`。
 - CI 状态用 gh 读：`gh run list --branch main`。main 最新提交的全部工作流都要是 success。
 - 在 Git Bash 里用 herdr 发 `/new`、`/model`、`/thinking` 这类斜杠命令时，先设 `MSYS_NO_PATHCONV=1`，或改用 PowerShell。否则 Git Bash 会把 `/new` 改写成 `D:/ProgramFiles/Git/new`。
+- README 只写给用户：英文 README.md，简繁中文放 docs/。构建、测试、CI、签名和验收记录写进 docs/development.md。
