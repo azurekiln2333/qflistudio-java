@@ -1,49 +1,58 @@
 # README localization
 
-The root README set is `README.md` (Simplified Chinese), `README.zh-TW.md`
-(Traditional Chinese), and `README.en.md` (English). Each file links the other
-two. Keep capabilities, prerequisites, commands and verification limits aligned.
+The user-facing README set contains `README.md` in English,
+`docs/README.zh-CN.md` in Simplified Chinese, and `docs/README.zh-TW.md` in
+Taiwan Traditional Chinese. Link all three from each README.
 
 ## Before writing
 
-- Read `pubspec.yaml`, the relevant product source and the native JDK recipes.
-- Check commands and paths against files included in the published checkout.
-- Bind verification claims to their date, target, runtime and tested scope.
-- Keep historical results distinct from acceptance of later source changes.
-- Preserve uncertainty. Do not turn "may" into "will" during translation.
+- Read `pubspec.yaml`, the relevant application source, native manifests, and
+  published release metadata.
+- Use the application title from the native app label and product profile.
+- Confirm platform and ABI support from package configuration and approved
+  product scope.
+- Describe actual release assets. Do not describe source archives as app
+  installers.
+- Keep commands, paths, environment keys, and technical identifiers literal.
+- Keep dated verification records in developer documentation.
+
+## Content
+
+- Keep the three user READMEs aligned in facts, scope, and section order.
+- Use the application title and product name without translation.
+- List features in terms of what users can do.
+- Describe current platforms and prerequisites directly.
+- Use three to five in-app steps for getting started.
+- State permissions and network behavior precisely.
+- Keep unsupported items to five or fewer.
+- End with the localized developer-documentation link.
+- Keep build, test, CI, signing, and acceptance records in `docs/development.md`.
 
 ## Controlled Chinese
 
-- Use one action per sentence and name its actor.
-- Use one term for each concept throughout a document.
-- Limit instructions to 25 characters and explanations to 40 characters.
+Use the approved Chinese-smooth mode for both Chinese READMEs.
+
+- Use active voice and one action per sentence.
+- Keep explanatory sentences at or below 40 characters.
+- Remove filler verbs, empty phrases, and marketing claims.
 - Do not join actions with semicolons.
-- Remove nominalizations, empty phrases, marketing adjectives and vague words.
-- Keep commands, paths, environment keys and technical identifiers literal.
-- Review Traditional Chinese manually because the linter has limited coverage.
+- Keep Traditional Chinese natural to Taiwan usage.
+- Review translation parity and Markdown links manually.
 
-Run the mechanical first check from the repository root on a GitHub-hosted
-runner only. Do not invoke the linter on the workstation:
-
-```bash
-python scripts/ste-lint-zh.py README.md README.zh-TW.md
-```
-
-Check procedural sentences against the stricter limit. A document can use the
-stricter limit throughout:
+GitHub Actions runs the mechanical first check. The workstation must not run
+the linter. Check only the two Chinese user READMEs:
 
 ```bash
-python scripts/ste-lint-zh.py --max-chars 25 README.md README.zh-TW.md
+python scripts/ste-lint-zh.py --mode smooth docs/README.zh-CN.md docs/README.zh-TW.md
 ```
 
-Do not raise the baseline or disable rules to make a rewritten README pass.
-Mechanical checks do not establish factual accuracy, translation parity or
-one-action sentences. Review those separately and check local Markdown links.
+The source checker must accept `--mode smooth` before this workflow command is
+enabled. Do not include the English README in the Chinese lint job.
 
-## Examples
+## Review
 
-Use two sentences for compiling a project and starting its entry class.
-Do not combine those actions merely because they fit the length limit.
-
-Describe a successful emulator run with its architecture and date.
-Do not infer physical ARM64 acceptance from that result or from a signed build.
+Review feature and platform claims against the current source and release
+metadata. Confirm that all three README files use the same product facts.
+Check relative links from each file's directory. Preserve historical detail in
+developer documentation without presenting old delivery plans as current
+release assets.
