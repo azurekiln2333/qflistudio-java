@@ -34,10 +34,8 @@ Windows、Linux 和 macOS 使用 Java 開發工具組（JDK）。
 
 ## 隱私
 
-編輯專案、閱讀課程和使用工具時，應用程式可離線執行。
-HarmonyOS 要求網際網路權限，並要求剪貼簿權限以貼上文字。
-Java 程式可在 HarmonyOS 和桌面平台連網。
-Android 不要求網際網路權限。
+編輯、課程和工具可離線使用，Android 不要求連網權限。
+HarmonyOS 要求連網和貼上用的剪貼簿權限，Java 程式可在該平台和桌面連網。
 
 ## 不支援
 
@@ -54,6 +52,6 @@ Android 不要求網際網路權限。
 
 QFLIJVMX 採用 [GNU 通用公眾授權第 3 版](../LICENSE)。
 第三方元件保留各自的授權條款。
-Android 啟動器採用 BSD 授權，見[授權文件](../native/openjdk/android/spawn/LICENSE)。
+Android 行程相容函式庫採用 BSD 授權，見[授權文件](../native/openjdk/android/spawn/LICENSE)。
 
 開發文件：[development.md](development.md)
