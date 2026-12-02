@@ -103,6 +103,9 @@ jobs:
       - name: Run packaging helper regression tests in the cloud
         if: ${{ !cancelled() }}
         run: python tools/ci_contract_tests.py 2>&1 | tee "$RUNNER_TEMP/packaging-contracts.log"
+      - name: Run Android package identity regressions in the cloud
+        if: ${{ !cancelled() }}
+        run: python tools/ci_android_package_identity_tests.py 2>&1 | tee "$RUNNER_TEMP/android-identity-contracts.log"
       - name: Run bounded OHOS diagnostics regressions in the cloud
         if: ${{ !cancelled() }}
         run: python tools/ci_ohos_diagnostics_tests.py 2>&1 | tee "$RUNNER_TEMP/ohos-diagnostics-contracts.log"
@@ -126,6 +129,7 @@ jobs:
             ${{ runner.temp }}/actionlint.log
             ${{ runner.temp }}/source-checks.log
             ${{ runner.temp }}/packaging-contracts.log
+            ${{ runner.temp }}/android-identity-contracts.log
             ${{ runner.temp }}/ohos-diagnostics-contracts.log
             ${{ runner.temp }}/recovery-contracts.log
             ${{ runner.temp }}/host-contracts.log
