@@ -33,9 +33,8 @@ It has no application installers.
 
 ## Privacy
 
-Project editing, lessons, and tools work offline.
-HarmonyOS requests internet access and clipboard access for pasting.
-Java programs can use the network on HarmonyOS and desktop platforms. Android does not request internet access.
+Editing, lessons, and tools work offline, and Android requests no internet permission.
+HarmonyOS requests internet access and clipboard access for pasting, while Java programs use networking on HarmonyOS and desktops.
 
 ## Not supported
 
@@ -52,6 +51,6 @@ Java programs can use the network on HarmonyOS and desktop platforms. Android do
 
 QFLIJVMX uses the [GNU General Public License v3.0](LICENSE).
 Third-party components retain their licenses.
-The [Android launcher](native/openjdk/android/spawn/LICENSE) uses the BSD license.
+The [Android process compatibility library](native/openjdk/android/spawn/LICENSE) uses the BSD license.
 
 Developer documentation: [docs/development.md](docs/development.md)
