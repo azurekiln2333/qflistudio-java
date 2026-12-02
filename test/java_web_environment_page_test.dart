@@ -100,6 +100,14 @@ Future<void> _pump(WidgetTester tester, JavaWebProjectSource source) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _tapVisible(WidgetTester tester, String label) async {
+  final target = find.text(label);
+  await tester.ensureVisible(target);
+  await tester.pump();
+  expect(target.hitTestable(), findsOneWidget);
+  await tester.tap(target);
+}
+
 String _texts(WidgetTester tester) => tester
     .widgetList<Text>(find.byType(Text))
     .map((widget) => widget.data ?? '')
@@ -197,7 +205,7 @@ void main() {
     await _pump(tester, healthy);
 
     expect(find.text('未验证'), findsOneWidget);
-    await tester.tap(find.text('检查本地响应'));
+    await _tapVisible(tester, '检查本地响应');
     await tester.pumpAndSettle();
 
     expect(healthy.probes, 1);
@@ -209,7 +217,7 @@ void main() {
     final source = _FakeSource(healthy: false);
     await _pump(tester, source);
 
-    await tester.tap(find.text('检查本地响应'));
+    await _tapVisible(tester, '检查本地响应');
     await tester.pumpAndSettle();
 
     expect(find.text('未验证'), findsOneWidget);
@@ -260,7 +268,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    await tester.tap(find.text('检查本地响应'));
+    await _tapVisible(tester, '检查本地响应');
     await tester.pump();
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
@@ -283,9 +291,9 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    await tester.tap(find.text('生成计划'));
+    await _tapVisible(tester, '生成计划');
     await tester.pump();
-    await tester.tap(find.text('确认创建'));
+    await _tapVisible(tester, '确认创建');
     await tester.pump();
     expect(source.writePaths, ['/tmp/demo']);
 
@@ -335,12 +343,12 @@ void main() {
     expect(find.text('确认创建'), findsNothing);
     expect(source.written, isEmpty);
 
-    await tester.tap(find.text('生成计划'));
+    await _tapVisible(tester, '生成计划');
     await tester.pumpAndSettle();
     expect(find.text('确认创建'), findsOneWidget);
     expect(source.written, isEmpty);
 
-    await tester.tap(find.text('确认创建'));
+    await _tapVisible(tester, '确认创建');
     await tester.pumpAndSettle();
 
     expect(
@@ -358,7 +366,7 @@ void main() {
     );
     await _pump(tester, source);
 
-    await tester.tap(find.text('生成计划'));
+    await _tapVisible(tester, '生成计划');
     await tester.pumpAndSettle();
 
     expect(find.textContaining('拒绝覆盖'), findsOneWidget);
@@ -377,7 +385,7 @@ void main() {
       find.widgetWithText(TextField, '8080').first,
       '70000',
     );
-    await tester.tap(find.text('生成计划'));
+    await _tapVisible(tester, '生成计划');
     await tester.pumpAndSettle();
 
     expect(find.textContaining('端口必须是'), findsOneWidget);
