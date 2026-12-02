@@ -736,7 +736,8 @@ def inspect_mobile(package, platform, abi, native_records):
         packaged = member_digest(archive, archive_name)
         if packaged != expected_hashes[archive_name]:
             raise RuntimeError('The packaged JDK archive differs from verified native input')
-    return {'package': package.name, 'abi': abi, 'libraries': sorted(present),
+    return {'package': package.name, 'format': {'android': 'apk', 'ohos': 'hap'}[platform],
+            'abi': abi, 'libraries': sorted(present),
             'staged_jdk_libraries': staged, 'jdk_archive_sha256': packaged,
             'native_comparison': 'verified_prebuild_native_inputs_files_sha256',
             'native_files_sha256': expected_hashes, 'packaged_elf': packaged_elf,
