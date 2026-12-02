@@ -1,8 +1,11 @@
 # README Review Process Record
 
-Date: 2026-12-02  
-Repository: `qflistudio-java`  
-README worktree: `E:/MyNewProjects/Temp/qflistudio-java-readme-20261202`  
+Date: 2026-12-02
+
+Repository: `qflistudio-java`
+
+README worktree: `E:/MyNewProjects/Temp/qflistudio-java-readme-20261202`
+
 Worktree base: `7927d87cf1ebb71dbc6963829ac13ec485207315`
 
 ## Process exception
@@ -22,4 +25,8 @@ Coordinator `w6P:p1` reported these pushed documentation revisions:
 
 These SHAs come from the coordinator's handoff. Herdr peer `w6P:p4` did not edit those files or perform Git writes.
 
-README checks still requiring hosted evidence include Chinese `smooth` lint, relative links, cross-language content parity, and the 40–100 line range for each README. This record does not claim those checks passed.
+On PR head `01b70ab4cea6b21ae76c205d8eb84ba9778e687f`, Cloud checks
+run `46806983269`, job `143207414051`, passed the three-language README
+structure and local-link check. All 15 regression tests passed. The job
+failed in three other steps. The source check stopped at whitespace before
+reaching Chinese smooth lint. Translation accuracy remains a manual review.
