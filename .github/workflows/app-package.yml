@@ -133,6 +133,11 @@ jobs:
         uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0, Node.js 24
         with:
           python-version: '3.12'
+      - name: Cache locked Java EE downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/javaee-maven-cache
+          key: javaee-jars-v1-${{ runner.os }}-${{ hashFiles('qflistudio-java/tools/javaee8.lock.json', 'qflistudio-java/tools/spring_boot.lock.json') }}
       - name: Verify package preflight (Android supports arm64-v8a and x86_64)
         run: python tools/ci_app_package.py preflight
       - name: Check out accepted migration core pin

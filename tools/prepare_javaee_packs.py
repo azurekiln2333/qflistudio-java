@@ -57,9 +57,9 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 REPOSITORY_HOST = 'repo1.maven.org'
-# Maven Central's canonical host and Apache-operated Central repository. Every host
-# receives the exact lock mavenPath; no repository metadata or version is resolved.
-REPOSITORY_FALLBACK_HOSTS = ('repo.maven.apache.org',)
+# The Central aliases can be throttled together on hosted runners. Google's
+# public Central mirror uses the same /maven2 paths and the same locked hashes.
+REPOSITORY_FALLBACK_HOSTS = ('repo.maven.apache.org', 'maven-central.storage-download.googleapis.com')
 REPOSITORY_ROOT = '/maven2'
 REQUEST_TIMEOUT = 15.0
 REQUEST_ATTEMPTS = 3
