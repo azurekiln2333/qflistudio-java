@@ -18,6 +18,10 @@ class breakpoints. Its source index comes from compiled class metadata, not a
 filename-to-class guess. `JavaDebugSession` exposes full thread/stack/variable
 snapshots, atomic breakpoint replacement and nullable real target exit status.
 
+The raw `JavaDebugger` constructor accepts optional named
+`scratchDirectoryDeleter` with type
+`Future<void> Function(Directory directory)?` and default `null`.
+
 ## 3. Contracts
 
 - Launch validates the one canonical physical project root and every captured
@@ -58,6 +62,12 @@ snapshots, atomic breakpoint replacement and nullable real target exit status.
   drains across failed cancellation. Stop awaits actual exit and both settled
   drains before deleting scratch or completing `done`; one stream failure is
   reported without bypassing the other stream's EOF or poisoning cleanup retry.
+- `scratchDirectoryDeleter` receives only the session-owned scratch directory
+  after workers exit and streams settle. Null uses recursive deletion. Always
+  verify directory absence after deletion, even when an injected deleter returns
+  successfully. A remaining directory is a cleanup failure, not a terminal
+  session; preserve ownership, clear the failed stop Future, and allow another
+  Stop/dispose attempt.
 
 ## 4. Validation & Error Matrix
 
@@ -73,6 +83,7 @@ snapshots, atomic breakpoint replacement and nullable real target exit status.
 | Missing locals / unsupported String layout | Explicit unavailable reason |
 | Stop during startup / running / pause | Stop actual children and await cleanup |
 | Worker cancel or scratch deletion fails | Retain stopping/ownership, report error, expose a retry |
+| Scratch deleter returns with directory still present | Fail cleanup verification; keep `done` pending and the same owner retryable |
 | Failure before target starts | Failed with useful message and null exit code |
 
 ## 5. Good / Base / Bad Cases
@@ -90,6 +101,18 @@ GitHub-hosted runners only. Cover dirty
 Unicode multi-file sources, source identity, stop-on-entry, all steps, tokens,
 atomic replacement, unavailable/truncated values, live output revisions and stop
 during compile/running/paused. The final helper must also compile/run on Java17.
+
+Inject cleanup failures only through `JavaDebugger.scratchDirectoryDeleter`, not
+broad `IOOverrides`. Keep physical project/root checks and a real packaged-source
+JVM session intact. Fail deletion three times: automatic cleanup, Stop, then
+dispose. Each failure must retain scratch, stopping state and pending `done`;
+assert no terminal state, pause token, frames or published exit code. The fourth
+attempt must remove scratch and complete `done`, preserving the cleanup error as
+a failed terminal state with actual exit code `0` and stdout `exited`. Verify
+attempt counts and idempotent Stop/dispose after success. Also cover a deleter
+that returns without deleting: directory verification must fail and keep cleanup
+retryable. Never replace real project-directory identity with a fake to make
+this regression pass.
 
 `tools/java_studio_debug_smoke.dart` is reused by host and runtime acceptance.
 Its host success cannot establish `studioDebuggerDeviceGatePassed`. New helper,
@@ -110,3 +133,6 @@ unconfirmed worker's scratch tree.
 Wrong: advertise dirty-buffer support but silently use saved text for unsupported
 captures; expose terminal state as soon as stop is requested. Correct: reject
 unsupported captures and hold stopping until actual process/resource cleanup.
+Wrong: treat a successful deleter Future as cleanup confirmation, or override all
+filesystem calls to inject one deletion failure. Correct: inject only the scratch
+deleter, verify removal, and retain the real filesystem and retry owner.

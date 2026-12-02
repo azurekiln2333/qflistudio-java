@@ -48,10 +48,17 @@ immediately. A session exposes `ready`, `done`, `events`, `vmInfo`,
 - Variable inspection reads primitive/String values or reference identity;
   never invoke user `toString`. Stop remains available during compile/attach,
   cancels owned processes, drains bounded output, then removes temporary state.
-- The direct Java debugger page uses saved project files and says so explicitly.
-  It does not claim access to editor dirty buffers. Only controls supported by
-  the actual session state are actionable. Normal Back awaits successful Stop
-  and actual `done`, keeping the route available to retry after failure. Forced
+- The trusted helper maps compiled classes to sources with actual class-file
+  `SourceFile` and line metadata. For package names, reconstruct the javac AST
+  from identifier and member-select nodes; do not use
+  `CompilationUnitTree.getPackageName().toString()`, which escapes non-ASCII
+  identifiers even though binary class names retain them. Match classes by the
+  reconstructed binary package plus `SourceFile`. Preserve the empty package
+  and reject ambiguous keys or invalid package trees instead of guessing. The
+  direct Java debugger page uses saved project files and says so explicitly. It
+  does not claim access to editor dirty buffers. Only controls supported by the
+  actual session state are actionable. Normal Back awaits successful Stop and
+  actual `done`, keeping the route available to retry after failure. Forced
   ancestor teardown requests best-effort Stop; it cannot retain interactive UI.
 - Desktop process cancellation shares one in-flight Future and a successful
   terminal result. Reset its cache after failure: a timed-out or failed request
@@ -81,6 +88,9 @@ immediately. A session exposes `ready`, `done`, `events`, `vmInfo`,
 | Missing/broken JDK or helper | Unavailable with actual reason |
 | Non-Java active file, missing/stale active snapshot | Unavailable before javac; never checked/clean |
 | Compiler timeout/output/source budget | Cancel owned check and report failure |
+| Invalid package tree or duplicate `(package, SourceFile)` identity | Fail source indexing explicitly; never guess a class-to-source mapping |
+| Unicode package source and matching class file | Preserve javac identifier spelling so entry lookup and source breakpoints resolve |
+| Scratch deleter returns but leaves its directory | Keep cleanup unconfirmed, report failure, retain `done` and ownership for retry |
 | Unsupported JDI or attach failure | Actual error, no fake paused/clean state |
 | Stop during startup | Cancel late-started owned children too |
 | Descendant retains pipe after root exit | Bounded post-exit drainage |
@@ -102,10 +112,15 @@ Run diagnostics and debugger tests on GitHub-hosted runners against a real
 JDK; test dirty
 multi-file snapshots, Unicode offsets, cancellation, limits and no execution.
 Run the real-JVM widget route test for breakpoint/locals/step/output and source
-preservation. Unit/UI passes do not prove OHOS. The in-app runtime acceptance
-target remains required for each ABI, but do not start a local device/emulator
-probe or build. Keep that gate open until an authorized GitHub-hosted route
-produces the source-bound evidence. Keep raw reports off the workstation.
+preservation. Keep a Unicode-package case executable end to end: a package such as
+`示例` must resolve the entry class, bind a real source breakpoint, report the
+Unicode binary class/source location, expose stack and locals, step, and finish
+with actual output and cleanup. Also cover duplicate `(package, SourceFile)` keys
+and an invalid package tree without fallback guessing. Unit/UI passes do not prove
+OHOS. The in-app runtime acceptance target remains required for each ABI, but do
+not start a local device/emulator probe or build. Keep that gate open until an
+authorized GitHub-hosted route produces the source-bound evidence. Keep raw reports
+off the workstation.
 Exercise the unsupported README through real `EditorController.openPath` and
 `EditorAnalysisController`; Problems must show unavailable and never clean.
 Advance the widget fake clock beyond the analysis debounce before asserting its
@@ -115,6 +130,15 @@ failure-to-retry and a later real exit after the first timeout.
 Separately gate actual exit and both pipe EOFs. Cover a stdout failure with
 stderr still pending, and a late native start whose first cancellation fails;
 snapshot/terminal ownership must remain until both stream collectors settle.
+Inject scratch deletion through `JavaDebugger.scratchDirectoryDeleter`, not broad
+`IOOverrides`: exercise real project-directory checks and a real JVM session,
+make the first three deletions fail and the fourth succeed, and assert that each
+failed retry leaves the session stopping, `done` pending, and scratch present.
+Assert that the project remains a real directory, the successful retry confirms
+scratch removal, and the terminal result preserves the actual exit code and output.
+Also make the injected deleter return while leaving scratch present; cleanup must
+still fail verification and remain retryable. Preserve these assertions when
+refactoring the regression harness.
 
 The native standalone `EntryAbility` rejects `openAgreement`, `openUrl` and Huawei
 `login` with `OFFLINE_ONLY` before external actions. Preserve startup progress,
