@@ -18,8 +18,11 @@ Design rules, all enforced here:
 
 - No resolver, no build, no JVM, no Maven, no Gradle. Only HTTP GET.
 - Every request has a socket timeout. The whole run has a foreground budget.
-- Each artifact is checked against its published ``.sha1`` and then hashed with
-  SHA-256. A mismatch aborts that artifact and leaves no partial file.
+- Every network download must match the lock's byte count and SHA-256. If the
+  repository publishes ``.sha1``, the download must also match that sidecar.
+  Cached bytes must match the same lock length and SHA-256 before publication.
+- Transient Maven failures use bounded backoff and fixed Central endpoints.
+  A verified runner cache avoids repeat downloads, never integrity checks.
 - Two packs, two directories. This script does not enforce the namespace split:
   it takes every ``mavenPath`` from the lock, and it stamps the lock's single
   ``namespace`` value on every manifest entry. Namespace purity is checked after
@@ -38,21 +41,29 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from email.utils import parsedate_to_datetime
 import hashlib
 import http.client
 import json
 import os
+import random
 import re
 import socket
 import ssl
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
 import zipfile
 
 REPOSITORY_HOST = 'repo1.maven.org'
+# Maven Central's canonical host and Apache-operated Central repository. Every host
+# receives the exact lock mavenPath; no repository metadata or version is resolved.
+REPOSITORY_FALLBACK_HOSTS = ('repo.maven.apache.org',)
 REPOSITORY_ROOT = '/maven2'
 REQUEST_TIMEOUT = 15.0
+REQUEST_ATTEMPTS = 3
+RETRY_STATUSES = (408, 429, 500, 502, 503, 504)
 DEFAULT_BUDGET = 85.0
 
 PACK_DIRECTORIES = {
@@ -131,51 +142,131 @@ class Budget:
         return self.left() <= 0
 
 
-class Client:
-    """One reused TLS connection. Reconnect is cheap but not free."""
+def retry_after_seconds(value):
+    """Parse either Retry-After form without shortening the server's cooldown."""
+    if not value:
+        return 0.0
+    value = value.strip()
+    if re.fullmatch(r'[0-9]+', value):
+        return float(value)
+    try:
+        date = parsedate_to_datetime(value)
+        if date.tzinfo is not None:
+            return max(0.0, date.timestamp() - time.time())
+    except (ValueError, TypeError, OverflowError):
+        pass
+    return 0.0
 
-    def __init__(self, budget):
+
+class Client:
+    """Bounded retries on fixed Central endpoints; reuse a healthy connection."""
+
+    def __init__(self, budget, repository=None, log=print):
         self.budget = budget
+        # An explicit override never silently fetches from another repository.
+        self.hosts = (repository,) if repository else (
+            REPOSITORY_HOST, *REPOSITORY_FALLBACK_HOSTS)
+        self.host_index = 0
         self.connection = None
         self.requests = 0
         self.bytes = 0
+        self.log = log
+        self.unavailable = None
 
-    def _connect(self):
-        context = ssl.create_default_context()
-        self.connection = http.client.HTTPSConnection(
-            REPOSITORY_HOST, timeout=REQUEST_TIMEOUT, context=context)
+    def _timeout(self, path):
+        remaining = self.budget.left()
+        if remaining <= 0:
+            self.close()
+            self.unavailable = 'time budget exhausted before ' + path
+            raise RuntimeError(self.unavailable)
+        timeout = min(REQUEST_TIMEOUT, remaining)
+        if self.connection is not None:
+            self.connection.timeout = timeout
+            if self.connection.sock is not None:
+                self.connection.sock.settimeout(timeout)
+        return timeout
 
     def get(self, path, allow_missing=False):
-        """Returns bytes, or None when the server says the path is absent."""
+        """Return bytes, or None only after every attempted endpoint says absent."""
+        if self.unavailable:
+            raise RuntimeError(self.unavailable)
         if self.budget.expired():
-            raise RuntimeError('time budget exhausted before ' + path)
-        for attempt in (1, 2):
-            try:
-                if self.connection is None:
-                    self._connect()
-                self.connection.request('GET', REPOSITORY_ROOT + path, headers={
-                    'User-Agent': 'qfli-java-pack-preparer/1',
-                    'Accept': '*/*',
-                    'Connection': 'keep-alive',
-                })
-                response = self.connection.getresponse()
-                body = response.read()
-                if response.status == 200:
+            self.unavailable = 'time budget exhausted before ' + path
+            raise RuntimeError(self.unavailable)
+        errors = []
+        missing_hosts = set()
+        network_failure = False
+        first_host = self.host_index
+        host_order = list(range(first_host, len(self.hosts))) + list(range(first_host))
+        for index in host_order:
+            self.host_index = index
+            host = self.hosts[index]
+            for attempt in range(1, REQUEST_ATTEMPTS + 1):
+                timeout = self._timeout(path)
+                retry_after = 0.0
+                try:
+                    if self.connection is None:
+                        self.connection = http.client.HTTPSConnection(
+                            host, timeout=timeout, context=ssl.create_default_context())
                     self.requests += 1
-                    self.bytes += len(body)
-                    return body
-                self.connection.close()
-                self.connection = None
-                if response.status in (404, 410) and allow_missing:
-                    return None
-                if attempt == 2:
-                    raise RuntimeError(f'HTTP {response.status} for {path}')
-            except (http.client.HTTPException, OSError, socket.timeout) as error:
-                self.connection = None
-                if attempt == 2:
-                    raise RuntimeError(f'{type(error).__name__} for {path}: {error}')
-                time.sleep(0.3)
-        raise RuntimeError('unreachable')
+                    self.connection.request('GET', REPOSITORY_ROOT + path, headers={
+                        'User-Agent': 'qfli-java-pack-preparer/1',
+                        'Accept': '*/*',
+                        'Connection': 'keep-alive',
+                    })
+                    self._timeout(path)
+                    response = self.connection.getresponse()
+                    if response.status == 200:
+                        chunks = []
+                        while True:
+                            self._timeout(path)
+                            chunk = response.read1(1024 * 1024)
+                            if not chunk:
+                                break
+                            chunks.append(chunk)
+                        body = b''.join(chunks)
+                        self.bytes += len(body)
+                        return body
+                    error = f'HTTP {response.status} from {host} for {path}'
+                    retry_after = retry_after_seconds(response.getheader('Retry-After'))
+                    self.close()
+                    if response.status in (404, 410):
+                        missing_hosts.add(host)
+                        errors.append(error)
+                        break
+                    if response.status not in RETRY_STATUSES:
+                        raise RuntimeError(error)
+                    network_failure = True
+                except (http.client.HTTPException, OSError, socket.timeout) as failure:
+                    self.close()
+                    network_failure = True
+                    error = f'{type(failure).__name__} from {host} for {path}: {failure}'
+                errors.append(error)
+                if attempt == REQUEST_ATTEMPTS:
+                    break
+                delay = max(retry_after, min(30.0, 2.0 ** attempt) + random.uniform(0, 1))
+                if delay >= self.budget.left():
+                    # Never retry this host before Retry-After. Another fixed
+                    # endpoint may still serve the exact same locked bytes.
+                    break
+                self.log(f'    {error}; retry {attempt + 1}/{REQUEST_ATTEMPTS} '
+                         f'after {delay:.2f}s')
+                time.sleep(delay)
+            if index + 1 < len(self.hosts):
+                self.log(f'    Maven endpoint {host} unavailable; trying '
+                         f'{self.hosts[index + 1]} with unchanged artifact locks')
+        if allow_missing and len(missing_hosts) == len(self.hosts) and not network_failure:
+            return None
+        message = '; '.join(errors)
+        if len(missing_hosts) == len(self.hosts) and not allow_missing:
+            self.unavailable = 'Locked Maven path is absent from all configured endpoints: ' + message
+            message = self.unavailable
+        elif network_failure:
+            # An exhausted endpoint set must not trigger another retry storm
+            # for each of the remaining locked JARs in this preparation run.
+            self.unavailable = 'Maven endpoints unavailable: ' + message
+            message = self.unavailable
+        raise RuntimeError(message)
 
     def close(self):
         if self.connection is not None:
@@ -458,17 +549,34 @@ def verify_licenses_from_lock(directory, lock_path, pack, log):
 # ---------------------------------------------------------------------------
 
 
-def fetch_missing_from_lock(directory, lock_path, client, budget, verify_only, pack, log):
+def write_artifact_atomic(destination, body):
+    """Publish verified bytes without accepting a partial artifact."""
+    parent = os.path.dirname(destination)
+    os.makedirs(parent, exist_ok=True)
+    descriptor, partial = tempfile.mkstemp(prefix='.javaee-', suffix='.partial', dir=parent)
+    try:
+        with os.fdopen(descriptor, 'wb') as handle:
+            handle.write(body)
+        os.replace(partial, destination)
+    finally:
+        if os.path.exists(partial):
+            os.unlink(partial)
+
+
+def fetch_missing_from_lock(directory, lock_path, client, budget, verify_only, pack, log,
+                            cache_directory=None):
     """Ensures every artifact the lock lists is present and correct.
 
-    No resolution happens here: the ``mavenPath`` and the expected SHA-256 both
-    come from the lock. A file is fetched only when it is absent or its bytes do
-    not match the lock, so a complete pack performs no download.
+    No resolution happens here: the ``mavenPath``, byte count and SHA-256 all
+    come from the lock. A verified content-addressed cache can satisfy a missing
+    pack file, but it never bypasses the lock checks.
 
     Returns a failure list.
     """
     failures = []
     lock = load_lock(lock_path)
+    if not verify_only:
+        os.makedirs(directory, exist_ok=True)
     for artifact in lock.get('artifacts', []):
         name = artifact['file']
         destination = os.path.join(directory, name)
@@ -483,24 +591,42 @@ def fetch_missing_from_lock(directory, lock_path, client, budget, verify_only, p
                              'error': 'missing from the lock set and --verify-only was given'})
             continue
         try:
-            if budget.expired():
-                raise RuntimeError('time budget exhausted')
-            path = '/' + artifact['mavenPath']
-            body = client.get(path)
-            published = client.get(path + '.sha1', allow_missing=True)
-            if published is not None:
-                published_sha1 = published.decode('ascii', 'replace').split()[0].strip().lower()
-                if hashlib.sha1(body).hexdigest() != published_sha1:
-                    raise RuntimeError('published sha1 does not match the downloaded bytes')
-            digest = hashlib.sha256(body).hexdigest()
-            if digest != expected:
-                raise RuntimeError(f'sha256 {digest[:16]} != lock {expected[:16]}')
-            os.makedirs(directory, exist_ok=True)
-            partial = destination + '.partial'
-            with open(partial, 'wb') as handle:
-                handle.write(body)
-            os.replace(partial, destination)
-            log(f'    restored {name} {len(body)} B from the lock')
+            body = None
+            cache_path = os.path.join(cache_directory, expected + '.jar') if cache_directory else None
+            if cache_path and os.path.isfile(cache_path):
+                try:
+                    with open(cache_path, 'rb') as handle:
+                        cached = handle.read()
+                    if (len(cached) == artifact['bytes']
+                            and hashlib.sha256(cached).hexdigest() == expected):
+                        body = cached
+                    else:
+                        log(f'    ignoring mismatched cache entry for {name}')
+                except OSError as error:
+                    log(f'    cache unavailable for {name}: {error}')
+            source = 'verified cache' if body is not None else 'Maven'
+            if body is None:
+                if budget.expired():
+                    raise RuntimeError('time budget exhausted')
+                path = '/' + artifact['mavenPath']
+                body = client.get(path)
+                if len(body) != artifact['bytes']:
+                    raise RuntimeError(f'bytes {len(body)} != lock {artifact["bytes"]}')
+                digest = hashlib.sha256(body).hexdigest()
+                if digest != expected:
+                    raise RuntimeError(f'sha256 {digest[:16]} != lock {expected[:16]}')
+                published = client.get(path + '.sha1', allow_missing=True)
+                if published is not None:
+                    published_sha1 = published.decode('ascii', 'replace').split()[0].strip().lower()
+                    if hashlib.sha1(body).hexdigest() != published_sha1:
+                        raise RuntimeError('published sha1 does not match the downloaded bytes')
+                if cache_path:
+                    try:
+                        write_artifact_atomic(cache_path, body)
+                    except OSError as error:
+                        log(f'    cache write unavailable for {name}: {error}')
+            write_artifact_atomic(destination, body)
+            log(f'    restored {name} {len(body)} B from {source} against the lock')
         except Exception as error:  # noqa: BLE001 - reported, not hidden
             failures.append({'artifact': name, 'stage': 'restore', 'error': str(error)})
     return failures
@@ -825,14 +951,17 @@ def main(argv=None):
     parser.add_argument('--report', default=None,
                         help='optional path for the JSON report; nothing is written without it')
     parser.add_argument('--repository', default=None,
-                        help='override the Maven Central host')
+                        help='override the Maven Central host without endpoint fallback')
+    parser.add_argument('--cache-dir', default=os.environ.get('QFLI_JAVAEE_CACHE'),
+                        help='verified content-addressed JAR cache (hosted default: RUNNER_TEMP/javaee-maven-cache)')
     parser.add_argument('--verify-digests', action='store_true',
                         help='cross-check every artifact against the repository digest')
     args = parser.parse_args(argv)
 
-    global REPOSITORY_HOST
-    if args.repository:
-        REPOSITORY_HOST = args.repository
+    cache_directory = args.cache_dir
+    if (not cache_directory and os.environ.get('GITHUB_ACTIONS') == 'true'
+            and os.environ.get('RUNNER_TEMP')):
+        cache_directory = os.path.join(os.environ['RUNNER_TEMP'], 'javaee-maven-cache')
 
     if args.verify_only and args.refresh:
         raise SystemExit('--verify-only and --refresh are mutually exclusive')
@@ -858,7 +987,7 @@ def main(argv=None):
         lines.append(message)
 
     budget = Budget(600.0 if args.refresh else args.budget)
-    client = Client(budget)
+    client = Client(budget, repository=args.repository, log=log)
     report = {'mode': 'verify' if args.verify_only else ('refresh' if args.refresh else 'prepare'),
               'packs': {}, 'requests': 0, 'bytes': 0,
               'started': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
@@ -905,7 +1034,7 @@ def main(argv=None):
             count = len(lock['artifacts'])
             log(f'    lock holds {count} frozen artifacts')
             failures += fetch_missing_from_lock(directory, lock_path, client, budget,
-                                                False, pack, log)
+                                                False, pack, log, cache_directory)
             if args.verify_digests:
                 digest_results, digest_failures = verify_published_digests(
                     directory, lock_path, client, budget, pack, log)
