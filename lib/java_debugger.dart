@@ -163,6 +163,7 @@ class JavaDebugger {
     this.sessionTimeout = const Duration(minutes: 20),
     this.maxOutputBytes = 1024 * 1024,
     this.temporaryDirectory,
+    this.scratchDirectoryDeleter,
   });
   final JavaProgramRunner runner;
   final Duration startupTimeout;
@@ -170,6 +171,11 @@ class JavaDebugger {
   final Duration sessionTimeout;
   final int maxOutputBytes;
   final String? temporaryDirectory;
+
+  /// Test seam for deleting the session-owned scratch after workers settle.
+  /// Null uses recursive deletion. The session still verifies removal before
+  /// confirming cleanup, including when a replacement returns successfully.
+  final Future<void> Function(Directory directory)? scratchDirectoryDeleter;
 
   /// Returns immediately so Stop is available during compilation and attach.
   JavaDebugSession launch({
@@ -1025,7 +1031,12 @@ class JavaDebugSession {
     }
     try {
       if (_directory != null && await _directory!.exists()) {
-        await _directory!.delete(recursive: true);
+        final deleteScratch = _debugger.scratchDirectoryDeleter;
+        if (deleteScratch == null) {
+          await _directory!.delete(recursive: true);
+        } else {
+          await deleteScratch(_directory!);
+        }
       }
       _cleanupConfirmed = _directory == null || !await _directory!.exists();
       if (!_cleanupConfirmed) {
