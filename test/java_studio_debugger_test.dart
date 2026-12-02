@@ -454,8 +454,23 @@ public class Main {
  public static void main(String[] args) { System.out.print("exited"); }
 }
 ''');
-      final cleanup = _FailCleanupOverrides(scratch.path, failures: 3);
-      await IOOverrides.runWithIOOverrides(() async {
+      final cleanup = _FailCleanupOverrides(
+        scratch.path,
+        failures: 3,
+        parentZone: Zone.current,
+      );
+      await IOOverrides.runZoned(() async {
+        expect(
+          await FileSystemEntity.type(project.path, followLinks: false),
+          FileSystemEntityType.directory,
+        );
+        expect(
+          p.equals(
+            await Directory(project.path).resolveSymbolicLinks(),
+            project.path,
+          ),
+          isTrue,
+        );
         final session = await launch(entry);
         var done = false;
         unawaited(
@@ -511,7 +526,7 @@ public class Main {
         expect(scratch.listSync(), isEmpty);
         await session.stop();
         await session.dispose();
-      }, cleanup);
+      }, createDirectory: cleanup.createDirectory);
     },
     timeout: const Timeout(Duration(seconds: 90)),
   );
@@ -1011,15 +1026,19 @@ class _CountingDebugger extends JavaDebugger {
 /// Real directories and real JVM workers, with only deletion of the backend's
 /// own scratch directory faulted. This also exercises the unobserved automatic
 /// stop path after actual target exit, rather than faking a completed session.
-final class _FailCleanupOverrides extends IOOverrides {
-  _FailCleanupOverrides(this.scratchPath, {required this.failures});
+final class _FailCleanupOverrides {
+  _FailCleanupOverrides(
+    this.scratchPath, {
+    required this.failures,
+    required this.parentZone,
+  });
   final String scratchPath;
   final int failures;
+  final Zone parentZone;
   int attempts = 0;
 
-  @override
   Directory createDirectory(String path) {
-    final directory = super.createDirectory(path);
+    final directory = parentZone.run(() => Directory(path));
     return p.equals(path, scratchPath)
         ? _FailCleanupDirectory(directory, this)
         : directory;
