@@ -105,8 +105,8 @@ void main() {
       await state.setDensity(ToolCardDensity.standard);
       await mount(tester, const Scaffold(body: JavaToolsGrid()));
       expect(find.text('Java'), findsOneWidget);
-      expect(find.text('通用'), findsOneWidget);
       final browser = tester.widget<ToolsBrowser>(find.byType(ToolsBrowser));
+      expect(browser.sections.map((section) => section.title), ['Java', '通用']);
       expect(browser.sections.first.entries.map((entry) => entry.title), [
         ...javaTools.map((tool) => tool.title),
       ]);
@@ -123,6 +123,10 @@ void main() {
       );
       expect(scrollable, findsOneWidget);
       for (final section in browser.sections) {
+        final heading = find.text(section.title);
+        await tester.scrollUntilVisible(heading, 260, scrollable: scrollable);
+        await tester.pump();
+        expect(heading.hitTestable(), findsOneWidget);
         for (final entry in section.entries) {
           final card = find.widgetWithText(ToolCard, entry.title);
           await tester.scrollUntilVisible(card, 260, scrollable: scrollable);

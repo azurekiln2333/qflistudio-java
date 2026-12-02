@@ -34,6 +34,12 @@ void main() {
     ),
   );
 
+  List<String> registeredSections(WidgetTester tester) => tester
+      .widget<ToolsBrowser>(find.byType(ToolsBrowser))
+      .sections
+      .map((section) => section.title)
+      .toList();
+
   List<String> registeredTitles(WidgetTester tester) => tester
       .widget<ToolsBrowser>(find.byType(ToolsBrowser))
       .sections
@@ -95,11 +101,14 @@ void main() {
   testWidgets('the page shows every tool card without opening anything', (
     tester,
   ) async {
-    await mount(tester);
+    await mount(tester, size: const Size(360, 900));
 
     expect(find.text('工具'), findsOneWidget);
     expect(find.text('Java'), findsOneWidget);
-    expect(find.text('通用'), findsOneWidget);
+    expect(
+      registeredSections(tester),
+      ['Java', '通用'],
+    );
     expect(registeredTitles(tester), [
       ...javaTools.map((tool) => tool.title),
       ...commonTools.map((tool) => tool.title),
@@ -281,7 +290,9 @@ void main() {
   testWidgets('a wide window supports the saved two-column layout', (
     tester,
   ) async {
-    await ToolStateStore.instance.setCardColumns(2);
+    await tester.runAsync(
+      () => ToolStateStore.instance.setCardColumns(2),
+    );
     await mount(tester, size: const Size(1100, 900));
     final first = tester.getRect(find.byType(ToolCard).first);
     final second = tester.getRect(find.byType(ToolCard).at(1));
