@@ -34,6 +34,7 @@ import time
 import traceback
 import zipfile
 
+import ci_android_package_identity as android_identity
 import ci_app_installers as installers
 import ci_native_inputs as native_inputs
 import ci_ohos_diagnostics as ohos_diagnostics
@@ -1016,6 +1017,7 @@ def collect(args, manifest):
             source = next((path for path in choices if path.is_file()), None)
             if source is None:
                 raise RuntimeError('Flutter did not produce the expected package')
+            manifest['android_package_identity'] = android_identity.verify_apk_identity(source)
             inspection = [inspect_mobile(source, args.platform, abi, manifest.get('native_inputs'))
                           for abi in ANDROID_ABIS]
             intermediate = args.output / 'intermediates'
