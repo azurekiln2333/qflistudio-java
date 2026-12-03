@@ -876,3 +876,22 @@ the optional producer feature and retain the strict final-package boundary.
 
 Wrong: weaken saved-hash equality to accept a transformed runtime. Correct:
 request preserved bytes at packaging time and keep the original strict comparison.
+
+## Android extension generated R bytecode (2026-12-04)
+
+Application packages run `47150400144`, job `144410325129`, built the
+extension at PR head `323c5d1d2809f2ebecab5223a388c2e2bf728b7f` and merge
+checkout `6d4feeb275502e180360106afe1f04de53bddcad`. SDK apkanalyzer
+identified only `com.azurekiln.qfli.java.toolchain.R` and its constructor in
+the generated DEX. Strict inspection rejected the APK's bytecode.
+
+The pure extension has no application classes or components. Set release
+`isMinifyEnabled = true` and use the standard
+`proguard-android-optimize.txt` configuration in its standalone Gradle module
+to remove unused generated classes before packaging. Keep native-byte
+preservation, ABI filters and VCS exclusion unchanged.
+
+The real hosted APK must pass the existing no-DEX, manifest, inventory,
+native-hash and alignment checks. A successful R8 task alone is insufficient.
+Do not delete DEX after packaging or permit it in the inspector. Keep the
+failed run above as evidence until the changed producer passes at a new head.

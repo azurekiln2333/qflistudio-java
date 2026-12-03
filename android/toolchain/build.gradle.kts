@@ -36,6 +36,10 @@ android {
 
     buildTypes {
         getByName("release") {
+            // Remove only the unused generated R class before packaging.
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+
             // Optional AGP VCS metadata is outside the extension inventory.
             vcsInfo {
                 include = false

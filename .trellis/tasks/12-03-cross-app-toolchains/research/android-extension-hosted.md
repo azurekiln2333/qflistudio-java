@@ -51,3 +51,18 @@ the failure at source `9c846b9...` remains retained.
 
 Main owns Git staging, commits and release integration. Validation evidence
 comes from GitHub-hosted jobs; no local executable validation substitutes for it.
+
+## Follow-up observation: generated R class (2026-12-04)
+
+At head `323c5d1d2809f2ebecab5223a388c2e2bf728b7f`, Cloud checks run
+`47150400110` succeeded. Application packages run `47150400144`, extension
+job `144410325129`, built successfully but failed strict no-DEX inspection.
+Its checkout was PR merge `6d4feeb275502e180360106afe1f04de53bddcad`.
+Hosted SDK apkanalyzer listed only
+`com.azurekiln.qfli.java.toolchain.R` and its constructor. The previous VCS
+member rejection did not recur.
+
+The reviewed producer change enables standard R8 minification with AGP's
+`proguard-android-optimize.txt` in the release build type. Actual removal of
+DEX and full package inspection remain pending the changed-head hosted run.
+No inspector allowlist or saved native hash changes are part of this repair.
