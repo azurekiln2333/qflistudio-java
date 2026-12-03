@@ -826,6 +826,52 @@ the published repair SHA. Record native selection, package inspection and
 signing limitations from that run. A source assertion of these configuration
 literals would not prove the toolchain honored them.
 
+## Android extension VCS metadata (2026-12-03)
+
+### Scope and trigger
+
+Application packages run `47115951767`, extension job `144286945103`, built
+the standalone APK successfully at PR head
+`9c846b958b073be2601621be6ca6db28444611ce`. Strict inspection then rejected
+the AGP-generated member `META-INF/version-control-info.textproto`.
+
+### Configuration
+
+In `android/toolchain/build.gradle.kts`, set release build type
+`vcsInfo { include = false }`. The pinned AGP version is `8.11.1`.
+
+### Contract
+
+The extension's payload is the prepared JDK/driver/assets inventory plus the
+inspector's narrow structural APK members. Optional build-system VCS metadata
+does not enter that inventory. Keep original native hashes and two-ABI checks.
+
+### Validation and errors
+
+| Observation | Required outcome |
+| --- | --- |
+| Optional VCS member reaches the APK | Inspection fails |
+| Declared native or asset bytes differ | Inspection fails |
+| Package builds with VCS inclusion disabled | Inspect the real APK before upload |
+
+### Cases
+
+Good: the real APK passes unchanged inventory/hash checks. Baseline: the cited
+run built an APK but failed inspection. Bad: accept arbitrary `META-INF` members
+or rewrite native hashes to make packaging succeed.
+
+### Hosted verification
+
+The existing Application packages job compiles the Gradle DSL, builds the APK
+and runs `ci_java_toolchain_apk.py inspect`. That real package gate proves the
+configuration; a source-string assertion would not. Keep failed evidence until
+an exact new-head hosted result supplies the replacement observation.
+
+### Wrong versus correct
+
+Wrong: broaden the inspector for incidental build metadata. Correct: disable
+the optional producer feature and retain the strict final-package boundary.
+
 ### Wrong versus correct
 
 Wrong: weaken saved-hash equality to accept a transformed runtime. Correct:

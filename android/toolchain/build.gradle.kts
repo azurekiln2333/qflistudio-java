@@ -36,6 +36,10 @@ android {
 
     buildTypes {
         getByName("release") {
+            // Optional AGP VCS metadata is outside the extension inventory.
+            vcsInfo {
+                include = false
+            }
             ndk {
                 abiFilters.clear()
                 abiFilters += listOf("arm64-v8a", "x86_64")
