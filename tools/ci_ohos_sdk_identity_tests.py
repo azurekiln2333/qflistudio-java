@@ -336,6 +336,58 @@ class SDKIdentityTests(unittest.TestCase):
         self.assertEqual([(row['type'], row['lineStart'], row['lineEnd']) for row in app_info],
                          [('ApplicationInfo', 6, 6), ('ApplicationInfo|null', 7, 7)])
 
+    def test_official_want_docs_preserve_wrapped_uid_and_ignore_cross_device_mentions(self):
+        # Source-shaped excerpt from the same official Want class cited above.
+        # The cross-device note mentions the keys again without declaring facts.
+        doc = '''  /**
+   * List of parameters in the Want object.
+   *
+   * 1. The values of the following keys are assigned by the system. Manual settings do not take effect, since the
+   * system automatically changes the values to the actual values during data transfer.
+   *
+   * - **ohos.aafwk.param.callerBundleName**: bundle name of the caller. The value is a string.
+   * - **ohos.aafwk.param.callerToken**: token of the caller. The value is a string.
+   * - **ohos.aafwk.param.callerUid**: UID in [BundleInfo]{@link ./bundleManager/BundleInfo:BundleInfo}, that is,
+   * the application's UID in the bundle information. The value is a number.
+   *
+   * **NOTE**
+   *
+   * In cross-device scenarios, the following fields do not take effect and cannot be used for identity or permission
+   * verification: **ohos.aafwk.param.callerPid**, **ohos.aafwk.param.callerToken**, and **ohos.aafwk.param.callerUid**.
+   */
+'''
+        source = ('export default class Want {\n'
+                  + doc + '  parameters?: Record<string, Object>;\n'
+                  + doc + '  parameters?: Record<string, RecordData>;\n}\n')
+        self.write_source(WANT_PATH, source)
+        result = self.collect()
+        self.assertEqual(result, self.read_report())
+        self.assertEqual(result['status'], 'success')
+        want = self.record(result, WANT_PATH)
+        self.assert_record(want, WANT_PATH)
+        expected = {
+            ('Want.parameters', 'dynamic'): ('Record<string,Object>', 18, 18),
+            ('Want.systemAssigned', 'dynamic'): ('system-assigned', 5, 5),
+            ('Want.ohos.aafwk.param.callerBundleName', 'dynamic'): ('string', 8, 8),
+            ('Want.ohos.aafwk.param.callerUid', 'dynamic'): ('number', 10, 11),
+            ('Want.ohos.aafwk.param.callerToken', 'dynamic'): ('string', 9, 9),
+            ('Want.parameters', 'static'): ('Record<string,RecordData>', 35, 35),
+            ('Want.systemAssigned', 'static'): ('system-assigned', 22, 22),
+            ('Want.ohos.aafwk.param.callerBundleName', 'static'): ('string', 25, 25),
+            ('Want.ohos.aafwk.param.callerUid', 'static'): ('number', 27, 28),
+            ('Want.ohos.aafwk.param.callerToken', 'static'): ('string', 26, 26),
+        }
+        self.assertEqual(len(want['matches']), 10)
+        self.assertEqual({(row['symbol'], row['variant']):
+                          (row['type'], row['lineStart'], row['lineEnd'])
+                          for row in want['matches']}, expected)
+        # Include both UID lines without selecting the later cross-device note.
+        selected = [5, 8, 9, 10, 11, 18, 22, 25, 26, 27, 28, 35]
+        lines = source.splitlines()
+        self.assertEqual(want['excerpts'], [
+            {'line': number, 'text': lines[number - 1]} for number in selected
+        ])
+
     def test_interface_want_remains_a_supported_compatibility_shape(self):
         source = WANT_SOURCE.replace('export default class Want {', 'interface Want {')
         source += 'export default Want;\n'
