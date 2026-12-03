@@ -586,8 +586,9 @@ class AmendmentFivePackageNameTests(ProtocolFixture):
         original = self.accept(payload)
         echoed = self.accept_package(payload, 'A.B0_')
         self.assertEqual(echoed, [original[0], 'PACKAGE A.B0_', original[1]])
-        original_error = self.semantic(render(action='query'))
-        echoed_error = self.semantic(render(action='query'), echo_package=True)
+        original_error = self.semantic(render(action='query'), code='unsupported_action')
+        echoed_error = self.semantic(render(action='query'), code='unsupported_action',
+                                     echo_package=True)
         self.assertEqual(echoed_error.stdout, original_error.stdout.replace(
             b'\nSEMANTIC ', b'\nPACKAGE ' + PACKAGE_NAME.encode() + b'\nSEMANTIC ', 1))
 
