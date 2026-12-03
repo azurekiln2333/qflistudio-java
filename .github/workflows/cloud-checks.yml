@@ -119,6 +119,9 @@ jobs:
           python tools/ci_java_toolchain_process_tests.py
           g++ -std=c++17 -Wall -Wextra -Werror -pedantic native/toolchain/android/protocol_probe.cpp -o "$QFLI_PROTOCOL_PROBE"
           python tools/ci_java_toolchain_protocol_tests.py
+      - name: Test real Java compilation and source-free class identity
+        if: ${{ !cancelled() }}
+        run: python tools/ci_java_toolchain_jdk_tests.py 2>&1 | tee "$RUNNER_TEMP/toolchain-jdk.log"
       - name: Check the three user READMEs and their local links
         if: ${{ !cancelled() }}
         run: python tools/ci_readme_contracts.py 2>&1 | tee "$RUNNER_TEMP/readme-contracts.log"
@@ -164,6 +167,7 @@ jobs:
             ${{ runner.temp }}/ohos-diagnostics-contracts.log
             ${{ runner.temp }}/recovery-contracts.log
             ${{ runner.temp }}/host-contracts.log
+            ${{ runner.temp }}/toolchain-jdk.log
           if-no-files-found: warn
           retention-days: 14
 
