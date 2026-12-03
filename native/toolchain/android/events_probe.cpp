@@ -1,5 +1,5 @@
 // Hosted black-box probe for the real serialized JSONL event writer.
-// stdin is raw program output only; the probe contains no JSON parser/formatter.
+// stdin is raw program output; --artifact-id-json uses the production JSON decoder.
 
 #include "events.hpp"
 
@@ -25,6 +25,8 @@ struct Options {
   bool two_children = false;
   bool event_overflow = false;
   bool close_stdout = false;
+  std::string artifact_id = "Main.class";
+  std::string artifact_path = "classes/Main.class";
   int exit_code = 0;
 };
 
@@ -60,6 +62,21 @@ bool parse_options(int argc, char** argv, Options& options) {
     } else if (option == "--exit" && index + 1 < argc) {
       if (!parse_int(argv[++index], options.exit_code)) return false;
     } else if (option == "--artifact") {
+      options.artifact = true;
+    } else if (option == "--artifact-id" && index + 1 < argc) {
+      options.artifact = true;
+      options.artifact_id = argv[++index];
+    } else if (option == "--artifact-path" && index + 1 < argc) {
+      options.artifact = true;
+      options.artifact_path = argv[++index];
+    } else if (option == "--artifact-id-json" && index + 1 < argc) {
+      try {
+        const auto decoded = qfli::toolchain::parse_json(argv[++index]);
+        if (decoded.kind != qfli::toolchain::JsonKind::String) return false;
+        options.artifact_id = decoded.text;
+      } catch (const qfli::toolchain::JsonError&) {
+        return false;
+      }
       options.artifact = true;
     } else if (option == "--artifact-overflow") {
       options.artifact_overflow = true;
@@ -172,9 +189,17 @@ int main(int argc, char** argv) {
     return 76;
   }
   if (options.artifact) {
-    writer.artifact("classes/Main.class", 7,
-                    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-                    "Main.class");
+    try {
+      writer.artifact(options.artifact_path, 7,
+                      "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                      options.artifact_id);
+    } catch (const std::invalid_argument& error) {
+      // Test-only exit markers identify which production validator rejected it.
+      const std::string_view message(error.what());
+      if (message == "Invalid artifact id") return 78;
+      if (message == "Invalid artifact path") return 79;
+      return 80;
+    }
   }
   if (options.error_terminal || options.long_error) {
     constexpr int error_exit = 17;

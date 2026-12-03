@@ -129,7 +129,7 @@ class EventWriter {
     if (!is_canonical_relative_path(relative_path, kEntryBytesLimit,
                                     kEntryComponentsLimit))
       throw std::invalid_argument("Invalid artifact path");
-    if (!valid_token(id)) throw std::invalid_argument("Invalid artifact id");
+    if (!is_opaque_ascii_token(id)) throw std::invalid_argument("Invalid artifact id");
     if (!is_lower_hex64(sha256)) throw std::invalid_argument("Invalid artifact digest");
     if (budget_exceeded_) throw OutputLimitError();
     if (artifact_count_ >= kEventArtifactCountLimit ||
@@ -222,16 +222,11 @@ class EventWriter {
     return end;
   }
 
-  static bool valid_token(std::string_view value) noexcept {
+  // Amendment 4: decoded visible ASCII only; punctuation stays opaque.
+  static bool is_opaque_ascii_token(std::string_view value) noexcept {
     if (value.empty() || value.size() > 64) return false;
-    const auto first = static_cast<unsigned char>(value.front());
-    if (!((first >= 'A' && first <= 'Z') || (first >= 'a' && first <= 'z') ||
-          (first >= '0' && first <= '9')))
-      return false;
     for (const unsigned char byte : value)
-      if (!((byte >= 'A' && byte <= 'Z') || (byte >= 'a' && byte <= 'z') ||
-            (byte >= '0' && byte <= '9') || byte == '_' || byte == '.' || byte == '-'))
-        return false;
+      if (byte < 0x21 || byte > 0x7E) return false;
     return true;
   }
 
