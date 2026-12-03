@@ -111,11 +111,14 @@ jobs:
         env:
           QFLI_IO_PROBE: ${{ runner.temp }}/qfli-io-probe
           QFLI_PROCESS_PROBE: ${{ runner.temp }}/qfli-process-probe
+          QFLI_PROTOCOL_PROBE: ${{ runner.temp }}/qfli-protocol-probe
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror -pedantic native/toolchain/android/io_probe.cpp -o "$QFLI_IO_PROBE"
           python tools/ci_java_toolchain_io_tests.py
           g++ -std=c++17 -Wall -Wextra -Werror -pedantic native/toolchain/android/process_probe.cpp -o "$QFLI_PROCESS_PROBE"
           python tools/ci_java_toolchain_process_tests.py
+          g++ -std=c++17 -Wall -Wextra -Werror -pedantic native/toolchain/android/protocol_probe.cpp -o "$QFLI_PROTOCOL_PROBE"
+          python tools/ci_java_toolchain_protocol_tests.py
       - name: Check the three user READMEs and their local links
         if: ${{ !cancelled() }}
         run: python tools/ci_readme_contracts.py 2>&1 | tee "$RUNNER_TEMP/readme-contracts.log"
