@@ -36,9 +36,11 @@ EXCERPT_LINES = 32
 EXCERPT_BYTES = 8192
 REPORT_BYTES = 65536
 
+# Minimal class shape from interface_sdk-js at
+# 3de42ffeecdcc26d28995e2503bac4b9ef757792/api/@ohos.app.ability.Want.d.ts.
 WANT_SOURCE = '''/* SDK fixture: caller identity 文档. */
 import type WantParams from './@ohos.app.ability.WantParams';
-interface Want {
+export default class Want {
   /**
    * System-assigned values. Manual settings do not take effect.
    * ohos.aafwk.param.callerBundleName: string, caller bundle name.
@@ -47,7 +49,6 @@ interface Want {
    */
   parameters?: Record<string, Object>;
 }
-export default Want;
 '''
 
 MANAGER_SOURCE = '''/* SDK fixture: installed-self lookup. */
@@ -308,8 +309,7 @@ class SDKIdentityTests(unittest.TestCase):
    */
   parameters?: Record<string, RecordData>;
 '''
-        self.write_source(WANT_PATH, WANT_SOURCE.replace(
-            '}\nexport default Want;\n', static_block + '}\nexport default Want;\n'))
+        self.write_source(WANT_PATH, WANT_SOURCE.removesuffix('}\n') + static_block + '}\n')
         self.write_source(BUNDLE_PATH, BUNDLE_SOURCE.replace(
             '  appInfo: ApplicationInfo;\n',
             '  appInfo: ApplicationInfo;\n  appInfo: ApplicationInfo | null;\n'))
@@ -335,6 +335,27 @@ class SDKIdentityTests(unittest.TestCase):
         app_info = [row for row in bundle['matches'] if row['symbol'] == 'BundleInfo.appInfo']
         self.assertEqual([(row['type'], row['lineStart'], row['lineEnd']) for row in app_info],
                          [('ApplicationInfo', 6, 6), ('ApplicationInfo|null', 7, 7)])
+
+    def test_interface_want_remains_a_supported_compatibility_shape(self):
+        source = WANT_SOURCE.replace('export default class Want {', 'interface Want {')
+        source += 'export default Want;\n'
+        self.write_source(WANT_PATH, source)
+        report = self.collect()
+        self.assert_record(self.record(report, WANT_PATH), WANT_PATH, EXPECTED_MATCHES[WANT_PATH])
+
+    def test_duplicate_class_or_interface_want_is_ambiguous_in_either_order(self):
+        for duplicate in ('class Want {\n}\n', 'interface Want {\n}\n'):
+            for first in (False, True):
+                with self.subTest(duplicate=duplicate, duplicate_first=first):
+                    source = duplicate + WANT_SOURCE if first else WANT_SOURCE + duplicate
+                    self.write_source(WANT_PATH, source)
+                    self.assert_failure('ambiguous_declaration', f'{SOURCE_ROOT}/{WANT_PATH}', 'Want')
+
+    def test_duplicate_interface_want_is_ambiguous(self):
+        source = WANT_SOURCE.replace('export default class Want {', 'interface Want {')
+        source += 'interface Want {\n}\nexport default Want;\n'
+        self.write_source(WANT_PATH, source)
+        self.assert_failure('ambiguous_declaration', f'{SOURCE_ROOT}/{WANT_PATH}', 'Want')
 
     def test_multiline_type_has_an_exact_inclusive_source_range(self):
         self.write_source(APPLICATION_PATH, APPLICATION_SOURCE.replace(

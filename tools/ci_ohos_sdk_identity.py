@@ -272,8 +272,11 @@ class _Source:
         return (self.depth(offset) == (0 if scope is None else scope.depth + 1)
                 and self.depth(offset, "(") == 0 and self.depth(offset, "[") == 0)
 
-    def scope(self, kind: str, name: str, parent: _Scope | None = None) -> _Scope:
-        pattern = rf"\b{kind}\s+{re.escape(name)}\b[^{{}};]*\{{"
+    def scope(self, kind: str | tuple[str, ...], name: str,
+              parent: _Scope | None = None) -> _Scope:
+        kinds = (kind,) if isinstance(kind, str) else kind
+        alternatives = "|".join(re.escape(value) for value in kinds)
+        pattern = rf"\b(?:{alternatives})\s+{re.escape(name)}\b[^{{}};]*\{{"
         found = [match for match in re.finditer(pattern, self.code)
                  if self.direct(match.start(), parent)
                  and (parent is None or parent.start < match.start() < parent.end)]
@@ -356,7 +359,9 @@ class _Source:
 
 
 def _want(source: _Source) -> None:
-    scope = source.scope("interface", "Want")
+    # The reviewed official declaration is a class. Retain the original
+    # interface fixture shape, but count both kinds together for ambiguity.
+    scope = source.scope(("class", "interface"), "Want")
     properties = source.properties(scope, "parameters", "Want.parameters", 2)
     variants = {"Record<string,Object>": "dynamic", "Record<string,RecordData>": "static"}
     if len({value[2] for value in properties}) != len(properties):
