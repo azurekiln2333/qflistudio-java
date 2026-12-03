@@ -171,6 +171,7 @@ jobs:
           if [[ -s build/toolchain/reports/apk-dex.txt ]]; then
             "$apk_analyzer" dex packages --defined-only "${apks[0]}" | tee build/toolchain/reports/apk-dex-classes.txt
           fi
+          "$apk_analyzer" manifest print "${apks[0]}" | tee build/toolchain/reports/apk-manifest.xml
           python tools/ci_java_toolchain_apk.py inspect --apk build/toolchain/packages/qfli-toolchain-java-17.0.20-android-arm64-x64.apk --prepared-dir build/toolchain --report build/toolchain/reports/apk.json
       - name: Upload development candidate for independent review
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
