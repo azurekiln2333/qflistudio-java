@@ -311,8 +311,8 @@ class ApkInspectionHostedTests(unittest.TestCase):
         self.assertEqual(report["abis"], ["arm64-v8a", "x86_64"])
         self.assertEqual(report["candidateState"], "development_candidate_pending_core_uid_receipt")
         self.assertEqual(report["authority"], {
-            "nextRevision": 1, "amendment": 3,
-            "commit": apk_inspector.EXPECTED_NEXT_AUTHORITY,
+            "nextRevision": 1, "amendment": 4,
+            "commit": "bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd",
         })
         self.assertNotIn("payloadSha256", report)
         self.assertEqual(report["manifest"]["toolchainManifestSha256"],

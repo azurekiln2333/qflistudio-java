@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Hosted-only adversarial fixtures for the frozen Java toolchain request parser.
 
-Contract: Next revision 1 amendment 3,
-`2ceb001003b4185b01544242116bb7fb0d07e1e4`, design sections 6.1 and 6.3.
+Contract: Next revision 1 amendment 4,
+`bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd`, design sections 6.1 and 6.3.
 
 Every verdict below comes from the compiled probe, which calls the real
 `qfli::toolchain::parse_trusted_request` and `read_request_fields`. No JSON,
