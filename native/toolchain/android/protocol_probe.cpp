@@ -9,8 +9,14 @@
 // private test format:
 //
 //   pre-accept rejection  no stdout, the fixed diagnostic on stderr, exit 2
-//   post-accept semantic  ACCEPT line, then the correlated error code, exit 1
-//   accepted              ACCEPT, then the request fields, exit 0
+//   post-accept semantic  the real ACCEPT line, then the correlated error code, exit 1
+//   accepted              the real ACCEPT line, then the request fields, exit 0
+//
+// The ACCEPT line is written straight after `parse_trusted_request` returns and
+// before `read_request_fields` runs, so a semantic failure below is observed
+// *after* an emitted event rather than a fabricated one in the catch block. That
+// ordering is the property the contract fixes: correlation first, then
+// validation.
 //
 // Exit 2 is the code the contract fixes, and it fixes it only for the pre-accept
 // rejection. A correlated `error` terminal must carry a nonzero exitCode in
@@ -54,6 +60,8 @@ std::string_view select_abi(int argc, char** argv) {
 void write_stdout(std::string_view text) {
   const std::size_t written = std::fwrite(text.data(), 1, text.size(), stdout);
   (void)written;
+  // Flush so an event emitted before a later failure is really on the pipe.
+  (void)std::fflush(stdout);
 }
 
 void write_stderr(std::string_view text) {
@@ -70,23 +78,27 @@ int main(int argc, char** argv) {
   try {
     const auto trusted =
         qfli::toolchain::parse_trusted_request(input, compiled_abi);
-    const auto policy = qfli::toolchain::default_request_policy();
-    const auto fields = qfli::toolchain::read_request_fields(trusted, policy);
-    // `accepted` is written first because correlation already succeeded; the
-    // field line stands in for the event payload the driver would serialize.
+    // Correlation is established, so the accepted event is written here and
+    // nowhere else. Anything that fails after this point is a correlated error,
+    // which is why the catch below emits only the semantic line.
     std::string accepted = "ACCEPT " + trusted.session_id + ' ' +
                            trusted.lease.long_version_code + ' ' +
                            trusted.lease.abi + '\n';
-    accepted += "FIELDS " + fields.action + ' ' +
-                std::to_string(fields.timeout_ms) + ' ' +
-                (fields.stdin_present ? "true" : "false") + ' ' +
-                std::to_string(fields.argv.size()) + '\n';
     write_stdout(accepted);
+
+    const auto policy = qfli::toolchain::default_request_policy();
+    const auto fields = qfli::toolchain::read_request_fields(trusted, policy);
+    // The field line stands in for the event payload the driver would serialize.
+    std::string summary = "FIELDS " + fields.action + ' ' +
+                          std::to_string(fields.timeout_ms) + ' ' +
+                          (fields.stdin_present ? "true" : "false") + ' ' +
+                          std::to_string(fields.argv.size()) + '\n';
+    write_stdout(summary);
     return 0;
   } catch (const qfli::toolchain::RequestSemanticError& error) {
-    // Post-accept: the driver had already emitted `accepted`, so the failure is
-    // one correlated error event with a known code token.
-    std::string report = "ACCEPT\nSEMANTIC ";
+    // Post-accept only. The accepted line was already written above; one
+    // correlated error event carries the known code token.
+    std::string report = "SEMANTIC ";
     report += error.code();
     report += '\n';
     write_stdout(report);

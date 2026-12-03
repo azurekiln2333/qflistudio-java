@@ -103,6 +103,22 @@ def render(**overrides):
     return text
 
 
+def expected_accepted_line(payload):
+    """The accepted line a driver must emit for this request.
+
+    Derived from the fixture's own trusted fields, so it asserts that the probe
+    echoed exactly the correlation envelope it validated. It is not a copy of
+    the header's internals: sessionId, longVersionCode and abi come from the
+    document this test sent.
+    """
+    if isinstance(payload, bytes):
+        payload = payload.decode('utf-8')
+    document = json.loads(payload)
+    return 'ACCEPT %s %s %s' % (document['sessionId'],
+                                document['lease']['longVersionCode'],
+                                document['lease']['abi'])
+
+
 class ProtocolFixture(unittest.TestCase):
     probe = ''
     diagnostic = None
@@ -141,14 +157,19 @@ class ProtocolFixture(unittest.TestCase):
         return diagnostic
 
     def semantic(self, payload, code='bad_request', compiled_abi=DEFAULT_ABI):
-        """Post-accept: `accepted` first, then one correlated error, exit 1."""
+        """Post-accept: a real accepted line first, then one correlated error.
+
+        The accepted line is asserted in full because the probe now emits it
+        before `read_request_fields` runs. A bare `ACCEPT` would not prove the
+        correlation event carried the echoed lease.
+        """
         result = self.invoke(payload, compiled_abi)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(result.stderr, b'')
         lines = result.stdout.decode('utf-8').splitlines()
-        self.assertEqual(lines[0], 'ACCEPT', lines)
-        self.assertEqual(lines[-1], 'SEMANTIC ' + code, lines)
         self.assertEqual(len(lines), 2, lines)
+        self.assertEqual(lines[0], expected_accepted_line(payload))
+        self.assertEqual(lines[1], 'SEMANTIC ' + code, lines)
         return result
 
     def accept(self, payload, compiled_abi=DEFAULT_ABI):
@@ -156,7 +177,8 @@ class ProtocolFixture(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stderr, b'')
         lines = result.stdout.decode('utf-8').splitlines()
-        self.assertEqual(lines[0].split(' ')[0], 'ACCEPT', lines)
+        self.assertEqual(len(lines), 2, lines)
+        self.assertEqual(lines[0], expected_accepted_line(payload))
         self.assertEqual(lines[1].split(' ')[0], 'FIELDS', lines)
         return lines
 
@@ -464,7 +486,10 @@ class AcceptedRequestTests(ProtocolFixture):
     """The correlated accept path itself."""
 
     def test_accepted_echoes_the_trusted_lease(self):
-        lines = self.accept(render(lease={'longVersionCode': '9223372036854775807'}))
+        request = render(lease={'longVersionCode': '9223372036854775807'})
+        self.assertEqual(expected_accepted_line(request).split(' ')[2],
+                         '9223372036854775807')
+        lines = self.accept(request)
         echoed = lines[0].split(' ')
         self.assertEqual(echoed[1], SESSION_ID)
         self.assertEqual(echoed[2], '9223372036854775807')
