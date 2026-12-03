@@ -3,8 +3,8 @@
 ## Authority and behavior gap
 
 The user authorized the Java section of the cross-app rollout. Next's frozen
-design at `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd` is normative. Its design
-blob is `9ea3fe76c25afe3e007d338c06b15d4dd84892fc`. Exact objects are available
+design at `67b384e0be946af43796852ceb920f15ee0b5c42` is normative. Its design
+blob is `40c81bc0e2da3c9339ecaab8c0069627d92c637a`. Exact objects are available
 in the Next contract worktree under the approved Temp directory. Read the
 relevant sections before implementing a boundary; this task does not fork the
 wire schema. Report conflicts to w6D:p1 before changing a shared boundary.
@@ -45,6 +45,14 @@ accepted, then validates semantic fields and emits a correlated error on failure
 Lease versions are positive canonical int64 strings. Entry paths use the frozen
 240-UTF-8-byte/64-component grammar. Search-only ancestors work via O_PATH.
 No driver-managed path may escape its declared root or follow a source link.
+
+Amendment 5 requires the decoded packageName to match
+`[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+` in full, within
+3..223 UTF-8 bytes. There is no separate segment length limit. Keep exact
+case and decoded identity. Syntax failures precede acceptance; a valid different
+package remains correlatable and is echoed unchanged. Catalog, installed
+identity, snapshot checks and expected-lease correlation belong to Next/Core.
+Hosted A46 fixtures prove only Java's existing request boundary.
 
 Amendment 3 requires the lease ABI to equal the running driver's compiled ABI
 before acceptance. Valid escaped NUL survives JSON parsing; entry and argv

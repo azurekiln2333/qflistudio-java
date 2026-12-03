@@ -186,17 +186,18 @@ inline bool is_lower_hex64(std::string_view value) {
   return true;
 }
 
-// Android package name: dot-separated segments, each starting with an ASCII
-// letter, then letters/digits/underscore, at most 63 bytes per segment.
+// Amendment 5: full decoded ASCII package grammar, 3..223 bytes total.
+// At least two dot-separated segments: ASCII letter, then letters/digits/_.
+// No per-segment cap or catalog membership check; preserve the exact value.
 inline bool is_valid_package_name(std::string_view value) {
-  if (value.empty() || value.size() > 255) return false;
+  if (value.size() < 3 || value.size() > 223) return false;
   std::size_t segments = 0;
   std::size_t index = 0;
   while (index <= value.size()) {
     const auto dot = value.find('.', index);
     const auto segment = value.substr(
         index, dot == std::string_view::npos ? std::string_view::npos : dot - index);
-    if (segment.empty() || segment.size() > 63) return false;
+    if (segment.empty()) return false;
     const auto first = static_cast<unsigned char>(segment.front());
     if (!((first >= 'A' && first <= 'Z') || (first >= 'a' && first <= 'z')))
       return false;

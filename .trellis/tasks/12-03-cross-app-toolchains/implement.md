@@ -33,6 +33,17 @@ accepted implementation receipts remain pending.
 
 ## Initial disjoint ownership
 
+Amendment-5 adoption, 2026-12-04: main read exact Next commit
+`67b384e0be946af43796852ceb920f15ee0b5c42`, design blob
+`40c81bc0e2da3c9339ecaab8c0069627d92c637a`, implementation blob
+`cc147c9026accc8ce5632305d81b9c73c28178cc` and review receipt blob
+`2a0be7a9317f6caf8ad8f40047a21e12ffec86a0`. Pi p4 owns the existing
+request.hpp package validation delta; Pi p5 owns independent A46 protocol
+fixtures and an opt-in probe echo. Main updates executable receipt authority.
+Require the full decoded package grammar and 3..223 bytes without a per-segment
+cap. Keep host identity/correlation separate, A4 opaque IDs unchanged and Core
+pins frozen. Source adoption is not hosted or device acceptance.
+
 | Worker | Responsibility |
 | --- | --- |
 | Main | Plans, workflow integration, Git/PR, cross-repo receipts, final CI |

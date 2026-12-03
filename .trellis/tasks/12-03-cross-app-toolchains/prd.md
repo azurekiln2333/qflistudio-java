@@ -8,9 +8,9 @@ section 4 ownership and direct implementation after contract freeze.
 
 ## Requirements
 
-1. Follow Next revision 1 amendment 4 at full commit
-   `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd`, design blob
-   `9ea3fe76c25afe3e007d338c06b15d4dd84892fc`. Snapshot, lease, OHOS
+1. Follow Next revision 1 amendment 5 at full commit
+   `67b384e0be946af43796852ceb920f15ee0b5c42`, design blob
+   `40c81bc0e2da3c9339ecaab8c0069627d92c637a`. Snapshot, OHOS
    and release-record rules from the preceding amendments remain in force.
 2. Deliver one pure Android extension APK for arm64-v8a and x86_64 with ID
    `com.azurekiln.qfli.java.toolchain`. Preserve product ID

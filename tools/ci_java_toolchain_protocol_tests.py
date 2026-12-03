@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Hosted-only adversarial fixtures for the frozen Java toolchain request parser.
 
-Contract: Next revision 1 amendment 4,
-`bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd`, design sections 6.1 and 6.3.
+Contract: Next revision 1 amendment 5,
+`67b384e0be946af43796852ceb920f15ee0b5c42`, design blob
+`40c81bc0e2da3c9339ecaab8c0069627d92c637a`, sections 6.1 and 6.3.
+A46 package vectors come from that revision's implement.md section 10.
 
 Every verdict below comes from the compiled probe, which calls the real
 `qfli::toolchain::parse_trusted_request` and `read_request_fields`. No JSON,
@@ -103,6 +105,18 @@ def render(**overrides):
     return text
 
 
+def render_package_fragment(fragment, **overrides):
+    """Author one raw JSON lease packageName value without repairing it."""
+    marker = RAW_PREFIX + 'lease.packageName'
+    payload = render(lease={'packageName': marker}, **overrides)
+    return payload.replace(json.dumps(marker), fragment, 1)
+
+
+def expected_package_line(payload):
+    """The opt-in probe line must preserve the fixture's decoded identity."""
+    return 'PACKAGE ' + json.loads(payload)['lease']['packageName']
+
+
 def expected_accepted_line(payload):
     """The accepted line a driver must emit for this request.
 
@@ -129,18 +143,20 @@ class ProtocolFixture(unittest.TestCase):
             raise RuntimeError('Run protocol fixtures on GitHub Actions only')
         cls.probe = str(Path(os.environ['QFLI_PROTOCOL_PROBE']).resolve(strict=True))
 
-    def invoke(self, payload, compiled_abi=DEFAULT_ABI):
+    def invoke(self, payload, compiled_abi=DEFAULT_ABI, *, echo_package=False):
         if isinstance(payload, str):
             payload = payload.encode('utf-8')
         command = [self.probe]
         if compiled_abi is not None:
             command += ['--compiled-abi', compiled_abi]
+        if echo_package:
+            command.append('--echo-package')
         return subprocess.run(command, input=payload, capture_output=True,
                               check=False, timeout=30)
 
-    def reject(self, payload, compiled_abi=DEFAULT_ABI):
+    def reject(self, payload, compiled_abi=DEFAULT_ABI, *, echo_package=False):
         """Pre-accept: empty stdout, one fixed bounded diagnostic, exit 2."""
-        result = self.invoke(payload, compiled_abi)
+        result = self.invoke(payload, compiled_abi, echo_package=echo_package)
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertEqual(result.stdout, b'')
         diagnostic = result.stderr
@@ -156,30 +172,37 @@ class ProtocolFixture(unittest.TestCase):
         self.assertNotIn(PACKAGE_NAME.encode(), diagnostic)
         return diagnostic
 
-    def semantic(self, payload, code='bad_request', compiled_abi=DEFAULT_ABI):
+    def semantic(self, payload, code='bad_request', compiled_abi=DEFAULT_ABI,
+                 *, echo_package=False):
         """Post-accept: a real accepted line first, then one correlated error.
 
-        The accepted line is asserted in full because the probe now emits it
-        before `read_request_fields` runs. A bare `ACCEPT` would not prove the
-        correlation event carried the echoed lease.
+        The accepted line is asserted in full because the probe emits it
+        before `read_request_fields` runs. The opt-in PACKAGE line observes
+        the trusted decoded package without changing the original ACCEPT line.
         """
-        result = self.invoke(payload, compiled_abi)
+        result = self.invoke(payload, compiled_abi, echo_package=echo_package)
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(result.stderr, b'')
         lines = result.stdout.decode('utf-8').splitlines()
-        self.assertEqual(len(lines), 2, lines)
+        self.assertEqual(len(lines), 3 if echo_package else 2, lines)
         self.assertEqual(lines[0], expected_accepted_line(payload))
-        self.assertEqual(lines[1], 'SEMANTIC ' + code, lines)
+        if echo_package:
+            self.assertEqual(lines[1], expected_package_line(payload))
+            self.assertEqual(result.stdout, ('\n'.join(lines) + '\n').encode('utf-8'))
+        self.assertEqual(lines[-1], 'SEMANTIC ' + code, lines)
         return result
 
-    def accept(self, payload, compiled_abi=DEFAULT_ABI):
-        result = self.invoke(payload, compiled_abi)
+    def accept(self, payload, compiled_abi=DEFAULT_ABI, *, echo_package=False):
+        result = self.invoke(payload, compiled_abi, echo_package=echo_package)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stderr, b'')
         lines = result.stdout.decode('utf-8').splitlines()
-        self.assertEqual(len(lines), 2, lines)
+        self.assertEqual(len(lines), 3 if echo_package else 2, lines)
         self.assertEqual(lines[0], expected_accepted_line(payload))
-        self.assertEqual(lines[1].split(' ')[0], 'FIELDS', lines)
+        if echo_package:
+            self.assertEqual(lines[1], expected_package_line(payload))
+            self.assertEqual(result.stdout, ('\n'.join(lines) + '\n').encode('utf-8'))
+        self.assertEqual(lines[-1].split(' ')[0], 'FIELDS', lines)
         return lines
 
 
@@ -342,6 +365,231 @@ class PreAcceptRejectionTests(ProtocolFixture):
 
     def test_oversize_document_is_rejected_before_allocation(self):
         self.reject(render(argv=['a' * 4096] * 17))
+
+
+class AmendmentFivePackageNameTests(ProtocolFixture):
+    """Independent A46 vectors; catalog/installed identity belongs to Next.
+
+    These fixtures exercise the native portable grammar and trusted decoded
+    echo only. They neither install boundary-name APKs nor simulate host/Core
+    expected-lease correlation, discovery, catalog or release-record checks.
+    """
+
+    def accept_package(self, payload, expected):
+        lines = self.accept(payload, echo_package=True)
+        # Use the authored vector, not only a value re-decoded from the request.
+        self.assertEqual(lines[1], 'PACKAGE ' + expected)
+        return lines
+
+    def test_a46_minimum_case_digits_underscores_and_keyword(self):
+        for value in ('a.b', 'A.B0_', 'com.Example_tool.V2', 'a.class',
+                      'a.b.c', 'a.B_', 'a.b0_'):
+            with self.subTest(value=value):
+                self.accept_package(render(lease={'packageName': value}), value)
+
+    def test_a46_ascii_letter_leads_and_continuations(self):
+        for letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz':
+            value = letter + '0_.' + letter + '9_'
+            with self.subTest(value=value):
+                self.accept_package(render(lease={'packageName': value}), value)
+        for character in '0123456789_':
+            for value in ('a' + character + '.b', 'a.b' + character):
+                with self.subTest(value=value):
+                    self.accept_package(render(lease={'packageName': value}), value)
+
+    def test_a46_all_eleven_frozen_extension_ids_pass_portable_syntax(self):
+        # Exact section-2 fixture data, not a driver catalog or an allowlist.
+        for value in (
+            'com.azurekiln.qfli.cpp.toolchain',
+            'com.azurekiln.qfli.dart.toolchain',
+            'com.azurekiln.qfli.go.toolchain',
+            'com.azurekiln.qfli.java.toolchain',
+            'com.azurekiln.qfli.json.toolchain',
+            'com.azurekiln.qfli.script.toolchain',
+            'com.azurekiln.qfli.note.toolchain',
+            'com.azurekiln.qfli.pyflow.toolchain',
+            'com.azurekiln.qfli.rust.toolchain',
+            'com.azurekiln.qfli.sql.toolchain',
+            'com.azurekiln.qfli.web.toolchain',
+        ):
+            with self.subTest(value=value):
+                self.accept_package(render(lease={'packageName': value}), value)
+
+    def test_a46_decoded_boundaries_have_no_segment_or_200_byte_cap(self):
+        for length, value in (
+            (3, 'a.b'), (201, 'a.' + 'a' * 199),
+            (222, 'a.' + 'a' * 220), (223, 'a.' + 'a' * 221),
+            (223, 'a' * 221 + '.b'),
+        ):
+            with self.subTest(length=length, value=value):
+                self.assertEqual(len(value.encode('utf-8')), length)
+                self.accept_package(render(lease={'packageName': value}), value)
+
+    def test_a46_224_and_256_bytes_reject_without_echo_or_truncation(self):
+        for length, value in ((224, 'a.' + 'a' * 222),
+                              (256, 'a.' + 'a' * 254)):
+            with self.subTest(length=length):
+                self.assertEqual(len(value.encode('utf-8')), length)
+                self.reject(render(lease={'packageName': value}), echo_package=True)
+
+    def test_a46_literal_and_escape_spellings_echo_the_same_decoded_name(self):
+        baseline = self.accept_package(render(lease={'packageName': 'a.b'}), 'a.b')
+        for fragment in ('"a.b"', r'"\u0061\u002eb"',
+                         r'"a\u002eb"', r'"\u0061.\u0062"'):
+            with self.subTest(fragment=fragment):
+                payload = render_package_fragment(fragment)
+                self.assertIn('"packageName":' + fragment, payload)
+                self.assertEqual(self.accept_package(payload, 'a.b'), baseline)
+        for key in (r'"\u0070ackageName"', r'"package\u004eame"'):
+            payload = render(lease={'packageName': 'a.b'}).replace(
+                '"packageName"', key, 1)
+            with self.subTest(key=key):
+                self.assertEqual(self.accept_package(payload, 'a.b'), baseline)
+
+    def test_a46_unicode_escape_spelling_counts_decoded_boundary_bytes(self):
+        for length, accepted in ((222, True), (223, True),
+                                 (224, False), (256, False)):
+            value = 'a.' + 'a' * (length - 2)
+            fragment = '"' + ''.join('\\u%04x' % ord(c) for c in value) + '"'
+            with self.subTest(length=length):
+                self.assertEqual(len(value.encode('utf-8')), length)
+                self.assertEqual(len(fragment), 6 * length + 2)
+                payload = render_package_fragment(fragment)
+                self.assertIn('"packageName":' + fragment, payload)
+                if accepted:
+                    self.accept_package(payload, value)
+                else:
+                    self.reject(payload, echo_package=True)
+
+    def test_a46_missing_segments_and_platform_special_case_reject(self):
+        for value in ('', 'a', 'ab', 'android', '.a', 'a.', 'a..b', '.', '..',
+                      'a.b.', '.a.b', 'a...b'):
+            with self.subTest(value=value):
+                self.reject(render(lease={'packageName': value}), echo_package=True)
+
+    def test_a46_every_segment_requires_an_ascii_letter_start(self):
+        for value in ('1a.b', '_a.b', 'a.1b', 'a._b', 'a.$b',
+                      'a.b.1c', 'a.b._c'):
+            with self.subTest(value=value):
+                self.reject(render(lease={'packageName': value}), echo_package=True)
+
+    def test_a46_punctuation_and_percent_spelling_remain_invalid(self):
+        for character in (
+            '!', '"', '#', '$', '%', '&', "'", '(', ')', '*', '+', ',', '-',
+            '/', ':', ';', '<', '=', '>', '?', '@', '[', '\\', ']', '^',
+            '`', '{', '|', '}', '~',
+        ):
+            value = 'a.b' + character + 'c'
+            with self.subTest(value=value):
+                self.reject(render(lease={'packageName': value}), echo_package=True)
+        for value in ('a.b-c', 'a.b+c', 'a/b', 'a\\b', 'a:b', 'a."b',
+                      'a%2eb', 'a.%62', 'a.b%00', 'a.b/toolchain'):
+            with self.subTest(value=value):
+                self.reject(render(lease={'packageName': value}), echo_package=True)
+
+    def test_a46_space_controls_and_del_reject_at_every_position(self):
+        for character in [' '] + [chr(value) for value in range(32)] + ['\x7f']:
+            for value in (character + 'a.b', 'a.' + character + 'b',
+                          'a.b' + character):
+                with self.subTest(value=value):
+                    self.reject(render(lease={'packageName': value}), echo_package=True)
+        for value in ('\r\na.b', 'a.\r\nb', 'a.b\r\n'):
+            with self.subTest(value=value):
+                self.reject(render(lease={'packageName': value}), echo_package=True)
+
+    def test_a46_json_escaped_controls_and_punctuation_cannot_bypass_syntax(self):
+        for fragment in (
+            r'"a.b\u0000"', r'"\u0020a.b"', r'"a.\u0020b"', r'"a.b\u0020"',
+            r'"a.\tb"', r'"a.b\r"', r'"a.b\n"', r'"a.b\r\n"',
+            r'"a.b\u007f"', r'"a.b\/c"', r'"a.b\u002fc"',
+            r'"a.b\\c"', r'"a.b\u005cc"', r'"a.b\"c"', r'"a.b\u0022c"',
+        ):
+            with self.subTest(fragment=fragment):
+                self.reject(render_package_fragment(fragment), echo_package=True)
+
+    def test_a46_non_ascii_literal_and_escape_spellings_reject(self):
+        for value in ('\u00e9.b', 'a.\u4e2d', '\uff41.b', 'a.\uff22', 'a\uff0eb',
+                      'a.b\u0080', 'a.b\u2028', 'a.b\u2029', 'a.\U0001f600',
+                      'a.e\u0301', 'a.b\u00a0', 'a.b\ufeff'):
+            for ensure_ascii in (False, True):
+                with self.subTest(value=value, ensure_ascii=ensure_ascii):
+                    fragment = json.dumps(value, ensure_ascii=ensure_ascii)
+                    self.reject(render_package_fragment(fragment), echo_package=True)
+
+    def test_a46_wrong_types_and_missing_package_reject_before_accept(self):
+        for value in (None, 0, 123, 1.0, True, False, [], ['a.b'], {},
+                      {'packageName': 'a.b'}, ABSENT):
+            with self.subTest(value=value):
+                self.reject(render(lease={'packageName': value}), echo_package=True)
+        for fragment in ('1e3', '1000.0'):
+            with self.subTest(fragment=fragment):
+                self.reject(render_package_fragment(fragment), echo_package=True)
+
+    def test_a46_decoded_duplicate_package_keys_reject_even_when_values_agree(self):
+        baseline = render(lease={'packageName': 'a.b'})
+        member = '"packageName":"a.b"'
+        for key in ('"packageName"', r'"\u0070ackageName"', r'"package\u004eame"'):
+            for value in ('a.b', 'a.B'):
+                duplicate = member + ',' + key + ':' + json.dumps(value)
+                payload = baseline.replace(member, duplicate, 1)
+                with self.subTest(key=key, value=value):
+                    self.assertNotEqual(payload, baseline)
+                    self.reject(payload, echo_package=True)
+
+    def test_a46_case_variants_are_distinct_and_unmodified(self):
+        upper = self.accept_package(render(lease={'packageName': 'a.B'}), 'a.B')
+        lower = self.accept_package(render(lease={'packageName': 'a.b'}), 'a.b')
+        self.assertNotEqual(upper[1], lower[1])
+
+    def test_a46_valid_other_package_is_echoed_without_driver_allowlist(self):
+        # The envelope remains Java. Catalog membership and expected installed
+        # identity are host checks, not a portable request-parser policy.
+        for value in ('org.example.Unlisted_driver',
+                      'com.azurekiln.qfli.sql.toolchain'):
+            with self.subTest(value=value):
+                self.assertNotEqual(value, PACKAGE_NAME)
+                self.accept_package(render(lease={'packageName': value}), value)
+
+    def test_a46_semantic_failures_follow_exact_package_echo(self):
+        boundary = 'a.' + 'a' * 221
+        escaped_boundary = '"' + ''.join('\\u%04x' % ord(c) for c in boundary) + '"'
+        for value, fragment in (
+            ('a.b', None), ('com.azurekiln.qfli.sql.toolchain', None),
+            ('a.' + 'a' * 220, None), (boundary, None),
+            (boundary, escaped_boundary),
+        ):
+            for overrides, code in (
+                ({'action': ABSENT}, 'bad_request'),
+                ({'action': 'query'}, 'unsupported_action'),
+                ({'language': 'sql'}, 'unsupported_language'),
+                ({'entry': '../Main.java'}, 'bad_request'),
+                ({'raw': {'timeoutMs': '1000.0'}}, 'bad_request'),
+            ):
+                with self.subTest(value=value, fragment=fragment, overrides=overrides):
+                    if fragment is None:
+                        payload = render(lease={'packageName': value}, **overrides)
+                    else:
+                        payload = render_package_fragment(fragment, **overrides)
+                    result = self.semantic(payload, code, echo_package=True)
+                    expected = (expected_accepted_line(payload) + '\nPACKAGE ' +
+                                value + '\nSEMANTIC ' + code + '\n')
+                    self.assertEqual(result.stdout, expected.encode('utf-8'))
+
+    def test_a46_malformed_package_precedes_semantic_validation(self):
+        for value in ('a.b\n', 'a.' + 'a' * 222):
+            with self.subTest(value=value):
+                self.reject(render(action=ABSENT, lease={'packageName': value}),
+                            echo_package=True)
+
+    def test_a46_package_echo_is_opt_in_and_preserves_original_lines(self):
+        payload = render(lease={'packageName': 'A.B0_'})
+        original = self.accept(payload)
+        echoed = self.accept_package(payload, 'A.B0_')
+        self.assertEqual(echoed, [original[0], 'PACKAGE A.B0_', original[1]])
+        original_error = self.semantic(render(action='query'))
+        echoed_error = self.semantic(render(action='query'), echo_package=True)
+        self.assertEqual(echoed_error.stdout, original_error.stdout.replace(
+            b'\nSEMANTIC ', b'\nPACKAGE ' + PACKAGE_NAME.encode() + b'\nSEMANTIC ', 1))
 
 
 class SemanticErrorTests(ProtocolFixture):

@@ -12,6 +12,10 @@
 //   post-accept semantic  the real ACCEPT line, then the correlated error code, exit 1
 //   accepted              the real ACCEPT line, then the request fields, exit 0
 //
+// The approved opt-in --echo-package adds exactly one PACKAGE line immediately
+// after ACCEPT and before semantic validation. It observes the trusted decoded
+// lease without changing default output or the production JSONL wire.
+//
 // The ACCEPT line is written straight after `parse_trusted_request` returns and
 // before `read_request_fields` runs, so a semantic failure below is observed
 // *after* an emitted event rather than a fabricated one in the catch block. That
@@ -57,6 +61,13 @@ std::string_view select_abi(int argc, char** argv) {
   return qfli::toolchain::kCompiledAbi;
 }
 
+bool echo_package_requested(int argc, char** argv) {
+  for (int index = 1; index < argc; ++index) {
+    if (std::string_view(argv[index]) == "--echo-package") return true;
+  }
+  return false;
+}
+
 void write_stdout(std::string_view text) {
   const std::size_t written = std::fwrite(text.data(), 1, text.size(), stdout);
   (void)written;
@@ -73,6 +84,7 @@ void write_stderr(std::string_view text) {
 
 int main(int argc, char** argv) {
   const std::string_view compiled_abi = select_abi(argc, argv);
+  const bool echo_package = echo_package_requested(argc, argv);
   const std::string input = read_stdin();
 
   try {
@@ -85,6 +97,11 @@ int main(int argc, char** argv) {
                            trusted.lease.long_version_code + ' ' +
                            trusted.lease.abi + '\n';
     write_stdout(accepted);
+    if (echo_package) {
+      // Package syntax has already rejected controls and non-ASCII. Copy the
+      // trusted decoded bytes verbatim; never normalize or add an identity rule.
+      write_stdout("PACKAGE " + trusted.lease.package_name + '\n');
+    }
 
     const auto policy = qfli::toolchain::default_request_policy();
     const auto fields = qfli::toolchain::read_request_fields(trusted, policy);

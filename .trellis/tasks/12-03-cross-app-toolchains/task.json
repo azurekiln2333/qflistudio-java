@@ -2,7 +2,7 @@
   "id": "cross-app-toolchains",
   "name": "cross-app-toolchains",
   "title": "Deliver Java cross-app toolchain extension",
-  "description": "Implement the Java Android extension, strict real-PIE compile/run driver, canonical capabilities, OHOS shared receiver wiring and immutable hosted release receipts for Next amendment 4 contract bd9a9e5.",
+  "description": "Implement the Java Android extension, strict real-PIE compile/run driver, canonical capabilities, OHOS shared receiver wiring and immutable hosted release receipts for Next amendment 5 contract 67b384e.",
   "status": "in_progress",
   "dev_type": null,
   "scope": null,

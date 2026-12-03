@@ -31,7 +31,7 @@ import ci_java_toolchain_build as driver_build
 
 
 EXPECTED_EXTENSION_ID = "com.azurekiln.qfli.java.toolchain"
-EXPECTED_NEXT_AUTHORITY = "bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd"
+EXPECTED_NEXT_AUTHORITY = "67b384e0be946af43796852ceb920f15ee0b5c42"
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
 ANDROID = "{" + ANDROID_NS + "}"
 ABIS = ("arm64-v8a", "x86_64")
@@ -999,7 +999,7 @@ def inspect_apk(apk: Path, prepared_dir: Path, *, environ=None, runner=None,
     apk_hash = _sha256_file(apk)[1]
     return {
         "schema": 1,
-        "authority": {"nextRevision": 1, "amendment": 4,
+        "authority": {"nextRevision": 1, "amendment": 5,
                       "commit": EXPECTED_NEXT_AUTHORITY},
         "verification": "extension_apk_matches_generated_stage",
         "candidateState": "development_candidate_pending_core_uid_receipt",
