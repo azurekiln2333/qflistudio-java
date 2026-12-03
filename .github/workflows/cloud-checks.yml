@@ -167,6 +167,9 @@ jobs:
       - name: Run bounded OHOS diagnostics regressions in the cloud
         if: ${{ !cancelled() }}
         run: python tools/ci_ohos_diagnostics_tests.py 2>&1 | tee "$RUNNER_TEMP/ohos-diagnostics-contracts.log"
+      - name: Test bounded identity declarations from the restored OHOS SDK
+        if: ${{ !cancelled() }}
+        run: python tools/ci_ohos_sdk_identity_tests.py 2>&1 | tee "$RUNNER_TEMP/ohos-sdk-identity-contracts.log"
       - name: Check inert recovery archive contracts in the cloud
         if: ${{ !cancelled() }}
         run: python tools/ci_recovery_contract_tests.py 2>&1 | tee "$RUNNER_TEMP/recovery-contracts.log"
@@ -192,6 +195,7 @@ jobs:
             ${{ runner.temp }}/android-identity-contracts.log
             ${{ runner.temp }}/javaee-pack-contracts.log
             ${{ runner.temp }}/ohos-diagnostics-contracts.log
+            ${{ runner.temp }}/ohos-sdk-identity-contracts.log
             ${{ runner.temp }}/recovery-contracts.log
             ${{ runner.temp }}/host-contracts.log
             ${{ runner.temp }}/toolchain-jdk.log

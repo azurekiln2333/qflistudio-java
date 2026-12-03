@@ -895,3 +895,56 @@ The real hosted APK must pass the existing no-DEX, manifest, inventory,
 native-hash and alignment checks. A successful R8 task alone is insufficient.
 Do not delete DEX after packaging or permit it in the inspector. Keep the
 failed run above as evidence until the changed producer passes at a new head.
+
+## Bounded OHOS SDK identity declarations (2026-12-04)
+
+### Scope and signature
+
+After the existing checksum-pinned `setup_ohos` validates SDK metadata, call
+`ci_ohos_sdk_identity.collect_sdk_identity(*, sdk_home, report_path,
+sdk_release, archive_sha256, expected_api) -> dict`. It reads the already
+restored SDK; it neither restores another SDK nor invokes its compiler.
+
+### Contract
+
+Read only `default/sdk-pkg.json` and the four fixed identity declaration
+files under `default/openharmony/ets/api`. Require metadata API 26. Record
+raw byte lengths and SHA-256 values, named declarations/types and 1-based
+line ranges. Keep excerpts within 32 lines and 8 KiB per file, each input
+within 2 MiB and the entire JSON report within 64 KiB. Paths are relative.
+
+Write `build/app-package/ohos/reports/ohos-sdk-identity-api.json`, retained by
+the existing always-run diagnostic artifact and printed in the hosted log.
+This evidence report is outside package SHA256SUMS. The report establishes
+declaration bytes under the verified archive, not its upstream source mapping,
+actual device caller types, reserved-field overwrite or cross-device trust.
+
+### Validation and failure behavior
+
+| Condition | Result |
+| --- | --- |
+| Exact bounded declarations and metadata match | Success report |
+| Missing, conflicting or ambiguous declaration/type | Partial failure report and SDKIdentityError |
+| Linked/escaping source, excessive bytes or invalid UTF-8 | Failure; never inspect an alternate source tree |
+| Unsafe or unwritable report destination | Fail without writing to that destination |
+| Non-hosted invocation | Reject before collection |
+
+### Cases
+
+Good: capture exact SDK callerToken documentation and installed-self lookup
+fields. Base: keep documented string and reviewed runtime int32 as distinct
+facts. Bad: substitute callerTokenId, normalize types or claim device proof.
+
+### Hosted tests
+
+Run `python tools/ci_ohos_sdk_identity_tests.py` in the source job. Fixtures
+cover raw CRLF/UTF-8 hashes, exact ranges, dynamic/static variants, scope
+decoys, duplicate declarations, byte/line bounds and retained failure reports.
+Then run the real OHOS setup against its fixed archive. Synthetic declarations
+do not prove the SDK archive contains the expected interfaces.
+
+### Wrong versus correct
+
+Wrong: download another SDK or cite upstream documentation as packaged bytes.
+Correct: inspect the existing verified restore, retain bounded evidence and
+leave the upstream mapping and device behavior as separate acceptance gates.

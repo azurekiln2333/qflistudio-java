@@ -270,6 +270,13 @@ jobs:
       - name: Set up checksum-pinned unsigned OHOS toolchain
         if: matrix.platform == 'ohos'
         run: python tools/ci_app_package.py setup-ohos
+      - name: Record bounded declarations from the pinned OHOS SDK
+        if: ${{ always() && matrix.platform == 'ohos' }}
+        run: |
+          report=build/app-package/ohos/reports/ohos-sdk-identity-api.json
+          if [[ -f "$report" ]]; then
+            cat "$report"
+          fi
       - name: Set up the accepted immutable Flutter-OHOS SDK
         run: python tools/ci_app_package.py setup-flutter
       - name: Compile release and inspect all required package formats

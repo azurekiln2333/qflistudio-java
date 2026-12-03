@@ -38,6 +38,7 @@ import ci_android_package_identity as android_identity
 import ci_app_installers as installers
 import ci_native_inputs as native_inputs
 import ci_ohos_diagnostics as ohos_diagnostics
+import ci_ohos_sdk_identity as ohos_sdk_identity
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCT = installers.PRODUCT
@@ -508,6 +509,13 @@ def setup_ohos(args, manifest):
     metadata = json.loads((tools / 'sdk/default/sdk-pkg.json').read_text(encoding='utf-8'))
     validate_ohos_sdk_metadata(metadata)
     write_json(reports / 'ohos-sdk-pkg.json', metadata)
+    ohos_sdk_identity.collect_sdk_identity(
+        sdk_home=tools / 'sdk',
+        report_path=reports / 'ohos-sdk-identity-api.json',
+        sdk_release=OHOS_SDK_RELEASE,
+        archive_sha256=OHOS_SDK_SHA256,
+        expected_api=int(OHOS_API),
+    )
     publish_environment({'HOS_SDK_HOME': tools / 'sdk', 'DEVECO_SDK_HOME': tools / 'sdk',
                          'DEVECO_NODE_HOME': tools / 'tool/node'},
                         [tools / 'bin', tools / 'tool/node/bin'])
