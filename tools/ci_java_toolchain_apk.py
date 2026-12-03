@@ -121,7 +121,10 @@ def _versioned_directories(parent: Path, *, latest_first: bool = False) -> list[
 
 def resolve_sdk_tools(environ: Mapping[str, str] | None = None) -> dict[str, object]:
     """Resolve manifest decoder and zipalign from the selected Android SDK."""
-    sdk_root, sdk_source = ci_android_package_identity.resolve_android_sdk(environ)
+    try:
+        sdk_root, sdk_source = ci_android_package_identity.resolve_android_sdk(environ)
+    except ci_android_package_identity.PackageIdentityError as error:
+        raise _fail(str(error)) from error
     analyzer = None
     for version in _versioned_directories(sdk_root / "cmdline-tools", latest_first=True):
         analyzer = _sdk_executable(version / "bin" / "apkanalyzer", sdk_root)
@@ -165,6 +168,9 @@ def _validate_sdk_tools(tools: Mapping[str, object], environ: Mapping[str, str])
                   if environ.get(name, "").strip()]
     if not configured:
         raise _fail("Android SDK environment is required")
+    for key in ("apkanalyzer", "zipalign"):
+        if _sdk_executable(Path(tools[key]), root) is None:
+            raise _fail(f"Selected Android SDK {key} is missing or escapes the SDK root")
     try:
         expected = resolve_sdk_tools(environ)
     except ci_android_package_identity.PackageIdentityError as error:

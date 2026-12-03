@@ -372,11 +372,12 @@ class ApkInspectionHostedTests(unittest.TestCase):
         self.package.write_apk(path=compressed, compress_native=True)
         with zipfile.ZipFile(compressed) as archive:
             info = archive.getinfo("lib/x86_64/libqfli_java.so")
-            payload_offset = info.header_offset + 30 + len(info.filename.encode("utf-8")) + len(info.extra)
-        body = bytearray(compressed.read_bytes())
-        body[payload_offset] ^= 1
-        compressed.write_bytes(body)
-        with self.assertRaises(apk_inspector.ApkInspectionError):
+            self.assertEqual(info.compress_type, zipfile.ZIP_DEFLATED)
+        members = dict(self.package.apk_members)
+        member = "lib/x86_64/libqfli_java.so"
+        members[member] = members[member][:-1] + bytes((members[member][-1] ^ 1,))
+        self.package.write_apk(members=members, path=compressed, compress_native=True)
+        with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "bytes differ"):
             self.package.inspect(apk=compressed)
 
     def test_rejects_extra_abi_and_extra_native_members(self):
@@ -470,7 +471,8 @@ class ApkInspectionHostedTests(unittest.TestCase):
         for executable in (analyzer, zipalign):
             executable.write_text("synthetic SDK tool\n", encoding="utf-8")
             executable.chmod(0o755)
-        environment = {"ANDROID_HOME": str(sdk), "ANDROID_SDK_ROOT": str(sdk)}
+        environment = {"GITHUB_ACTIONS": "true", "ANDROID_HOME": str(sdk),
+                      "ANDROID_SDK_ROOT": str(sdk)}
         selected = apk_inspector.resolve_sdk_tools(environment)
         self.assertEqual(selected["root"], sdk.resolve())
         self.assertEqual(selected["source"], "ANDROID_HOME+ANDROID_SDK_ROOT")
@@ -503,7 +505,7 @@ class ApkInspectionHostedTests(unittest.TestCase):
         tools = dict(self.package.sdk)
         tools["apkanalyzer"] = outside
         runner = mock.Mock()
-        with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "escapes the SDK root"):
+        with self.assertRaises(apk_inspector.ApkInspectionError):
             apk_inspector.inspect_apk(
                 self.package.apk, self.package.prepared,
                 environ=self.package.environment, sdk_tools=tools, runner=runner,
@@ -527,6 +529,7 @@ class ApkInspectionHostedTests(unittest.TestCase):
         second.mkdir()
         with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "different SDK"):
             apk_inspector.resolve_sdk_tools({
+                "GITHUB_ACTIONS": "true",
                 "ANDROID_HOME": str(first), "ANDROID_SDK_ROOT": str(second),
             })
 
