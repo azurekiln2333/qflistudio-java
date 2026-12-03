@@ -23,9 +23,13 @@ int main(int argc, char** argv) {
         qfli::toolchain::write_all(error ? STDERR_FILENO : STDOUT_FILENO, text);
       });
     // Optional probe-only status channel distinguishes a real signal from a
-    // user program choosing the same numerical exit code.
-    if (::getenv("QFLI_PROCESS_STATUS") != nullptr)
-      qfli::toolchain::write_all(STDERR_FILENO, result.signalled ? "SIGNAL\n" : "EXIT\n");
+    // user program choosing the same numerical exit code or a startup failure.
+    if (::getenv("QFLI_PROCESS_STATUS") != nullptr) {
+      const char* status = result.startup_failed ? "STARTUP_FAILED\n" :
+          result.timed_out ? "TIMEOUT\n" :
+          result.signalled ? "SIGNAL\n" : "EXIT\n";
+      qfli::toolchain::write_all(STDERR_FILENO, status);
+    }
     return result.exit_code;
   } catch (...) {
     return 125;

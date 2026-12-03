@@ -17,14 +17,18 @@ class ProcessTests(unittest.TestCase):
             raise RuntimeError('Run native checks on GitHub Actions only')
         cls.probe = str(Path(os.environ['QFLI_PROCESS_PROBE']).resolve(strict=True))
 
+    def run_probe(self, arguments, cwd, *, data=b'', timeout=5000, status=False):
+        environment = dict(os.environ)
+        if status:
+            environment['QFLI_PROCESS_STATUS'] = '1'
+        return subprocess.run([self.probe, str(timeout), str(cwd), *arguments],
+                              input=data, capture_output=True, check=False,
+                              timeout=10, env=environment)
+
     def run_child(self, source, *, data=b'', timeout=5000, status=False):
         with tempfile.TemporaryDirectory() as cwd:
-            environment = dict(os.environ)
-            if status:
-                environment['QFLI_PROCESS_STATUS'] = '1'
-            return subprocess.run([self.probe, str(timeout), cwd, sys.executable,
-                                   '-c', source], input=data, capture_output=True,
-                                  check=False, timeout=10, env=environment)
+            return self.run_probe([sys.executable, '-c', source], cwd, data=data,
+                                  timeout=timeout, status=status)
 
     def test_finite_binary_stdin_and_eof(self):
         data = bytes(range(256)) * 4096
@@ -74,6 +78,34 @@ class ProcessTests(unittest.TestCase):
         self.assertEqual(killed.returncode, ordinary.returncode)
         self.assertEqual(killed.stderr, b'SIGNAL\n')
         self.assertEqual(ordinary.stderr, b'EXIT\n')
+
+    def test_startup_failure_is_distinct_from_program_exit_126(self):
+        with tempfile.TemporaryDirectory() as cwd:
+            missing = self.run_probe([str(Path(cwd) / 'missing-child')], cwd,
+                                     status=True)
+        self.assertEqual(missing.returncode, 126)
+        self.assertTrue(missing.stderr.endswith(b'STARTUP_FAILED\n'), missing.stderr)
+
+        with tempfile.TemporaryDirectory() as cwd:
+            non_executable = Path(cwd) / 'non-executable-child'
+            non_executable.write_text('#!/bin/sh\nexit 0\n', encoding='utf-8')
+            non_executable.chmod(0o600)
+            denied = self.run_probe([str(non_executable)], cwd, status=True)
+        self.assertEqual(denied.returncode, 126)
+        self.assertTrue(denied.stderr.endswith(b'STARTUP_FAILED\n'), denied.stderr)
+
+        exited = self.run_child('import sys; sys.exit(126)', status=True)
+        self.assertEqual(exited.returncode, 126)
+        self.assertEqual(exited.stderr, b'EXIT\n')
+
+    def test_expired_deadline_does_not_launch_child(self):
+        with tempfile.TemporaryDirectory() as cwd:
+            result = self.run_probe(
+                [sys.executable, '-c', 'open("launched", "w").write("yes")'],
+                cwd, timeout=0, status=True)
+            self.assertFalse((Path(cwd) / 'launched').exists())
+        self.assertEqual(result.returncode, 124)
+        self.assertEqual(result.stderr, b'TIMEOUT\n')
 
 
 if __name__ == '__main__':
