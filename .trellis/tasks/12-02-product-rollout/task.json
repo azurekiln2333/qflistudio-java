@@ -15,12 +15,12 @@
   "branch": "feat/product-rollout-20261202",
   "base_branch": "main",
   "worktree_path": null,
-  "commit": null,
-  "pr_url": null,
+  "commit": "5d6dec54ac07bfe16996173d2486bcfa4d586a48",
+  "pr_url": "https://github.com/azurekiln2333/qflistudio-java/pull/1",
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "",
+  "notes": "Rollout code and README merged with successful exact-head PR/main workflows. Final evidence records retry attempts, artifact metadata, retired branches and recycled worktrees. Cross-app implementation continues in task12-03-cross-app-toolchains; baseline53 remains historical failed evidence.",
   "meta": {}
 }
