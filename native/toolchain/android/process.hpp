@@ -19,6 +19,7 @@ using OutputSink = std::function<void(bool, std::string_view)>;
 struct ProcessResult {
   int exit_code;
   bool timed_out;
+  bool signalled = false;
 };
 
 inline void nonblocking(int fd) {
@@ -138,7 +139,7 @@ inline ProcessResult run_child(const std::vector<std::string>& arguments,
   }
   if (timed_out) return {124, true};
   if (WIFEXITED(status)) return {WEXITSTATUS(status), false};
-  if (WIFSIGNALED(status)) return {std::min(255, 128+WTERMSIG(status)), false};
+  if (WIFSIGNALED(status)) return {std::min(255, 128+WTERMSIG(status)), false, true};
   throw IoError("Unknown child result");
 }
 

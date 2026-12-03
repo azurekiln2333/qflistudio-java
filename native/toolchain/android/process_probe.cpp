@@ -22,6 +22,10 @@ int main(int argc, char** argv) {
       [](bool error, std::string_view text) {
         qfli::toolchain::write_all(error ? STDERR_FILENO : STDOUT_FILENO, text);
       });
+    // Optional probe-only status channel distinguishes a real signal from a
+    // user program choosing the same numerical exit code.
+    if (::getenv("QFLI_PROCESS_STATUS") != nullptr)
+      qfli::toolchain::write_all(STDERR_FILENO, result.signalled ? "SIGNAL\n" : "EXIT\n");
     return result.exit_code;
   } catch (...) {
     return 125;

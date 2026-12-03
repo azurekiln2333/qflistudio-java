@@ -17,11 +17,14 @@ class ProcessTests(unittest.TestCase):
             raise RuntimeError('Run native checks on GitHub Actions only')
         cls.probe = str(Path(os.environ['QFLI_PROCESS_PROBE']).resolve(strict=True))
 
-    def run_child(self, source, *, data=b'', timeout=5000):
+    def run_child(self, source, *, data=b'', timeout=5000, status=False):
         with tempfile.TemporaryDirectory() as cwd:
+            environment = dict(os.environ)
+            if status:
+                environment['QFLI_PROCESS_STATUS'] = '1'
             return subprocess.run([self.probe, str(timeout), cwd, sys.executable,
                                    '-c', source], input=data, capture_output=True,
-                                  check=False, timeout=10)
+                                  check=False, timeout=10, env=environment)
 
     def test_finite_binary_stdin_and_eof(self):
         data = bytes(range(256)) * 4096
@@ -63,6 +66,14 @@ class ProcessTests(unittest.TestCase):
         result = self.run_child('import os; print(os.environ.get("GITHUB_TOKEN","absent"))')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, b'absent\n')
+
+    def test_signal_is_distinct_from_equal_program_exit(self):
+        killed = self.run_child('import os,signal; os.kill(os.getpid(),signal.SIGTERM)',
+                                status=True)
+        ordinary = self.run_child('import sys; sys.exit(143)', status=True)
+        self.assertEqual(killed.returncode, ordinary.returncode)
+        self.assertEqual(killed.stderr, b'SIGNAL\n')
+        self.assertEqual(ordinary.stderr, b'EXIT\n')
 
 
 if __name__ == '__main__':
