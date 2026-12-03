@@ -8,9 +8,9 @@ section 4 ownership and direct implementation after contract freeze.
 
 ## Requirements
 
-1. Follow Next revision 1 amendment 3 at full commit
-   `2ceb001003b4185b01544242116bb7fb0d07e1e4`, design blob
-   `8117175f49c174d190b340e29d4851a4bc8dba34`. Snapshot, lease, OHOS
+1. Follow Next revision 1 amendment 4 at full commit
+   `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd`, design blob
+   `9ea3fe76c25afe3e007d338c06b15d4dd84892fc`. Snapshot, lease, OHOS
    and release-record rules from the preceding amendments remain in force.
 2. Deliver one pure Android extension APK for arm64-v8a and x86_64 with ID
    `com.azurekiln.qfli.java.toolchain`. Preserve product ID
@@ -40,6 +40,8 @@ section 4 ownership and direct implementation after contract freeze.
 - [ ] Hosted negative fixtures cover amendment-3 syntax/correlation/semantic
       boundaries, compiled ABI equality, semantic NUL, 64-bit version strings,
       strict paths and search-only parents.
+- [ ] Hosted A45 fixtures cover decoded opaque visible-ASCII engine and
+      artifact identities without weakening independent path/type grammars.
 - [ ] Real javac and java cover nested/multiple sources, UTF-8, finite stdin,
       diagnostics, compile artifacts, source-free rerun and cancellation.
 - [ ] Next's app UID executes the separately installed extension on API 29+

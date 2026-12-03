@@ -22,6 +22,15 @@ question is required for this scope. All executable validation is hosted only.
 9. Review all affected boundaries, merge only exact-head green PR, inspect main
    workflows, retire branches, recycle temporary worktrees and record evidence.
 
+Amendment-4 adoption, 2026-12-04: exact Next contract
+`bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd` supersedes amendment 3 only for
+decoded opaque engine/archive/artifact IDs. Main read the exact design diff,
+implementation A45 vectors and amendment-4 review receipt. Pi p4 owns the
+developmental engine validator/tests; Pi p5 owns native artifact ID emission
+and hosted fixtures. Generated archive IDs retain exact inventory correlation.
+No field, version, shared API or release gate changes. Core S3 and Next UID
+accepted implementation receipts remain pending.
+
 ## Initial disjoint ownership
 
 | Worker | Responsibility |

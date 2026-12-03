@@ -3,8 +3,8 @@
 ## Authority and behavior gap
 
 The user authorized the Java section of the cross-app rollout. Next's frozen
-design at `2ceb001003b4185b01544242116bb7fb0d07e1e4` is normative. Its design
-blob is `8117175f49c174d190b340e29d4851a4bc8dba34`. Exact objects are available
+design at `bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd` is normative. Its design
+blob is `9ea3fe76c25afe3e007d338c06b15d4dd84892fc`. Exact objects are available
 in the Next contract worktree under the approved Temp directory. Read the
 relevant sections before implementing a boundary; this task does not fork the
 wire schema. Report conflicts to w6D:p1 before changing a shared boundary.
@@ -51,6 +51,14 @@ before acceptance. Valid escaped NUL survives JSON parsing; entry and argv
 reject it after acceptance with bad_request. Capability encoding separately
 rejects NUL and follows the four frozen recursive string/key-order vectors.
 Java has no query action and therefore does not declare queryModes.
+
+Amendment 4 retains amendments 1-3 and requires decoded engine, Archive.id
+and artifact.id values to match `[\x21-\x7e]{1,64}` in full. These IDs are
+opaque exact identities, including punctuation. They never supply a path,
+URI or shell expression. Generated Java archive IDs keep their fixed inventory
+identity; independent path, command, type and canonicalization rules remain.
+Hosted A45 vectors cover implemented admission/emission boundaries. Core's
+eventual accepted producer replaces the developmental capability validator.
 
 Next owns the complete 32 MiB/4096-file project snapshot and installed-package
 snapshot validation. Driver-owned outputs and temporary data remain separate.
