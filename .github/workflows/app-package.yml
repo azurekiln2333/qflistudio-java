@@ -18,6 +18,7 @@ on:
       - 'LICENSE'
       - 'scripts/verify-ohos-artifact.py'
       - 'tools/ci_*'
+      - 'tools/java/**'
       - 'tools/prepare_javaee_packs.py'
       - 'tools/*.lock.json'
       - '.github/workflows/app-package.yml'
@@ -38,6 +39,7 @@ on:
       - 'LICENSE'
       - 'scripts/verify-ohos-artifact.py'
       - 'tools/ci_*'
+      - 'tools/java/**'
       - 'tools/prepare_javaee_packs.py'
       - 'tools/*.lock.json'
       - '.github/workflows/app-package.yml'
@@ -126,6 +128,10 @@ jobs:
           test -x "$sdk_manager"
           "$sdk_manager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973"
           printf 'ANDROID_NDK_HOME=%s/ndk/27.0.12077973\n' "$ANDROID_HOME" >> "$GITHUB_ENV"
+      - name: Verify final binary manifest decoding with actual SDK fixtures
+        run: |
+          mkdir -p build/toolchain/reports
+          python tools/ci_java_toolchain_manifest_tests.py 2>&1 | tee build/toolchain/reports/manifest-decoder-tests.log
       - name: Restore both verified product JDK ABIs
         env:
           GH_TOKEN: ${{ github.token }}

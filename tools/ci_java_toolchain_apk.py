@@ -13,10 +13,13 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import selectors
+import signal
 import stat
 import struct
 import subprocess
 import sys
+import time
 import xml.etree.ElementTree as ET
 import zipfile
 import zlib
@@ -36,7 +39,13 @@ MAX_MANIFEST_XML_BYTES = 1024 * 1024
 MAX_RESOURCE_TABLE_BYTES = 64 * 1024**2
 MAX_SIGNATURE_MEMBER_BYTES = 2 * 1024**2
 MAX_INSPECTION_TOOL_SECONDS = 120
+MAX_INSPECTION_TOOL_STDOUT_BYTES = MAX_MANIFEST_XML_BYTES
+MAX_INSPECTION_TOOL_STDERR_BYTES = 2048
+INSPECTION_TOOL_READ_BYTES = 64 * 1024
+INSPECTION_TOOL_CLEANUP_SECONDS = 2
+INSPECTION_TOOL_POLL_SECONDS = 0.02
 SIGNATURE_MEMBER = re.compile(r"META-INF/[^/]+\.(?:SF|RSA|DSA|EC)\Z", re.IGNORECASE)
+MANIFEST_DECODER_SOURCE = Path(__file__).resolve().parent / "java/QfliApkManifestDecoder.java"
 
 
 class ApkInspectionError(ValueError):
@@ -189,31 +198,219 @@ def _validate_sdk_tools(tools: Mapping[str, object], environ: Mapping[str, str])
     }
 
 
-def _run_tool(command: list[str], *, runner, label: str) -> subprocess.CompletedProcess:
+def _terminate_tool_process(process: subprocess.Popen) -> None:
+    # Never poll/reap the leader before signalling its group. WNOWAIT keeps
+    # even an exited leader's PID reserved, so the PGID cannot be reused.
+    os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
     try:
-        completed = runner(
-            command, capture_output=True, text=True, encoding="utf-8", errors="replace",
-            check=False, timeout=MAX_INSPECTION_TOOL_SECONDS,
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
+def _tool_group_is_quiet(pgid: int, *, deadline: float) -> bool:
+    # SIGKILL delivery is asynchronous. Check that no executable group member
+    # remains before reporting success, while the unreaped leader pins PGID.
+    with os.scandir("/proc") as entries:
+        for entry in entries:
+            if time.monotonic() >= deadline:
+                return False
+            if not entry.name.isdecimal():
+                continue
+            try:
+                fields = Path(entry.path, "stat").read_bytes().rsplit(b")", 1)[1].split()
+            except FileNotFoundError:
+                continue
+            if int(fields[2]) == pgid and fields[0] not in {b"Z", b"X"}:
+                return False
+    return True
+
+
+def _run_bounded_tool(command: list[str], *, label: str) -> subprocess.CompletedProcess[bytes]:
+    """Capture trusted SDK tools in one owned Linux group with finite pipe drain.
+
+    Descendants that leave this group are not contained. Their retained pipes
+    fail the drain deadline; descendants that also close pipes are out of scope.
+    """
+    if not sys.platform.startswith("linux") or not all(
+            hasattr(os, name) for name in ("waitid", "WNOWAIT", "killpg")):
+        raise _fail("Bounded Android SDK inspection requires Linux waitid/WNOWAIT")
+    stdout = bytearray()
+    stderr = bytearray()
+    selector = selectors.DefaultSelector()
+    try:
+        process = subprocess.Popen(
+            command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            bufsize=0, start_new_session=True,
         )
+    except OSError as error:
+        selector.close()
+        raise _fail(f"Could not execute Android SDK {label}") from error
+    assert process.stdout is not None and process.stderr is not None
+    streams = (process.stdout, process.stderr)
+    deadline = time.monotonic() + MAX_INSPECTION_TOOL_SECONDS
+    cleanup_deadline: float | None = None
+    group_signalled = False
+    failure: str | None = None
+    cause: Exception | None = None
+
+    def close_pipes() -> None:
+        nonlocal failure, cause
+        for stream in streams:
+            if stream.closed:
+                continue
+            try:
+                selector.unregister(stream)
+            except KeyError:
+                pass
+            except (OSError, ValueError) as error:
+                failure = failure or f"Could not close Android SDK {label} capture"
+                cause = error
+            try:
+                stream.close()
+            except (OSError, ValueError) as error:
+                failure = failure or f"Could not close Android SDK {label} capture"
+                cause = error
+
+    def capture(timeout: float) -> None:
+        nonlocal failure
+        if not selector.get_map():
+            time.sleep(timeout)
+            return
+        for key, _events in selector.select(timeout):
+            captured, limit = key.data
+            try:
+                chunk = os.read(key.fd, INSPECTION_TOOL_READ_BYTES)
+            except BlockingIOError:
+                continue
+            if not chunk:
+                selector.unregister(key.fileobj)
+                key.fileobj.close()
+                continue
+            remaining = limit - len(captured)
+            captured.extend(chunk[:remaining])
+            if captured is stdout and len(chunk) > remaining:
+                failure = (
+                    f"Android SDK {label} exceeded its "
+                    f"{MAX_INSPECTION_TOOL_STDOUT_BYTES}-byte output limit"
+                )
+                break
+
+    try:
+        for stream, captured, limit in (
+                (process.stdout, stdout, MAX_INSPECTION_TOOL_STDOUT_BYTES),
+                (process.stderr, stderr, MAX_INSPECTION_TOOL_STDERR_BYTES)):
+            os.set_blocking(stream.fileno(), False)
+            selector.register(stream, selectors.EVENT_READ, (captured, limit))
+        while True:
+            exited = os.waitid(os.P_PID, process.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            now = time.monotonic()
+            if cleanup_deadline is None:
+                if now >= deadline:
+                    failure = failure or f"Android SDK {label} timed out"
+                if failure or exited is not None:
+                    cleanup_deadline = now + INSPECTION_TOOL_CLEANUP_SECONDS
+                    _terminate_tool_process(process)
+                    group_signalled = True
+            if cleanup_deadline is not None:
+                if failure:
+                    close_pipes()
+                if (exited is not None
+                        and _tool_group_is_quiet(process.pid, deadline=cleanup_deadline)
+                        and not selector.get_map()):
+                    break
+                if time.monotonic() >= cleanup_deadline:
+                    failure = failure or f"Android SDK {label} cleanup timed out (retained pipes or descendants)"
+                    break
+            remaining = (cleanup_deadline if cleanup_deadline is not None else deadline) - time.monotonic()
+            try:
+                capture(max(0, min(INSPECTION_TOOL_POLL_SECONDS, remaining)))
+            except OSError as error:
+                failure = failure or f"Could not capture Android SDK {label} output"
+                cause = error
+    except (OSError, ValueError) as error:
+        failure = failure or f"Could not capture or clean up Android SDK {label}"
+        cause = error
+    finally:
+        # Raw, nonblocking pipes have no reader threads or buffered locks to
+        # join. Every exceptional path shares one finite cleanup budget.
+        cleanup_deadline = cleanup_deadline or time.monotonic() + INSPECTION_TOOL_CLEANUP_SECONDS
+        try:
+            close_pipes()
+            if not group_signalled:
+                _terminate_tool_process(process)
+        except (OSError, ValueError) as error:
+            failure = failure or f"Could not clean up Android SDK {label}"
+            cause = error
+        finally:
+            # Reap even if a pipe close or the final group signal failed.
+            # Nothing may signal this PGID after this ownership release.
+            try:
+                process.wait(timeout=max(0, cleanup_deadline - time.monotonic()))
+            except (OSError, subprocess.TimeoutExpired) as error:
+                failure = failure or f"Android SDK {label} cleanup timed out or lost child ownership"
+                cause = error
+            finally:
+                try:
+                    selector.close()
+                except OSError as error:
+                    failure = failure or f"Could not close Android SDK {label} capture"
+                    cause = error
+
+    if failure:
+        raise _fail(failure) from cause
+    return subprocess.CompletedProcess(command, process.returncode, bytes(stdout), bytes(stderr))
+
+
+def _run_tool(command: list[str], *, runner=None, label: str) -> subprocess.CompletedProcess[bytes]:
+    try:
+        if runner is None:
+            completed = _run_bounded_tool(command, label=label)
+        else:
+            completed = runner(
+                command, capture_output=True, text=False, check=False,
+                timeout=MAX_INSPECTION_TOOL_SECONDS,
+            )
     except subprocess.TimeoutExpired as error:
         raise _fail(f"Android SDK {label} timed out") from error
     except OSError as error:
         raise _fail(f"Could not execute Android SDK {label}") from error
     if completed.returncode != 0:
-        raise _fail(f"Android SDK {label} failed with exit code {completed.returncode}")
+        diagnostic = getattr(completed, "stderr", b"") or b""
+        if isinstance(diagnostic, bytes):
+            diagnostic = diagnostic[:MAX_INSPECTION_TOOL_STDERR_BYTES].decode(
+                "utf-8", errors="replace",
+            )
+        else:
+            diagnostic = str(diagnostic)[:MAX_INSPECTION_TOOL_STDERR_BYTES]
+        raise _fail(f"Android SDK {label} failed with exit code {completed.returncode}: {diagnostic}")
     return completed
 
 
-def decode_manifest(apk: Path, *, tools: Mapping[str, object], runner=None) -> tuple[bytes, dict]:
-    """Decode binary AndroidManifest.xml using the SDK's apkanalyzer."""
-    runner = subprocess.run if runner is None else runner
-    command = [str(tools["apkanalyzer"]), "manifest", "print", str(apk)]
-    completed = _run_tool(command, runner=runner, label="apkanalyzer manifest print")
-    text = completed.stdout or ""
+def manifest_decoder_classpath(tools: Mapping[str, object]) -> Path:
+    """Use the same SDK installation's structured binary-resource parser."""
+    classpath = Path(tools["apkanalyzer"]).parent.parent / "lib/apkanalyzer-classpath.jar"
+    _regular_file(classpath, "Android SDK manifest parser classpath")
     try:
-        body = text.encode("utf-8", errors="strict")
-    except UnicodeEncodeError as error:
-        raise _fail("apkanalyzer manifest output is not valid Unicode") from error
+        classpath.resolve(strict=True).relative_to(Path(tools["root"]).resolve(strict=True))
+    except ValueError as error:
+        raise _fail("Android SDK manifest parser classpath escapes the SDK root") from error
+    return classpath
+
+
+def decode_manifest(apk: Path, *, tools: Mapping[str, object], runner=None) -> tuple[bytes, dict]:
+    """Serialize SDK-decoded final APK attributes with proper XML escaping."""
+    classpath = manifest_decoder_classpath(tools)
+    _regular_file(MANIFEST_DECODER_SOURCE, "Manifest decoder source")
+    command = ["java", "-cp", str(classpath), str(MANIFEST_DECODER_SOURCE), str(apk)]
+    completed = _run_tool(command, runner=runner, label="structured manifest decoder")
+    body = completed.stdout
+    if not isinstance(body, bytes):
+        raise _fail("SDK manifest decoder output is not raw UTF-8 bytes")
+    try:
+        body.decode("utf-8", errors="strict")
+    except UnicodeDecodeError as error:
+        raise _fail("SDK manifest decoder output is not valid UTF-8") from error
     if not body or len(body) > MAX_MANIFEST_XML_BYTES:
         raise _fail("Decoded Android manifest exceeds its byte limit")
     if re.search(br"<!\s*(?:DOCTYPE|ENTITY)\b", body, re.IGNORECASE):
@@ -221,7 +418,7 @@ def decode_manifest(apk: Path, *, tools: Mapping[str, object], runner=None) -> t
     try:
         root = ET.fromstring(body)
     except ET.ParseError as error:
-        raise _fail("apkanalyzer returned malformed manifest XML") from error
+        raise _fail("SDK manifest decoder returned malformed manifest XML") from error
     return body, _validate_manifest(root)
 
 
@@ -744,7 +941,6 @@ def inspect_apk(apk: Path, prepared_dir: Path, *, environ=None, runner=None,
         raise _fail("Prepared toolchain path is not a real directory")
     selected_sdk = dict(sdk_tools) if sdk_tools is not None else resolve_sdk_tools(environment)
     sdk = _validate_sdk_tools(selected_sdk, environment)
-    runner = subprocess.run if runner is None else runner
 
     stage_manifest_path = prepared / "assets/qfli-toolchain/manifest.json"
     stage_capabilities_path = prepared / "assets/qfli-toolchain/capabilities.json"
@@ -830,7 +1026,13 @@ def inspect_apk(apk: Path, prepared_dir: Path, *, environ=None, runner=None,
         "apkInventory": apk_inventory,
         "sdk": {
             "path": str(sdk["root"]), "source": sdk["source"],
-            "manifestTool": {"name": "apkanalyzer", "path": str(sdk["apkanalyzer"])},
+            "manifestTool": {
+                "name": "sdk_binary_resources_xml_serializer",
+                "path": str(MANIFEST_DECODER_SOURCE),
+                "sourceSha256": _sha256_file(MANIFEST_DECODER_SOURCE)[1],
+                "classpath": str(manifest_decoder_classpath(sdk)),
+                "classpathSha256": _sha256_file(manifest_decoder_classpath(sdk))[1],
+            },
             "zipalign": {"path": str(sdk["zipalign"]), "arguments": ["-c", "-P", "16", "4"],
                          "returncode": aligned.returncode},
         },

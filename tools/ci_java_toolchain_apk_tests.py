@@ -2,7 +2,8 @@
 """Hosted-only adversarial checks for the Java extension APK inspector.
 
 The package and native inputs are synthetic ZIP/ELF/XML data. SDK command
-execution is mocked; these tests do not build APKs or install an Android SDK.
+execution is mocked except for watchdog-isolated Python subprocess fixtures.
+These tests do not build APKs or install an Android SDK.
 """
 
 from __future__ import annotations
@@ -14,8 +15,11 @@ import json
 import os
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import tempfile
+import textwrap
+import time
 import unittest
 from unittest import mock
 import zipfile
@@ -211,6 +215,9 @@ class SyntheticPackage:
         for executable in (self.sdk["apkanalyzer"], self.sdk["zipalign"]):
             executable.write_text("synthetic SDK executable\\n", encoding="utf-8")
             executable.chmod(0o755)
+        classpath = self.sdk["apkanalyzer"].parent.parent / "lib/apkanalyzer-classpath.jar"
+        classpath.parent.mkdir()
+        classpath.write_bytes(b"synthetic SDK parser classpath")
         self.environment = {**RUNNER_ENV, "ANDROID_HOME": str(self.sdk["root"])}
 
     def expected_metadata(self) -> dict[str, str]:
@@ -288,11 +295,355 @@ class SyntheticPackage:
     def inspect(self, *, xml: str | None = None, runner=None, apk: Path | None = None):
         stdout = self.xml if xml is None else xml
         if runner is None:
-            runner = mock.Mock(return_value=mock.Mock(returncode=0, stdout=stdout))
+            runner = mock.Mock(return_value=mock.Mock(
+                returncode=0, stdout=stdout.encode("utf-8"),
+            ))
         return apk_inspector.inspect_apk(
             apk or self.apk, self.prepared, environ=self.environment,
             runner=runner, sdk_tools=self.sdk,
         )
+
+
+@unittest.skipUnless(sys.platform.startswith("linux"), "SDK process ownership uses hosted Linux")
+class BoundedToolHostedTests(unittest.TestCase):
+    def run_probe(self, source: str) -> None:
+        # Both the probe and its outer caller have watchdogs. Root/descendant
+        # alarms are fallback fences, not substitutes for elapsed assertions.
+        prelude = f"""
+import contextlib
+import ctypes
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from unittest import mock
+sys.path.insert(0, {str(REPOSITORY / 'tools')!r})
+import ci_java_toolchain_apk as inspector
+
+def watchdog(_signum, _frame):
+    raise TimeoutError("SDK fixture exceeded its probe watchdog")
+
+signal.signal(signal.SIGALRM, watchdog)
+signal.alarm(6)
+# Adopt fixture orphans so even a setsid child remains ours to signal/reap.
+libc = ctypes.CDLL(None, use_errno=True)
+if libc.prctl(36, 1, 0, 0, 0) != 0:  # PR_SET_CHILD_SUBREAPER
+    raise OSError(ctypes.get_errno(), "Could not own fixture descendants")
+inspector.MAX_INSPECTION_TOOL_SECONDS = 0.5
+inspector.INSPECTION_TOOL_CLEANUP_SECONDS = 0.5
+case = unittest.TestCase()
+real_popen, real_wait = subprocess.Popen, subprocess.Popen.wait
+wait_flags = os.WEXITED | os.WNOHANG | os.WNOWAIT
+
+def process_state(pid):
+    try:
+        return (Path("/proc") / str(pid) / "stat").read_bytes().rsplit(b")", 1)[1].split()[0]
+    except FileNotFoundError:
+        return None
+
+@contextlib.contextmanager
+def tool_descendant(script, *, escaped=False, close_child_pipes=False):
+    roots = []
+    with tempfile.TemporaryDirectory() as temporary:
+        pid_file = Path(temporary) / "child.pid"
+        ready = Path(temporary) / "ready"
+        prefix = (
+            "import os, signal, time; from pathlib import Path; signal.alarm(4)\\n"
+            + "pid_file = Path(" + repr(str(pid_file)) + ")\\n"
+            + "ready = Path(" + repr(str(ready)) + ")\\n"
+            + "child = os.fork()\\n"
+            + "if child == 0:\\n"
+            + "    signal.alarm(4)\\n"
+            # Record ownership before escaping the group, including failures.
+            + "    pid_file.write_text(str(os.getpid()), encoding='ascii')\\n"
+            + ("    os.setsid()\\n" if escaped else "")
+            + ("    os.close(1); os.close(2)\\n" if close_child_pipes else "")
+            + "    ready.touch()\\n"
+            + "    time.sleep(30)\\n"
+            + "    os._exit(0)\\n"
+            + "while not ready.exists(): time.sleep(0.001)\\n"
+        )
+        command = [sys.executable, "-c", prefix + script]
+        def spawn(*args, **kwargs):
+            process = real_popen(*args, **kwargs)
+            roots.append(process)
+            return process
+        try:
+            with mock.patch.object(inspector.subprocess, "Popen", side_effect=spawn):
+                yield command, roots, pid_file
+        finally:
+            try:
+                for process in roots:
+                    if process.returncode is None:
+                        os.waitid(os.P_PID, process.pid, wait_flags)
+                        try:
+                            os.killpg(process.pid, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                        real_wait(process, timeout=1)
+            finally:
+                try:
+                    if pid_file.exists():
+                        pid = int(pid_file.read_text(encoding="ascii"))
+                        # Root reaping transfers this child to our subreaper.
+                        # ECHILD refuses a signal if ownership was ever lost.
+                        status = os.waitid(os.P_PID, pid, wait_flags)
+                        if status is None:
+                            os.kill(pid, signal.SIGKILL)
+                        deadline = time.monotonic() + 1
+                        while os.waitpid(pid, os.WNOHANG)[0] == 0:
+                            if time.monotonic() >= deadline:
+                                raise TimeoutError("Could not reap owned fixture descendant")
+                            time.sleep(0.005)
+                finally:
+                    for process in roots:
+                        for stream in (process.stdout, process.stderr):
+                            if stream is not None:
+                                stream.close()
+"""
+        started = time.monotonic()
+        completed = subprocess.run(
+            [sys.executable, "-c", textwrap.dedent(prelude) + "\n" + textwrap.dedent(source)],
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=8, check=False,
+        )
+        self.assertLess(time.monotonic() - started, 7, "SDK fixture exceeded its outer watchdog")
+        self.assertEqual(completed.returncode, 0, completed.stderr.decode("utf-8", errors="replace"))
+
+    def test_exact_stdout_limit_and_truncated_stderr_remain_raw_bytes(self):
+        self.run_probe("""
+            limit = inspector.MAX_INSPECTION_TOOL_STDOUT_BYTES
+            case.assertEqual(limit, 1024 * 1024)
+            case.assertEqual(inspector.MAX_INSPECTION_TOOL_STDERR_BYTES, 2048)
+            script = (
+                "import os,signal; signal.alarm(4); "
+                + "os.write(1, b'x' * " + str(limit - 4) + " + bytes((0,255,13,10))); "
+                + "os.write(2, bytes((255,)) * 8192)"
+            )
+            started = time.monotonic()
+            completed = inspector._run_bounded_tool([sys.executable, "-c", script], label="byte limits")
+            case.assertLess(time.monotonic() - started, 2)
+            case.assertEqual(completed.returncode, 0)
+            case.assertIsInstance(completed.stdout, bytes)
+            case.assertIsInstance(completed.stderr, bytes)
+            case.assertEqual(completed.stdout, b'x' * (limit - 4) + bytes((0,255,13,10)))
+            case.assertEqual(completed.stderr, bytes((255,)) * 2048)
+        """)
+
+    def test_overflow_closes_pipes_retained_by_a_live_escaped_descendant(self):
+        self.run_probe("""
+            script = "os.write(1, b'x' * " + str(inspector.MAX_INSPECTION_TOOL_STDOUT_BYTES + 1) + "); time.sleep(30)"
+            with tool_descendant(script, escaped=True) as (command, roots, pid_file):
+                started = time.monotonic()
+                with case.assertRaisesRegex(inspector.ApkInspectionError, "output limit"):
+                    inspector._run_bounded_tool(command, label="overflow")
+                case.assertLess(time.monotonic() - started, 2)
+                case.assertIsNotNone(roots[0].returncode, "overflow root was not reaped")
+                pid = int(pid_file.read_text(encoding="ascii"))
+                case.assertEqual(os.getpgid(pid), pid, "fixture child did not escape")
+                case.assertNotIn(process_state(pid), (None, b"Z", b"X"))
+            with case.assertRaises(ChildProcessError):
+                os.waitid(os.P_PID, pid, wait_flags)
+        """)
+
+    def test_timeout_closes_pipes_retained_by_a_live_escaped_descendant(self):
+        self.run_probe("""
+            with tool_descendant("time.sleep(30)", escaped=True) as (command, roots, pid_file):
+                started = time.monotonic()
+                with case.assertRaisesRegex(inspector.ApkInspectionError, "timed out"):
+                    inspector._run_bounded_tool(command, label="timeout")
+                elapsed = time.monotonic() - started
+                case.assertGreaterEqual(elapsed, inspector.MAX_INSPECTION_TOOL_SECONDS)
+                case.assertLess(elapsed, 2)
+                case.assertIsNotNone(roots[0].returncode, "timed-out root was not reaped")
+                pid = int(pid_file.read_text(encoding="ascii"))
+                case.assertEqual(os.getpgid(pid), pid, "fixture child did not escape")
+                case.assertNotIn(process_state(pid), (None, b"Z", b"X"))
+            with case.assertRaises(ChildProcessError):
+                os.waitid(os.P_PID, pid, wait_flags)
+        """)
+
+    def test_normal_exit_with_escaped_pipe_writer_fails_at_the_drain_deadline(self):
+        self.run_probe("""
+            with tool_descendant("pass", escaped=True) as (command, roots, pid_file):
+                started = time.monotonic()
+                with case.assertRaisesRegex(inspector.ApkInspectionError, "cleanup timed out"):
+                    inspector._run_bounded_tool(command, label="retained pipes")
+                elapsed = time.monotonic() - started
+                case.assertGreaterEqual(elapsed, inspector.INSPECTION_TOOL_CLEANUP_SECONDS)
+                case.assertLess(elapsed, 2)
+                case.assertEqual(roots[0].returncode, 0, "normal root was not reaped")
+                pid = int(pid_file.read_text(encoding="ascii"))
+                case.assertEqual(os.getpgid(pid), pid, "fixture child did not escape")
+                case.assertNotIn(process_state(pid), (None, b"Z", b"X"))
+            with case.assertRaises(ChildProcessError):
+                os.waitid(os.P_PID, pid, wait_flags)
+        """)
+
+    def test_normal_exit_kills_owned_descendants_with_inherited_or_closed_pipes(self):
+        self.run_probe("""
+            for closed in (False, True):
+                with tool_descendant("print('root complete', flush=True)", close_child_pipes=closed) as (command, roots, pid_file):
+                    started = time.monotonic()
+                    completed = inspector._run_bounded_tool(command, label="owned descendant")
+                    case.assertLess(time.monotonic() - started, 2)
+                    case.assertEqual(completed.returncode, 0)
+                    case.assertEqual(completed.stdout, b"root complete\\n")
+                    case.assertEqual(completed.stderr, b"")
+                    pid = int(pid_file.read_text(encoding="ascii"))
+                    case.assertEqual(os.getpgid(pid), roots[0].pid, "fixture child left the owned group")
+                    case.assertIn(process_state(pid), (b"Z", b"X"), "owned descendant survived success")
+                with case.assertRaises(ChildProcessError):
+                    os.waitid(os.P_PID, pid, wait_flags)
+        """)
+
+    def test_escaped_child_cleanup_runs_when_fixture_body_raises(self):
+        self.run_probe("""
+            with case.assertRaisesRegex(RuntimeError, "fixture body"):
+                with tool_descendant("pass", escaped=True) as (command, roots, pid_file):
+                    with case.assertRaisesRegex(inspector.ApkInspectionError, "cleanup timed out"):
+                        inspector._run_bounded_tool(command, label="fixture cleanup")
+                    pid = int(pid_file.read_text(encoding="ascii"))
+                    case.assertNotIn(process_state(pid), (None, b"Z", b"X"))
+                    raise RuntimeError("fixture body")
+            with case.assertRaises(ChildProcessError):
+                os.waitid(os.P_PID, pid, wait_flags)
+        """)
+
+    def test_continuous_stderr_is_discarded_after_cap_until_finite_timeout(self):
+        self.run_probe("""
+            script = "import os,signal; signal.alarm(4)\\nwhile True: os.write(2, b'e' * 65536)"
+            started = time.monotonic()
+            with case.assertRaisesRegex(inspector.ApkInspectionError, "timed out"):
+                inspector._run_bounded_tool([sys.executable, "-c", script], label="stderr flood")
+            elapsed = time.monotonic() - started
+            case.assertGreaterEqual(elapsed, inspector.MAX_INSPECTION_TOOL_SECONDS)
+            case.assertLess(elapsed, 2)
+        """)
+
+    def test_capture_error_still_closes_pipes_and_reaps_the_root(self):
+        self.run_probe("""
+            selector = inspector.selectors.DefaultSelector()
+            with tool_descendant("time.sleep(30)") as (command, roots, pid_file):
+                started = time.monotonic()
+                with mock.patch.object(inspector.selectors, "DefaultSelector", return_value=selector), \\
+                        mock.patch.object(selector, "select", side_effect=OSError("fixture capture")), \\
+                        case.assertRaisesRegex(inspector.ApkInspectionError, "Could not capture"):
+                    inspector._run_bounded_tool(command, label="capture error")
+                case.assertLess(time.monotonic() - started, 2)
+                case.assertIsNotNone(roots[0].returncode, "capture-error root was not reaped")
+                case.assertTrue(roots[0].stdout.closed)
+                case.assertTrue(roots[0].stderr.closed)
+        """)
+
+    def test_pipe_close_errors_still_attempt_both_closes_reap_and_selector_close(self):
+        self.run_probe("""
+            selector = inspector.selectors.DefaultSelector()
+            closes, waits = [], []
+            class FailingClose:
+                def __init__(self, stream, name):
+                    self.stream, self.name = stream, name
+                @property
+                def closed(self):
+                    return self.stream.closed
+                def fileno(self):
+                    return self.stream.fileno()
+                def close(self):
+                    if not self.stream.closed:
+                        self.stream.close()
+                        closes.append(self.name)
+                        raise OSError("fixture raw close")
+            with tool_descendant("time.sleep(30)") as (command, roots, pid_file):
+                tracked_popen = inspector.subprocess.Popen
+                def spawn(*args, **kwargs):
+                    process = tracked_popen(*args, **kwargs)
+                    process.stdout = FailingClose(process.stdout, "stdout")
+                    process.stderr = FailingClose(process.stderr, "stderr")
+                    def wait(timeout=None):
+                        case.assertIsNotNone(timeout, "close error bypassed bounded reaping")
+                        waits.append(timeout)
+                        return real_wait(process, timeout=timeout)
+                    process.wait = wait
+                    return process
+                started = time.monotonic()
+                with mock.patch.object(inspector.subprocess, "Popen", side_effect=spawn), \\
+                        mock.patch.object(inspector.selectors, "DefaultSelector", return_value=selector), \\
+                        mock.patch.object(selector, "select", side_effect=OSError("fixture capture")), \\
+                        mock.patch.object(selector, "close", wraps=selector.close) as close_selector, \\
+                        case.assertRaises(inspector.ApkInspectionError) as failure:
+                    inspector._run_bounded_tool(command, label="close failure")
+                case.assertLess(time.monotonic() - started, 2)
+                case.assertIsInstance(failure.exception.__cause__, OSError)
+                case.assertCountEqual(closes, ("stdout", "stderr"))
+                case.assertEqual(len(waits), 1)
+                case.assertGreaterEqual(waits[0], 0)
+                case.assertLessEqual(waits[0], inspector.INSPECTION_TOOL_CLEANUP_SECONDS)
+                close_selector.assert_called_once_with()
+                case.assertIsNotNone(roots[0].returncode, "close-error root was not reaped")
+        """)
+
+    def test_group_is_signalled_once_while_exited_leader_is_still_waitable(self):
+        self.run_probe("""
+            real_killpg = os.killpg
+            roots, calls = [], []
+            def spawn(*args, **kwargs):
+                process = real_popen(*args, **kwargs)
+                roots.append(process)
+                return process
+            def kill_group(pgid, sig):
+                case.assertEqual(pgid, roots[0].pid)
+                case.assertEqual(sig, signal.SIGKILL)
+                case.assertIsNone(roots[0].returncode, "leader was reaped before group cleanup")
+                status = os.waitid(os.P_PID, pgid, wait_flags)
+                case.assertIsNotNone(status, "normal-exit leader must remain waitable")
+                calls.append(pgid)
+                real_killpg(pgid, sig)
+            with mock.patch.object(inspector.subprocess, "Popen", side_effect=spawn), \\
+                    mock.patch.object(inspector.os, "killpg", side_effect=kill_group):
+                completed = inspector._run_bounded_tool([sys.executable, "-c", "pass"], label="identity pin")
+            case.assertEqual(completed.returncode, 0)
+            case.assertEqual(calls, [roots[0].pid])
+            case.assertEqual(roots[0].returncode, 0)
+        """)
+
+    def test_unconfirmed_owned_group_cannot_report_success(self):
+        self.run_probe("""
+            started = time.monotonic()
+            with mock.patch.object(inspector, "_tool_group_is_quiet", return_value=False), \\
+                    case.assertRaisesRegex(inspector.ApkInspectionError, "cleanup timed out"):
+                inspector._run_bounded_tool([sys.executable, "-c", "pass"], label="unconfirmed group")
+            case.assertLess(time.monotonic() - started, 2)
+        """)
+
+    def test_reap_timeout_has_one_finite_wait_and_controlled_error(self):
+        self.run_probe("""
+            roots, waits = [], []
+            def spawn(*args, **kwargs):
+                process = real_popen(*args, **kwargs)
+                roots.append(process)
+                def delayed_wait(timeout=None):
+                    case.assertIsNotNone(timeout, "cleanup wait must have a deadline")
+                    waits.append(timeout)
+                    time.sleep(timeout)
+                    raise subprocess.TimeoutExpired(process.args, timeout)
+                process.wait = delayed_wait
+                return process
+            started = time.monotonic()
+            try:
+                with mock.patch.object(inspector.subprocess, "Popen", side_effect=spawn), \\
+                        case.assertRaisesRegex(inspector.ApkInspectionError, "cleanup timed out"):
+                    inspector._run_bounded_tool([sys.executable, "-c", "pass"], label="reap deadline")
+                case.assertEqual(len(waits), 1)
+                case.assertGreaterEqual(waits[0], 0)
+                case.assertLessEqual(waits[0], inspector.INSPECTION_TOOL_CLEANUP_SECONDS)
+                case.assertLess(time.monotonic() - started, 2)
+            finally:
+                for process in roots:
+                    real_wait(process, timeout=1)
+        """)
 
 
 class ApkInspectionHostedTests(unittest.TestCase):
@@ -339,6 +690,49 @@ class ApkInspectionHostedTests(unittest.TestCase):
                 environ={**self.package.environment, "GITHUB_ACTIONS": "false"},
                 sdk_tools=self.package.sdk,
             )
+
+    def test_manifest_decoder_rejects_invalid_utf8_bytes(self):
+        runner = mock.Mock(return_value=mock.Mock(returncode=0, stdout=b"\xff"))
+        with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "not valid UTF-8"):
+            apk_inspector.decode_manifest(
+                self.package.apk, tools=self.package.sdk, runner=runner,
+            )
+
+    def test_manifest_decoder_rejects_nonbytes_without_falsy_coercion(self):
+        for body in (self.package.xml, "", None, 0, bytearray()):
+            with self.subTest(body=body):
+                runner = mock.Mock(return_value=mock.Mock(returncode=0, stdout=body))
+                with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "not raw UTF-8 bytes"):
+                    apk_inspector.decode_manifest(
+                        self.package.apk, tools=self.package.sdk, runner=runner,
+                    )
+
+    def test_manifest_decoder_rejects_empty_and_oversized_raw_bytes(self):
+        for body in (b"", b"x" * (apk_inspector.MAX_MANIFEST_XML_BYTES + 1)):
+            with self.subTest(size=len(body)):
+                runner = mock.Mock(return_value=mock.Mock(returncode=0, stdout=body))
+                with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "byte limit"):
+                    apk_inspector.decode_manifest(
+                        self.package.apk, tools=self.package.sdk, runner=runner,
+                    )
+
+    def test_manifest_decoder_keeps_raw_runner_contract_and_capped_failure_diagnostic(self):
+        runner = mock.Mock(return_value=subprocess.CompletedProcess(
+            [], 9, stdout=b"", stderr=b"e" * 2048 + b"omitted diagnostic",
+        ))
+        with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "exit code 9") as failure:
+            apk_inspector.decode_manifest(self.package.apk, tools=self.package.sdk, runner=runner)
+        self.assertTrue(str(failure.exception).endswith(b"e".decode("ascii") * 2048))
+        self.assertNotIn("omitted diagnostic", str(failure.exception))
+        self.assertEqual(runner.call_args.kwargs, {
+            "capture_output": True, "text": False, "check": False,
+            "timeout": apk_inspector.MAX_INSPECTION_TOOL_SECONDS,
+        })
+
+    def test_manifest_decoder_rejects_runner_timeout(self):
+        runner = mock.Mock(side_effect=subprocess.TimeoutExpired(["java"], 1))
+        with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "timed out"):
+            apk_inspector.decode_manifest(self.package.apk, tools=self.package.sdk, runner=runner)
 
     def test_accepts_unnamespaced_compiler_manifest_attributes(self):
         xml = self.package.manifest_xml(root_attributes={
@@ -471,6 +865,9 @@ class ApkInspectionHostedTests(unittest.TestCase):
         for executable in (analyzer, zipalign):
             executable.write_text("synthetic SDK tool\n", encoding="utf-8")
             executable.chmod(0o755)
+        classpath = analyzer.parent.parent / "lib/apkanalyzer-classpath.jar"
+        classpath.parent.mkdir()
+        classpath.write_bytes(b"synthetic SDK parser classpath")
         environment = {"GITHUB_ACTIONS": "true", "ANDROID_HOME": str(sdk),
                       "ANDROID_SDK_ROOT": str(sdk)}
         selected = apk_inspector.resolve_sdk_tools(environment)
@@ -482,20 +879,25 @@ class ApkInspectionHostedTests(unittest.TestCase):
 
         def runner(command, **kwargs):
             calls.append(command)
-            output = self.package.xml if command[1:3] == ["manifest", "print"] else ""
-            return mock.Mock(returncode=0, stdout=output)
+            output = self.package.xml if command[0] == "java" else ""
+            return mock.Mock(returncode=0, stdout=output.encode("utf-8"))
 
         report = apk_inspector.inspect_apk(
             self.package.apk, self.package.prepared, environ=environment,
             sdk_tools=selected, runner=runner,
         )
-        self.assertEqual(report["sdk"]["manifestTool"]["path"], str(analyzer.resolve()))
+        self.assertEqual(report["sdk"]["manifestTool"]["classpath"], str(classpath.resolve()))
+        self.assertEqual(report["sdk"]["manifestTool"]["classpathSha256"],
+                         hashlib.sha256(classpath.read_bytes()).hexdigest())
+        self.assertEqual(report["sdk"]["manifestTool"]["sourceSha256"],
+                         hashlib.sha256(apk_inspector.MANIFEST_DECODER_SOURCE.read_bytes()).hexdigest())
         self.assertEqual(report["sdk"]["zipalign"]["path"], str(zipalign.resolve()))
-        self.assertEqual(calls[0][0], str(analyzer.resolve()))
-        self.assertEqual(calls[0][1:3], ["manifest", "print"])
+        self.assertEqual(calls[0], ["java", "-cp", str(classpath.resolve()),
+                                  str(apk_inspector.MANIFEST_DECODER_SOURCE),
+                                  str(self.package.apk.resolve())])
         self.assertEqual(calls[1][0], str(zipalign.resolve()))
         self.assertEqual(calls[1][1:], ["-c", "-P", "16", "4", str(self.package.apk.resolve())])
-        self.assertTrue(Path(calls[0][0]).is_relative_to(sdk.resolve()))
+        self.assertTrue(Path(calls[0][2]).is_relative_to(sdk.resolve()))
         self.assertTrue(Path(calls[1][0]).is_relative_to(sdk.resolve()))
 
     def test_injected_sdk_decoder_cannot_escape_selected_sdk_root(self):
@@ -539,13 +941,18 @@ class ApkInspectionHostedTests(unittest.TestCase):
 
         def sdk_runner(command, **kwargs):
             commands.append(command)
-            output = self.package.xml if command[1:3] == ["manifest", "print"] else ""
-            return mock.Mock(returncode=0, stdout=output)
+            output = self.package.xml if command[0] == "java" else ""
+            return mock.Mock(returncode=0, stdout=output.encode("utf-8"))
 
         stdout = io.StringIO()
         stderr = io.StringIO()
+        inspect_apk = apk_inspector.inspect_apk
+
+        def inspect_with_sdk_runner(apk, prepared, **kwargs):
+            return inspect_apk(apk, prepared, runner=sdk_runner, **kwargs)
+
         with mock.patch.dict(os.environ, self.package.environment, clear=True), \
-                mock.patch.object(apk_inspector.subprocess, "run", side_effect=sdk_runner), \
+                mock.patch.object(apk_inspector, "inspect_apk", side_effect=inspect_with_sdk_runner), \
                 contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
             result = apk_inspector.main([
                 "inspect", "--apk", str(self.package.apk),

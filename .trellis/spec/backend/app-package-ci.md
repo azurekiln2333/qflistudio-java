@@ -948,3 +948,60 @@ do not prove the SDK archive contains the expected interfaces.
 Wrong: download another SDK or cite upstream documentation as packaged bytes.
 Correct: inspect the existing verified restore, retain bounded evidence and
 leave the upstream mapping and device behavior as separate acceptance gates.
+
+## Android binary manifest serialization (2026-12-04)
+
+### Scope and observed failure
+
+Run `47171386875`, job `144485755152`, at source
+`81830ac6db53a7a74bedde1340a070ea9b8fda5e` passed no-DEX inspection after
+R8. SDK `apkanalyzer manifest print` emitted the JSON actions array inside
+unescaped XML attribute quotes, causing strict XML parsing to fail. The
+packaged JSON string must retain its actual value.
+
+### Signature and authority
+
+Run `java -cp <selected-sdk>/cmdline-tools/<version>/lib/apkanalyzer-classpath.jar
+tools/java/QfliApkManifestDecoder.java <final-apk>` on the hosted runner.
+The helper uses the SDK's structured binary-resource parser. Standard JDK
+DOM serialization supplies XML escaping; Python retains `_validate_manifest`.
+No private binary XML parser or regular-expression XML repair is introduced.
+
+### Contract and error handling
+
+Preserve complete element/attribute namespaces and exact values, including
+JSON quotes, backslashes and attribute whitespace. Reject duplicate expanded
+attributes, unbalanced elements, unsupported chunks and indirect metadata
+references. A nonzero decoder exit, malformed XML or excessive output fails
+inspection. Keep existing no-permission/component, identity, metadata and
+byte-inventory checks. Record helper and SDK classpath identities in evidence.
+
+Serialize into a bounded UTF-8 output stream before publishing stdout. Accept
+at most 1 MiB and retain at most 2048 diagnostic bytes. Typed-only SDK scalar
+attributes are valid; use the SDK formatter and reject indirect references
+before considering raw spelling. Empty-namespace element closure must handle
+DOM elements whose local name and namespace URI are null.
+
+The Linux hosted adapter captures raw nonblocking pipes with one tool deadline
+and a finite cleanup budget. Keep the group leader unreaped with
+`waitid(WNOWAIT)` until owned-group signalling is complete, including normal
+leader exit. Never wait indefinitely for inherited pipe EOF or reader threads.
+Retained pipes or unconfirmed original-group cleanup fail inspection. An SDK
+descendant that creates a new session and closes inherited output streams is
+outside this process-group boundary. The adapter runs trusted SDK tools; it
+does not establish arbitrary descendant, OHOS or Next-UID containment.
+
+### Cases and required hosted tests
+
+Good: actual AAPT2-compiled metadata round-trips through SDK decoding and XML
+serialization byte-for-byte as values. Base: retained diagnostic text shows
+why the older CLI rendering failed. Bad: alter metadata to satisfy its text
+renderer or skip manifest verification. Run real SDK fixture compilation in
+the Android extension job and preserve all existing strict manifest negatives.
+Use watchdog-backed real-child fixtures for bounded output, timeout, retained
+pipes, descendant cleanup and preserved group identity before reaping.
+
+### Wrong versus correct
+
+Wrong: escape quotes in a guessed portion of diagnostic text. Correct: decode
+the final APK's structured values and let the XML serializer escape them once.
