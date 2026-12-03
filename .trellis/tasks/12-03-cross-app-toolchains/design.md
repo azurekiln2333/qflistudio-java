@@ -1,0 +1,77 @@
+# Java cross-app toolchain design
+
+## Authority and behavior gap
+
+The user authorized the Java section of the cross-app rollout. Next's frozen
+design at `9e74ae678acf87573700161c38bc83e4aa09334f` is normative. Its design
+blob is `e791debc8f9518009ba3b412461cce8ca1244cae`. Exact objects are available
+in the Next contract worktree under the approved Temp directory. Read the
+relevant sections before implementing a boundary; this task does not fork the
+wire schema. Report conflicts to w6D:p1 before changing a shared boundary.
+
+The product currently runs its private JDK. It has no separate extension APK
+or qfli-toolchain/1 PIE driver. Existing OHOS legacy compile/run and analyze
+probe behavior do not supply revision-1 negotiated actions.
+
+## Independent Android implementation
+
+- `android/toolchain/` is a pure Android module with no Flutter or Kotlin app
+  component. A standalone settings/build entry avoids configuring the editor
+  module just to package the extension. It consumes generated native/data inputs
+  under the build directory and preserves all native bytes.
+- `native/toolchain/android/` owns a C++17 JNI-free executable driver, a small
+  strict JSON representation preserving number lexemes, descriptor-based path
+  access, one JSONL writer and JDK process adaptation. No shared library is
+  renamed to satisfy PIE classification.
+- A JDK-side Java helper may reuse javac's AST/compiler APIs to identify the
+  entry's package/type and compile the complete bounded source snapshot. It
+  runs in a child through the installed, existing libqfli_java.so launcher.
+  Helper bytecode is generated on the hosted runner and inventoried as data.
+- Product and extension use the same verified staged JDK libraries/data.
+  The assets layout retains JDK data and host-created links into the installed
+  native directory. No ELF or symlink enters a private data ZIP.
+- `toolchain/capabilities.json` is the single dual-platform declaration. The
+  first implementation supports Java compile/run; commands and nestedPath are
+  advertised only after their actual parser/exec gates pass. An unimplemented
+  OHOS profile stays empty until the shared receiver/adapter is integrated.
+- `tools/ci_java_toolchain*.py` owns hosted preparation, inventory/ELF/package
+  checks and protocol/runtime fixtures. The coordinator owns workflow wiring.
+
+The driver opens a mode-0600 request once with no-follow and caller-UID checks.
+Before correlation it rejects invalid JSON/Unicode, decoded duplicate keys,
+unknown envelope/lease keys and invalid protocol/session/lease. Valid syntax
+retains fractional/exponent tokens. After exact lease validation it emits
+accepted, then validates semantic fields and emits a correlated error on failure.
+Lease versions are positive canonical int64 strings. Entry paths use the frozen
+240-UTF-8-byte/64-component grammar. Search-only ancestors work via O_PATH.
+No driver-managed path may escape its declared root or follow a source link.
+
+Next owns the complete 32 MiB/4096-file project snapshot and installed-package
+snapshot validation. Driver-owned outputs and temporary data remain separate.
+The driver echoes the trusted lease; it does not invent a manifest pin or extra
+environment requirement. It captures child streams, emits bounded UTF-8 JSONL
+and typed java-class artifacts, and agrees with the final process exit. Children
+remain in Next's supervisor group. A successful frame alone never proves cleanup.
+
+## Shared and release dependencies
+
+Current product Core pin remains until w6A supplies a green merged S3 SHA and
+exported API/source receipt. Core owns capability codecs/catalog and shared
+OHOS auth, session, ZIP, cancellation and grants. Java owns only its runtime
+adapter and legacy compatibility. Shared ArkTS copies must be byte-identical.
+
+The producer remains `.github/workflows/app-package.yml`. The final artifact is
+`qfli-toolchain-java-android`; its single APK member matches
+`packages/qfli-toolchain-java-*-android-arm64-x64.apk`. Candidate, Next reusable
+gate and promotion use direct job outputs from one immutable run/attempt.
+Do not wire a synthetic SHA or promote until reviewed Core/Next/verifier pins
+and real Next-UID API29/16KiB evidence exist. Central signing is a later release
+step; test copies and their signatures never replace original candidate bytes.
+
+## Rollback and boundaries
+
+No existing application identity, old Java wire contract, signing key or native
+hash check changes for this extension. A failing extension remains unavailable.
+Source rollback restores the earlier extension/pin configuration without
+mutating user projects. Baseline53 remains historical failed evidence. ARMv7,
+new public command grammars and unsupported actions require separate delivery.

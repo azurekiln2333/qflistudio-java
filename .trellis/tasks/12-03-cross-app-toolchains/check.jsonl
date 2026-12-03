@@ -1,0 +1,5 @@
+{"file":".trellis/spec/guides/cloud-only-delivery.md","reason":"Hosted-only validation and coordinator Git ownership"}
+{"file":".trellis/spec/backend/mobile-jdk.md","reason":"Pinned JDK layout and process lifecycle"}
+{"file":".trellis/spec/backend/native-ci.md","reason":"Native ABI alignment and provenance"}
+{"file":".trellis/spec/backend/app-package-ci.md","reason":"Strict packaging and product compatibility"}
+{"file":".trellis/spec/guides/cross-layer-thinking-guide.md","reason":"Request/runtime/package and receiver boundaries"}

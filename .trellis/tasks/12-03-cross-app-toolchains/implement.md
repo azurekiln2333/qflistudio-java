@@ -1,0 +1,53 @@
+# Java cross-app execution plan
+
+The user approved task creation and implementation. Main reviews task artifacts,
+owns Git/PR/workflows and integrates each disjoint candidate. No new approval
+question is required for this scope. All executable validation is hosted only.
+
+1. Finish rollout evidence/archive/journal and preserve its exact green SHA.
+2. Commit this reviewed plan and activate the task. Create the code branch.
+3. Implement strict native JSON/request/path primitives and independent hosted
+   adversarial fixtures for the frozen amendment-2 boundary.
+4. Implement the pure Android module, canonical input and deterministic JDK
+   layout/inventory preparation. Preserve both verified native ABI inputs.
+5. Implement actual JDK compile/run child execution, typed class artifacts,
+   JSONL/stream limits and ordinary commands only where their grammar is ready.
+6. Integrate host and NDK/package checks into pull_request workflows. Review
+   failures from exact-head logs; commit/push fixes until all jobs pass.
+7. Receive and record Core S3 green SHA/APIs. Add the Java OHOS adapter using
+   exact shared receiver bytes, canonical resources and legacy regression tests.
+8. Receive Next UID harness and verifier implementation pins. Integrate frozen
+   candidate/gate/promotion outputs, run API29 and actual16KiB x86_64 probes,
+   verify source-free class execution, finite I/O and process-tree cleanup.
+9. Review all affected boundaries, merge only exact-head green PR, inspect main
+   workflows, retire branches, recycle temporary worktrees and record evidence.
+
+## Initial disjoint ownership
+
+| Worker | Responsibility |
+| --- | --- |
+| Main | Plans, workflow integration, Git/PR, cross-repo receipts, final CI |
+| Pi p2 | Rollout evidence first; then assigned JDK runtime driver unit |
+| Pi p3 | Pure Android module and package preparation after research |
+| Pi p4 | Independent parser/path and runtime fixture review/tests |
+| Pi p5 | Native JSON/request/path primitives and executable protocol |
+
+Main assigns exact files before each implementation unit. Workers are not alone
+and must preserve others' edits. No peer stages, commits, pushes, changes branch,
+downloads artifacts or runs a local validation command. Report candidate files
+and pending hosted gates promptly; do not expand ownership without coordination.
+
+## Gates and rollback points
+
+- Parser unit: hosted real malformed/unsafe requests, semantic fractional and
+  exponent tokens, int64 boundary, UTF-8 paths, duplicate keys, search-only
+  ancestors. No implementation-mirroring assertions or local test runs.
+- Runtime unit: real javac/java source and class cases, EOF/stdin/argv/UTF-8,
+  bounded streams, failed compile, signals and descendants. Host evidence is
+  separate from Android Next-UID runtime acceptance.
+- Package unit: both ABI PIE/dependencies/16KiB alignment, canonical resources,
+  permission/component-free manifest, exact JDK hashes and narrow inventories.
+- Integration: real reviewed Core APIs and receiver bytes; real Next app UID;
+  immutable candidate/receipt/promotion direct outputs; central signer checks.
+- Missing cross-repo receipts keep the corresponding gate pending. Record
+  available independent source progress without asserting availability.
