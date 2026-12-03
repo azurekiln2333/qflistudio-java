@@ -161,8 +161,13 @@ class ManifestDecoderSdk36HostedTests(unittest.TestCase):
             ANDROID + "debuggable": "false",
         })
         for name, value in (METADATA if metadata is None else metadata).items():
+            # AAPT2 StringBuilder(preserve_spaces=true) still consumes escapes.
+            # Double input backslashes only; quotes/whitespace stay literal.
+            # AOSP frameworks/base a59c3a5a3a218573fd293d5f3494c6f17903a1b4:
+            # tools/aapt2/flatten/XmlFlattener.cpp:257-280,
+            # tools/aapt2/util/Util.cpp:345-411. ElementTree handles XML escaping.
             ET.SubElement(application, "meta-data", {
-                ANDROID + "name": name, ANDROID + "value": value,
+                ANDROID + "name": name, ANDROID + "value": value.replace("\\", "\\\\"),
             })
         if forbidden_element == "uses-permission":
             ET.SubElement(root, "uses-permission", {

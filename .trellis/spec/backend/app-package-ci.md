@@ -1005,3 +1005,21 @@ pipes, descendant cleanup and preserved group identity before reaping.
 
 Wrong: escape quotes in a guessed portion of diagnostic text. Correct: decode
 the final APK's structured values and let the XML serializer escape them once.
+
+### AAPT2 fixture input escaping
+
+At `99cc62a3fa5f9cb5434118cf59979e9f413889a2`, Application packages run
+`47220190566`, job `144661705717`, compiled and executed the SDK decoder.
+Three of six real SDK36 tests failed metadata equality because AAPT2 consumed
+one layer of fixture backslash escaping. Cloud run `47220190620` passed all
+three jobs, including 39 APK checks; that did not cover actual SDK fixtures.
+
+For generated fixture `android:value`, double literal backslashes before XML
+serialization. Keep expected semantic values and byte-for-byte assertions
+unchanged. XML escaping alone does not escape AAPT2 string syntax. The official
+frameworks/base source at `a59c3a5a3a218573fd293d5f3494c6f17903a1b4`,
+`tools/aapt2/flatten/XmlFlattener.cpp:257-280` and
+`tools/aapt2/util/Util.cpp:345-411`, processes escapes with preserved spaces.
+Do not wrap values in quotes, rewrite whitespace or alter actual resource
+references. This fixture correction leaves production metadata and decoding
+unchanged; acceptance requires a later real SDK36 hosted result.
