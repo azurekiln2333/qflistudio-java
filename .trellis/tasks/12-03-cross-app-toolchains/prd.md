@@ -8,10 +8,10 @@ section 4 ownership and direct implementation after contract freeze.
 
 ## Requirements
 
-1. Follow Next revision 1 amendment 2 at full commit
-   `9e74ae678acf87573700161c38bc83e4aa09334f`, design blob
-   `e791debc8f9518009ba3b412461cce8ca1244cae`. Amendment 1's OHOS,
-   capability and release-record rules remain in force.
+1. Follow Next revision 1 amendment 3 at full commit
+   `2ceb001003b4185b01544242116bb7fb0d07e1e4`, design blob
+   `8117175f49c174d190b340e29d4851a4bc8dba34`. Snapshot, lease, OHOS
+   and release-record rules from the preceding amendments remain in force.
 2. Deliver one pure Android extension APK for arm64-v8a and x86_64 with ID
    `com.azurekiln.qfli.java.toolchain`. Preserve product ID
    `com.azurekiln.qfli.jvmx` and OHOS bundle `com.azurekiln.qfli.java`.
@@ -37,8 +37,9 @@ section 4 ownership and direct implementation after contract freeze.
 
 - [ ] Both ABIs package real PIE drivers and identical product/runtime inputs.
 - [ ] Extension has no permissions, activity, service, provider or receiver.
-- [ ] Hosted negative fixtures cover amendment-2 syntax/correlation/semantic
-      boundaries, 64-bit version strings, strict paths and search-only parents.
+- [ ] Hosted negative fixtures cover amendment-3 syntax/correlation/semantic
+      boundaries, compiled ABI equality, semantic NUL, 64-bit version strings,
+      strict paths and search-only parents.
 - [ ] Real javac and java cover nested/multiple sources, UTF-8, finite stdin,
       diagnostics, compile artifacts, source-free rerun and cancellation.
 - [ ] Next's app UID executes the separately installed extension on API 29+

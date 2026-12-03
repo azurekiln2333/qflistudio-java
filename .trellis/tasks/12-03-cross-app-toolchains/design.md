@@ -3,8 +3,8 @@
 ## Authority and behavior gap
 
 The user authorized the Java section of the cross-app rollout. Next's frozen
-design at `9e74ae678acf87573700161c38bc83e4aa09334f` is normative. Its design
-blob is `e791debc8f9518009ba3b412461cce8ca1244cae`. Exact objects are available
+design at `2ceb001003b4185b01544242116bb7fb0d07e1e4` is normative. Its design
+blob is `8117175f49c174d190b340e29d4851a4bc8dba34`. Exact objects are available
 in the Next contract worktree under the approved Temp directory. Read the
 relevant sections before implementing a boundary; this task does not fork the
 wire schema. Report conflicts to w6D:p1 before changing a shared boundary.
@@ -45,6 +45,12 @@ accepted, then validates semantic fields and emits a correlated error on failure
 Lease versions are positive canonical int64 strings. Entry paths use the frozen
 240-UTF-8-byte/64-component grammar. Search-only ancestors work via O_PATH.
 No driver-managed path may escape its declared root or follow a source link.
+
+Amendment 3 requires the lease ABI to equal the running driver's compiled ABI
+before acceptance. Valid escaped NUL survives JSON parsing; entry and argv
+reject it after acceptance with bad_request. Capability encoding separately
+rejects NUL and follows the four frozen recursive string/key-order vectors.
+Java has no query action and therefore does not declare queryModes.
 
 Next owns the complete 32 MiB/4096-file project snapshot and installed-package
 snapshot validation. Driver-owned outputs and temporary data remain separate.

@@ -7,7 +7,7 @@ question is required for this scope. All executable validation is hosted only.
 1. Finish rollout evidence/archive/journal and preserve its exact green SHA.
 2. Commit this reviewed plan and activate the task. Create the code branch.
 3. Implement strict native JSON/request/path primitives and independent hosted
-   adversarial fixtures for the frozen amendment-2 boundary.
+   adversarial fixtures for the frozen amendment-3 boundary.
 4. Implement the pure Android module, canonical input and deterministic JDK
    layout/inventory preparation. Preserve both verified native ABI inputs.
 5. Implement actual JDK compile/run child execution, typed class artifacts,
