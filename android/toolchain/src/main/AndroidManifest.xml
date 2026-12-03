@@ -1,0 +1,25 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:hasCode="false" android:extractNativeLibs="true">
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.protocol"
+            android:value="qfli-toolchain/1" />
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.language"
+            android:value="java" />
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.version"
+            android:value="17.0.20" />
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.actions"
+            android:value="[&quot;compile&quot;,&quot;run&quot;]" />
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.commands"
+            android:value="{}" />
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.assetsVersion"
+            android:value="jdk-17.0.20-r1" />
+        <meta-data
+            android:name="com.azurekiln.qfli.toolchain.manifest"
+            android:value="qfli-toolchain/manifest.json" />
+    </application>
+</manifest>
