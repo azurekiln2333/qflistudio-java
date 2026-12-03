@@ -169,6 +169,79 @@ def _capabilities_bytes() -> bytes:
                       sort_keys=True).encode("utf-8") + b"\n"
 
 
+def _capabilities_with_engine_json(engine_json: bytes) -> bytes:
+    marker = b'"openjdk-17.0.20"'
+    source = _capabilities_bytes()
+    if source.count(marker) != 2:
+        raise AssertionError("Capability fixture engine count changed")
+    return source.replace(marker, engine_json)
+
+
+class CapabilityEngineTokenTests(unittest.TestCase):
+    def _validate_engine_json(self, engine_json: bytes) -> str:
+        document = assets.parse_contract_json(
+            _capabilities_with_engine_json(engine_json)
+        )
+        engine = document["platforms"]["android"]["actions"][0]["engine"]
+        assets.validate_capabilities(document)
+        return engine
+
+    def test_a45_accepts_each_visible_ascii_engine_token(self) -> None:
+        for codepoint in range(0x21, 0x7F):
+            engine = chr(codepoint)
+            with self.subTest(codepoint=codepoint):
+                self.assertEqual(
+                    self._validate_engine_json(json.dumps(engine).encode("ascii")),
+                    engine,
+                )
+
+    def test_a45_accepts_unicode_escaped_64_character_engine(self) -> None:
+        engine = "".join(chr(codepoint) for codepoint in range(0x21, 0x21 + 64))
+        escaped = b'"' + "".join(f"\\u{ord(char):04x}" for char in engine).encode("ascii") + b'"'
+        self.assertEqual(self._validate_engine_json(escaped), engine)
+
+    def test_a45_accepts_escaped_quote_and_backslash(self) -> None:
+        vectors = ((br'"\""', '"'), (br'"\\"', "\\"))
+        for engine_json, expected in vectors:
+            with self.subTest(expected=expected):
+                self.assertEqual(self._validate_engine_json(engine_json), expected)
+
+    def test_a45_preserves_case_and_opaque_punctuation_exactly(self) -> None:
+        for engine in ("A", "a", "/", "%2F"):
+            with self.subTest(engine=engine):
+                self.assertEqual(
+                    self._validate_engine_json(json.dumps(engine).encode("ascii")),
+                    engine,
+                )
+        self.assertNotEqual(
+            self._validate_engine_json(b'"/"'),
+            self._validate_engine_json(b'"%2F"'),
+        )
+
+    def test_a45_rejects_non_full_matches_wrong_types_and_outliers(self) -> None:
+        invalid_engines = [""]
+        invalid_engines.extend(chr(codepoint) for codepoint in range(0x00, 0x21))
+        invalid_engines.extend(("!\n", "\x7f", "é", "\u0080", "!" * 65))
+        for engine in invalid_engines:
+            engine_json = json.dumps(engine, ensure_ascii=True).encode("ascii")
+            with self.subTest(engine=repr(engine)), self.assertRaises(
+                assets.AssetPreparationError,
+            ):
+                document = assets.parse_contract_json(
+                    _capabilities_with_engine_json(engine_json)
+                )
+                assets.validate_capabilities(document)
+
+        for engine_json in (b'1', b'true', b'null', b'[]', b'{}'):
+            with self.subTest(engine_json=engine_json), self.assertRaises(
+                assets.AssetPreparationError,
+            ):
+                document = assets.parse_contract_json(
+                    _capabilities_with_engine_json(engine_json)
+                )
+                assets.validate_capabilities(document)
+
+
 class AssetPreparationTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory(prefix="java-toolchain-assets-")

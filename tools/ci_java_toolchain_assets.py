@@ -85,7 +85,7 @@ STDIN_POLICIES = {
 }
 TYPE_TOKEN = re.compile(r"[a-z][a-z0-9-]{0,47}\Z")
 LANGUAGE_TOKEN = re.compile(r"[a-z][a-z0-9-]{0,47}\Z")
-ENGINE_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,63}\Z")
+ENGINE_TOKEN = re.compile(r"[\x21-\x7e]{1,64}\Z")
 COMMAND_TOKEN = re.compile(r"[a-z][a-z0-9+._-]{0,47}\Z")
 NATIVE_BASENAME = re.compile(r"lib[A-Za-z0-9][A-Za-z0-9+._-]{0,119}\.so\Z")
 
