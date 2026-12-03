@@ -36,6 +36,71 @@ COMMIT = "a" * 40
 RUN_URL = f"https://github.com/azurekiln/qflistudio-java/actions/runs/{RUN_ID}"
 
 
+# Normative primitive fixtures transcribed from qflistudio-next, not the producer.
+# Commit: 2ceb001003b4185b01544242116bb7fb0d07e1e4
+# Blob: e08296014837f5095f462db3e62af126d8a6bb85
+# Path: .trellis/tasks/12-02-cross-app-toolchains/research/capability-canonical-vectors.json
+# These inputs test canonicalization primitives, not the full capability schema.
+CANONICAL_VALID_VECTORS = (
+    (
+        "escape-spelling",
+        rb'{"s":"\"\\\/\b\t\n\f\r\u0001\u001f"}',
+        35,
+        "7b2273223a225c225c5c2f5c625c745c6e5c665c725c75303030315c7530303166227d",
+        "56b4b7ebd1f5728c1b15db55fc5817aea601450711bb434a11a57c60af0f17d6",
+    ),
+    (
+        "literal-unicode",
+        rb'{"s":"\u00e9\u4e2d\u0065\u0301\u2028\u2029\ud83d\ude00\u007f"}',
+        27,
+        "7b2273223a22c3a9e4b8ad65cc81e280a8e280a9f09f98807f227d",
+        "ee5ca9709ee6f94566ac103a2c469f1223458cb9463d027e4a5ea39ba78ec106",
+    ),
+    (
+        "code-point-key-order",
+        rb'{"\ud800\udc00":"supplementary","\ue000":"bmp","a":"ascii"}',
+        48,
+        "7b2261223a226173636969222c22ee8080223a22626d70222c22f0908080223a22737570706c656d656e74617279227d",
+        "144a1806534e5d25e81ad0b41219da80b94a75a737eb6b43658f489a26861d24",
+    ),
+    (
+        "recursive-order-and-array",
+        rb'{"z":[{"b":2,"a":1},"e\u0301","\u00e9"],"a":true}',
+        41,
+        "7b2261223a747275652c227a223a5b7b2261223a312c2262223a327d2c2265cc81222c22c3a9225d7d",
+        "37a073eae0b076a8b80773178f658e64709ce6d9bdf5c18bfef2d85889386ad8",
+    ),
+)
+CANONICAL_REJECT_VECTORS = (
+    ("nul-value", rb'{"s":"\u0000"}'),
+    ("nul-key", rb'{"\u0000":"x"}'),
+    ("lone-high-surrogate", rb'{"s":"\ud800"}'),
+    ("lone-low-surrogate", rb'{"s":"\udc00"}'),
+    ("decoded-duplicate", rb'{"a":1,"\u0061":2}'),
+    ("fraction-token", rb'{"n":1.0}'),
+    ("exponent-token", rb'{"n":1e0}'),
+)
+
+
+class CapabilityCanonicalVectorTests(unittest.TestCase):
+    def test_frozen_primitive_bytes_lengths_and_digests(self) -> None:
+        for name, source, length, expected_hex, expected_sha256 in CANONICAL_VALID_VECTORS:
+            with self.subTest(vector=name):
+                decoded = assets.parse_contract_json(source)
+                actual = assets.canonical_json_bytes(decoded)
+                expected = bytes.fromhex(expected_hex)
+                self.assertEqual(actual, expected)
+                self.assertEqual(len(actual), length)
+                self.assertEqual(hashlib.sha256(actual).hexdigest(), expected_sha256)
+                self.assertFalse(actual.startswith(b"\xef\xbb\xbf"))
+                self.assertFalse(actual.endswith(b"\n"))
+
+    def test_frozen_primitive_rejections(self) -> None:
+        for name, source in CANONICAL_REJECT_VECTORS:
+            with self.subTest(vector=name), self.assertRaises(assets.AssetPreparationError):
+                assets.canonical_json_bytes(assets.parse_contract_json(source))
+
+
 def _pie(abi: str) -> bytes:
     """Build a compact structurally valid Android ELF64 PIE fixture."""
     machine = assets.MACHINE[abi]
