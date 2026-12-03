@@ -122,7 +122,9 @@ jobs:
           test -x "$JAVA_HOME_17_X64/bin/javac"
           printf 'JAVA_HOME=%s\n' "$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
           printf '%s/bin\n' "$JAVA_HOME_17_X64" >> "$GITHUB_PATH"
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973"
+          sdk_manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdk_manager"
+          "$sdk_manager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973"
           printf 'ANDROID_NDK_HOME=%s/ndk/27.0.12077973\n' "$ANDROID_HOME" >> "$GITHUB_ENV"
       - name: Restore both verified product JDK ABIs
         env:
