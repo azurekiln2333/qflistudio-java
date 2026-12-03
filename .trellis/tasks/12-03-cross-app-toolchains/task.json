@@ -12,7 +12,7 @@
   "assignee": "lichengyu",
   "createdAt": "2026-12-03",
   "completedAt": null,
-  "branch": "main",
+  "branch": "feat/cross-app-toolchains-20261203",
   "base_branch": "main",
   "worktree_path": null,
   "commit": null,

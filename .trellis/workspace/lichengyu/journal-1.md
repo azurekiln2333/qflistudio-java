@@ -432,3 +432,27 @@ GitHub publication, exact-candidate cloud evidence, resolved app lock, Android
 ARMv7, final core input and target handoff remain open. Do not archive this task
 or delete the old checkout. Continue from the active task checkpoint and the
 external orchestra progress file.
+
+
+## Session 13: Complete Java rollout and begin cross-app toolchains
+<!-- trellis-session: v=2 fp=6d94913a2d22bb66 -->
+
+**Date**: 2026-12-03
+**Task**: Complete Java rollout and begin cross-app toolchains
+**Branch**: `feat/cross-app-toolchains-20261203`
+
+### Summary
+
+Merged rollout PR1 with successful source/native/six-platform/verification workflows. Retired merged branches and recycled temporary worktrees without file deletion. Recorded exact artifact attempts and retained failed baseline53 history. Current cross-app task implements amendment2 9e74ae678acf87573700161c38bc83e4aa09334f with disjoint Pi ownership; shared Core and Next-UID implementation receipts remain pending.
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `5d6dec54ac07bfe16996173d2486bcfa4d586a48` | feat(release): deliver Java product rollout |
+| `ba86eceb9aeef4cfb0f9195e83468e36f1b9c0b4` | docs(debugger): capture source identity and cleanup contracts |
+| `5ce522c` | docs(rollout): record final hosted delivery evidence |
+
+### Status
+
+[OK] **Completed**

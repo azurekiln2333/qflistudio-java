@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 12
-- **Last Active**: 2026-11-27
+- **Total Sessions**: 13
+- **Last Active**: 2026-12-03
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~414 | Active |
+| `journal-1.md` | ~458 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 13 | 2026-12-03 | Complete Java rollout and begin cross-app toolchains | `5d6dec54ac07bfe16996173d2486bcfa4d586a48`, `ba86eceb9aeef4cfb0f9195e83468e36f1b9c0b4`, `5ce522c` | `feat/cross-app-toolchains-20261203` |
 | 12 | 2026-11-27 | Coordinated Java migration implementation | `468561d`, `e38420d`, `81be244`, `051ca90`, `2a32e68` | `main` |
 | 11 | 2026-11-27 | Preserve portable Trellis knowledge for cloud migration | None; coordinator owns Git | `main` |
 | 10 | 2026-11-17 | Merge verified native builds into GitHub main | `a0e8899` | `integration/native-main-20261117` |
