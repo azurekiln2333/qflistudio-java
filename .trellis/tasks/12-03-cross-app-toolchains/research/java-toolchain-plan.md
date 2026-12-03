@@ -1,7 +1,8 @@
 # Java Cross-App Toolchain Implementation Plan
 
-Date: 2026-12-03  
-Owner: Java repository research only  
+Date: 2026-12-03
+
+Owner: Java repository research only
 Target: `.trellis/tasks/12-03-cross-app-toolchains/research/java-toolchain-plan.md`
 
 ## Recommendation
