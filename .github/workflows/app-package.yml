@@ -307,6 +307,17 @@ jobs:
           persist-credentials: false
       - name: Initialize provenance and verify sibling checkout
         run: python tools/ci_app_package.py init
+      - name: Check out the accepted shared OHOS receiver source
+        if: matrix.platform == 'ohos'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: azurekiln2333/qflistudio-core
+          ref: 97cad7ed134f6f9f3f1dae00a1a4a51586b4a524
+          path: qfli-toolchain-core
+          persist-credentials: false
+      - name: Synchronize and check the exact shared OHOS receiver bytes
+        if: matrix.platform == 'ohos'
+        run: python tools/ci_app_package.py prepare-ohos-receiver
       - name: Restore verified native JDK input on the cloud runner
         if: matrix.platform == 'android' || matrix.platform == 'ohos'
         env:

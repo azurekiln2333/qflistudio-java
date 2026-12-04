@@ -133,6 +133,12 @@ jobs:
         env:
           QFLI_TOOLCHAIN_CORE_ROOT: ${{ github.workspace }}/qfli-toolchain-core
         run: python -B tools/ci_java_toolchain_core_tests.py 2>&1 | tee "$RUNNER_TEMP/toolchain-core.log"
+      - name: Test actual shared OHOS receiver synchronization and drift refusal
+        env:
+          QFLI_TOOLCHAIN_CORE_ROOT: ${{ github.workspace }}/qfli-toolchain-core
+        run: |
+          python -B tools/ci_ohos_receiver_tests.py 2>&1 | tee "$RUNNER_TEMP/ohos-receiver-source.log"
+          python -B tools/ci_ohos_receiver_package_tests.py 2>&1 | tee "$RUNNER_TEMP/ohos-receiver-package.log"
       - name: Run checksum-pinned official actionlint on the hosted runner
         env:
           ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
@@ -233,6 +239,8 @@ jobs:
           path: |
             ${{ runner.temp }}/actionlint.log
             ${{ runner.temp }}/source-checks.log
+            ${{ runner.temp }}/ohos-receiver-source.log
+            ${{ runner.temp }}/ohos-receiver-package.log
             ${{ runner.temp }}/readme-contracts.log
             ${{ runner.temp }}/readme-contract-tests.log
             ${{ runner.temp }}/packaging-contracts.log

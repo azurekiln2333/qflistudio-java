@@ -11,6 +11,7 @@ Commands, in workflow order:
     setup-ohos     download and verify the OHOS command-line tools
     setup-flutter  check out and verify the pinned Flutter-OH SDK
     native-inputs  restore the bundled JDK from a Native OpenJDK artifact
+    prepare-ohos-receiver  synchronize the accepted shared receiver source
     build          build, inspect and package the application
     finalize       write provenance, checksums and the job summary
 
@@ -39,6 +40,7 @@ import ci_app_installers as installers
 import ci_native_inputs as native_inputs
 import ci_ohos_diagnostics as ohos_diagnostics
 import ci_ohos_sdk_identity as ohos_sdk_identity
+import ci_ohos_receiver as ohos_receiver
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCT = installers.PRODUCT
@@ -1142,6 +1144,27 @@ def prepare(args, manifest):
     manifest['dependencies_prepared'] = True
 
 
+def prepare_ohos_receiver(args, manifest):
+    if args.platform != 'ohos':
+        raise ValueError('Shared receiver preparation is only for OHOS')
+    manifest['ohos_receiver'] = ohos_receiver.prepare(
+        args.receiver_core, ROOT / 'ohos/entry/src/main/ets', args.output / 'reports')
+    manifest['ohos_receiver_checks'] = {}
+
+
+def check_ohos_receiver(args, manifest, phase):
+    prepared = manifest.get('ohos_receiver', {})
+    if prepared.get('status') != 'checked' or prepared.get('checkStatus') != 'passed':
+        raise RuntimeError('The accepted OHOS receiver preparation did not pass')
+    current = ohos_receiver.check(
+        args.receiver_core, ROOT / 'ohos/entry/src/main/ets', args.output / 'reports', phase)
+    for field in ('sourceRevision', 'sourcePath', 'destination', 'syncToolBlob',
+                  'manifestSha256', 'fileCount'):
+        if current[field] != prepared.get(field):
+            raise RuntimeError(f'The OHOS receiver preparation differs at {field}')
+    manifest.setdefault('ohos_receiver_checks', {})[phase] = current
+
+
 def build(args, manifest):
     if git_head(args.core) != CORE_COMMIT:
         raise RuntimeError('The core checkout differs from the pinned commit')
@@ -1167,12 +1190,15 @@ def build(args, manifest):
                     'FLUTTER_XCODE_MACOSX_DEPLOYMENT_TARGET': '11.0'})
     if not manifest.get('dependencies_prepared'):
         prepare(args, manifest)
+    if args.platform == 'ohos':
+        check_ohos_receiver(args, manifest, 'before-build')
     command = build_command(args.platform, args.arch)
     run([flutter(args), 'build', *command], reports / f'build-{command[0]}.log',
         env=env, timeout=5400)
     if args.platform == 'ohos':
         run(ohos_app_command(), reports / 'build-app.log', cwd=ROOT / 'ohos',
             env=env, timeout=5400)
+        check_ohos_receiver(args, manifest, 'after-build')
     if args.platform == 'macos':
         run(['codesign', '--force', '--deep', '--preserve-metadata=entitlements,requirements,flags',
              '--sign', '-', ROOT / BUNDLES['macos']],
@@ -1219,6 +1245,10 @@ def summary_lines(target, manifest):
     ]
     if manifest.get('required_abis'):
         lines.append('| Supported package ABIs | ' + ', '.join(manifest['required_abis']) + ' |')
+    receiver = manifest.get('ohos_receiver')
+    if receiver:
+        lines.append('| Derived OHOS receiver source | `' + cell(receiver['sourceRevision'])
+                     + '`; source synchronization only, adapter/runtime acceptance pending |')
     if manifest.get('android_abi_follow_up'):
         lines.append('| ARMv7 follow-up | ' + cell(manifest['android_abi_follow_up']) + ' |')
     if manifest.get('error'):
@@ -1282,6 +1312,7 @@ def restore_native(args, manifest):
 
 COMMANDS = {'init': init, 'preflight': preflight, 'setup-flutter': setup_flutter,
             'setup-ohos': setup_ohos, 'prepare': prepare,
+            'prepare-ohos-receiver': prepare_ohos_receiver,
             'native-inputs': restore_native, 'build': build, 'finalize': finalize}
 
 
@@ -1293,6 +1324,8 @@ def main():
     parser.add_argument('--selection', default='all', help='target filter for the matrix')
     parser.add_argument('--output-dir', type=Path)
     parser.add_argument('--core', type=Path, default=ROOT.parent / 'qflistudio-core')
+    parser.add_argument('--receiver-core', type=Path,
+                        default=ROOT.parent / 'qfli-toolchain-core')
     parser.add_argument('--flutter-root', type=Path, default=Path(os.environ.get(
         'QFLI_FLUTTER_ROOT',
         str(Path(os.environ.get('RUNNER_TEMP', tempfile.gettempdir())) / 'qfli-flutter-oh'))))
@@ -1322,7 +1355,8 @@ def main():
         manifest = json.loads(path.read_text(encoding='utf-8'))
     try:
         manifest['stage'] = args.command
-        if args.command in ('native-inputs', 'setup-ohos', 'setup-flutter', 'prepare', 'build'):
+        if args.command in ('native-inputs', 'setup-ohos', 'setup-flutter', 'prepare',
+                            'prepare-ohos-receiver', 'build'):
             preflight(args, manifest)
         COMMANDS[args.command](args, manifest)
         write_json(path, manifest)
