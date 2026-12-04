@@ -7,6 +7,12 @@
     "files": ["*.apk"],
     "applicationId": "com.azurekiln.qfli.jvmx"
   },
+  "androidToolchain": {
+    "workflow": "app-package.yml",
+    "artifact": "qfli-toolchain-java-android",
+    "files": ["packages/qfli-toolchain-java-*-android-arm64-x64.apk"],
+    "applicationId": "com.azurekiln.qfli.java.toolchain"
+  },
   "ohos": {
     "workflow": "app-package.yml",
     "artifact": "packages-ohos-*",
