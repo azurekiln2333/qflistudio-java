@@ -13,9 +13,12 @@ import hashlib
 import json
 import os
 import platform
+import select
 import shutil
+import signal
 import subprocess
 import tempfile
+import time
 import unittest
 import uuid
 import zipfile
@@ -188,6 +191,21 @@ def _host_tool(name: str) -> str:
     if not path.is_file() or not os.access(path, os.X_OK):
         raise RuntimeError(f"GitHub-hosted {name} is not an executable file")
     return str(path)
+
+
+def _linux_process_stat(pid: int):
+    try:
+        value = Path(f"/proc/{pid}/stat").read_bytes()
+    except (FileNotFoundError, ProcessLookupError):
+        return None
+    fields = value[value.rfind(b")") + 2:].split()
+    return {
+        "pid": pid,
+        "ppid": int(fields[1]),
+        "pgid": int(fields[2]),
+        "sid": int(fields[3]),
+        "starttime": int(fields[19]),
+    }
 
 
 def _build_test_helper_jar(javac: str, destination: Path) -> None:
@@ -531,6 +549,168 @@ public final class Main {
             action="run", entry="Main.java", timeout_ms=3000))
         events = self._error(result, "timeout", 124)
         self.assertEqual(events[-1].get("exitCode"), 124)
+
+    def test_supervisor_group_cancellation_stops_real_jvm_and_descendant(self):
+        """Host group ownership is separate from installed Next UID acceptance."""
+        self.assertTrue(hasattr(os, "pidfd_open"), "Hosted Linux must provide pidfds")
+        self.assertTrue(hasattr(signal, "pidfd_send_signal"))
+        sleep = _host_tool("sleep")
+        marker = self.fixture.root / "cancellation-ready"
+        token = uuid.uuid4().hex
+        self.fixture.write_source(
+            "Main.java",
+            '''import java.nio.file.*;
+public final class Main {
+  public static void main(String[] args) throws Exception {
+    Process child = new ProcessBuilder(args[2], "60").inheritIO().start();
+    Files.writeString(Path.of(args[0]), args[1], StandardOpenOption.CREATE_NEW);
+    child.waitFor();
+  }
+}
+''',
+        )
+        request = self.fixture.request(timeout_ms=60000, argv=[str(marker), token, sleep])
+        self.fixture.write_request(request)
+        process = subprocess.Popen(
+            [str(_DRIVER), "--qfli-request", str(self.fixture.request_path)],
+            cwd=self.fixture.project, stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
+        )
+        pidfds = {}
+        root_starttime = None
+        group_signalled = False
+
+        def exited(fd):
+            return bool(select.select([fd], [], [], 0)[0])
+
+        def wait_for_exits(timeout):
+            pending = set(pidfds.values())
+            deadline = time.monotonic() + timeout
+            while pending:
+                ready, _, _ = select.select(list(pending), [], [],
+                                            max(0, deadline - time.monotonic()))
+                if not ready:
+                    return pending
+                pending.difference_update(ready)
+            return pending
+
+        def command(pid):
+            try:
+                executable = os.readlink(f"/proc/{pid}/exe")
+                arguments = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+            except (FileNotFoundError, ProcessLookupError):
+                return None, []
+            return executable, arguments
+
+        def cancel_owned_group():
+            nonlocal group_signalled
+            # Never poll/wait the direct child before this final group signal.
+            # Its unreaped identity pins the PGID, including assertion failures.
+            if group_signalled or process.returncode is not None:
+                return False
+            current = _linux_process_stat(process.pid)
+            if (current is None or current["ppid"] != os.getpid()
+                    or current["pgid"] != process.pid or current["sid"] != process.pid
+                    or (root_starttime is not None
+                        and current["starttime"] != root_starttime)):
+                return False
+            group_signalled = True
+            os.killpg(process.pid, signal.SIGKILL)
+            return True
+
+        try:
+            pidfds["driver"] = os.pidfd_open(process.pid)
+            root = _linux_process_stat(process.pid)
+            self.assertIsNotNone(root)
+            root_starttime = root["starttime"]
+            self.assertEqual((root["ppid"], root["pgid"], root["sid"]),
+                             (os.getpid(), process.pid, process.pid))
+            observed = None
+            deadline = time.monotonic() + PROCESS_TIMEOUT_SECONDS
+            while time.monotonic() < deadline:
+                self.assertFalse(exited(pidfds["driver"]),
+                                 "Driver exited before the real JVM fixture was ready")
+                if marker.is_file() and marker.read_bytes() == token.encode("ascii"):
+                    snapshot = [record for name in os.listdir("/proc") if name.isdecimal()
+                                if (record := _linux_process_stat(int(name))) is not None]
+                    jvms = []
+                    for record in snapshot:
+                        if record["ppid"] == process.pid:
+                            executable, arguments = command(record["pid"])
+                            if executable == _JAVA and token.encode("ascii") in arguments:
+                                jvms.append(record)
+                    self.assertLessEqual(len(jvms), 1)
+                    if jvms:
+                        children = [record for record in snapshot
+                                    if record["ppid"] == jvms[0]["pid"]
+                                    and command(record["pid"])
+                                    == (sleep, [os.fsencode(sleep), b"60", b""])]
+                        self.assertLessEqual(len(children), 1)
+                        if children:
+                            observed = (("JVM", jvms[0]), ("descendant", children[0]))
+                            break
+                time.sleep(0.025)
+            self.assertIsNotNone(observed, "No OS-observed ready JVM and finite descendant")
+            for name, record in observed:
+                fd = os.pidfd_open(record["pid"])
+                try:
+                    self.assertEqual(_linux_process_stat(record["pid"]), record,
+                                     f"{name} identity changed while opening its pidfd")
+                except BaseException:
+                    os.close(fd)
+                    raise
+                pidfds[name] = fd
+            for name, record in observed:
+                self.assertEqual((record["pgid"], record["sid"]),
+                                 (process.pid, process.pid),
+                                 f"{name} escaped the owned driver group")
+            self.assertTrue(all(not exited(fd) for fd in pidfds.values()),
+                            "Every observed process must be live before cancellation")
+            self.assertTrue(cancel_owned_group())
+            self.assertFalse(wait_for_exits(5),
+                             "Group cancellation left an observed process alive")
+            # communicate() must reach both transport EOFs and reap the driver.
+            stdout, stderr = process.communicate(timeout=5)
+            self.assertEqual(process.returncode, -signal.SIGKILL)
+            self.assertEqual(stderr, b"")
+            lines = stdout.splitlines(keepends=True)
+            self.assertTrue(lines)
+            self.assertTrue(all(line.endswith(b"\n") for line in lines))
+            events = [json.loads(line.decode("utf-8", errors="strict")) for line in lines]
+            self.assertEqual(events[0].get("event"), "accepted")
+            self.assertEqual(events[0].get("lease"), request["lease"])
+            self.assertEqual([event.get("seq") for event in events],
+                             list(range(1, len(events) + 1)))
+            self.assertTrue(all(event.get("protocol") == PROTOCOL
+                                and event.get("sessionId") == self.fixture.session_id
+                                for event in events))
+            self.assertFalse(any(event.get("event") in ("done", "error") for event in events),
+                             "Force-cancelled live work must not publish a terminal frame")
+        finally:
+            try:
+                try:
+                    cancel_owned_group()
+                except ProcessLookupError:
+                    pass
+                # Stable handles also clean up an observed member if a group
+                # invariant regresses; never signal a PID supplied by stdout.
+                for fd in pidfds.values():
+                    if not exited(fd):
+                        try:
+                            signal.pidfd_send_signal(fd, signal.SIGKILL)
+                        except ProcessLookupError:
+                            pass
+                remaining = wait_for_exits(5)
+                try:
+                    process.communicate(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.stdout.close()
+                    process.stderr.close()
+                    process.wait(timeout=5)
+                self.assertFalse(remaining, "Fixture cleanup left an observed process alive")
+            finally:
+                for fd in pidfds.values():
+                    os.close(fd)
 
     def test_ordinary_exit_137_is_not_reported_as_a_signal(self):
         self.fixture.write_source(
