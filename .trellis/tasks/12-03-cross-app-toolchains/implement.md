@@ -59,6 +59,18 @@ and pending hosted gates promptly; do not expand ownership without coordination.
 
 ## Gates and rollback points
 
+Progress receipt, 2026-12-04: source
+`8df9fc22ae78f2b847f8c85e44f82eff5d8504d9` passed all 12 PR checks.
+Cloud `47269629080`, Application packages `47269629119`, and Java OHOS
+interop `47269630530` succeeded. The independent OHOS stop/reap unit passed
+16 real Linux process cases and the selected OHOS SDK build; see
+[its scoped receipt](research/ohos-process-hosted.md). Actual OHOS runtime
+acceptance remains open. External Core source acceptance is now durable at
+`97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`; see
+[the owner receipt mapping](research/core-accepted-receipt.md). It does not
+authorize a dependency pin wave. Steps 7-9 remain incomplete while Java
+integration, Next UID, release verification and final main delivery are open.
+
 - Parser unit: hosted real malformed/unsafe requests, semantic fractional and
   exponent tokens, int64 boundary, UTF-8 paths, duplicate keys, search-only
   ancestors. No implementation-mirroring assertions or local test runs.

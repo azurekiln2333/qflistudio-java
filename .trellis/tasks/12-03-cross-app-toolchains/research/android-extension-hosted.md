@@ -108,9 +108,11 @@ success establishes the correction at the exact recorded merge checkout.
 
 ### Remaining gates
 
-- Core S3/producer: accepted merged-green source, API, genuine ArkTS and
-  provenance receipts remain pending. Producer research is source-only.
-  Keep Core pin `8e031313ffc8d531c5a6b4d131f721f35da04c86` unchanged.
+- Core S3/producer: external acceptance is now recorded in
+  [core-accepted-receipt.md](core-accepted-receipt.md), implementation
+  `97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`. Java integration and pin-wave
+  authorization remain open. Keep Core pin
+  `8e031313ffc8d531c5a6b4d131f721f35da04c86` unchanged.
 - Next UID: real two-APK API29 and actual 16 KiB x86_64 execution, finite I/O,
   source-free class rerun, cancellation and process-tree cleanup remain pending.
   Hosted packaging and host fixtures do not establish these device results.

@@ -1,5 +1,10 @@
 # Core capability producer: source-only handoff
 
+Current receipt, 2026-12-04: accepted external Core implementation and producer
+evidence is recorded in [core-accepted-receipt.md](core-accepted-receipt.md).
+Java pin-wave authorization and integration remain open. The source review
+and frozen responses below retain their original observation cutoffs.
+
 Date: 2026-12-03. Task: `12-03-cross-app-toolchains`.
 
 **SOURCE REVIEW ONLY. This note establishes no accepted Core dependency pin,

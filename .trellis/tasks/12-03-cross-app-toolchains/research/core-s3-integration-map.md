@@ -1,5 +1,10 @@
 # Core S3 source-only integration map
 
+Current receipt, 2026-12-04: accepted external Core implementation and producer
+evidence is recorded in [core-accepted-receipt.md](core-accepted-receipt.md).
+Java pin-wave authorization and integration remain open. The source review
+below retains its original cutoff and historical missing-receipt statements.
+
 Date: 2026-12-03. Task: `12-03-cross-app-toolchains`.
 
 **HELD: the reviewed Core source is not an accepted green dependency pin.**
