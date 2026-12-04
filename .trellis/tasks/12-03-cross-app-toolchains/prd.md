@@ -52,6 +52,8 @@ section 4 ownership and direct implementation after contract freeze.
 - [x] Shared OHOS receiver source matches the green Core receipt and passes
       live checks before and after hosted HAP/APP compilation at `bbd1169`
       (Cloud `47325429399`, Application `47325428170`).
+- [x] OHOS Core-generated capability bytes match the standalone HAP and
+      APP-embedded HAP at `be84c207` (Application `47367560343`).
 - [ ] Java shared OHOS adapter auth, bounds, busy/cancel and grant tests pass.
 - [ ] Candidate/gate/promotion records and signatures pass the pinned verifier.
 - [ ] Final main has successful required workflows, no open PR and only main;

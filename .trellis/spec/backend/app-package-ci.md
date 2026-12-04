@@ -1238,3 +1238,74 @@ Wrong: synthesize Core metadata or treat copied files as adapter acceptance.
 Correct: preserve actual upstream bytes, enforce current pre/post checks and
 record their exact hosted evidence while the Java adapter remains a separate
 implementation gate.
+
+## OHOS capability resource and SDK observations (2026-12-04)
+
+### Scope and signatures
+
+The accepted producer also supplies the product's OHOS resource.
+The workflow calls `ci_java_toolchain_core.py generate` to create
+`ohos/entry/src/main/resources/rawfile/qfli-toolchain-capabilities.json`.
+Use the dedicated accepted Core checkout and the producer contract above.
+Product Core remains `8e031313`; OHOS actions remain empty.
+
+Checksum-pinned `setup-ohos` calls
+`ci_ohos_sdk_identity.collect_sdk_identity(*, sdk_home, report_path,
+sdk_release, archive_sha256, expected_api) -> dict`. The separate ports probe
+exposes `collect(sdk_home: Path, report: Path) -> dict` and CLI
+`ci_ohos_sdk_ports.py --sdk-home "$HOS_SDK_HOME" --report PATH`. Reports live under
+`build/app-package/ohos/reports/`, outside packaged resources.
+
+### Contracts
+
+Run actual Core generation and identical-argument `--check` on untouched
+`toolchain/capabilities.json` before packaging. Preserve no-LF canonical
+bytes and digest. Require one complete standalone-HAP capability member
+equal to those bytes. Verify the APP's embedded HAP through the existing
+member inventory checks. This establishes member equality, not whole-archive
+byte equality. No Python capability re-encoding or fallback is permitted.
+
+SDK reports have `schema=1`, `status=success|failure`, `sourceRoot`, `limits`,
+raw metadata identity, fixed-path `declarations` and `limitations`. Present
+rows retain raw byte length/SHA-256, scoped matches, absences and numbered
+excerpts. The ports report records missing paths as scoped absence, never
+an inferred substitute. Keep its `publicStatus=not_inferred` and
+annotation/restriction ranges. A missing
+permission annotation does not establish permission-free availability.
+Absent grant/revoke functions and permission-bound alternatives stay distinct.
+
+The probes reuse safe bounded IO: hosted markers, absolute real SDK/report
+paths, no links or aliases, report outside SDK, bounded input/report/excerpts.
+They observe only selected restored declarations. They do not execute device
+identity, clock or URI-grant operations or select another SDK on failure.
+
+### Validation and error matrix
+
+| Condition | Required result |
+| --- | --- |
+| Capability producer/check fails or packaged member differs | Fail packaging; no old report or resource fallback |
+| Unsafe report/source path or non-hosted invocation | Reject without replacing existing evidence |
+| Input, parse or evidence budget fails with a safe destination | Retain a bounded failure report and raise |
+| Fixed path or scoped symbol is absent | Record exact absence; never infer public availability |
+| Namespace re-export exists without the required function definition | Do not accept it as an actual function match |
+
+### Cases and required hosted tests
+
+Good: actual SDK declarations retain overloads and restrictions, and three
+selected-SDK cases read back exact raw identities/ranges. Base: fixture tests
+exercise masking, scope and bounded safe IO. Bad: a comment, string, nested
+decoy or re-export alone is counted as a callable function.
+
+The selected-SDK suite requires `HOS_SDK_HOME` without fixture fallback. At
+`be84c207`, the port suite passed 24 fixture and three selected-SDK cases.
+The separate 36 identity cases are fixtures. The real package contained
+683 canonical bytes with SHA-256
+`1946b1623a1af9b86554d1b7665fa9d8b06c87f84858fe7aefa9bb5ca7ae8fec`.
+See the task's `research/ohos-capability-sdk-hosted.md` for immutable jobs,
+source/merge identities, exact SDK hashes and unsigned-package evidence.
+
+### Wrong versus correct
+
+Wrong: treat an SDK declaration or successful HAP build as ordinary-app
+grant/identity acceptance. Correct: retain the exact observation and test
+counts, then require independent platform execution and adapter gates.

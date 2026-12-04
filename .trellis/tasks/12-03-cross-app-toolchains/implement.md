@@ -96,6 +96,20 @@ for the 11 direct tests, seven package integration tests and unsigned package
 evidence. The Java adapter, actual platform runtime, Next UID, release
 verification and final main delivery remain open.
 
+OHOS capability/SDK receipt, 2026-12-04: PR head
+`be84c20750de8a3627725ee374be3c30d9a35dcf` passed all 12 checks.
+Application `47367560343`, Cloud `47367560240` and interop `47367560258`
+succeeded, all attempt 1. The tested synthetic merge was
+`f592f0830babdc7477158e4b32e9f07278aef90c`, with base
+`5ce522cd788f2b5dd1816b00a6a59ea9eb9c2a33`. OHOS job `145161788603`
+generated and checked 683 canonical capability bytes and verified equality
+in the standalone HAP and APP-embedded HAP. The SDK-port suite passed 27
+cases: 24 fixtures and three selected-SDK cases. The separate 36 identity
+cases are fixtures. See [the scoped receipt](research/ohos-capability-sdk-hosted.md),
+independently reviewed without findings. These unsigned-package and
+declaration results leave adapter activation, platform runtime, grants,
+Next UID, release and main delivery open.
+
 - Parser unit: hosted real malformed/unsafe requests, semantic fractional and
   exponent tokens, int64 boundary, UTF-8 paths, duplicate keys, search-only
   ancestors. No implementation-mirroring assertions or local test runs.

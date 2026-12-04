@@ -9,7 +9,7 @@ in the Next contract worktree under the approved Temp directory. Read the
 relevant sections before implementing a boundary; this task does not fork the
 wire schema. Report conflicts to w6D:p1 before changing a shared boundary.
 
-The product currently runs its private JDK. It has no separate extension APK
+The baseline product used its private JDK and had no separate extension APK
 or qfli-toolchain/1 PIE driver. Existing OHOS legacy compile/run and analyze
 probe behavior do not supply revision-1 negotiated actions.
 
@@ -90,6 +90,11 @@ sync tool, then checks it before and after the HAP/APP builds. Product Core
 stays unchanged. This source preparation does not activate the Java adapter
 or prove compiled reachability of unreferenced source. The Java shared OHOS
 adapter and its platform acceptance remain pending.
+The package job also generates the canonical OHOS capability resource with
+the accepted Core producer and checks its exact member bytes across both
+HAPs. OHOS remains `actions=[]`, `commands={}` and `delivery="none"`.
+Fixed SDK observations preserve declarations, restrictions and scoped
+absence; they do not establish public availability or platform behavior.
 
 The producer remains `.github/workflows/app-package.yml`. The final artifact is
 `qfli-toolchain-java-android`; its single APK member matches
