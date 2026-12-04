@@ -332,13 +332,20 @@ jobs:
       - name: Set up checksum-pinned unsigned OHOS toolchain
         if: matrix.platform == 'ohos'
         run: python tools/ci_app_package.py setup-ohos
+      - name: Inspect receiver port declarations in the restored SDK
+        if: matrix.platform == 'ohos'
+        run: |
+          python -B tools/ci_ohos_sdk_ports.py --sdk-home "$HOS_SDK_HOME" \
+            --report build/app-package/ohos/reports/ohos-sdk-ports.json
+          python -B tools/ci_ohos_sdk_ports_tests.py
       - name: Record bounded declarations from the pinned OHOS SDK
         if: ${{ always() && matrix.platform == 'ohos' }}
         run: |
-          report=build/app-package/ohos/reports/ohos-sdk-identity-api.json
-          if [[ -f "$report" ]]; then
-            cat "$report"
-          fi
+          for report in build/app-package/ohos/reports/{ohos-sdk-identity-api,ohos-sdk-ports}.json; do
+            if [[ -f "$report" ]]; then
+              cat "$report"
+            fi
+          done
       - name: Set up the accepted immutable Flutter-OHOS SDK
         run: python tools/ci_app_package.py setup-flutter
       - name: Generate and check the OHOS capability resource with the accepted Core
