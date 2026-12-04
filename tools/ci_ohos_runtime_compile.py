@@ -40,18 +40,22 @@ PACKAGES = {
     "@ohos/hvigor-ohos-plugin": ("6.26.4", "index.js"),
 }
 SOURCES = ("interop/JavaToolchainRuntime.ets", "interop/JavaToolchainPublication.ets",
+           "interop/JavaToolchainZip.ets",
            "entryability/JavaBridge.ets")
 ABC_SYMBOLS = (
     "JavaToolchainRuntime", "createJavaToolchainStartRuntime",
     "CompileContractAbility", "compileProductionRuntime",
     "JavaBridge", "prepareJdk",
     "JavaToolchainPublication", "createJavaToolchainPublicationBridge",
+    "JavaToolchainZip", "decodeJavaToolchainZip", "decodeProductionArchive",
 )
 ENTRY = '''import UIAbility from '@ohos.app.ability.UIAbility';
 import { createJavaToolchainStartRuntime } from '../interop/JavaToolchainRuntime';
 import { createJavaToolchainPublicationBridge } from '../interop/JavaToolchainPublication';
+import { decodeJavaToolchainZip, JavaRawInflate } from '../interop/JavaToolchainZip';
 import {
   ReceiverRequest, ReceiverExecutionContext, ReceiverRuntimeHandle, ReceiverGrantPorts,
+  ReceiverArchiveEntry, ReceiverPreparationControl,
 } from '../interop/shared/core/index';
 
 // A real Ability root and typed call site make the production module reachable.
@@ -62,6 +66,10 @@ export default class CompileContractAbility extends UIAbility {
       grantPorts: ReceiverGrantPorts): ReceiverRuntimeHandle {
     const bridge = createJavaToolchainPublicationBridge(grantPorts);
     return bridge.wrapStartRuntime(createJavaToolchainStartRuntime(this.context, clock, sha256))(request, execution);
+  }
+  decodeProductionArchive(archive: Uint8Array, inflateRaw: JavaRawInflate,
+      control: ReceiverPreparationControl): Promise<readonly ReceiverArchiveEntry[]> {
+    return decodeJavaToolchainZip(archive, inflateRaw, control);
   }
 }
 '''

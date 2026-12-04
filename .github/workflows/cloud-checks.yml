@@ -230,11 +230,14 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           QFLI_TYPESCRIPT: ${{ runner.temp }}/java-interop-tools/node_modules/typescript
+          QFLI_JAVA_ZIP_FIXTURES: ${{ runner.temp }}/java-toolchain-zip-fixtures.json
         run: |
           python -B tools/ci_ohos_receiver.py prepare \
             --core "$QFLI_TOOLCHAIN_CORE_ROOT" \
             --consumer "$PWD/ohos/entry/src/main/ets" \
             --reports "$RUNNER_TEMP/host-runtime-receiver"
+          python -B tools/ci_ohos_zip_writer_fixture.py \
+            --core "$QFLI_TOOLCHAIN_CORE_ROOT" --output "$QFLI_JAVA_ZIP_FIXTURES"
           node --test test/*.cjs 2>&1 | tee "$RUNNER_TEMP/host-contracts.log"
       - name: Upload actual source-check reports
         if: always()
@@ -246,6 +249,8 @@ jobs:
             ${{ runner.temp }}/source-checks.log
             ${{ runner.temp }}/ohos-receiver-source.log
             ${{ runner.temp }}/ohos-receiver-package.log
+            ${{ runner.temp }}/java-toolchain-zip-fixtures.json
+            ${{ runner.temp }}/qfli-java-zip-writer-*/reports/
             ${{ runner.temp }}/readme-contracts.log
             ${{ runner.temp }}/readme-contract-tests.log
             ${{ runner.temp }}/packaging-contracts.log
