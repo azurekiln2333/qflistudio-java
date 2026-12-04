@@ -2,7 +2,10 @@
 """Inspect the final Java Android extension APK on GitHub-hosted runners.
 
 The inspector binds the APK's manifest, assets and native libraries to the
-prepared ``build/toolchain`` stage. It never builds, signs or promotes a package.
+prepared ``build/toolchain`` stage and an exact Core-produced capability pair.
+The workflow must run the pinned Core producer and its successful ``--check``
+on untouched source before Python consumption. Pair integrity is not origin
+verification. This inspector never builds, signs or promotes a package.
 """
 
 from __future__ import annotations
@@ -540,6 +543,12 @@ def _load_canonical_json(path: Path, *, label: str, maximum: int) -> tuple[bytes
     return body, value
 
 
+def _require_capability_bytes(path: Path, expected: bytes) -> None:
+    _regular_file(path, "Prepared capabilities", maximum=16 * 1024)
+    if path.read_bytes() != expected:
+        raise _fail("Prepared capability bytes differ from the Core producer output")
+
+
 def _walk_regular_files(root: Path, *, label: str) -> dict[str, Path]:
     _absolute_path(root, must_exist=True, label=label)
     if root.is_symlink() or not root.is_dir():
@@ -572,6 +581,21 @@ def _exact_keys(value, keys: set[str], label: str) -> dict:
     return value
 
 
+def _same_json_projection(actual, expected) -> bool:
+    """Compare decoded projections without Python's bool/integer coercion."""
+    if type(actual) is not type(expected):
+        return False
+    if isinstance(expected, dict):
+        return actual.keys() == expected.keys() and all(
+            _same_json_projection(actual[key], value) for key, value in expected.items()
+        )
+    if isinstance(expected, list):
+        return len(actual) == len(expected) and all(
+            _same_json_projection(left, right) for left, right in zip(actual, expected)
+        )
+    return actual == expected
+
+
 def _validate_manifest_projection(manifest: dict, capabilities: dict) -> None:
     required = {
         "schema", "platform", "packageName", "languages", "toolchainVersion",
@@ -581,9 +605,9 @@ def _validate_manifest_projection(manifest: dict, capabilities: dict) -> None:
     if (type(manifest["schema"]) is not int or manifest["schema"] != 1
             or manifest["platform"] != "android"
             or manifest["packageName"] != EXPECTED_EXTENSION_ID
-            or manifest["languages"] != capabilities["languages"]
+            or not _same_json_projection(manifest["languages"], capabilities["languages"])
             or manifest["toolchainVersion"] != assets.TOOLCHAIN_VERSION
-            or manifest["capabilities"] != capabilities):
+            or not _same_json_projection(manifest["capabilities"], capabilities)):
         raise _fail("Generated toolchain manifest identity disagrees with capabilities")
     if not isinstance(manifest["actions"], list) or any(
             not isinstance(action, str) for action in manifest["actions"]):
@@ -596,11 +620,12 @@ def _validate_manifest_projection(manifest: dict, capabilities: dict) -> None:
     profile = capabilities["platforms"]["android"]
     expected_actions = [item["action"] for item in profile["actions"]]
     expected_commands = {name: item["file"] for name, item in profile["commands"].items()}
-    if manifest["actions"] != expected_actions or manifest["commands"] != expected_commands:
+    if (not _same_json_projection(manifest["actions"], expected_actions)
+            or not _same_json_projection(manifest["commands"], expected_commands)):
         raise _fail("Generated manifest action or command projection is inconsistent")
-    if manifest["driver"] != {"file": assets.DRIVER_NAME, "kind": "pie"}:
+    if not _same_json_projection(manifest["driver"], {"file": assets.DRIVER_NAME, "kind": "pie"}):
         raise _fail("Generated manifest does not declare the required PIE driver")
-    if manifest["limits"] != assets.LIMITS:
+    if not _same_json_projection(manifest["limits"], assets.LIMITS):
         raise _fail("Generated manifest limits differ from the Java toolchain contract")
     if (not isinstance(manifest["assets"], dict) or set(manifest["assets"]) != {
             "version", "archives", "files", "links"}
@@ -680,7 +705,8 @@ def _native_inventory(prepared: Path, manifest: dict) -> dict[str, dict[str, dic
     return by_abi
 
 
-def _expected_assets(prepared: Path, manifest: dict, capabilities: dict) -> tuple[dict[str, Path], dict]:
+def _expected_assets(prepared: Path, manifest: dict,
+                     capability_bytes: bytes) -> tuple[dict[str, Path], dict]:
     assets_root = prepared / "assets"
     tree = _walk_regular_files(assets_root, label="Prepared assets stage")
     if any(not path.startswith("qfli-toolchain/") for path in tree):
@@ -696,18 +722,9 @@ def _expected_assets(prepared: Path, manifest: dict, capabilities: dict) -> tupl
         tree["qfli-toolchain/manifest.json"], label="Prepared toolchain manifest",
         maximum=assets.MAX_MANIFEST_BYTES,
     )
-    capability_bytes, staged_capabilities = _load_canonical_json(
-        tree["qfli-toolchain/capabilities.json"], label="Prepared capabilities",
-        maximum=16 * 1024,
-    )
-    if staged_manifest != manifest or staged_capabilities != capabilities:
-        raise _fail("Prepared manifest or capabilities changed during inspection")
-    try:
-        assets.validate_capabilities(staged_capabilities)
-    except assets.AssetPreparationError as error:
-        raise _fail("Prepared capabilities violate the frozen schema") from error
-    if assets.canonical_json_bytes(staged_capabilities) != capability_bytes:
-        raise _fail("Prepared capabilities are not in canonical byte form")
+    _require_capability_bytes(tree["qfli-toolchain/capabilities.json"], capability_bytes)
+    if not _same_json_projection(staged_manifest, manifest):
+        raise _fail("Prepared manifest changed during inspection")
     try:
         assets._validate_helper_jar(tree["qfli-toolchain/qfli-toolchain.jar"].read_bytes())
     except (assets.AssetPreparationError, OSError) as error:
@@ -867,7 +884,8 @@ def _allowed_structural_member(name: str, info: zipfile.ZipInfo) -> str | None:
 
 def _verify_stage_members(archive: zipfile.ZipFile, infos: list[zipfile.ZipInfo], *,
                           expected_native: dict[str, dict[str, dict]],
-                          expected_assets: dict[str, Path]) -> dict:
+                          expected_assets: dict[str, Path],
+                          capability_bytes: bytes) -> dict:
     by_name = {info.filename: info for info in infos if not info.is_dir()}
     if len(by_name) != sum(not info.is_dir() for info in infos):
         raise _fail("Final APK contains duplicate regular file members")
@@ -887,6 +905,9 @@ def _verify_stage_members(archive: zipfile.ZipFile, infos: list[zipfile.ZipInfo]
         size, digest = _hash_zip_member(archive, info, expected_size=expected_size)
         if digest != expected_hash:
             raise _fail(f"Final APK bytes differ from generated stage: {member}")
+        if (member == "assets/qfli-toolchain/capabilities.json"
+                and archive.read(info) != capability_bytes):
+            raise _fail("Final APK capability bytes differ from the Core producer output")
 
     structural = {}
     for name, info in by_name.items():
@@ -927,9 +948,15 @@ def _verify_stage_members(archive: zipfile.ZipFile, infos: list[zipfile.ZipInfo]
     }
 
 
-def inspect_apk(apk: Path, prepared_dir: Path, *, environ=None, runner=None,
+def inspect_apk(apk: Path, prepared_dir: Path, *, capabilities_output: Path,
+                 capabilities_digest: Path, environ=None, runner=None,
                  sdk_tools: Mapping[str, object] | None = None) -> dict:
-    """Inspect a universal APK against the generated and staged toolchain bytes."""
+    """Inspect staged/APK bytes against a workflow-verified Core output pair.
+
+    Callers must first run the pinned producer and its successful --check on
+    untouched capability source. Loading files establishes only pair integrity;
+    it cannot establish that the caller honored that trusted workflow boundary.
+    """
     environment = os.environ if environ is None else environ
     require_github_actions(environment)
     apk = _absolute_path(Path(apk), must_exist=True, label="APK path")
@@ -947,24 +974,24 @@ def inspect_apk(apk: Path, prepared_dir: Path, *, environ=None, runner=None,
     manifest_bytes, manifest_value = _load_canonical_json(
         stage_manifest_path, label="Prepared toolchain manifest", maximum=assets.MAX_MANIFEST_BYTES,
     )
-    capability_bytes, capabilities = _load_canonical_json(
-        stage_capabilities_path, label="Prepared capabilities", maximum=16 * 1024,
-    )
     try:
-        assets.validate_capabilities(capabilities)
+        capability_bytes, capability_hash, capabilities = assets.load_capability_outputs(
+            capabilities_output, capabilities_digest,
+        )
     except assets.AssetPreparationError as error:
-        raise _fail("Prepared capabilities violate the frozen schema") from error
+        raise _fail(f"Core capability output pair is invalid: {error}") from error
+    _require_capability_bytes(stage_capabilities_path, capability_bytes)
     _validate_manifest_projection(manifest_value, capabilities)
     manifest_hash = hashlib.sha256(manifest_bytes).hexdigest()
-    capability_hash = hashlib.sha256(capability_bytes).hexdigest()
     native = _native_inventory(prepared, manifest_value)
-    assets_tree, asset_records = _expected_assets(prepared, manifest_value, capabilities)
+    assets_tree, asset_records = _expected_assets(prepared, manifest_value, capability_bytes)
     _validate_asset_link_targets(native, asset_records["links"])
 
     archive, infos = _zip_entries(apk)
     try:
         apk_inventory = _verify_stage_members(
             archive, infos, expected_native=native, expected_assets=assets_tree,
+            capability_bytes=capability_bytes,
         )
     finally:
         archive.close()
@@ -1064,11 +1091,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("command", choices=("inspect",))
     parser.add_argument("--apk", required=True, type=Path)
     parser.add_argument("--prepared-dir", required=True, type=Path)
+    parser.add_argument("--capabilities-output", required=True, type=Path)
+    parser.add_argument("--capabilities-digest", required=True, type=Path)
     parser.add_argument("--report", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         require_github_actions()
-        report = inspect_apk(args.apk, args.prepared_dir)
+        report = inspect_apk(
+            args.apk, args.prepared_dir, capabilities_output=args.capabilities_output,
+            capabilities_digest=args.capabilities_digest,
+        )
         _write_report(args.report, report)
     except (ApkInspectionError, assets.AssetPreparationError, driver_build.DriverBuildError,
             ci_android_package_identity.PackageIdentityError, OSError, ValueError,

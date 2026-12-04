@@ -5,10 +5,11 @@ This module consumes only the existing verified Android JDK staging tree and
 its app-package provenance. It never downloads or builds native inputs. The JDK
 helper JAR is compiled from repository source only by the GitHub Actions CLI.
 
-This producer is a development candidate. Capability encoding and validation
-must consume the reviewed Core S3 generator before release promotion; its green
-implementation receipt is still pending. The local frozen-vector checks do not
-replace that shared-definition gate or Next-UID execution evidence.
+Capability authority belongs exclusively to the accepted Core producer. Before
+calling this module, hosted CI must run that producer on the untouched authored
+input and successfully run its --check mode. This module consumes the resulting
+exact bytes/digest pair for integrity and projection only; the pair alone does
+not prove producer origin or Next-UID execution.
 """
 
 from __future__ import annotations
@@ -68,25 +69,6 @@ LIMITS = {
     "timeoutMs": 120_000,
 }
 
-ROOT_KEYS = {"schema", "protocol", "revision", "language", "languages", "platforms"}
-PROFILE_KEYS = {"actions", "commands", "delivery", "presentation", "nestedPath"}
-ACTION_REQUIRED = {"action", "languages", "engine", "mode", "inputs", "outputs"}
-ACTION_OPTIONAL = {
-    "analysisLevel", "queryModes", "stdinPolicy", "acceptedExtensions", "commands"
-}
-ACTION_NAMES = {"compile", "run", "analyze", "validate", "format", "query", "preview"}
-MODES = {
-    "artifact", "source-interpreter", "vm", "native-shared-object", "diagnostics",
-    "document", "project-engine", "document-preview",
-}
-STDIN_POLICIES = {
-    "request-only", "request-preferred-project-input-file-fallback",
-    "project-input-file", "none",
-}
-TYPE_TOKEN = re.compile(r"[a-z][a-z0-9-]{0,47}\Z")
-LANGUAGE_TOKEN = re.compile(r"[a-z][a-z0-9-]{0,47}\Z")
-ENGINE_TOKEN = re.compile(r"[\x21-\x7e]{1,64}\Z")
-COMMAND_TOKEN = re.compile(r"[a-z][a-z0-9+._-]{0,47}\Z")
 NATIVE_BASENAME = re.compile(r"lib[A-Za-z0-9][A-Za-z0-9+._-]{0,119}\.so\Z")
 
 
@@ -171,7 +153,7 @@ def parse_contract_json(data: bytes, *, limit: int = MAX_MANIFEST_BYTES):
 
 
 def canonical_json_bytes(value) -> bytes:
-    """Encode the frozen scalar-sorted UTF-8 JSON representation without LF."""
+    """Serialize Java manifests/inventories, never capability resource bytes."""
     _validate_json_values(value)
     try:
         text = json.dumps(
@@ -200,123 +182,6 @@ def _require_exact_keys(value, required, optional=(), label="object"):
 
 def _is_int(value):
     return type(value) is int
-
-
-def _unique_strings(value, *, minimum=0, maximum=128, pattern=None):
-    if not isinstance(value, list) or not minimum <= len(value) <= maximum:
-        raise AssetPreparationError("Invalid string-array size")
-    if any(not isinstance(item, str) for item in value):
-        raise AssetPreparationError("String array contains a non-string value")
-    if len(set(value)) != len(value):
-        raise AssetPreparationError("String array contains duplicates")
-    if pattern and any(not pattern.fullmatch(item) for item in value):
-        raise AssetPreparationError("String array contains an invalid token")
-    return value
-
-
-def validate_capabilities(document) -> dict:
-    if not isinstance(document, dict):
-        raise AssetPreparationError("Capability document must be an object")
-    _require_exact_keys(document, ROOT_KEYS, label="Capability document")
-    if document["schema"] != 1 or not _is_int(document["schema"]):
-        raise AssetPreparationError("Unsupported capability schema")
-    if document["protocol"] != PROTOCOL:
-        raise AssetPreparationError("Unexpected capability protocol")
-    if not _is_int(document["revision"]) or not 1 <= document["revision"] <= 2_147_483_647:
-        raise AssetPreparationError("Invalid capability revision")
-    language = document["language"]
-    if not isinstance(language, str) or not LANGUAGE_TOKEN.fullmatch(language):
-        raise AssetPreparationError("Invalid primary language")
-    languages = _unique_strings(
-        document["languages"], minimum=1, maximum=16, pattern=LANGUAGE_TOKEN,
-    )
-    if languages != sorted(languages) or language not in languages:
-        raise AssetPreparationError("Languages must be unique, sorted and include primary")
-    if not isinstance(document["platforms"], dict):
-        raise AssetPreparationError("Platform profiles must be an object")
-    platforms = document["platforms"]
-    _require_exact_keys(platforms, {"android", "ohos"}, label="Platform profiles")
-    for platform, profile in platforms.items():
-        _require_exact_keys(profile, PROFILE_KEYS, label=f"{platform} profile")
-        if not isinstance(profile["nestedPath"], bool):
-            raise AssetPreparationError("nestedPath must be boolean")
-        delivery = profile["delivery"]
-        presentation = profile["presentation"]
-        if not isinstance(delivery, str) or delivery not in {"jsonl", "final", "none"}:
-            raise AssetPreparationError("Unknown profile delivery")
-        if not isinstance(presentation, str) or presentation not in {"caller", "receiver"}:
-            raise AssetPreparationError("Unknown profile presentation")
-        actions = profile["actions"]
-        commands = profile["commands"]
-        if not isinstance(actions, list) or len(actions) > 7:
-            raise AssetPreparationError("Invalid action list")
-        if not isinstance(commands, dict) or len(commands) > 128:
-            raise AssetPreparationError("Invalid command mapping")
-        action_names = set()
-        for action in actions:
-            _require_exact_keys(action, ACTION_REQUIRED, ACTION_OPTIONAL, "Action descriptor")
-            name = action["action"]
-            if not isinstance(name, str) or name not in ACTION_NAMES or name in action_names:
-                raise AssetPreparationError("Unknown or duplicate action")
-            action_names.add(name)
-            action_languages = _unique_strings(
-                action["languages"], minimum=1, maximum=16, pattern=LANGUAGE_TOKEN,
-            )
-            if any(item not in languages for item in action_languages):
-                raise AssetPreparationError("Action language is not declared")
-            if not isinstance(action["engine"], str) or not ENGINE_TOKEN.fullmatch(action["engine"]):
-                raise AssetPreparationError("Invalid action engine")
-            if not isinstance(action["mode"], str) or action["mode"] not in MODES:
-                raise AssetPreparationError("Unknown action mode")
-            for field, minimum, maximum in (("inputs", 1, 16), ("outputs", 0, 16)):
-                _unique_strings(action[field], minimum=minimum, maximum=maximum,
-                                pattern=TYPE_TOKEN)
-            if "analysisLevel" in action:
-                if (name != "analyze" or not isinstance(action["analysisLevel"], str)
-                        or action["analysisLevel"] not in {"syntax", "semantic"}):
-                    raise AssetPreparationError("Invalid analysis level")
-            elif name == "analyze":
-                raise AssetPreparationError("Analyze requires analysisLevel")
-            if "queryModes" in action:
-                modes = action["queryModes"]
-                if (name != "query" or not isinstance(modes, list)
-                        or any(not isinstance(item, str) or item not in {"statement", "script"}
-                               for item in modes)):
-                    raise AssetPreparationError("Invalid query mode")
-                _unique_strings(modes, minimum=1, maximum=2)
-            elif name == "query":
-                raise AssetPreparationError("Query requires queryModes")
-            if "stdinPolicy" in action and (
-                not isinstance(action["stdinPolicy"], str)
-                or action["stdinPolicy"] not in STDIN_POLICIES
-            ):
-                raise AssetPreparationError("Unknown stdin policy")
-            if "acceptedExtensions" in action:
-                extensions = _unique_strings(action["acceptedExtensions"], minimum=1, maximum=128)
-                if any(not re.fullmatch(r"\.[a-z0-9][a-z0-9._+-]{0,31}", item)
-                       for item in extensions):
-                    raise AssetPreparationError("Invalid accepted extension")
-            if "commands" in action:
-                names = _unique_strings(action["commands"], maximum=128,
-                                        pattern=COMMAND_TOKEN)
-                if any(item not in commands for item in names):
-                    raise AssetPreparationError("Action references an undeclared command")
-        for name, command in commands.items():
-            if not isinstance(name, str) or not COMMAND_TOKEN.fullmatch(name):
-                raise AssetPreparationError("Invalid public command name")
-            _require_exact_keys(command, {"file", "kind"}, label="Command mapping")
-            if (not isinstance(command["file"], str)
-                    or not NATIVE_BASENAME.fullmatch(command["file"])
-                    or not isinstance(command["kind"], str) or command["kind"] != "pie"):
-                raise AssetPreparationError("Invalid command native target")
-        if not actions:
-            if commands or delivery != "none" or profile["nestedPath"]:
-                raise AssetPreparationError("Unimplemented profile must remain empty")
-        elif platform == "android" and delivery != "jsonl":
-            raise AssetPreparationError("Android profile must use JSONL delivery")
-        elif platform == "ohos" and delivery != "final":
-            raise AssetPreparationError("Implemented OHOS profile must use final delivery")
-    return document
 
 
 def safe_relative_path(value: str, *, allow_directory=False) -> str:
@@ -625,17 +490,51 @@ def inspect_elf_file(path: Path, abi: str):
         raise AssetPreparationError("Cannot read staged Native ELF") from error
 
 
-def _load_capabilities(root: Path):
-    path = root / "toolchain/capabilities.json"
-    _require_real_path(path)
-    if not path.is_file():
-        raise AssetPreparationError("Canonical capability source is missing or linked")
-    document = parse_contract_json(path.read_bytes(), limit=16 * 1024)
-    validate_capabilities(document)
-    source = canonical_json_bytes(document)
-    if len(source) > 16 * 1024:
-        raise AssetPreparationError("Canonical capabilities exceed their byte limit")
-    return source, document
+def _read_capability_output(path: Path) -> bytes:
+    """Read a regular file without hiding symlink components behind '..'."""
+    path = Path(path)
+    if not path.is_absolute():
+        path = Path.cwd() / path
+    current = Path(path.anchor)
+    try:
+        for index, part in enumerate(path.parts[1:], start=1):
+            current = current / part
+            mode = current.lstat().st_mode
+            expected = stat.S_ISREG if index == len(path.parts) - 1 else stat.S_ISDIR
+            if not expected(mode):
+                raise AssetPreparationError("Capability output path is not a regular unlinked file")
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        with os.fdopen(os.open(path, flags), "rb") as stream:
+            if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                raise AssetPreparationError("Capability output is not a regular file")
+            return stream.read()
+    except OSError as error:
+        raise AssetPreparationError("Cannot read Core capability output pair") from error
+
+
+def load_capability_outputs(
+    capabilities_output: Path, capabilities_digest: Path,
+) -> tuple[bytes, str, dict]:
+    """Check pair integrity and decode only Core's output for data projection.
+
+    The caller must first run the pinned Core CLI on the untouched original
+    input, then successfully run --check. Matching bytes/digest alone do not
+    establish that precondition. Do not admit a schema or re-encode these bytes.
+    """
+    source = _read_capability_output(capabilities_output)
+    digest_bytes = _read_capability_output(capabilities_digest)
+    if source.endswith(b"\n"):
+        raise AssetPreparationError("Core capability output must not end with LF")
+    if not re.fullmatch(rb"[0-9a-f]{64}", digest_bytes):
+        raise AssetPreparationError("Core capability digest must be exactly 64 lowercase ASCII bytes")
+    digest = digest_bytes.decode("ascii")
+    if sha256_bytes(source) != digest:
+        raise AssetPreparationError("Core capability output/digest binding differs")
+    try:
+        document = json.loads(source.decode("utf-8", errors="strict"))
+    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as error:
+        raise AssetPreparationError("Cannot decode Core capability output for projection") from error
+    return source, digest, document
 
 
 def _read_provenance_records(root: Path, provenance: Path):
@@ -901,7 +800,7 @@ def _native_inventory(native, drivers):
 
 
 def build_manifest(capabilities, native_files, assets_inventory):
-    validate_capabilities(capabilities)
+    """Project Core-validated output and bind commands to actual native bytes."""
     android_profile = capabilities["platforms"]["android"]
     for abi in ABIS:
         for command in android_profile["commands"].values():
@@ -983,6 +882,7 @@ def _copy_verified_file(source: Path, destination: Path, expected_sha256: str,
 
 def prepare_toolchain_assets(
     *, root: Path, native_records, helper_jar: bytes,
+    capabilities_output: Path, capabilities_digest: Path,
     output: Path | None = None, driver_dir: Path | None = None,
 ):
     """Validate verified native inputs and stage deterministic dual-ABI assets."""
@@ -995,7 +895,9 @@ def prepare_toolchain_assets(
     output = Path(os.path.abspath(output))
     _check_output_location(root, output)
     _validate_helper_jar(helper_jar)
-    source_capabilities, capabilities = _load_capabilities(root)
+    source_capabilities, capabilities_sha256, capabilities = load_capability_outputs(
+        capabilities_output, capabilities_digest,
+    )
     native = _validate_two_records(root, native_records)
     drivers = {abi: _read_driver(root, abi, driver_dir) for abi in ABIS}
     native_files = _native_inventory(native, drivers)
@@ -1039,7 +941,7 @@ def prepare_toolchain_assets(
     return {
         "applicationId": PACKAGE_NAME,
         "abis": list(ABIS),
-        "capabilitiesSha256": sha256_bytes(source_capabilities),
+        "capabilitiesSha256": capabilities_sha256,
         "manifestSha256": sha256_bytes(manifest_bytes),
         "nativeFiles": len(native_files),
         "assetFiles": len(inventory["files"]),
@@ -1156,6 +1058,8 @@ def main():
     parser.add_argument("command", choices=("prepare",))
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--provenance", type=Path, default=DEFAULT_PROVENANCE)
+    parser.add_argument("--capabilities-output", type=Path, required=True)
+    parser.add_argument("--capabilities-digest", type=Path, required=True)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--driver-dir", type=Path, default=None)
     args = parser.parse_args()
@@ -1166,6 +1070,8 @@ def main():
     helper_jar = compile_helper_jar(root=root)
     result = prepare_toolchain_assets(
         root=root, native_records=records, helper_jar=helper_jar,
+        capabilities_output=args.capabilities_output,
+        capabilities_digest=args.capabilities_digest,
         output=args.output, driver_dir=args.driver_dir,
     )
     sys.stdout.buffer.write(canonical_json_bytes(result) + b"\n")

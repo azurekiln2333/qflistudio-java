@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 """Hosted adversarial tests for Java toolchain asset preparation.
 
-Run only as part of the GitHub Actions validation workflow. Fixtures use small
-synthetic ELF/ZIP inputs and never invoke native binaries or download artifacts.
+Run only on GitHub-hosted runners with the accepted Core checkout and its Dart
+package context already prepared. Capability fixtures come from the actual Core
+CLI, including --check, never a Python generator. Native/ZIP fixtures remain
+synthetic; these tests do not download inputs or execute the native fixtures.
 """
 
 from __future__ import annotations
 
 import copy
+from functools import lru_cache
 import hashlib
 import io
 import json
 import os
 from pathlib import Path
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -36,69 +40,77 @@ COMMIT = "a" * 40
 RUN_URL = f"https://github.com/azurekiln/qflistudio-java/actions/runs/{RUN_ID}"
 
 
-# Normative primitive fixtures transcribed from qflistudio-next, not the producer.
-# Commit: 2ceb001003b4185b01544242116bb7fb0d07e1e4
-# Blob: e08296014837f5095f462db3e62af126d8a6bb85
-# Path: .trellis/tasks/12-02-cross-app-toolchains/research/capability-canonical-vectors.json
-# These inputs test canonicalization primitives, not the full capability schema.
-CANONICAL_VALID_VECTORS = (
-    (
-        "escape-spelling",
-        rb'{"s":"\"\\\/\b\t\n\f\r\u0001\u001f"}',
-        35,
-        "7b2273223a225c225c5c2f5c625c745c6e5c665c725c75303030315c7530303166227d",
-        "56b4b7ebd1f5728c1b15db55fc5817aea601450711bb434a11a57c60af0f17d6",
-    ),
-    (
-        "literal-unicode",
-        rb'{"s":"\u00e9\u4e2d\u0065\u0301\u2028\u2029\ud83d\ude00\u007f"}',
-        27,
-        "7b2273223a22c3a9e4b8ad65cc81e280a8e280a9f09f98807f227d",
-        "ee5ca9709ee6f94566ac103a2c469f1223458cb9463d027e4a5ea39ba78ec106",
-    ),
-    (
-        "code-point-key-order",
-        rb'{"\ud800\udc00":"supplementary","\ue000":"bmp","a":"ascii"}',
-        48,
-        "7b2261223a226173636969222c22ee8080223a22626d70222c22f0908080223a22737570706c656d656e74617279227d",
-        "144a1806534e5d25e81ad0b41219da80b94a75a737eb6b43658f489a26861d24",
-    ),
-    (
-        "recursive-order-and-array",
-        rb'{"z":[{"b":2,"a":1},"e\u0301","\u00e9"],"a":true}',
-        41,
-        "7b2261223a747275652c227a223a5b7b2261223a312c2262223a327d2c2265cc81222c22c3a9225d7d",
-        "37a073eae0b076a8b80773178f658e64709ce6d9bdf5c18bfef2d85889386ad8",
-    ),
-)
-CANONICAL_REJECT_VECTORS = (
-    ("nul-value", rb'{"s":"\u0000"}'),
-    ("nul-key", rb'{"\u0000":"x"}'),
-    ("lone-high-surrogate", rb'{"s":"\ud800"}'),
-    ("lone-low-surrogate", rb'{"s":"\udc00"}'),
-    ("decoded-duplicate", rb'{"a":1,"\u0061":2}'),
-    ("fraction-token", rb'{"n":1.0}'),
-    ("exponent-token", rb'{"n":1e0}'),
-)
+CORE_PRODUCER_REF = "97cad7ed134f6f9f3f1dae00a1a4a51586b4a524"
+CORE_PRODUCER_PATH = "tool/interop/canonicalize_capabilities.dart"
+CORE_PRODUCER_BLOB = "a9f3e0142a5f57e4af02c98962518e3eb7b9d5dd"
 
 
-class CapabilityCanonicalVectorTests(unittest.TestCase):
-    def test_frozen_primitive_bytes_lengths_and_digests(self) -> None:
-        for name, source, length, expected_hex, expected_sha256 in CANONICAL_VALID_VECTORS:
-            with self.subTest(vector=name):
-                decoded = assets.parse_contract_json(source)
-                actual = assets.canonical_json_bytes(decoded)
-                expected = bytes.fromhex(expected_hex)
-                self.assertEqual(actual, expected)
-                self.assertEqual(len(actual), length)
-                self.assertEqual(hashlib.sha256(actual).hexdigest(), expected_sha256)
-                self.assertFalse(actual.startswith(b"\xef\xbb\xbf"))
-                self.assertFalse(actual.endswith(b"\n"))
+@lru_cache(maxsize=1)
+def _core_producer_root() -> Path:
+    if (os.environ.get("GITHUB_ACTIONS") != "true"
+            or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"):
+        raise RuntimeError("Real Core producer tests require a GitHub-hosted runner")
+    value = os.environ.get("QFLI_TOOLCHAIN_CORE_ROOT")
+    if not value or not Path(value).is_absolute():
+        raise RuntimeError("QFLI_TOOLCHAIN_CORE_ROOT must name the accepted Core checkout")
+    root = Path(value)
+    for revision, expected in (
+        ("HEAD", CORE_PRODUCER_REF),
+        (f"HEAD:{CORE_PRODUCER_PATH}", CORE_PRODUCER_BLOB),
+    ):
+        result = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", revision],
+            check=True, capture_output=True, text=True, timeout=30,
+        )
+        if result.stdout.strip() != expected:
+            raise RuntimeError(f"Core producer checkout differs at {revision}")
+    source = root / CORE_PRODUCER_PATH
+    committed = subprocess.run(
+        ["git", "-C", str(root), "show", f"{CORE_PRODUCER_REF}:{CORE_PRODUCER_PATH}"],
+        check=True, capture_output=True, timeout=30,
+    ).stdout
+    if source.is_symlink() or not source.is_file() or source.read_bytes() != committed:
+        raise RuntimeError("Core producer working source differs from accepted blob")
+    return root
 
-    def test_frozen_primitive_rejections(self) -> None:
-        for name, source in CANONICAL_REJECT_VECTORS:
-            with self.subTest(vector=name), self.assertRaises(assets.AssetPreparationError):
-                assets.canonical_json_bytes(assets.parse_contract_json(source))
+
+def run_core_producer(
+    input_path: Path, output_path: Path, digest_path: Path, *, check=False,
+) -> subprocess.CompletedProcess:
+    """Invoke the actual accepted CLI; callers must inspect/raise on its exit."""
+    root = _core_producer_root()
+    arguments = [
+        "dart", "run", CORE_PRODUCER_PATH,
+        "--input", str(input_path.absolute()),
+        "--output", str(output_path.absolute()),
+        "--digest-output", str(digest_path.absolute()),
+    ]
+    if check:
+        arguments.append("--check")
+    return subprocess.run(
+        arguments, cwd=root, capture_output=True, timeout=120,
+    )
+
+
+def generate_and_check_capability_outputs(
+    input_path: Path, output_path: Path, digest_path: Path,
+) -> None:
+    """Model the workflow's fail-closed generation/check sequence, without mocks."""
+    run_core_producer(input_path, output_path, digest_path).check_returncode()
+    run_core_producer(input_path, output_path, digest_path, check=True).check_returncode()
+
+
+@lru_cache(maxsize=1)
+def _accepted_capability_fixture() -> tuple[bytes, bytes, bytes]:
+    source = REPOSITORY / "toolchain/capabilities.json"
+    original = source.read_bytes()
+    with tempfile.TemporaryDirectory(prefix="java-core-capabilities-") as directory:
+        output = Path(directory) / "capabilities.json"
+        digest = Path(directory) / "capabilities.sha256"
+        generate_and_check_capability_outputs(source, output, digest)
+        if source.read_bytes() != original:
+            raise AssertionError("Core producer changed the original Java input")
+        return original, output.read_bytes(), digest.read_bytes()
 
 
 def _pie(abi: str) -> bytes:
@@ -138,116 +150,25 @@ def _helper_jar() -> bytes:
     return output.getvalue()
 
 
-def _capabilities_bytes() -> bytes:
-    value = {
-        "schema": 1,
-        "protocol": assets.PROTOCOL,
-        "revision": 1,
-        "language": "java",
-        "languages": ["java"],
-        "platforms": {
-            "android": {
-                "actions": [
-                    {"action": "compile", "engine": "openjdk-17.0.20",
-                     "inputs": ["source"], "languages": ["java"],
-                     "mode": "artifact", "outputs": ["java-class"],
-                     "acceptedExtensions": [".java"], "stdinPolicy": "none"},
-                    {"action": "run", "engine": "openjdk-17.0.20",
-                     "inputs": ["java-class", "source"], "languages": ["java"],
-                     "mode": "vm", "outputs": [], "stdinPolicy": "request-only"},
-                ],
-                "commands": {}, "delivery": "jsonl", "nestedPath": False,
-                "presentation": "caller",
-            },
-            "ohos": {
-                "actions": [], "commands": {}, "delivery": "none",
-                "nestedPath": False, "presentation": "receiver",
-            },
-        },
-    }
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"),
-                      sort_keys=True).encode("utf-8") + b"\n"
-
-
-def _capabilities_with_engine_json(engine_json: bytes) -> bytes:
-    marker = b'"openjdk-17.0.20"'
-    source = _capabilities_bytes()
-    if source.count(marker) != 2:
-        raise AssertionError("Capability fixture engine count changed")
-    return source.replace(marker, engine_json)
-
-
-class CapabilityEngineTokenTests(unittest.TestCase):
-    def _validate_engine_json(self, engine_json: bytes) -> str:
-        document = assets.parse_contract_json(
-            _capabilities_with_engine_json(engine_json)
-        )
-        engine = document["platforms"]["android"]["actions"][0]["engine"]
-        assets.validate_capabilities(document)
-        return engine
-
-    def test_a45_accepts_each_visible_ascii_engine_token(self) -> None:
-        for codepoint in range(0x21, 0x7F):
-            engine = chr(codepoint)
-            with self.subTest(codepoint=codepoint):
-                self.assertEqual(
-                    self._validate_engine_json(json.dumps(engine).encode("ascii")),
-                    engine,
-                )
-
-    def test_a45_accepts_unicode_escaped_64_character_engine(self) -> None:
-        engine = "".join(chr(codepoint) for codepoint in range(0x21, 0x21 + 64))
-        escaped = b'"' + "".join(f"\\u{ord(char):04x}" for char in engine).encode("ascii") + b'"'
-        self.assertEqual(self._validate_engine_json(escaped), engine)
-
-    def test_a45_accepts_escaped_quote_and_backslash(self) -> None:
-        vectors = ((br'"\""', '"'), (br'"\\"', "\\"))
-        for engine_json, expected in vectors:
-            with self.subTest(expected=expected):
-                self.assertEqual(self._validate_engine_json(engine_json), expected)
-
-    def test_a45_preserves_case_and_opaque_punctuation_exactly(self) -> None:
-        for engine in ("A", "a", "/", "%2F"):
-            with self.subTest(engine=engine):
-                self.assertEqual(
-                    self._validate_engine_json(json.dumps(engine).encode("ascii")),
-                    engine,
-                )
-        self.assertNotEqual(
-            self._validate_engine_json(b'"/"'),
-            self._validate_engine_json(b'"%2F"'),
-        )
-
-    def test_a45_rejects_non_full_matches_wrong_types_and_outliers(self) -> None:
-        invalid_engines = [""]
-        invalid_engines.extend(chr(codepoint) for codepoint in range(0x00, 0x21))
-        invalid_engines.extend(("!\n", "\x7f", "é", "\u0080", "!" * 65))
-        for engine in invalid_engines:
-            engine_json = json.dumps(engine, ensure_ascii=True).encode("ascii")
-            with self.subTest(engine=repr(engine)), self.assertRaises(
-                assets.AssetPreparationError,
-            ):
-                document = assets.parse_contract_json(
-                    _capabilities_with_engine_json(engine_json)
-                )
-                assets.validate_capabilities(document)
-
-        for engine_json in (b'1', b'true', b'null', b'[]', b'{}'):
-            with self.subTest(engine_json=engine_json), self.assertRaises(
-                assets.AssetPreparationError,
-            ):
-                document = assets.parse_contract_json(
-                    _capabilities_with_engine_json(engine_json)
-                )
-                assets.validate_capabilities(document)
-
-
 class AssetPreparationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.original_input, cls.core_capability_bytes, cls.core_digest_bytes = (
+            _accepted_capability_fixture()
+        )
+
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory(prefix="java-toolchain-assets-")
         self.root = Path(self.temporary.name)
         (self.root / "toolchain").mkdir()
-        (self.root / "toolchain/capabilities.json").write_bytes(_capabilities_bytes())
+        self.capabilities_input = self.root / "toolchain/capabilities.json"
+        self.capabilities_input.write_bytes(self.original_input)
+        pair = self.root / "core-capabilities"
+        pair.mkdir()
+        self.capabilities_output = pair / "capabilities.json"
+        self.capabilities_digest = pair / "capabilities.sha256"
+        self.capabilities_output.write_bytes(self.core_capability_bytes)
+        self.capabilities_digest.write_bytes(self.core_digest_bytes)
         self.records = []
         self.native_bytes = {}
         self.archives = {}
@@ -316,7 +237,8 @@ class AssetPreparationTests(unittest.TestCase):
     def prepare(self):
         return assets.prepare_toolchain_assets(
             root=self.root, native_records=self.records, helper_jar=_helper_jar(),
-            driver_dir=self.driver_dir,
+            driver_dir=self.driver_dir, capabilities_output=self.capabilities_output,
+            capabilities_digest=self.capabilities_digest,
         )
 
     def refresh_hash(self, abi: str, relative: str) -> None:
@@ -362,8 +284,15 @@ class AssetPreparationTests(unittest.TestCase):
                              next(row for row in rows if row["file"] == "libqfli_java.so")["sha256"])
         capabilities = (assets_root / "capabilities.json").read_bytes()
         self.assertFalse(capabilities.endswith(b"\n"))
-        self.assertEqual(capabilities, assets.canonical_json_bytes(
-            assets.parse_canonical_json(capabilities)))
+        self.assertEqual(capabilities, self.core_capability_bytes)
+        self.assertEqual(manifest["capabilities"], json.loads(self.core_capability_bytes))
+        self.assertEqual(manifest["languages"], manifest["capabilities"]["languages"])
+        self.assertEqual(report["capabilitiesSha256"], self.core_digest_bytes.decode("ascii"))
+        self.assertEqual(hashlib.sha256(capabilities).hexdigest().encode("ascii"),
+                         self.core_digest_bytes)
+        self.assertEqual(self.capabilities_input.read_bytes(), self.original_input)
+        self.assertEqual(self.capabilities_output.read_bytes(), self.core_capability_bytes)
+        self.assertEqual(self.capabilities_digest.read_bytes(), self.core_digest_bytes)
         self.assertEqual(report["abis"], list(assets.ABIS))
         self.assertEqual(report["manifestSha256"], hashlib.sha256(manifest_bytes).hexdigest())
         self.assertEqual(report["nativeSource"], {
@@ -406,7 +335,7 @@ class AssetPreparationTests(unittest.TestCase):
         expected = {
             "schema": 1, "platform": "android", "packageName": "com.azurekiln.qfli.java.toolchain",
             "languages": ["java"], "toolchainVersion": "17.0.20",
-            "capabilities": json.loads(_capabilities_bytes()), "actions": ["compile", "run"],
+            "capabilities": json.loads(self.core_capability_bytes), "actions": ["compile", "run"],
             "commands": {}, "driver": {"file": "libqfli_toolchain.so", "kind": "pie"},
             "nativeFiles": sorted(expected_native, key=lambda row: (row["abi"], row["file"])),
             "assets": {
@@ -717,11 +646,182 @@ class AssetPreparationTests(unittest.TestCase):
                 with self.assertRaises(assets.AssetPreparationError):
                     assets.inspect_elf_file(pie_path, abi)
 
-    def test_capability_copy_uses_recursive_canonical_bytes(self) -> None:
-        canonical = assets.canonical_json_bytes(
-            assets.parse_contract_json(_capabilities_bytes()))
-        self.assertEqual(assets._load_capabilities(self.root)[0], canonical)
-        self.assertFalse(canonical.endswith(b"\n"))
+    def test_pair_loader_preserves_actual_core_bytes_digest_and_projection(self) -> None:
+        body, digest, document = assets.load_capability_outputs(
+            self.capabilities_output, self.capabilities_digest,
+        )
+        self.assertEqual(body, self.core_capability_bytes)
+        self.assertEqual(digest.encode("ascii"), self.core_digest_bytes)
+        self.assertEqual(document, json.loads(body))
+        self.assertFalse(body.endswith(b"\n"))
+        self.assertFalse(self.core_digest_bytes.endswith(b"\n"))
+
+    def test_missing_pair_member_fails_before_staging_without_fallback(self) -> None:
+        for path in (self.capabilities_output, self.capabilities_digest):
+            with self.subTest(path=path.name):
+                saved = path.with_suffix(".saved")
+                path.rename(saved)
+                try:
+                    with self.assertRaises(assets.AssetPreparationError):
+                        self.prepare()
+                    self.assertFalse((self.output / "assets").exists())
+                    self.assertEqual(self.capabilities_input.read_bytes(), self.original_input)
+                finally:
+                    saved.rename(path)
+
+    def test_corrupt_pair_and_nonexact_digest_fail_before_staging(self) -> None:
+        valid_body, valid_digest = self.core_capability_bytes, self.core_digest_bytes
+        cases = (
+            (valid_body, b""),
+            (valid_body, valid_digest + b"\n"),
+            (valid_body, valid_digest + b"\r\n"),
+            (valid_body, b" " + valid_digest),
+            (valid_body, valid_digest.upper()),
+            (valid_body, b"0" * 64),
+            (valid_body, b"g" * 64),
+            (valid_body, b"\xff" * 64),
+            (valid_body + b" ", valid_digest),
+            (valid_body + b"\n", hashlib.sha256(valid_body + b"\n").hexdigest().encode("ascii")),
+            (b"not JSON", hashlib.sha256(b"not JSON").hexdigest().encode("ascii")),
+            (b"\xff", hashlib.sha256(b"\xff").hexdigest().encode("ascii")),
+        )
+        for body, digest in cases:
+            with self.subTest(body=body[-8:], digest=digest[:8]):
+                self.capabilities_output.write_bytes(body)
+                self.capabilities_digest.write_bytes(digest)
+                with self.assertRaises(assets.AssetPreparationError):
+                    self.prepare()
+                self.assertFalse((self.output / "assets").exists())
+        self.assertEqual(self.capabilities_input.read_bytes(), self.original_input)
+
+    def test_pair_requires_regular_files_and_unlinked_ancestors(self) -> None:
+        for path in (self.capabilities_output, self.capabilities_digest):
+            saved = path.with_suffix(".saved")
+            path.rename(saved)
+            try:
+                path.mkdir()
+                with self.assertRaises(assets.AssetPreparationError):
+                    self.prepare()
+                path.rmdir()
+                path.symlink_to(saved)
+                with self.assertRaises(assets.AssetPreparationError):
+                    self.prepare()
+                path.unlink()
+                if hasattr(os, "mkfifo"):
+                    os.mkfifo(path)
+                    with self.assertRaises(assets.AssetPreparationError):
+                        self.prepare()
+                    path.unlink()
+            finally:
+                if path.exists() or path.is_symlink():
+                    if path.is_dir() and not path.is_symlink():
+                        path.rmdir()
+                    else:
+                        path.unlink()
+                saved.rename(path)
+        linked = self.root / "linked-core"
+        linked.symlink_to(self.capabilities_output.parent, target_is_directory=True)
+        for output in (
+            linked / self.capabilities_output.name,
+            linked / ".." / self.capabilities_output.parent.name / self.capabilities_output.name,
+        ):
+            with self.subTest(output=output), self.assertRaises(assets.AssetPreparationError):
+                assets.load_capability_outputs(output, self.capabilities_digest)
+        self.assertFalse((self.output / "assets").exists())
+
+    def test_core_rejects_untouched_raw_duplicate_and_numeric_lexemes(self) -> None:
+        # These are boundary wiring checks, not a second capability grammar suite.
+        source = self.original_input
+        cases = [("decoded-duplicate", source.replace(
+            b'"schema":1', b'"schema":1,"\\u0073chema":1', 1,
+        ))]
+        for field in (b"schema", b"revision"):
+            marker = b'"' + field + b'":1'
+            self.assertEqual(source.count(marker), 1)
+            for number in (b"1.0", b"1e0"):
+                cases.append(((field + number).decode("ascii"), source.replace(
+                    marker, b'"' + field + b'":' + number, 1,
+                )))
+        for name, original in cases:
+            with self.subTest(name=name):
+                directory = self.root / name
+                directory.mkdir()
+                input_path = directory / "input.json"
+                output_path = directory / "output.json"
+                digest_path = directory / "digest.sha256"
+                input_path.write_bytes(original)
+                result = run_core_producer(input_path, output_path, digest_path)
+                self.assertNotEqual(result.returncode, 0, result.stderr.decode(errors="replace"))
+                self.assertNotEqual(run_core_producer(
+                    input_path, output_path, digest_path, check=True,
+                ).returncode, 0)
+                self.assertFalse(output_path.exists())
+                self.assertFalse(digest_path.exists())
+                self.assertEqual(input_path.read_bytes(), original)
+
+    def test_failed_real_generation_does_not_consume_even_an_existing_pair(self) -> None:
+        original = self.original_input.replace(b'"schema":1', b'"schema":1e0', 1)
+        self.assertNotEqual(original, self.original_input)
+        self.capabilities_input.write_bytes(original)
+        # Existing valid outputs must not make a failed producer sequence pass.
+        with self.assertRaises(subprocess.CalledProcessError):
+            generate_and_check_capability_outputs(
+                self.capabilities_input, self.capabilities_output, self.capabilities_digest,
+            )
+            self.prepare()
+        self.assertFalse((self.output / "assets").exists())
+        self.assertEqual(self.capabilities_output.read_bytes(), self.core_capability_bytes)
+        self.assertEqual(self.capabilities_digest.read_bytes(), self.core_digest_bytes)
+        self.assertEqual(self.capabilities_input.read_bytes(), original)
+
+    def test_failed_real_check_does_not_consume_or_repair_drift(self) -> None:
+        for path, corrupted in (
+            (self.capabilities_output, self.core_capability_bytes + b" "),
+            (self.capabilities_digest, self.core_digest_bytes + b"\n"),
+        ):
+            with self.subTest(path=path.name):
+                generate_and_check_capability_outputs(
+                    self.capabilities_input, self.capabilities_output, self.capabilities_digest,
+                )
+                path.write_bytes(corrupted)
+                with self.assertRaises(subprocess.CalledProcessError):
+                    run_core_producer(
+                        self.capabilities_input, self.capabilities_output,
+                        self.capabilities_digest, check=True,
+                    ).check_returncode()
+                    self.prepare()
+                self.assertEqual(path.read_bytes(), corrupted)
+                self.assertFalse((self.output / "assets").exists())
+                self.assertEqual(self.capabilities_input.read_bytes(), self.original_input)
+
+    def test_large_whitespace_input_reaches_real_core_without_python_normalization(self) -> None:
+        original = b" " * (17 * 1024) + self.original_input + b"\n\t"
+        self.capabilities_input.write_bytes(original)
+        generate_and_check_capability_outputs(
+            self.capabilities_input, self.capabilities_output, self.capabilities_digest,
+        )
+        self.assertEqual(self.capabilities_input.read_bytes(), original)
+        self.assertEqual(self.capabilities_output.read_bytes(), self.core_capability_bytes)
+        self.assertEqual(self.capabilities_digest.read_bytes(), self.core_digest_bytes)
+        report = self.prepare()
+        self.assertEqual((self.output / "assets/qfli-toolchain/capabilities.json").read_bytes(),
+                         self.core_capability_bytes)
+        self.assertEqual(report["capabilitiesSha256"].encode("ascii"), self.core_digest_bytes)
+        self.assertEqual(self.capabilities_input.read_bytes(), original)
+
+    def test_prepare_cli_requires_both_output_paths_before_other_work(self) -> None:
+        base = [sys.executable, str(REPOSITORY / "tools/ci_java_toolchain_assets.py"),
+                "prepare", "--root", str(self.root)]
+        for flags, missing in (
+            ([], "--capabilities-output"),
+            (["--capabilities-output", str(self.capabilities_output)], "--capabilities-digest"),
+            (["--capabilities-digest", str(self.capabilities_digest)], "--capabilities-output"),
+        ):
+            with self.subTest(missing=missing):
+                result = subprocess.run(base + flags, capture_output=True, timeout=30)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(missing.encode("ascii"), result.stderr)
+        self.assertFalse((self.output / "assets").exists())
 
 
 if __name__ == "__main__":

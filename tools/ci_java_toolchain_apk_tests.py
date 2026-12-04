@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Hosted-only adversarial checks for the Java extension APK inspector.
 
-The package and native inputs are synthetic ZIP/ELF/XML data. SDK command
-execution is mocked except for watchdog-isolated Python subprocess fixtures.
-These tests do not build APKs or install an Android SDK.
+Package and native inputs are synthetic ZIP/ELF/XML data, but capability pairs
+come only from the actual pinned Core CLI followed by its successful --check.
+SDK commands remain mocked except for watchdog-isolated Python subprocess
+fixtures. These tests do not build APKs or install an Android SDK.
 """
 
 from __future__ import annotations
 
 import contextlib
+import copy
 import hashlib
 import io
 import json
@@ -34,6 +36,7 @@ sys.path.insert(0, str(REPOSITORY / "tools"))
 import ci_android_package_identity
 import ci_java_toolchain_apk as apk_inspector
 import ci_java_toolchain_assets as assets
+from ci_java_toolchain_assets_tests import run_core_producer
 
 ANDROID = "http://schemas.android.com/apk/res/android"
 ANDROID_TAG = "{" + ANDROID + "}"
@@ -111,15 +114,23 @@ def _write_zip(path: Path, members: dict[str, bytes], *, stored: set[str] | None
 class SyntheticPackage:
     """One correctly staged dual-ABI package and its decoded manifest."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, capability_pair: tuple[bytes, bytes]):
         self.root = root
         self.prepared = root / "build/toolchain"
         self.asset_dir = self.prepared / "assets/qfli-toolchain"
         self.jni_dir = self.prepared / "jniLibs"
         self.asset_dir.mkdir(parents=True)
-        self.capabilities = json.loads((REPOSITORY / "toolchain/capabilities.json").read_text(
-            encoding="utf-8"))
-        self.capability_bytes = assets.canonical_json_bytes(self.capabilities)
+        # Copy only bytes from a successful actual producer + --check fixture.
+        # Evidence inputs stay outside the packaged asset allowlist.
+        pair_dir = root / "core-capabilities"
+        pair_dir.mkdir()
+        self.capabilities_output = pair_dir / "capabilities.json"
+        self.capabilities_digest = pair_dir / "capabilities.sha256"
+        self.capabilities_output.write_bytes(capability_pair[0])
+        self.capabilities_digest.write_bytes(capability_pair[1])
+        self.capability_bytes, self.capability_hash, self.capabilities = assets.load_capability_outputs(
+            self.capabilities_output, self.capabilities_digest,
+        )
         (self.asset_dir / "capabilities.json").write_bytes(self.capability_bytes)
         self.helper = _helper_jar()
         (self.asset_dir / "qfli-toolchain.jar").write_bytes(self.helper)
@@ -299,7 +310,8 @@ class SyntheticPackage:
                 returncode=0, stdout=stdout.encode("utf-8"),
             ))
         return apk_inspector.inspect_apk(
-            apk or self.apk, self.prepared, environ=self.environment,
+            apk or self.apk, self.prepared, capabilities_output=self.capabilities_output,
+            capabilities_digest=self.capabilities_digest, environ=self.environment,
             runner=runner, sdk_tools=self.sdk,
         )
 
@@ -647,11 +659,24 @@ def tool_descendant(script, *, escaped=False, close_child_pipes=False):
 
 
 class ApkInspectionHostedTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.core_temporary = tempfile.TemporaryDirectory(prefix="java-apk-core-producer-")
+        cls.addClassCleanup(cls.core_temporary.cleanup)
+        pair_dir = Path(cls.core_temporary.name)
+        output = pair_dir / "capabilities.json"
+        digest = pair_dir / "capabilities.sha256"
+        # No Python JSON read or normalization of the source before Core.
+        source = REPOSITORY / "toolchain/capabilities.json"
+        run_core_producer(source, output, digest).check_returncode()
+        run_core_producer(source, output, digest, check=True).check_returncode()
+        cls.capability_pair = (output.read_bytes(), digest.read_bytes())
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="java-toolchain-apk-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        self.package = SyntheticPackage(self.root)
+        self.package = SyntheticPackage(self.root, self.capability_pair)
 
     def test_valid_dual_abi_package_has_canonical_manifest_and_exact_staged_inventory(self):
         report = self.package.inspect()
@@ -683,10 +708,159 @@ class ApkInspectionHostedTests(unittest.TestCase):
         self.assertEqual(report["sdk"]["zipalign"]["arguments"], ["-c", "-P", "16", "4"])
         self.assertEqual(report["manifest"]["member"], "AndroidManifest.xml")
 
+    def test_noncanonical_raw_input_is_staged_as_exact_actual_core_output(self):
+        source = self.root / "noncanonical-capabilities.json"
+        original = (REPOSITORY / "toolchain/capabilities.json").read_bytes()
+        self.assertIn(b'"language":', original)
+        raw = b" \r\n" + original.replace(b'"language":', br'"\u006canguage" : ', 1) + b"\t"
+        source.write_bytes(raw)
+        output = self.root / "noncanonical-core.json"
+        digest = self.root / "noncanonical-core.sha256"
+        run_core_producer(source, output, digest).check_returncode()
+        run_core_producer(source, output, digest, check=True).check_returncode()
+        pair = (output.read_bytes(), digest.read_bytes())
+        self.assertNotEqual(pair[0], raw)
+        self.assertEqual(source.read_bytes(), raw, "Core must not rewrite the raw input")
+        self.assertEqual(pair, self.capability_pair)
+        self.assertFalse(pair[0].endswith(b"\n"))
+        self.assertRegex(pair[1], rb"\A[0-9a-f]{64}\Z")
+        self.assertEqual(pair[1], hashlib.sha256(pair[0]).hexdigest().encode("ascii"))
+        package = SyntheticPackage(self.root / "noncanonical-package", pair)
+        report = package.inspect()
+        self.assertEqual((package.asset_dir / "capabilities.json").read_bytes(), pair[0])
+        with zipfile.ZipFile(package.apk) as archive:
+            self.assertEqual(archive.read("assets/qfli-toolchain/capabilities.json"), pair[0])
+        self.assertEqual(report["manifest"]["capabilitiesSha256"], pair[1].decode("ascii"))
+
+    def test_actual_core_rejects_raw_duplicates_and_number_lexemes_before_projection(self):
+        original = (REPOSITORY / "toolchain/capabilities.json").read_bytes()
+        cases = (
+            ("duplicate", b'"schema":1', br'"schema":1,"\u0073chema":1'),
+            ("fraction", b'"revision":1', b'"revision":1.0'),
+            ("exponent", b'"revision":1', b'"revision":1e0'),
+        )
+        for name, token, replacement in cases:
+            with self.subTest(name=name):
+                self.assertEqual(original.count(token), 1)
+                source = self.root / f"raw-{name}.json"
+                output = self.root / f"rejected-{name}.json"
+                digest = self.root / f"rejected-{name}.sha256"
+                raw = original.replace(token, replacement, 1)
+                source.write_bytes(raw)
+                for check in (False, True):
+                    completed = run_core_producer(source, output, digest, check=check)
+                    self.assertNotEqual(completed.returncode, 0, "Actual Core admitted invalid raw input")
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        completed.check_returncode()
+                    self.assertFalse(output.exists())
+                    self.assertFalse(digest.exists())
+                self.assertEqual(source.read_bytes(), raw)
+
+    def test_missing_core_pair_fails_without_using_sdk_commands_or_staged_fallback(self):
+        for missing in ("output", "digest"):
+            with self.subTest(missing=missing):
+                runner = mock.Mock()
+                output = self.package.capabilities_output
+                digest = self.package.capabilities_digest
+                with self.assertRaises((apk_inspector.ApkInspectionError, OSError)):
+                    apk_inspector.inspect_apk(
+                        self.package.apk, self.package.prepared,
+                        capabilities_output=self.root / "absent.json" if missing == "output" else output,
+                        capabilities_digest=self.root / "absent.sha256" if missing == "digest" else digest,
+                        environ=self.package.environment, sdk_tools=self.package.sdk, runner=runner,
+                    )
+                runner.assert_not_called()
+
+    def test_core_pair_byte_drift_is_rejected_without_repair(self):
+        canonical, digest = self.capability_pair
+        cases = (
+            (canonical + b"\n", digest),
+            (canonical + b"\n", hashlib.sha256(canonical + b"\n").hexdigest().encode("ascii")),
+            (canonical, digest + b"\n"),
+            (canonical, b"A" * 64),
+            (canonical, b"g" * 64),
+            (canonical, b"0" * 64),
+            (canonical, digest[:-1]),
+            (canonical, b" " + digest),
+        )
+        for index, (changed, changed_digest) in enumerate(cases):
+            with self.subTest(case=index):
+                self.package.capabilities_output.write_bytes(changed)
+                self.package.capabilities_digest.write_bytes(changed_digest)
+                runner = mock.Mock()
+                with self.assertRaises(apk_inspector.ApkInspectionError):
+                    self.package.inspect(runner=runner)
+                runner.assert_not_called()
+                self.assertEqual(self.package.capabilities_output.read_bytes(), changed)
+                self.assertEqual(self.package.capabilities_digest.read_bytes(), changed_digest)
+                self.assertEqual((self.package.asset_dir / "capabilities.json").read_bytes(), canonical)
+
+    def test_other_valid_core_pair_cannot_match_stale_prepared_capabilities(self):
+        original = (REPOSITORY / "toolchain/capabilities.json").read_bytes()
+        self.assertEqual(original.count(b'"revision":1'), 1)
+        source = self.root / "different-valid-source.json"
+        source.write_bytes(original.replace(b'"revision":1', b'"revision":2', 1))
+        run_core_producer(
+            source, self.package.capabilities_output, self.package.capabilities_digest,
+        ).check_returncode()
+        run_core_producer(
+            source, self.package.capabilities_output, self.package.capabilities_digest, check=True,
+        ).check_returncode()
+        with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "capability bytes differ"):
+            self.package.inspect()
+
+    def test_semantically_equal_staged_capability_bytes_must_match_core_exactly(self):
+        path = self.package.asset_dir / "capabilities.json"
+        canonical = self.package.capability_bytes
+        for changed in (canonical + b"\n", b" " + canonical,
+                        canonical.replace(b'"java"', br'"\u006aava"', 1)):
+            with self.subTest(changed=changed[:30]):
+                self.assertNotEqual(changed, canonical)
+                path.write_bytes(changed)
+                with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "capability bytes differ"):
+                    self.package.inspect()
+
+    def test_apk_capability_bytes_must_equal_core_and_prepared_bytes(self):
+        member = "assets/qfli-toolchain/capabilities.json"
+        canonical = self.package.capability_bytes
+        members = dict(self.package.apk_members)
+        members[member] = canonical.replace(b'"java"', b'"lava"', 1)
+        self.assertNotEqual(members[member], canonical)
+        self.assertEqual(len(members[member]), len(canonical))
+        changed = self.package.write_apk(members=members, path=self.root / "capability-drift.apk")
+        with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "APK bytes differ"):
+            self.package.inspect(apk=changed)
+
+    def test_core_pair_sidecars_are_not_packaged_assets(self):
+        (self.package.asset_dir / "capabilities.sha256").write_bytes(self.capability_pair[1])
+        with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "frozen Java asset layout"):
+            self.package.inspect()
+
+    def test_embedded_capability_projection_keeps_recursive_json_types(self):
+        for field in ("schema", "revision", "nestedPath", "languages", "actions"):
+            with self.subTest(field=field):
+                document = copy.deepcopy(self.package.manifest)
+                projected = document["capabilities"]
+                if field in ("schema", "revision"):
+                    projected[field] = True
+                elif field == "nestedPath":
+                    projected["platforms"]["android"][field] = 0
+                elif field == "languages":
+                    projected[field] = "java"
+                else:
+                    projected["platforms"]["android"][field] = {}
+                (self.package.asset_dir / "manifest.json").write_bytes(
+                    assets.canonical_json_bytes(document),
+                )
+                with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "identity disagrees"):
+                    self.package.inspect()
+
     def test_inspection_requires_github_actions(self):
         with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "GitHub Actions"):
             apk_inspector.inspect_apk(
                 self.package.apk, self.package.prepared,
+                capabilities_output=self.package.capabilities_output,
+                capabilities_digest=self.package.capabilities_digest,
                 environ={**self.package.environment, "GITHUB_ACTIONS": "false"},
                 sdk_tools=self.package.sdk,
             )
@@ -883,8 +1057,10 @@ class ApkInspectionHostedTests(unittest.TestCase):
             return mock.Mock(returncode=0, stdout=output.encode("utf-8"))
 
         report = apk_inspector.inspect_apk(
-            self.package.apk, self.package.prepared, environ=environment,
-            sdk_tools=selected, runner=runner,
+            self.package.apk, self.package.prepared,
+            capabilities_output=self.package.capabilities_output,
+            capabilities_digest=self.package.capabilities_digest,
+            environ=environment, sdk_tools=selected, runner=runner,
         )
         self.assertEqual(report["sdk"]["manifestTool"]["classpath"], str(classpath.resolve()))
         self.assertEqual(report["sdk"]["manifestTool"]["classpathSha256"],
@@ -910,6 +1086,8 @@ class ApkInspectionHostedTests(unittest.TestCase):
         with self.assertRaises(apk_inspector.ApkInspectionError):
             apk_inspector.inspect_apk(
                 self.package.apk, self.package.prepared,
+                capabilities_output=self.package.capabilities_output,
+                capabilities_digest=self.package.capabilities_digest,
                 environ=self.package.environment, sdk_tools=tools, runner=runner,
             )
         runner.assert_not_called()
@@ -935,6 +1113,18 @@ class ApkInspectionHostedTests(unittest.TestCase):
                 "ANDROID_HOME": str(first), "ANDROID_SDK_ROOT": str(second),
             })
 
+    def test_cli_requires_explicit_core_pair_paths_without_defaults(self):
+        report_path = self.root / "missing-pair-report.json"
+        base = ["inspect", "--apk", str(self.package.apk),
+                "--prepared-dir", str(self.package.prepared), "--report", str(report_path)]
+        for supplied in ([], ["--capabilities-output", str(self.package.capabilities_output)],
+                         ["--capabilities-digest", str(self.package.capabilities_digest)]):
+            with self.subTest(supplied=supplied), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as failure:
+                    apk_inspector.main(base + supplied)
+                self.assertEqual(failure.exception.code, 2)
+                self.assertFalse(report_path.exists())
+
     def test_cli_inspect_writes_a_development_report_using_sdk_tools(self):
         report_path = self.root / "reports/apk.json"
         commands = []
@@ -956,7 +1146,10 @@ class ApkInspectionHostedTests(unittest.TestCase):
                 contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
             result = apk_inspector.main([
                 "inspect", "--apk", str(self.package.apk),
-                "--prepared-dir", str(self.package.prepared), "--report", str(report_path),
+                "--prepared-dir", str(self.package.prepared),
+                "--capabilities-output", str(self.package.capabilities_output),
+                "--capabilities-digest", str(self.package.capabilities_digest),
+                "--report", str(report_path),
             ])
         self.assertEqual(result, 0, stderr.getvalue())
         self.assertEqual(stderr.getvalue(), "")
