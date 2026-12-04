@@ -374,7 +374,7 @@ class CoreHelperTests(unittest.TestCase):
 
     def test_linked_core_root_is_refused_without_touching_the_accepted_root(self) -> None:
         fixture = self.isolated_core()
-        link = self.root / "linked-core"
+        link = self.root / "linked-core-root"
         link.symlink_to(fixture, target_is_directory=True)
         paths = self.case("linked-core", seeded=True, logs=True)
         self.assert_preflight_refusal(paths, core=link)
