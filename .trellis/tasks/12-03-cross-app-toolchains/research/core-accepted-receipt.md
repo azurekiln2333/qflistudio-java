@@ -10,9 +10,16 @@ a Java dependency pin wave or accept device execution.
 - Accepted implementation: `97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`,
   PR 5 merged at `2026-12-04T02:46:20Z` from head
   `552f57d416fb63e03f598b2da5f467275d46752f`.
-- Durable receipt commit: `0fff0893c8faee2d2a6f72d5c703d5d9acdbe74a`.
-- Receipt path: `.trellis/tasks/12-03-cross-app-toolchains/research/accepted-merge-receipt.md`.
-- Receipt blob: `2adbaa469ba2178c3a903ff133572d4a7ddf1ad5`.
+- Archived receipt commit: `d45a0415cc66f6a1a6b455c81235efbbeb464103`.
+- Receipt path: `.trellis/tasks/archive/2026-12/12-03-cross-app-toolchains/research/accepted-merge-receipt.md`.
+- Receipt blob: `5da314cd7c215c78ec9eb5e05e557833b28ea54f`.
+
+The original receipt was committed at
+`0fff0893c8faee2d2a6f72d5c703d5d9acdbe74a`, blob
+`2adbaa469ba2178c3a903ff133572d4a7ddf1ad5`, under the active task path.
+The archive changes its location and adds maintenance history. Use the accepted
+implementation merge above for executable source, not either receipt commit.
+Main read the archived blob through GitHub's contents API on 2026-12-04.
 
 The completed primary API/log inventory binds main/push attempt 1 Core run
 `47254204593` to nine successful jobs and consumer run `47254204633` to two
@@ -52,7 +59,8 @@ owner receipt and completed hosted inventory; they were not reconstructed here.
 | --- | --- |
 | External Core source/producer acceptance | Received at the immutable identities above. |
 | Java Core dependency wave | Not authorized by this receipt. Preserve `8e031313ffc8d531c5a6b4d131f721f35da04c86`. |
-| Java canonical adapter and shared OHOS receiver | Not integrated. Require an assigned pin wave, exact shared bytes and platform identity/lifecycle evidence. |
+| Java Android canonical adapter | Integrated and hosted-accepted at `dbf3fceca11b9941c8adebd4b20be4a1cfb0b2bc` using a dedicated accepted producer checkout. See [the exact hosted receipt](core-producer-hosted.md). |
+| Java shared OHOS receiver | Not integrated. Require exact accepted shared bytes, the real port adapter and platform identity/lifecycle evidence. |
 | Next UID runtime | Next owner must supply accepted API 29 and actual 16 KiB x86_64 execution, harness/catalog and direct output receipts. Host/snapshot/package checks do not satisfy this gate. |
 | Candidate/gate/promotion | Accepted uploader/verifier pins and same-run/attempt evidence are absent. Java still emits a development candidate. |
 | Central Stage C and signing | Release owner retains the integration and production-signing gates. |

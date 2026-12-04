@@ -68,8 +68,20 @@ interop `47269630530` succeeded. The independent OHOS stop/reap unit passed
 acceptance remains open. External Core source acceptance is now durable at
 `97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`; see
 [the owner receipt mapping](research/core-accepted-receipt.md). It does not
-authorize a dependency pin wave. Steps 7-9 remain incomplete while Java
+authorize a dependency pin wave. Steps 7-9 remain incomplete while shared OHOS
 integration, Next UID, release verification and final main delivery are open.
+
+Android producer integration receipt, 2026-12-04: source
+`dbf3fceca11b9941c8adebd4b20be4a1cfb0b2bc` passed all 12 PR checks.
+Application packages `47307757294`, Cloud checks `47307757383` and Java OHOS
+interop `47307757381` completed successfully, all attempt 1. The dedicated
+Core checkout uses accepted implementation `97cad7ed`; product Core remains
+`8e031313`. Actual generation and same-argument check run before capability
+consumption. Hosted helper, assets and APK suites passed 12, 32 and 49 tests;
+the real Android extension passed SDK36 fixtures and final APK inspection.
+See [the scoped producer receipt](research/core-producer-hosted.md). This is
+PR source/package acceptance. The shared OHOS receiver, Next UID execution,
+release gate and main delivery remain incomplete.
 
 - Parser unit: hosted real malformed/unsafe requests, semantic fractional and
   exponent tokens, int64 boundary, UTF-8 paths, duplicate keys, search-only

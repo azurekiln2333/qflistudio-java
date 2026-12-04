@@ -65,8 +65,10 @@ and artifact.id values to match `[\x21-\x7e]{1,64}` in full. These IDs are
 opaque exact identities, including punctuation. They never supply a path,
 URI or shell expression. Generated Java archive IDs keep their fixed inventory
 identity; independent path, command, type and canonicalization rules remain.
-Hosted A45 vectors cover implemented admission/emission boundaries. Core's
-eventual accepted producer replaces the developmental capability validator.
+Hosted A45 vectors cover implemented admission/emission boundaries. The accepted
+Core producer now supplies canonical capability bytes and their digest through
+a dedicated checkout. Python consumers verify pair integrity and exact staged
+and APK bytes without a second capability grammar or canonicalizer.
 
 Next owns the complete 32 MiB/4096-file project snapshot and installed-package
 snapshot validation. Driver-owned outputs and temporary data remain separate.
@@ -77,10 +79,13 @@ remain in Next's supervisor group. A successful frame alone never proves cleanup
 
 ## Shared and release dependencies
 
-Current product Core pin remains until w6A supplies a green merged S3 SHA and
-exported API/source receipt. Core owns capability codecs/catalog and shared
+Product Core remains at `8e031313ffc8d531c5a6b4d131f721f35da04c86`.
+The accepted S3 implementation is
+`97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`; its dedicated producer checkout
+does not change the product dependency. Core owns capability codecs/catalog and shared
 OHOS auth, session, ZIP, cancellation and grants. Java owns only its runtime
 adapter and legacy compatibility. Shared ArkTS copies must be byte-identical.
+The Java shared OHOS adapter and its platform acceptance remain pending.
 
 The producer remains `.github/workflows/app-package.yml`. The final artifact is
 `qfli-toolchain-java-android`; its single APK member matches

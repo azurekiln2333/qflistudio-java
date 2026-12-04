@@ -1023,3 +1023,102 @@ frameworks/base source at `a59c3a5a3a218573fd293d5f3494c6f17903a1b4`,
 Do not wrap values in quotes, rewrite whitespace or alter actual resource
 references. This fixture correction leaves production metadata and decoding
 unchanged; acceptance requires a later real SDK36 hosted result.
+
+## Accepted Core capability producer (2026-12-04)
+
+### Scope
+
+The Android extension and hosted capability fixtures use the actual Core
+producer from a separate `qfli-toolchain-core` checkout. Pin implementation
+`97cad7ed134f6f9f3f1dae00a1a4a51586b4a524` and producer
+`tool/interop/canonicalize_capabilities.dart`, blob
+`a9f3e0142a5f57e4af02c98962518e3eb7b9d5dd`. Preserve the product dependency
+`ci_app_package.CORE_COMMIT=8e031313ffc8d531c5a6b4d131f721f35da04c86`.
+
+### Signatures
+
+On GitHub-hosted runners, prepare the accepted package and SDK, then invoke:
+
+```bash
+python -B tools/ci_java_toolchain_core.py setup \
+  --core "$QFLI_TOOLCHAIN_CORE_ROOT" --output "$RUNNER_TEMP/qfli-toolchain-core"
+python -B tools/ci_java_toolchain_core.py generate \
+  --core "$QFLI_TOOLCHAIN_CORE_ROOT" \
+  --input "$GITHUB_WORKSPACE/qflistudio-java/toolchain/capabilities.json" \
+  --output "$RUNNER_TEMP/qfli-toolchain-core/capabilities.json" \
+  --digest-output "$RUNNER_TEMP/qfli-toolchain-core/capabilities.sha256" \
+  --report "$RUNNER_TEMP/qfli-toolchain-core/generation.json"
+```
+
+The workflow creates the output directory first. Setup publishes
+`QFLI_TOOLCHAIN_CORE_ROOT`, `QFLI_FLUTTER_ROOT` and the SDK executable path.
+The tests require these absolute roots and hosted environment markers
+`GITHUB_ACTIONS=true` and `RUNNER_ENVIRONMENT=github-hosted`.
+Both `ci_java_toolchain_assets.py prepare` and `ci_java_toolchain_apk.py inspect`
+require `--capabilities-output PATH --capabilities-digest PATH`.
+The shared loader is `load_capability_outputs(Path, Path) -> (bytes, str, dict)`.
+
+### Contracts
+
+Run Core on the untouched raw input before Python decodes capabilities. Invoke
+generation, then the identical command with `--check`. Require both commands
+to succeed, source verification before and after, and unchanged raw input bytes.
+Use the real accepted package and its resolved dependencies. Copying the CLI
+into a replacement package does not preserve its codec authority.
+
+Stage Core's exact canonical bytes. Its 16 KiB ceiling applies to canonical
+output, not raw input containing whitespace. Canonical bytes have no terminal
+LF; the digest is exactly 64 lowercase ASCII hexadecimal bytes without LF.
+The loader verifies the output pair and supplies a decoded projection. It does
+not establish producer origin. Current successful workflow execution supplies
+that boundary; neither pair presence nor an old success report is acceptance.
+
+Python must not implement capability grammar, recanonicalize its resource or
+fall back to the raw declaration. General manifest/metadata serialization stays
+permitted. Manifest projection comparisons preserve JSON types, including
+boolean versus integer. Prepared assets and final APK must equal the original
+producer bytes. Keep digest, report and logs outside the packaged asset allowlist.
+
+### Validation and error matrix
+
+Before generation or evidence writes, preflight all six paths: raw input,
+canonical output, digest, report, `capabilities-generate.log` and
+`capabilities-check.log` (the logs share the report directory). Require absolute
+paths and existing real parent directories. Reject retained dot segments before
+normalization, symlink/nonregular leaves or ancestors, hardlinked files, equal
+or ancestor/descendant destinations, and overlap with the protected Core root.
+
+| Condition | Required outcome |
+| --- | --- |
+| Wrong HEAD/blob, changed package source or dependency override | Fail before producer execution |
+| Unsafe or aliased generation/evidence paths | Fail before writing; preserve existing files and receipt |
+| Actual generation/check fails after preflight | Write a failed receipt, raise and stop consumers |
+| Pair digest, prepared bytes, APK bytes or typed projection differs | Fail preparation or inspection |
+| Existing ready/generated receipt but current command fails | Fail the job; never consume stale output |
+
+### Cases
+
+Good: noncanonical raw whitespace produces exact Core bytes used by staging and
+the real APK. Base: canonical input round-trips with the same digest. Bad: a raw
+duplicate key or fractional/exponent numeric token is first parsed in Python,
+then rewritten into a declaration that Core accepts. Pass original bytes to Core
+so its actual codec decides admission.
+
+### Required hosted verification
+
+Run the helper, assets and APK suites with the accepted Core root and SDK.
+Use real generation and check, including invalid raw input with a stale valid
+pair, raw whitespace beyond 16 KiB, source drift in isolated hosted clones,
+six-path aliases, hidden symlink traversal and writers hardlinked to Core source.
+Assert failed preflight leaves bytes intact and no stale receipt grants success.
+Keep real SDK36 binary-manifest fixtures and final dual-ABI APK inspection.
+At `dbf3fce`, Cloud `47307757383` passed 12 helper, 32 assets and 49 APK cases;
+Application `47307757294` passed the real extension and six product packages.
+See the active task's `research/core-producer-hosted.md` for exact identities.
+
+### Wrong versus correct
+
+Wrong: accept a digest pair as proof that the accepted codec ran. Correct: require
+the pinned actual generation/check steps, then enforce pair integrity and exact
+consumer bytes. These PR/package results do not prove shared OHOS integration,
+Next UID execution, release promotion or main delivery.
