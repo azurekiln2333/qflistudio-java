@@ -164,7 +164,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/gradle-8.14-bin.zip" -d "$RUNNER_TEMP"
       - name: Package the standalone universal Android extension
         run: |
-          "$RUNNER_TEMP/gradle-8.14/bin/gradle" --no-daemon --console=plain -p android/toolchain assembleRelease
+          "$RUNNER_TEMP/gradle-8.14/bin/gradle" --no-daemon --console=plain --stacktrace -p android/toolchain assembleRelease 2>&1 | tee build/toolchain/reports/gradle-package.log
           mkdir -p build/toolchain/packages
           apks=(android/toolchain/build/outputs/apk/release/*.apk)
           test "${#apks[@]}" -eq 1
