@@ -221,9 +221,9 @@ class EvidenceAssertions:
                 self.assertEqual(absent['publicStatus'], 'not_inferred')
         return result
 
-    def assert_symbol(self, result, relative, symbol):
+    def assert_symbol(self, result, relative, symbol, kind=None):
         row = row_for(result, relative)
-        found = matches(row, symbol)
+        found = matches(row, symbol, kind)
         self.assertTrue(found, (relative, symbol, row.get('absences')))
         return found
 
@@ -417,6 +417,16 @@ declare function read(
         self.assertIn('options?: ReadOptions\n', item['signature'])
         self.assert_report(result, self.sdk, self.report)
 
+    def test_reexport_without_definition_does_not_satisfy_a_function_requirement(self):
+        self.write_source(IO, 'declare namespace fileIo { export { open }; }\n')
+        result = self.collect()
+        row = row_for(result, IO)
+        self.assertEqual(len(matches(row, 'fileIo.open', 'reexport')), 1)
+        self.assertIn({'symbol': 'fileIo.open', 'reason': 'declaration_missing',
+                       'context': ['fileIo'], 'publicStatus': 'not_inferred'}, row['absences'])
+        with self.assertRaises(AssertionError):
+            self.assert_symbol(result, IO, 'fileIo.open', 'function')
+
     def test_dynamic_static_overloads_retain_each_annotation_and_observed_type(self):
         self.write_source(MANAGER, '''declare namespace uriPermissionManager {
 /** @systemapi Dynamic restriction. */
@@ -494,17 +504,27 @@ function revokeUriPermission(uri: string, targetBundleName: string): Promise<voi
 
     def test_report_budget_never_publishes_truncated_success_restrictions(self):
         raw = ('declare namespace uriPermissionManager {\n'
-               + ''.join('/** ' + ('x' * 1700) + ' */\n'
+               + ''.join('/** ' + ('x' * 1500) + ' */\n'
                          + 'function grantUriPermission(uri: string): Promise<void>;\n'
                          for _ in range(14)) + '}\n')
         # Fill several independent files below their own byte/excerpt limits,
         # but over the aggregate report limit without patching a production limit.
-        self.write_source(MANAGER, raw)
-        self.write_source(SHORT_MANAGER, raw)
-        self.write_source(URI, 'declare namespace fileUri {\n'
-                          + ''.join('/** ' + ('y' * 1700) + ' */\n'
-                                    + 'function getUriFromPath(path: string): string;\n'
-                                    for _ in range(14)) + '}\n')
+        sources = {MANAGER: raw, SHORT_MANAGER: raw,
+                   URI: 'declare namespace fileUri {\n'
+                   + ''.join('/** ' + ('y' * 1500) + ' */\n'
+                             + 'function getUriFromPath(path: string): string;\n'
+                             for _ in range(14)) + '}\n'}
+        # Each declaration must succeed alone. This prevents a per-file parse
+        # or excerpt error from being hidden by the later report-size error.
+        for relative, source in sources.items():
+            self.write_source(relative, source)
+            self.assertEqual(self.collect()['status'], 'success')
+            if relative in SOURCES:
+                self.write_source(relative, SOURCES[relative])
+            else:
+                self.path(relative).unlink()
+        for relative, source in sources.items():
+            self.write_source(relative, source)
         result = self.assert_failure('report_limit')
         self.assertTrue(all(row.get('evidenceOmitted') == 'report_limit'
                             for row in result['declarations']))
@@ -627,10 +647,10 @@ class SelectedSDKTests(EvidenceAssertions, unittest.TestCase):
         wants = [row_for(self.result, relative) for relative in (WANT, LEGACY_WANT)]
         self.assertTrue(any(matches(row, 'wantConstant.Flags.FLAG_AUTH_READ_URI_PERMISSION')
                             for row in wants), 'Selected SDK has no observed Want read-grant enum')
-        self.assert_symbol(self.result, URI, 'fileUri.getUriFromPath')
+        self.assert_symbol(self.result, URI, 'fileUri.getUriFromPath', 'function')
         for name in ('open', 'read', 'close', 'copyFile'):
-            self.assert_symbol(self.result, IO, 'fileIo.' + name)
-        self.assert_symbol(self.result, CLOCK, 'systemDateTime.getUptime')
+            self.assert_symbol(self.result, IO, 'fileIo.' + name, 'function')
+        self.assert_symbol(self.result, CLOCK, 'systemDateTime.getUptime', 'function')
         self.assert_symbol(self.result, CLOCK, 'systemDateTime.TimeType.STARTUP')
 
     def test_actual_grant_alternatives_report_restrictions_or_explicit_scoped_absence(self):
