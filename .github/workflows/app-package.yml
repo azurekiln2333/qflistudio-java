@@ -338,10 +338,16 @@ jobs:
           python -B tools/ci_ohos_sdk_ports.py --sdk-home "$HOS_SDK_HOME" \
             --report build/app-package/ohos/reports/ohos-sdk-ports.json
           python -B tools/ci_ohos_sdk_ports_tests.py
+      - name: Inspect bounded in-memory inflate declarations in the restored SDK
+        if: matrix.platform == 'ohos'
+        run: |
+          python -B tools/ci_ohos_zip_sdk_probe.py --sdk-home "$HOS_SDK_HOME" \
+            --report build/app-package/ohos/reports/ohos-zip-sdk.json
+          python -B tools/ci_ohos_zip_sdk_probe_tests.py
       - name: Record bounded declarations from the pinned OHOS SDK
         if: ${{ always() && matrix.platform == 'ohos' }}
         run: |
-          for report in build/app-package/ohos/reports/{ohos-sdk-identity-api,ohos-sdk-ports}.json; do
+          for report in build/app-package/ohos/reports/{ohos-sdk-identity-api,ohos-sdk-ports,ohos-zip-sdk}.json; do
             if [[ -f "$report" ]]; then
               cat "$report"
             fi
