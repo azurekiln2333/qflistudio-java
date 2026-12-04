@@ -120,11 +120,14 @@ jobs:
           QFLI_PROCESS_PROBE: ${{ runner.temp }}/qfli-process-probe
           QFLI_PROTOCOL_PROBE: ${{ runner.temp }}/qfli-protocol-probe
           QFLI_EVENT_PROBE: ${{ runner.temp }}/qfli-event-probe
+          QFLI_OHOS_PROCESS_PROBE: ${{ runner.temp }}/qfli-ohos-process-probe
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror -pedantic native/toolchain/android/io_probe.cpp -o "$QFLI_IO_PROBE"
           python tools/ci_java_toolchain_io_tests.py
           g++ -std=c++17 -Wall -Wextra -Werror -pedantic native/toolchain/android/process_probe.cpp -o "$QFLI_PROCESS_PROBE"
           python tools/ci_java_toolchain_process_tests.py
+          g++ -std=c++17 -O2 -Wall -Wextra -Werror -pthread -DQFLI_JDK_PROCESS_TESTING=1 native/toolchain/ohos/process_probe.cpp -o "$QFLI_OHOS_PROCESS_PROBE"
+          QFLI_OHOS_PROCESS_PROBE="$QFLI_OHOS_PROCESS_PROBE" python3 tools/ci_ohos_process_tests.py
           g++ -std=c++17 -Wall -Wextra -Werror -pedantic native/toolchain/android/protocol_probe.cpp -o "$QFLI_PROTOCOL_PROBE"
           python tools/ci_java_toolchain_protocol_tests.py
           g++ -std=c++17 -Wall -Wextra -Werror -pedantic -pthread native/toolchain/android/events_probe.cpp -o "$QFLI_EVENT_PROBE"
