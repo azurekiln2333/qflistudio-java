@@ -646,6 +646,105 @@ class AssetPreparationTests(unittest.TestCase):
                 with self.assertRaises(assets.AssetPreparationError):
                     assets.inspect_elf_file(pie_path, abi)
 
+    def test_actual_core_a45_engine_tokens_preserve_identity_and_staged_bytes(self) -> None:
+        # Frozen Next 67b384e0be946af43796852ceb920f15ee0b5c42, implement.md section 9.
+        marker = b'"openjdk-17.0.20"'
+        self.assertEqual(self.original_input.count(marker), 2)
+        cases = (
+            ("first-visible", b'"!"', "!"),
+            ("escaped-first-visible", br'"\u0021"', "!"),
+            ("last-visible", b'"~"', "~"),
+            ("slash", b'"/"', "/"),
+            ("escaped-slash", br'"\/"', "/"),
+            ("unicode-slash", br'"\u002f"', "/"),
+            ("backslash", br'"\\"', "\\"),
+            ("quote", br'"\""', '"'),
+            ("colon", b'":"', ":"),
+            ("path-spelling", b'"../x"', "../x"),
+            ("uppercase", b'"A"', "A"),
+            ("lowercase", b'"a"', "a"),
+            ("percent-uppercase", b'"%2F"', "%2F"),
+            ("percent-lowercase", b'"%2f"', "%2f"),
+            ("literal-64", b'"' + b"A" * 64 + b'"', "A" * 64),
+            ("quotes-64", b'"' + br'\"' * 64 + b'"', '"' * 64),
+            ("backslashes-64", b'"' + br'\\' * 64 + b'"', "\\" * 64),
+            ("unicode-64", b'"' + br"\u0021" * 64 + b'"', "!" * 64),
+        )
+        outputs_by_engine = {}
+        for name, wire, expected in cases:
+            with self.subTest(name=name):
+                raw = b" \n\t" + self.original_input.replace(marker, wire) + b"\r\n"
+                self.capabilities_input.write_bytes(raw)
+                generate_and_check_capability_outputs(
+                    self.capabilities_input, self.capabilities_output, self.capabilities_digest,
+                )
+                body, digest, document = assets.load_capability_outputs(
+                    self.capabilities_output, self.capabilities_digest,
+                )
+                self.assertEqual(self.capabilities_input.read_bytes(), raw)
+                self.assertFalse(body.endswith(b"\n"))
+                self.assertEqual(len(self.capabilities_digest.read_bytes()), 64)
+                self.assertEqual(hashlib.sha256(body).hexdigest(), digest)
+                self.assertEqual(self.capabilities_digest.read_bytes(), digest.encode("ascii"))
+                self.assertEqual(
+                    [action["engine"] for action in document["platforms"]["android"]["actions"]],
+                    [expected, expected],
+                )
+                pair = (body, digest)
+                self.assertEqual(outputs_by_engine.setdefault(expected, pair), pair)
+                report = self.prepare()
+                staged = self.output / "assets/qfli-toolchain"
+                self.assertEqual((staged / "capabilities.json").read_bytes(), body)
+                self.assertEqual(json.loads((staged / "manifest.json").read_bytes())["capabilities"],
+                                 document)
+                self.assertEqual(report["capabilitiesSha256"], digest)
+                self.assertEqual(self.capabilities_input.read_bytes(), raw)
+        self.assertEqual(len({digest for _body, digest in outputs_by_engine.values()}),
+                         len(outputs_by_engine))
+
+    def test_actual_core_a45_invalid_engines_cannot_consume_a_stale_pair(self) -> None:
+        marker = b'"openjdk-17.0.20"'
+        self.assertEqual(self.original_input.count(marker), 2)
+        cases = (
+            ("empty", b'""'),
+            ("space", b'" "'),
+            ("leading-space", b'" leading"'),
+            ("trailing-space", b'"trailing "'),
+            ("embedded-space", b'"a b"'),
+            ("nul", br'"\u0000"'),
+            ("tab", br'"a\tb"'),
+            ("cr", br'"\r"'),
+            ("trailing-lf", br'"valid\n"'),
+            ("del", br'"\u007f"'),
+            ("non-ascii-control", br'"\u0080"'),
+            ("escaped-non-ascii", br'"\u00e9"'),
+            ("literal-non-ascii", '"中"'.encode("utf-8")),
+            ("literal-65", b'"' + b"x" * 65 + b'"'),
+            ("escaped-65", b'"' + br"\u0021" * 65 + b'"'),
+            ("null", b"null"),
+            ("number", b"1"),
+            ("boolean", b"true"),
+            ("array", b"[]"),
+            ("object", b"{}"),
+        )
+        for name, wire in cases:
+            with self.subTest(name=name):
+                raw = b"\n\t" + self.original_input.replace(marker, wire) + b"\r\n"
+                self.capabilities_input.write_bytes(raw)
+                with self.assertRaises(subprocess.CalledProcessError):
+                    generate_and_check_capability_outputs(
+                        self.capabilities_input, self.capabilities_output, self.capabilities_digest,
+                    )
+                    self.prepare()
+                self.assertNotEqual(run_core_producer(
+                    self.capabilities_input, self.capabilities_output,
+                    self.capabilities_digest, check=True,
+                ).returncode, 0)
+                self.assertEqual(self.capabilities_input.read_bytes(), raw)
+                self.assertEqual(self.capabilities_output.read_bytes(), self.core_capability_bytes)
+                self.assertEqual(self.capabilities_digest.read_bytes(), self.core_digest_bytes)
+                self.assertFalse((self.output / "assets").exists())
+
     def test_pair_loader_preserves_actual_core_bytes_digest_and_projection(self) -> None:
         body, digest, document = assets.load_capability_outputs(
             self.capabilities_output, self.capabilities_digest,
