@@ -97,8 +97,9 @@ function validateRequest(request: ReceiverRequest, execution: ReceiverExecutionC
 /** Failed closes retain the exact SDK File owner rather than an unowned numeric fd. */
 class RuntimeReaders {
   private readonly opened: fs.File[] = [];
+  private readonly onFailure: () => void;
 
-  constructor(private readonly onFailure: () => void) {}
+  constructor(onFailure: () => void) { this.onFailure = onFailure; }
 
   failed(): void { this.onFailure(); }
 
@@ -109,7 +110,8 @@ class RuntimeReaders {
       return file;
     } catch (error) {
       this.failed();
-      throw error;
+      if (error instanceof Error) throw error;
+      throw new Error('runtime_file_open_failed');
     }
   }
 
@@ -120,7 +122,8 @@ class RuntimeReaders {
       if (index >= 0) this.opened.splice(index, 1);
     } catch (error) {
       this.failed();
-      throw error;
+      if (error instanceof Error) throw error;
+      throw new Error('runtime_file_close_failed');
     }
   }
 
@@ -163,7 +166,8 @@ function readRegularFile(file: RuntimeFile, checkLive: () => void, readers: Runt
     return new Uint8Array(buffer);
   } catch (error) {
     readers.failed();
-    throw error;
+    if (error instanceof Error) throw error;
+    throw new Error('runtime_file_read_failed');
   } finally {
     readers.close(opened);
   }
@@ -237,6 +241,8 @@ function compileSources(projectRoot: string, expected: readonly ReceiverFile[], 
 }
 
 class Utf8Capture {
+  private readonly path: string;
+  private readonly readers: RuntimeReaders;
   private offset: number = 0;
   private inode: string | null = null;
   private readonly decoder: util.TextDecoder = util.TextDecoder.create('utf-8', { fatal: true });
@@ -244,7 +250,10 @@ class Utf8Capture {
   private truncated: boolean = false;
   private finished: boolean = false;
 
-  constructor(private readonly path: string, private readonly readers: RuntimeReaders) {}
+  constructor(path: string, readers: RuntimeReaders) {
+    this.path = path;
+    this.readers = readers;
+  }
 
   private append(text: string): void {
     if (this.truncated) return;
@@ -301,6 +310,12 @@ function combineText(stdout: CapturedText, stderr: CapturedText): CapturedText {
 
 class JavaCompileRuntime implements ReceiverRuntimeHandle {
   readonly completion: Promise<ReceiverRuntimeOutcome>;
+  private readonly context: common.UIAbilityContext;
+  private readonly request: ReceiverRequest;
+  private readonly execution: ReceiverExecutionContext;
+  private readonly files: readonly ReceiverFile[];
+  private readonly now: () => number;
+  private readonly sha256: (bytes: Uint8Array) => string;
   private stopReason: ReceiverStopReason | null = null;
   private handle: number | null = null;
   private terminalExit: number | null = null;
@@ -320,9 +335,15 @@ class JavaCompileRuntime implements ReceiverRuntimeHandle {
   private cancelSent: boolean = false;
   private wake: (() => void) | null = null;
 
-  constructor(private readonly context: common.UIAbilityContext, private readonly request: ReceiverRequest,
-      private readonly execution: ReceiverExecutionContext, private readonly files: readonly ReceiverFile[],
-      private readonly now: () => number, private readonly sha256: (bytes: Uint8Array) => string) {
+  constructor(context: common.UIAbilityContext, request: ReceiverRequest,
+      execution: ReceiverExecutionContext, files: readonly ReceiverFile[],
+      now: () => number, sha256: (bytes: Uint8Array) => string) {
+    this.context = context;
+    this.request = request;
+    this.execution = execution;
+    this.files = files;
+    this.now = now;
+    this.sha256 = sha256;
     // No asynchronous preparation or native launch starts before the handle is returned.
     this.completion = Promise.resolve().then(() => this.run());
     this.completion.catch(() => {});
@@ -375,7 +396,8 @@ class JavaCompileRuntime implements ReceiverRuntimeHandle {
       let exit: number | null = null;
       try { exit = pollJava(this.handle); } catch (error) {
         this.ioFailurePending = true;
-        throw error;
+        if (error instanceof Error) throw error;
+        throw new Error('runtime_poll_failed');
       }
       if (exit !== null) {
         if (!Number.isInteger(exit) || exit < 0 || exit > 255) fail('runtime_exit_invalid');
@@ -544,7 +566,8 @@ class JavaCompileRuntime implements ReceiverRuntimeHandle {
         // Only the Java bridge can attest this exact attempt's completed rollback.
         this.publicationFailed = !(error instanceof Error &&
           isConfirmedJavaToolchainPublicationRollback(error, this.execution.binding, artifacts));
-        throw error;
+        if (error instanceof Error) throw error;
+        throw new Error('runtime_publication_failed');
       } finally {
         this.publicationSettled = true;
       }
@@ -570,7 +593,10 @@ class JavaCompileRuntime implements ReceiverRuntimeHandle {
   }
 
   stopAndRelease(reason: ReceiverStopReason): Promise<ReceiverStopOutcome> {
-    if (this.released) return Promise.resolve({ runtimeStopped: true, resourcesReleased: true });
+    if (this.released) {
+      const released: ReceiverStopOutcome = { runtimeStopped: true, resourcesReleased: true };
+      return Promise.resolve(released);
+    }
     this.requestStop(reason);
     if (this.cleanup !== null) return this.cleanup;
     // Publish the shared attempt before invoking cleanup callbacks.

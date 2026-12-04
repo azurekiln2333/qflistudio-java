@@ -38,6 +38,7 @@ function sameDescriptor(left: ReceiverArtifactDescriptor, right: ReceiverArtifac
 
 class PublicationAttempt {
   readonly binding: ReceiverRuntimeBinding;
+  readonly files: readonly ReceiverArtifact[];
   readonly descriptors: ReceiverArtifactDescriptor[] = [];
   createStarted = false;
   created: ReceiverGrantCreated | null = null;
@@ -52,7 +53,8 @@ class PublicationAttempt {
   ambiguous = false;
   rejected = false;
 
-  constructor(binding: ReceiverRuntimeBinding, readonly files: readonly ReceiverArtifact[]) {
+  constructor(binding: ReceiverRuntimeBinding, files: readonly ReceiverArtifact[]) {
+    this.files = files;
     this.binding = copyBinding(binding);
     for (const file of files) {
       const source = file.descriptor;
@@ -88,9 +90,11 @@ class PublicationAttempt {
 /** Only this module can create the marker, and a receipt can be consumed once. */
 class ConfirmedPublicationRollback extends Error {
   private consumed = false;
+  private readonly attempt: PublicationAttempt;
 
-  constructor(private readonly attempt: PublicationAttempt) {
+  constructor(attempt: PublicationAttempt) {
     super('java_toolchain_publication_rolled_back');
+    this.attempt = attempt;
   }
 
   consume(binding: ReceiverRuntimeBinding, files: readonly ReceiverArtifact[]): boolean {
@@ -107,11 +111,13 @@ export function isConfirmedJavaToolchainPublicationRollback(error: Error, bindin
 
 class JavaPublicationBridge implements JavaToolchainPublicationBridge {
   readonly grants: ReceiverGrantPorts;
+  private readonly ports: ReceiverGrantPorts;
   private readonly attempts: PublicationAttempt[] = [];
   private readonly knownRecords = new WeakSet<ReceiverGrantRecord>();
   private pendingIO = 0;
 
-  constructor(private readonly ports: ReceiverGrantPorts) {
+  constructor(ports: ReceiverGrantPorts) {
+    this.ports = ports;
     this.grants = {
       recover: () => this.recover(),
       create: (binding: ReceiverRuntimeBinding, files: readonly ReceiverArtifact[], createdAtMs: number,
@@ -141,7 +147,8 @@ class JavaPublicationBridge implements JavaToolchainPublicationBridge {
       attempt.rejected = true;
       // An earlier retained grant's TTL cleanup is independent of this lease.
       if (attempt.confirmed()) throw new ConfirmedPublicationRollback(attempt);
-      throw error;
+      if (error instanceof Error) throw error;
+      throw new Error('java_toolchain_publication_failed');
     } finally {
       const index = this.attempts.indexOf(attempt);
       if (index >= 0) this.attempts.splice(index, 1);
@@ -226,7 +233,8 @@ class JavaPublicationBridge implements JavaToolchainPublicationBridge {
       if (attempt !== null && attempt.matchesRecord(record)) attempt.revoked = true;
     } catch (error) {
       if (attempt !== null) attempt.cleanupFailed = true;
-      throw error;
+      if (error instanceof Error) throw error;
+      throw new Error('java_toolchain_grant_revoke_failed');
     } finally {
       if (attempt !== null) attempt.pendingIO--;
       this.pendingIO--;
@@ -242,7 +250,8 @@ class JavaPublicationBridge implements JavaToolchainPublicationBridge {
       if (attempt !== null && attempt.matchesRecord(record)) attempt.deleted = true;
     } catch (error) {
       if (attempt !== null) attempt.cleanupFailed = true;
-      throw error;
+      if (error instanceof Error) throw error;
+      throw new Error('java_toolchain_grant_delete_failed');
     } finally {
       if (attempt !== null) attempt.pendingIO--;
       this.pendingIO--;
