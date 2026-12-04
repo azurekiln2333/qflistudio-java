@@ -341,6 +341,17 @@ jobs:
           fi
       - name: Set up the accepted immutable Flutter-OHOS SDK
         run: python tools/ci_app_package.py setup-flutter
+      - name: Generate and check the OHOS capability resource with the accepted Core
+        if: matrix.platform == 'ohos'
+        run: |
+          core="$GITHUB_WORKSPACE/qfli-toolchain-core"
+          reports="$PWD/build/app-package/ohos/reports/capabilities"
+          mkdir -p "$reports"
+          (cd "$core" && "$QFLI_FLUTTER_ROOT/bin/flutter" pub get)
+          python -B tools/ci_java_toolchain_core.py generate \
+            --core "$core" --input "$PWD/toolchain/capabilities.json" \
+            --output "$PWD/ohos/entry/src/main/resources/rawfile/qfli-toolchain-capabilities.json" \
+            --digest-output "$reports/capabilities.sha256" --report "$reports/generation.json"
       - name: Compile release and inspect all required package formats
         id: build
         run: python tools/ci_app_package.py build

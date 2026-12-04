@@ -37,6 +37,7 @@ import zipfile
 
 import ci_android_package_identity as android_identity
 import ci_app_installers as installers
+from ci_java_toolchain_assets import load_capability_outputs
 import ci_native_inputs as native_inputs
 import ci_ohos_diagnostics as ohos_diagnostics
 import ci_ohos_sdk_identity as ohos_sdk_identity
@@ -541,6 +542,7 @@ MOBILE_LAYOUT = {
              'ohos/entry/src/main/resources/rawfile'),
 }
 MOBILE_MARKER = {'android': 'AndroidManifest.xml', 'ohos': 'module.json'}
+OHOS_CAPABILITIES_NAME = 'qfli-toolchain-capabilities.json'
 BUNDLES = {
     'windows': 'build/windows/x64/runner/Release',
     'linux': 'build/linux/x64/release/bundle',
@@ -843,6 +845,20 @@ def bundle_names(value):
     return application.get('bundleName')
 
 
+def inspect_ohos_capabilities(hap, reports):
+    resource = ROOT / MOBILE_LAYOUT['ohos'][3] / OHOS_CAPABILITIES_NAME
+    expected, sha256, _ = load_capability_outputs(
+        resource, reports / 'capabilities' / 'capabilities.sha256')
+    member = f'resources/rawfile/{OHOS_CAPABILITIES_NAME}'
+    with zipfile.ZipFile(hap) as package:
+        matches = [item for item in package.infolist() if item.filename == member]
+        if len(matches) != 1 or matches[0].file_size != len(expected):
+            raise RuntimeError('OHOS HAP must contain one complete Core capability resource')
+        if package.read(matches[0]) != expected:
+            raise RuntimeError('OHOS HAP capability bytes differ from the Core output')
+    return {'member': member, 'bytes': len(expected), 'sha256': sha256}
+
+
 def inspect_ohos_app(package, hap, abi, native_records, scratch):
     """Verify an unsigned APP embeds the inspected standalone HAP payload."""
     required_file(package)
@@ -1072,6 +1088,12 @@ def collect(args, manifest):
                 app_inspection = inspect_ohos_app(
                     app_package, hap, args.arch, manifest.get('native_inputs'),
                     Path(inspection_scratch))
+            # inspect_ohos_app already compared this member in the embedded HAP.
+            capability = inspect_ohos_capabilities(hap, reports)
+            hap_inspection['capabilities'] = capability
+            app_inspection['inner_hap_inspection']['capabilities'] = capability
+            manifest['ohos_capabilities'] = capability
+            print(f'OHOS HAP and APP capability resource: {json.dumps(capability, sort_keys=True)}', flush=True)
             inspection = [hap_inspection, app_inspection]
             intermediate = args.output / 'intermediates'
             intermediate.mkdir(exist_ok=True)
