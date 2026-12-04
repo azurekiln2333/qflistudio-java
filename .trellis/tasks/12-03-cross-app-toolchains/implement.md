@@ -83,6 +83,19 @@ See [the scoped producer receipt](research/core-producer-hosted.md). This is
 PR source/package acceptance. The shared OHOS receiver, Next UID execution,
 release gate and main delivery remain incomplete.
 
+OHOS source preparation receipt, 2026-12-04: all 12 checks on PR head
+`bbd1169d9bc1f849f0e0b9e148ebf49c3eae3ab1` passed. The tested checkout
+was synthetic PR merge `dc90968fbbb6f3aa3246690e787d6b77aa00a920`, with base
+`5ce522cd788f2b5dd1816b00a6a59ea9eb9c2a33`.
+Cloud `47325429399`, Application packages `47325428170` and Java OHOS interop
+`47325428168` completed successfully, all attempt 1. OHOS job `145015355596`
+passed actual source preparation and HAP/APP builds with fresh source checks
+before and after compilation. Dedicated Core remains `97cad7ed`; product
+Core remains `8e031313`. See the [hosted receiver receipt](research/ohos-receiver-hosted.md)
+for the 11 direct tests, seven package integration tests and unsigned package
+evidence. The Java adapter, actual platform runtime, Next UID, release
+verification and final main delivery remain open.
+
 - Parser unit: hosted real malformed/unsafe requests, semantic fractional and
   exponent tokens, int64 boundary, UTF-8 paths, duplicate keys, search-only
   ancestors. No implementation-mirroring assertions or local test runs.

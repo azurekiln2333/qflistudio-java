@@ -1122,3 +1122,119 @@ Wrong: accept a digest pair as proof that the accepted codec ran. Correct: requi
 the pinned actual generation/check steps, then enforce pair integrity and exact
 consumer bytes. These PR/package results do not prove shared OHOS integration,
 Next UID execution, release promotion or main delivery.
+
+## Accepted OHOS receiver source preparation (2026-12-04)
+
+### Scope
+
+The OHOS package job derives shared receiver source from a dedicated checkout
+of Core `97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`. The source set is
+`interop/ohos/receiver/v1`, containing ten files. The actual upstream sync tool
+is `tool/interop/sync_ohos_receiver.py`, blob
+`b7d499d16ea0d674107c3cc73b2a9c3fc18872dd`. Product Core remains
+`8e031313ffc8d531c5a6b4d131f721f35da04c86`.
+
+This contract covers derived source and live build-boundary checks. It does
+not activate the Java adapter or prove that unreferenced ArkTS source reaches
+the compiled runtime. OHOS actions remain empty pending adapter acceptance.
+
+### Signatures
+
+`ci_ohos_receiver.prepare(core: Path, consumer: Path, reports: Path) -> dict`
+runs the accepted tool's `--sync`, followed by `--check`.
+`check(core, consumer, reports, phase) -> dict` invokes only `--check`;
+`phase` must be `before-build` or `after-build`. Neither check repairs drift.
+The standalone CLI is:
+
+```bash
+python -B tools/ci_ohos_receiver.py prepare \
+  --core "$QFLI_TOOLCHAIN_CORE_ROOT" \
+  --consumer "$GITHUB_WORKSPACE/qflistudio-java/ohos/entry/src/main/ets" \
+  --reports "$RUNNER_TEMP/qfli-ohos-source-reports"
+python -B tools/ci_ohos_receiver.py check \
+  --core "$QFLI_TOOLCHAIN_CORE_ROOT" \
+  --consumer "$GITHUB_WORKSPACE/qflistudio-java/ohos/entry/src/main/ets" \
+  --reports "$RUNNER_TEMP/qfli-ohos-source-reports" --phase before-build
+```
+
+Both APIs require `GITHUB_ACTIONS=true` and
+`RUNNER_ENVIRONMENT=github-hosted`. Packaging invokes
+`ci_app_package.py prepare-ohos-receiver`. Its `--receiver-core` defaults to
+the sibling `qfli-toolchain-core`, separate from the product `--core`.
+
+### Contracts
+
+Verify the actual checkout root, exact HEAD, sync-tool blob and executable
+bytes. Read the ten source files from immutable Git blobs. Invoke the actual
+tool using Python `-I -B` with full `--core-ref`, `--core-root` and
+`--consumer-root`. The destination is `interop/shared/core` below consumer.
+
+Preflight absolute path representations and reject retained dot segments,
+symlink/special components, hardlinked files and overlapping Core/consumer/
+report roots before any writer. Inspect the full derived and evidence trees
+against exact allowlists. Existing report snapshots are immutable.
+
+Preserve actual upstream metadata bytes. `CORE-SOURCE-MANIFEST.json` has no
+terminal LF and SHA-256
+`075d71ab737c731414a804c094583484210efeb0ddd045df2e9f045a68c497de`.
+`CORE-SOURCE.sha256` contains that lowercase digest plus one LF. Compare every
+derived source to its immutable blob and reinspect after command/copy.
+
+Evidence lives under `reports/receiver/`: the exact metadata pair,
+`prepare.json`, `before-build.json`, `after-build.json`, `prepare-sync.log`,
+`prepare-check.log`, `before-build-check.log` and `after-build-check.log`.
+Receipts contain `sourceRevision`, `sourcePath`, `destination`, `syncToolBlob`,
+`manifestSha256`, `fileCount`, `licenseStatus`, `status`, `checkStatus` and
+`phase`. Success is `status=checked`, `checkStatus=passed`.
+`licenseStatus=absent_at_accepted_source` records the absence of an applicable
+license. There is no copied license, license hash or redistribution acceptance.
+
+Preparation saves `manifest.ohos_receiver` and resets `ohos_receiver_checks`.
+Build requires its checked/passed state, then runs a fresh `before-build` check
+after dependency preparation and a fresh `after-build` check after both HAP
+and APP compilation, before collection. Each phase compares the six source
+identity fields through `fileCount` with preparation and saves its receipt.
+Existing reports or generated files never replace the current successful check.
+
+### Validation and error matrix
+
+| Condition | Required result |
+| --- | --- |
+| Wrong host, source root/revision/tool, unsafe path/tree or corrupt existing snapshot | Reject before writes; preserve prior files and receipts |
+| Actual sync/check fails or derived bytes drift after safe preflight | Write the current failed phase receipt and raise |
+| Preparation missing or not checked/passed | Reject before compiler execution |
+| Before-build source drift or identity mismatch | Reject before either compiler and collection |
+| Drift during HAP or APP compilation | Reject after-build check before collection |
+| Package command fails | Existing invalidation withdraws this attempt's package receipts |
+
+### Good, base and bad cases
+
+Good: accepted source passes preparation and both live checks around the real
+OHOS build. Base: the earlier product package uses its preserved Core pin;
+that alone supplies no shared-source receipt. Bad: reuse an old passed receipt
+after changing a generated file, or rerun sync after compilation to hide drift.
+
+### Required tests and evidence
+
+On GitHub-hosted Linux, export the absolute accepted
+`QFLI_TOOLCHAIN_CORE_ROOT` and run `python -B tools/ci_ohos_receiver_tests.py`
+and `python -B tools/ci_ohos_receiver_package_tests.py`. The first suite runs
+the actual upstream tool with isolated consumers and source clones. Assert
+exact source/metadata, safe repeat checks, drift refusal and full snapshot
+preservation on unsafe preflight. The package suite also uses the real helper
+and upstream tool; only product/Flutter identity, unsigned-profile boundaries,
+heavy compilation and collection are replaced. Assert source changes before
+and during either compiler prevent collection, including stale success data.
+
+Require the separate real OHOS job for HAP/APP compilation and live boundary
+checks. Read run/job identities and artifact envelopes through GitHub; do not
+infer unprinted per-package hashes from artifact ZIP digests. Source review,
+host orchestration tests and package success remain distinct from actual
+OS caller/grant behavior, N-API/JLI execution, device and release acceptance.
+
+### Wrong versus correct
+
+Wrong: synthesize Core metadata or treat copied files as adapter acceptance.
+Correct: preserve actual upstream bytes, enforce current pre/post checks and
+record their exact hosted evidence while the Java adapter remains a separate
+implementation gate.

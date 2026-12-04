@@ -49,8 +49,10 @@ section 4 ownership and direct implementation after contract freeze.
 - [x] Android canonical resources come from the accepted Core producer and
       match exact staged/APK bytes in hosted tests and real package inspection
       at `dbf3fce` (Cloud `47307757383`, Application `47307757294`).
-- [ ] Shared OHOS receiver source matches the green Core receipt; OHOS auth,
-      bounds, busy/cancel and grant tests pass.
+- [x] Shared OHOS receiver source matches the green Core receipt and passes
+      live checks before and after hosted HAP/APP compilation at `bbd1169`
+      (Cloud `47325429399`, Application `47325428170`).
+- [ ] Java shared OHOS adapter auth, bounds, busy/cancel and grant tests pass.
 - [ ] Candidate/gate/promotion records and signatures pass the pinned verifier.
 - [ ] Final main has successful required workflows, no open PR and only main;
       temporary worktrees are detached and moved to ARecyclerBin.

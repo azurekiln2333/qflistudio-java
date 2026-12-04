@@ -85,7 +85,11 @@ The accepted S3 implementation is
 does not change the product dependency. Core owns capability codecs/catalog and shared
 OHOS auth, session, ZIP, cancellation and grants. Java owns only its runtime
 adapter and legacy compatibility. Shared ArkTS copies must be byte-identical.
-The Java shared OHOS adapter and its platform acceptance remain pending.
+The package workflow derives the exact shared source using Core's accepted
+sync tool, then checks it before and after the HAP/APP builds. Product Core
+stays unchanged. This source preparation does not activate the Java adapter
+or prove compiled reachability of unreferenced source. The Java shared OHOS
+adapter and its platform acceptance remain pending.
 
 The producer remains `.github/workflows/app-package.yml`. The final artifact is
 `qfli-toolchain-java-android`; its single APK member matches
