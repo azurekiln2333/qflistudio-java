@@ -1002,6 +1002,96 @@ class ApkInspectionHostedTests(unittest.TestCase):
             with self.subTest(xml=xml[:100]), self.assertRaises(apk_inspector.ApkInspectionError):
                 self.package.inspect(xml=xml)
 
+    def test_rejects_every_android_component_by_explicit_name(self):
+        for name in apk_inspector.FORBIDDEN_COMPONENTS:
+            with self.subTest(placement="application", component=name):
+                component = ET.Element(
+                    name, {ANDROID_TAG + "name": f"example.{name.replace('-', '')}"})
+                with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "component"):
+                    self.package.inspect(xml=self.package.manifest_xml(app_children=[component]))
+            with self.subTest(placement="root", component=name):
+                component = ET.Element(
+                    name, {ANDROID_TAG + "name": f"example.{name.replace('-', '')}"})
+                with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "component"):
+                    self.package.inspect(xml=self.package.manifest_xml(extra_root=[component]))
+
+    def test_rejects_every_android_permission_element_by_explicit_name(self):
+        for name in apk_inspector.FORBIDDEN_PERMISSION_ELEMENTS:
+            with self.subTest(placement="root", element=name):
+                element = ET.Element(name, {ANDROID_TAG + "name": "android.permission.INTERNET"})
+                with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "permission"):
+                    self.package.inspect(xml=self.package.manifest_xml(extra_root=[element]))
+            with self.subTest(placement="application", element=name):
+                element = ET.Element(name, {ANDROID_TAG + "name": "android.permission.INTERNET"})
+                with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "permission"):
+                    self.package.inspect(xml=self.package.manifest_xml(app_children=[element]))
+
+    def test_component_and_permission_checks_accept_no_declaration(self):
+        report = self.package.inspect()
+        self.assertEqual(report["identity"]["metadata"], self.package.metadata)
+        self.assertFalse(set(apk_inspector.FORBIDDEN_COMPONENTS)
+                         & set(apk_inspector.FORBIDDEN_PERMISSION_ELEMENTS))
+
+    def test_checked_in_extension_manifest_declares_no_component_or_permission(self):
+        source = REPOSITORY / "android/toolchain/src/main/AndroidManifest.xml"
+        self.assertTrue(source.is_file(), "Extension manifest source is missing")
+        root = ET.parse(source).getroot()
+        self.assertEqual(root.tag, "manifest")
+        # Gradle injects `package` and `uses-sdk` from build.gradle.kts, so the
+        # checked-in source carries neither. Its identity comes from there.
+        self.assertIsNone(root.get("package"))
+        self.assertEqual(root.findall("uses-sdk"), [])
+        for element in root.iter():
+            local = element.tag.rsplit("}", 1)[-1]
+            self.assertNotIn(local.lower(), apk_inspector.FORBIDDEN_COMPONENTS, local)
+            self.assertNotIn(local.lower(), apk_inspector.FORBIDDEN_PERMISSION_ELEMENTS, local)
+        applications = root.findall("application")
+        self.assertEqual(len(applications), 1)
+        self.assertIsNone(applications[0].get(ANDROID_TAG + "permission"))
+        self.assertIsNone(applications[0].get(ANDROID_TAG + "name"))
+        self.assertEqual(applications[0].get(ANDROID_TAG + "hasCode"), "false")
+        self.assertEqual(applications[0].get(ANDROID_TAG + "extractNativeLibs"), "true")
+        children = [child.tag for child in applications[0]]
+        self.assertTrue(children)
+        self.assertEqual(set(children), {"meta-data"})
+        # The injected identity the source relies on is still declared once.
+        gradle = (REPOSITORY / "android/toolchain/build.gradle.kts").read_text(encoding="utf-8")
+        self.assertEqual(gradle.count(
+            f'applicationId = "{apk_inspector.EXPECTED_EXTENSION_ID}"'), 1)
+        self.assertEqual(gradle.count("minSdk = 29"), 1)
+
+    def test_checked_in_manifest_shape_is_accepted_by_the_production_validator(self):
+        # `_validate_manifest` runs on the decoded APK, where Gradle has already
+        # injected `package` and `uses-sdk`. Apply the same two injections to the
+        # checked-in source and prove the resulting document is admitted with
+        # its own metadata, so the source and the production validator agree.
+        source = REPOSITORY / "android/toolchain/src/main/AndroidManifest.xml"
+        ET.register_namespace("android", ANDROID)
+        root = ET.parse(source).getroot()
+        root.set("package", apk_inspector.EXPECTED_EXTENSION_ID)
+        root.set(ANDROID_TAG + "versionCode", "1")
+        root.set(ANDROID_TAG + "versionName", assets.TOOLCHAIN_VERSION)
+        root.insert(0, ET.Element("uses-sdk", {
+            ANDROID_TAG + "minSdkVersion": "29",
+            ANDROID_TAG + "targetSdkVersion": "36",
+        }))
+        checked = apk_inspector._validate_manifest(root)
+        self.assertEqual(checked["packageName"], apk_inspector.EXPECTED_EXTENSION_ID)
+        self.assertEqual(checked["minSdkVersion"], 29)
+        self.assertNotIn("debuggable", checked["metadata"])
+        self.assertEqual(sorted(checked["metadata"]),
+                         sorted(self.package.expected_metadata()))
+        self.assertEqual(checked["metadata"]["com.azurekiln.qfli.toolchain.language"],
+                         "java")
+        # Every value the checked-in source hardcodes must agree with the
+        # projection the real package is verified against.
+        generated = self.package.expected_metadata()
+        for name in ("com.azurekiln.qfli.toolchain.protocol",
+                     "com.azurekiln.qfli.toolchain.language",
+                     "com.azurekiln.qfli.toolchain.manifest"):
+            with self.subTest(metadata=name):
+                self.assertEqual(checked["metadata"][name], generated[name])
+
     def test_rejects_android_permission_declaration(self):
         permission = ET.Element("uses-permission", {ANDROID_TAG + "name": "android.permission.INTERNET"})
         with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "permission"):

@@ -441,6 +441,41 @@ def _positive_decimal(value: str | None, label: str) -> int:
     return result
 
 
+# Every Android component this extension must not declare, at any manifest level.
+# The check is by explicit name so a rejection never depends on a fallthrough.
+FORBIDDEN_COMPONENTS = (
+    "activity", "activity-alias", "service", "receiver", "provider",
+    "instrumentation",
+)
+FORBIDDEN_PERMISSION_ELEMENTS = (
+    "permission", "permission-group", "permission-tree", "uses-permission",
+    "uses-permission-sdk-23", "uses-permission-sdk-m",
+)
+# Both messages keep the wording the fallthrough already used, so a named
+# rejection and an unnamed one report the same way.
+COMPONENT_MESSAGES = {
+    "manifest": "Extension manifest contains an unexpected component or element: {name}",
+    "application": "Extension application contains an unexpected component: {name}",
+}
+PERMISSION_MESSAGES = {
+    "manifest": "Extension manifest declares an Android permission",
+    "application": "Extension application declares an Android permission",
+}
+
+
+def _reject_components_and_permissions(element: ET.Element, *, where: str) -> None:
+    for child in element:
+        name = child.tag.rsplit("}", 1)[-1].lower()
+        if name in FORBIDDEN_COMPONENTS:
+            raise _fail(COMPONENT_MESSAGES[where].format(name=name))
+        if name in FORBIDDEN_PERMISSION_ELEMENTS:
+            raise _fail(PERMISSION_MESSAGES[where])
+        if name.startswith(("permission", "uses-permission")):
+            # Any other permission-shaped element is rejected by the same rule,
+            # so a future Android addition cannot slip past the explicit names.
+            raise _fail(PERMISSION_MESSAGES[where])
+
+
 def _validate_manifest(root: ET.Element) -> dict:
     if root.tag != "manifest":
         raise _fail("Decoded Android document is not a manifest")
@@ -459,6 +494,7 @@ def _validate_manifest(root: ET.Element) -> dict:
     if not version_name or not version_name.isascii() or len(version_name.encode("ascii")) > 128:
         raise _fail("Android manifest has an invalid versionName")
 
+    _reject_components_and_permissions(root, where="manifest")
     uses_sdk = []
     applications = []
     for child in root:
@@ -502,6 +538,7 @@ def _validate_manifest(root: ET.Element) -> dict:
     if _attribute(application, "debuggable", required=False) not in (None, "false"):
         raise _fail("Release extension APK must not be debuggable")
 
+    _reject_components_and_permissions(application, where="application")
     metadata: dict[str, str] = {}
     for child in application:
         if child.tag != "meta-data" or list(child):
