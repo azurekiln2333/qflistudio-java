@@ -256,6 +256,33 @@ class AssetPreparationTests(unittest.TestCase):
         self.refresh_hash(abi, relative)
         return path
 
+    def test_each_abi_stages_the_same_verified_jdk_inputs_the_product_carries(self) -> None:
+        # Frozen design: "Product and extension use the same verified staged JDK
+        # libraries/data." Existing tests compare the staged bytes with the test
+        # fixture's own copies. This compares them with the two hashes the
+        # product native record verified, so a stage that re-created a
+        # look-alike archive cannot pass. Each ABI is checked against its own
+        # record; the architectures have distinct native bytes, so nothing is
+        # compared across ABIs.
+        self.prepare()
+        assets_root = self.output / "assets/qfli-toolchain"
+        for abi in assets.ABIS:
+            with self.subTest(abi=abi):
+                record = next(item for item in self.records if item["abi"] == abi)
+                archive = assets_root / f"jdk-{abi}.zip"
+                self.assertEqual(assets.sha256_file(archive),
+                                 record["files"][f"native/build/android/assets/jdk-{abi}.zip"])
+                self.assertEqual(assets.sha256_file(archive),
+                                 assets.sha256_file(self.root / "native/build/android/assets"
+                                                    / f"jdk-{abi}.zip"))
+                # The producer stages the archive only; the layout travels inside
+                # it, so the staged layout is the member the record verified.
+                with zipfile.ZipFile(archive) as entries:
+                    self.assertEqual(entries.read("layout.json"),
+                                     assets.canonical_json_bytes(self.layouts[abi]))
+                self.assertEqual(record["commit"], COMMIT)
+                self.assertEqual(record["run_id"], RUN_ID)
+
     def test_prepares_exact_canonical_manifest_and_separate_driver_copies(self) -> None:
         report = self.prepare()
 
@@ -377,6 +404,73 @@ class AssetPreparationTests(unittest.TestCase):
         wrong.write_bytes(_pie("x86_64"))
         with self.assertRaises(assets.AssetPreparationError):
             self.prepare()
+
+    def test_each_abi_inventory_reports_its_own_jdk_entry_digests(self) -> None:
+        # Frozen design: one verified staged runtime per ABI, so the manifest
+        # must report each ABI's own archive entries. Equality between ABIs is
+        # not asserted: the peer unit froze per-ABI identity, and the production
+        # code compares each ABI only against its own native record
+        # (`ci_java_toolchain_assets.py:_verify_native_record`).
+        self.prepare()
+        manifest = json.loads((self.output / "assets/qfli-toolchain/manifest.json").read_bytes())
+        archives = {row["abi"]: row for row in manifest["assets"]["archives"]}
+        self.assertEqual(set(archives), set(assets.ABIS))
+        for abi in assets.ABIS:
+            entries = {row["path"]: (row["size"], row["sha256"])
+                       for row in manifest["assets"]["files"]
+                       if row.get("source", {}).get("archive") == archives[abi]["id"]}
+            # Every archive entry reaches this ABI's file inventory exactly once.
+            self.assertEqual(set(entries), {f"jdk/{name}" for name in self.archive_entries[abi]})
+            for destination, (size, digest) in entries.items():
+                with self.subTest(abi=abi, entry=destination):
+                    body = self.archive_entries[abi][destination[len("jdk/"):]]
+                    self.assertEqual(digest, assets.sha256_bytes(body))
+                    self.assertEqual(size, len(body))
+
+    def test_both_abis_package_a_real_pie_driver_and_pie_runtime_launchers(self) -> None:
+        # The driver is a generated PIE in each ABI, the JDK launchers are PIE,
+        # and each ABI's runtime libraries come from verified native bytes.
+        self.prepare()
+        manifest = json.loads((self.output / "assets/qfli-toolchain/manifest.json").read_bytes())
+        self.assertEqual(manifest["driver"], {"file": assets.DRIVER_NAME, "kind": "pie"})
+        by_abi = {abi: {} for abi in assets.ABIS}
+        for row in manifest["nativeFiles"]:
+            by_abi[row["abi"]][row["file"]] = row
+        self.assertEqual(set(by_abi), set(assets.ABIS))
+        for abi in assets.ABIS:
+            with self.subTest(abi=abi):
+                rows = by_abi[abi]
+                self.assertEqual(rows[assets.DRIVER_NAME]["kind"], "pie")
+                self.assertEqual(rows["libqfli_java.so"]["kind"], "pie")
+                self.assertEqual(rows["libqfli_javac.so"]["kind"], "pie")
+                self.assertEqual(rows["libjvm.so"]["kind"], "shared")
+                staged = self.output / "jniLibs" / abi
+                for name, row in rows.items():
+                    self.assertEqual(assets.sha256_file(staged / name), row["sha256"])
+                    self.assertEqual((staged / name).stat().st_size, row["size"])
+                self.assertEqual(assets.inspect_elf_file(staged / assets.DRIVER_NAME, abi), "pie")
+                for name in ("libqfli_java.so", "libqfli_javac.so"):
+                    self.assertEqual(assets.inspect_elf_file(staged / name, abi), "pie")
+                for name in ("libqfli_java.so", "libqfli_javac.so", "libjvm.so"):
+                    self.assertEqual(assets.sha256_bytes(self.native_bytes[abi][name]),
+                                     rows[name]["sha256"])
+
+    def test_each_abi_archive_container_bytes_are_distinct(self) -> None:
+        # The archives are separate ZIP files whose layout identity embeds the
+        # ABI (`android-<abi>-<digest>`), so the container digests must differ.
+        # This is container identity, not a claim about member data equality.
+        self.prepare()
+        manifest = json.loads((self.output / "assets/qfli-toolchain/manifest.json").read_bytes())
+        archives = {row["abi"]: row for row in manifest["assets"]["archives"]}
+        self.assertEqual(len({row["id"] for row in archives.values()}), len(assets.ABIS))
+        self.assertNotEqual(archives["arm64-v8a"]["sha256"], archives["x86_64"]["sha256"])
+        for abi in assets.ABIS:
+            with self.subTest(abi=abi):
+                self.assertEqual(archives[abi]["id"], f"jdk-{abi}")
+                self.assertEqual(archives[abi]["assetPath"], f"qfli-toolchain/jdk-{abi}.zip")
+                staged = self.output / "assets" / archives[abi]["assetPath"]
+                self.assertEqual(assets.sha256_file(staged), archives[abi]["sha256"])
+                self.assertEqual(staged.stat().st_size, archives[abi]["size"])
 
     def test_rejects_cross_run_native_provenance(self) -> None:
         self.records[1]["run_id"] += 1

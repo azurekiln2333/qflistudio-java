@@ -24,13 +24,18 @@ import platform
 import subprocess
 import sys
 import unittest
+import xml.etree.ElementTree as ET
 
 REQUEST_BYTES_LIMIT = 65536
 DIAGNOSTIC_LIMIT = 4096
+ANDROID_TAG = '{http://schemas.android.com/apk/res/android}'
 
 SESSION_ID = '0123456789abcdef0123456789abcdef'
 MANIFEST_SHA = 'a' * 64
 PACKAGE_NAME = 'com.azurekiln.qfli.java.toolchain'
+# Repository root, resolved from this file, so no fixture needs a working
+# directory or environment variable to locate committed source.
+REPOSITORY_ROOT = Path(__file__).resolve().parent.parent
 
 # Every fixture states its ABI, so verdicts do not depend on the runner
 # architecture. The default-overload test below derives the compiled ABI
@@ -706,6 +711,31 @@ class SemanticErrorTests(ProtocolFixture):
                 with self.subTest(field=field, value=value):
                     self.semantic(render(**{field: value}), 'bad_request')
 
+    def test_escaped_nul_in_absolute_roots_is_semantic(self):
+        # projectRoot has its own NUL branch ahead of the canonical-path check
+        # (`request.hpp`: `find('\0')` then `is_canonical_absolute_path`), so a
+        # NUL there is a distinct semantic fault. outputDir and assetsRoot have
+        # no separate branch and reach the shared forbidden-byte rule. Both are
+        # correlated bad_request after accepted, never a pre-accept rejection.
+        for field in ('projectRoot', 'outputDir', 'assetsRoot'):
+            for value in ('"/data/\\u0000project"', '"/\\u0000"',
+                          '"/data/project\\u0000"', '"/\\u0000data/project"'):
+                with self.subTest(field=field, value=value):
+                    self.semantic(render(raw={field: value}), 'bad_request')
+        # The same escape spelled by JSON escapes and by a surrogate-free literal
+        # stays semantic; only the raw control byte is bad JSON.
+        self.semantic(render(raw={'projectRoot': '"/data/\\u0000"'}), 'bad_request')
+
+    def test_escaped_nul_in_absolute_roots_stays_distinct_from_path_rules(self):
+        # A NUL-bearing absolute root must keep the NUL fault even when the rest
+        # of the path is otherwise valid, so the two rules cannot stand in for
+        # each other. A plain violation of a different rule stays that rule.
+        self.semantic(render(raw={'projectRoot': '"/data/project\\u0000/src"'}), 'bad_request')
+        self.semantic(render(projectRoot='/data/../project'), 'bad_request')
+        self.semantic(render(raw={'projectRoot': '"/data/..\\u0000"'}), 'bad_request')
+        # An accepted absolute root proves the NUL case above is the only fault.
+        self.accept(render())
+
     def test_argv_shape_rules(self):
         self.semantic(render(argv=[1]), 'bad_request')
         self.semantic(render(argv=['ok', None]), 'bad_request')
@@ -743,6 +773,34 @@ class AcceptedRequestTests(ProtocolFixture):
         self.assertEqual(echoed[1], SESSION_ID)
         self.assertEqual(echoed[2], '9223372036854775807')
         self.assertEqual(echoed[3], 'x86_64')
+
+    def test_accepted_lease_names_the_permission_free_extension_manifest(self):
+        # The trusted lease the driver accepts carries the installed extension
+        # identity. It is compared with the committed manifest and its Gradle
+        # identity, so a renamed or component-bearing package input cannot
+        # coexist with an accepted lease. No SDK tool or Gradle build runs.
+        lease = base_request()['lease']
+        self.assertEqual(lease['packageName'], PACKAGE_NAME)
+        self.assertEqual(lease['abi'], 'x86_64')
+        self.assertEqual(lease['longVersionCode'], '1')
+        self.assertRegex(lease['manifestSha256'], r'^[0-9a-f]{64}$')
+        manifest = (REPOSITORY_ROOT / 'android/toolchain/src/main/AndroidManifest.xml')
+        root = ET.parse(manifest).getroot()
+        self.assertEqual(root.tag, 'manifest')
+        self.assertEqual(list(root.attrib), [])
+        self.assertEqual([child.tag for child in root], ['application'])
+        application = root[0]
+        self.assertEqual(application.attrib[ANDROID_TAG + 'hasCode'], 'false')
+        self.assertEqual(set(application.attrib), {ANDROID_TAG + 'hasCode',
+                                                  ANDROID_TAG + 'extractNativeLibs'})
+        for child in application:
+            self.assertEqual(child.tag, 'meta-data')
+            self.assertTrue(child.attrib[ANDROID_TAG + 'name']
+                            .startswith('com.azurekiln.qfli.toolchain.'))
+        gradle = (REPOSITORY_ROOT / 'android/toolchain/build.gradle.kts').read_text(
+            encoding='utf-8')
+        self.assertEqual(gradle.count('applicationId = "%s"' % PACKAGE_NAME), 1)
+        self.assertEqual(gradle.count('versionCode = 1'), 1)
 
     def test_fields_are_reported_after_correlation(self):
         lines = self.accept(render(action='run', raw={'timeoutMs': '120000'},

@@ -48,6 +48,100 @@ class PackagingContracts(unittest.TestCase):
         self.assertIn('--release', command)
         self.assertEqual(set(app.ANDROID_ABIS), set(native.MACHINE))
 
+    def test_android_package_retries_only_a_transient_delivery_failure(self):
+        deadline = ('FAILURE: Build failed with an exception.\n'
+                    "* What went wrong:\n"
+                    "> Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/"
+                    "kotlin/kotlin-gradle-plugin-api/2.0.21/kotlin-gradle-plugin-api-2.0.21.pom'.\n"
+                    "  > Received status code 429 from server: Too Many Requests\n"
+                    'BUILD FAILED in 42s\n')
+        compile_error = ('FAILURE: Build failed with an exception.\n'
+                         '* What went wrong:\n'
+                         'Execution failed for task \':app:compileReleaseKotlin\'.\n'
+                         '> Compilation error. See log for more details\n'
+                         'BUILD FAILED in 42s\n')
+        mixed = deadline + "Execution failed for task ':app:processReleaseResources'.\n"
+        for document, expected in (
+                (deadline, True),
+                (compile_error, False),
+                (mixed, False),
+                (deadline[:60], False),
+                ('', False)):
+            with self.subTest(expected=expected, sample=document[:48]), \
+                    tempfile.TemporaryDirectory() as directory:
+                log = Path(directory) / 'build-apk.log'
+                log.write_text(document, encoding='utf-8')
+                self.assertIs(app.transient_build_failure(log), expected)
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertIs(app.transient_build_failure(Path(directory) / 'missing.log'), False)
+
+    def test_android_package_build_retries_once_and_keeps_fault_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            reports = root / 'reports'
+            reports.mkdir(parents=True)
+            (root / 'lib').mkdir()
+            args = SimpleNamespace(platform='android', arch='arm64-v8a-x86_64', output=root,
+                                   flutter_root=root / 'sdk', core=root / 'core')
+            manifest = {'native_inputs': [{'abi': 'arm64-v8a'}], 'dependencies_prepared': True}
+            calls = []
+
+            def run_command(command, log, **options):
+                calls.append(list(command))
+                Path(log).parent.mkdir(parents=True, exist_ok=True)
+                if len(calls) == 1:
+                    Path(log).write_text(
+                        'Received status code 429 from server: Too Many Requests\n'
+                        'BUILD FAILED in 42s\n', encoding='utf-8')
+                    raise RuntimeError('Command failed (1); see build-apk.log')
+                Path(log).write_text('BUILD SUCCESSFUL\n', encoding='utf-8')
+                return ''
+
+            with mock.patch.object(app, 'git_head', return_value=app.CORE_COMMIT), \
+                    mock.patch.object(app, 'FLUTTER_COMMIT', app.CORE_COMMIT), \
+                    mock.patch.object(app, 'environment', return_value={}), \
+                    mock.patch.object(app, 'annotate'), \
+                    mock.patch.object(app, 'collect') as collect, \
+                    mock.patch.object(app, 'run', side_effect=run_command):
+                app.build(args, manifest)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(calls[0], calls[1])
+            self.assertTrue((reports / 'build-apk-transient.log').is_file())
+            self.assertEqual((reports / 'build-apk.log').read_text(encoding='utf-8'),
+                             'BUILD SUCCESSFUL\n')
+            collect.assert_called_once()
+            self.assertEqual(manifest['status'], 'passed')
+
+    def test_android_package_build_does_not_retry_a_deterministic_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            reports = root / 'reports'
+            reports.mkdir(parents=True)
+            args = SimpleNamespace(platform='android', arch='arm64-v8a-x86_64', output=root,
+                                   flutter_root=root / 'sdk', core=root / 'core')
+            manifest = {'native_inputs': [{'abi': 'arm64-v8a'}], 'dependencies_prepared': True}
+            calls = []
+
+            def run_command(command, log, **options):
+                calls.append(list(command))
+                Path(log).parent.mkdir(parents=True, exist_ok=True)
+                Path(log).write_text(
+                    "Execution failed for task ':app:compileReleaseKotlin'.\n"
+                    'BUILD FAILED in 42s\n', encoding='utf-8')
+                raise RuntimeError('Command failed (1); see build-apk.log')
+
+            with mock.patch.object(app, 'git_head', return_value=app.CORE_COMMIT), \
+                    mock.patch.object(app, 'FLUTTER_COMMIT', app.CORE_COMMIT), \
+                    mock.patch.object(app, 'environment', return_value={}), \
+                    mock.patch.object(app, 'annotate'), \
+                    mock.patch.object(app, 'collect'), \
+                    mock.patch.object(app, 'run', side_effect=run_command), \
+                    self.assertRaises(RuntimeError):
+                app.build(args, manifest)
+            self.assertEqual(len(calls), 1)
+            self.assertFalse((reports / 'build-apk-transient.log').exists())
+            self.assertNotEqual(manifest.get('status'), 'passed')
+
     def test_android_package_preserves_verified_native_bytes(self):
         gradle = (app.ROOT / 'android/app/build.gradle.kts').read_text(encoding='utf-8')
         self.assertIn('jniLibs.keepDebugSymbols += "**/*.so"', gradle)

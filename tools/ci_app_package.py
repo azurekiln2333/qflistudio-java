@@ -180,6 +180,40 @@ def run_retry(command, log, *, attempts=3, pause=5, **options):
             time.sleep(pause)
 
 
+# Dependency-mirror throttling is transient and host-side. A rebuild is allowed
+# only when the retained log names such a fault and names no task, compile,
+# resource or verification failure. The inputs are unchanged in that case.
+_TRANSIENT_BUILD_MARKERS = (
+    'status code 429', 'status code 502', 'status code 503', 'status code 504',
+    'too many requests', 'read timed out', 'connect timed out',
+    'connection reset', 'temporary failure in name resolution',
+    'could not resolve all artifacts for configuration',
+    'could not resolve all files for configuration',
+    'could not get resource',
+)
+_DETERMINISTIC_BUILD_MARKERS = (
+    'execution failed for task', 'compilation error', 'cannot find symbol',
+    'duplicate class', 'resource linking failed', 'failed to process',
+    'verification failed', 'tests failed',
+)
+
+
+def transient_build_failure(log):
+    """Report whether a failed build log holds only a delivery fault.
+
+    A build that reached a task, compiler, resource or verification failure is
+    never retried, because the same inputs would fail again in the same way.
+    """
+    if not log.is_file():
+        return False
+    text = log.read_text(encoding='utf-8', errors='replace').lower()
+    if 'build failed' not in text:
+        return False
+    if any(marker in text for marker in _DETERMINISTIC_BUILD_MARKERS):
+        return False
+    return any(marker in text for marker in _TRANSIENT_BUILD_MARKERS)
+
+
 def git_head(directory):
     return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=directory, text=True).strip()
 
@@ -1215,8 +1249,17 @@ def build(args, manifest):
     if args.platform == 'ohos':
         check_ohos_receiver(args, manifest, 'before-build')
     command = build_command(args.platform, args.arch)
-    run([flutter(args), 'build', *command], reports / f'build-{command[0]}.log',
-        env=env, timeout=5400)
+    build_log = reports / f'build-{command[0]}.log'
+    try:
+        run([flutter(args), 'build', *command], build_log, env=env, timeout=5400)
+    except RuntimeError:
+        if not transient_build_failure(build_log):
+            raise
+        # Keep the fault evidence and retry the identical command once.
+        os.replace(build_log, build_log.with_name(build_log.stem + '-transient' + build_log.suffix))
+        annotate('warning', 'The package build met a transient dependency delivery fault; '
+                            'retrying once with unchanged inputs.')
+        run([flutter(args), 'build', *command], build_log, env=env, timeout=5400)
     if args.platform == 'ohos':
         run(ohos_app_command(), reports / 'build-app.log', cwd=ROOT / 'ohos',
             env=env, timeout=5400)
