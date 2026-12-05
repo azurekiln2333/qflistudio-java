@@ -225,8 +225,22 @@ def check_constants(receiver: str, ability: str) -> dict:
 
 
 def check_caller_auth(receiver: str) -> dict:
-    """Caller identity is exact-match and refused before any copy runs."""
+    """Caller identity is exact-match and refused before any copy runs.
+
+    Classification order matters. A loosened comparison satisfies neither the
+    exact-equality pattern nor the loose set, so testing exact equality first
+    would report such a check as missing and hide the real defect. The loose
+    forms are therefore rejected before the exact form is required, and a
+    caller check that is absent outright is still reported as missing.
+    """
     body = _function_body(receiver, "parseRequest")
+    # No prefix, wildcard or case-folded comparison may stand in for equality.
+    for loose in (r"startsWith\(\s*'com\.azurekiln", r"startsWith\(\s*ALLOWED_CALLER",
+                  r"toLowerCase\(\)\s*(?:===|!==)", r"toUpperCase\(\)\s*(?:===|!==)",
+                  r"\.includes\(\s*(?:'com\.azurekiln|ALLOWED_CALLER)",
+                  r"\.indexOf\(\s*(?:'com\.azurekiln|ALLOWED_CALLER)"):
+        if re.search(loose, body):
+            raise AdapterContractError("caller_check_loosened", loose)
     auth = re.search(r"read\('callerBundle'\)\s*!==\s*ALLOWED_CALLER", body)
     if auth is None:
         raise AdapterContractError("caller_check_missing")
@@ -235,11 +249,6 @@ def check_caller_auth(receiver: str) -> dict:
         raise AdapterContractError("caller_code_missing")
     if auth.start() > refusal.start():
         raise AdapterContractError("caller_refusal_precedes_check")
-    # No prefix, wildcard or case-folded comparison may replace exact equality.
-    for loose in (r"startsWith\('com\.azurekiln", r"toLowerCase\(\)\s*===",
-                  r"\.includes\('com\.azurekiln"):
-        if re.search(loose, body):
-            raise AdapterContractError("caller_check_loosened", loose)
     return {"callerCheck": "exact", "code": "caller_not_allowed"}
 
 
