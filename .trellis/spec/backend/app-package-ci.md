@@ -826,7 +826,486 @@ the published repair SHA. Record native selection, package inspection and
 signing limitations from that run. A source assertion of these configuration
 literals would not prove the toolchain honored them.
 
+## Android extension VCS metadata (2026-12-03)
+
+### Scope and trigger
+
+Application packages run `47115951767`, extension job `144286945103`, built
+the standalone APK successfully at PR head
+`9c846b958b073be2601621be6ca6db28444611ce`. Strict inspection then rejected
+the AGP-generated member `META-INF/version-control-info.textproto`.
+
+### Configuration
+
+In `android/toolchain/build.gradle.kts`, set release build type
+`vcsInfo { include = false }`. The pinned AGP version is `8.11.1`.
+
+### Contract
+
+The extension's payload is the prepared JDK/driver/assets inventory plus the
+inspector's narrow structural APK members. Optional build-system VCS metadata
+does not enter that inventory. Keep original native hashes and two-ABI checks.
+
+### Validation and errors
+
+| Observation | Required outcome |
+| --- | --- |
+| Optional VCS member reaches the APK | Inspection fails |
+| Declared native or asset bytes differ | Inspection fails |
+| Package builds with VCS inclusion disabled | Inspect the real APK before upload |
+
+### Cases
+
+Good: the real APK passes unchanged inventory/hash checks. Baseline: the cited
+run built an APK but failed inspection. Bad: accept arbitrary `META-INF` members
+or rewrite native hashes to make packaging succeed.
+
+### Hosted verification
+
+The existing Application packages job compiles the Gradle DSL, builds the APK
+and runs `ci_java_toolchain_apk.py inspect`. That real package gate proves the
+configuration; a source-string assertion would not. Keep failed evidence until
+an exact new-head hosted result supplies the replacement observation.
+
+### Wrong versus correct
+
+Wrong: broaden the inspector for incidental build metadata. Correct: disable
+the optional producer feature and retain the strict final-package boundary.
+
 ### Wrong versus correct
 
 Wrong: weaken saved-hash equality to accept a transformed runtime. Correct:
 request preserved bytes at packaging time and keep the original strict comparison.
+
+## Android extension generated R bytecode (2026-12-04)
+
+Application packages run `47150400144`, job `144410325129`, built the
+extension at PR head `323c5d1d2809f2ebecab5223a388c2e2bf728b7f` and merge
+checkout `6d4feeb275502e180360106afe1f04de53bddcad`. SDK apkanalyzer
+identified only `com.azurekiln.qfli.java.toolchain.R` and its constructor in
+the generated DEX. Strict inspection rejected the APK's bytecode.
+
+The pure extension has no application classes or components. Set release
+`isMinifyEnabled = true` and use the standard
+`proguard-android-optimize.txt` configuration in its standalone Gradle module
+to remove unused generated classes before packaging. Keep native-byte
+preservation, ABI filters and VCS exclusion unchanged.
+
+The real hosted APK must pass the existing no-DEX, manifest, inventory,
+native-hash and alignment checks. A successful R8 task alone is insufficient.
+Do not delete DEX after packaging or permit it in the inspector. Keep the
+failed run above as evidence until the changed producer passes at a new head.
+
+## Bounded OHOS SDK identity declarations (2026-12-04)
+
+### Scope and signature
+
+After the existing checksum-pinned `setup_ohos` validates SDK metadata, call
+`ci_ohos_sdk_identity.collect_sdk_identity(*, sdk_home, report_path,
+sdk_release, archive_sha256, expected_api) -> dict`. It reads the already
+restored SDK; it neither restores another SDK nor invokes its compiler.
+
+### Contract
+
+Read only `default/sdk-pkg.json` and the four fixed identity declaration
+files under `default/openharmony/ets/api`. Require metadata API 26. Record
+raw byte lengths and SHA-256 values, named declarations/types and 1-based
+line ranges. Keep excerpts within 32 lines and 8 KiB per file, each input
+within 2 MiB and the entire JSON report within 64 KiB. Paths are relative.
+
+Write `build/app-package/ohos/reports/ohos-sdk-identity-api.json`, retained by
+the existing always-run diagnostic artifact and printed in the hosted log.
+This evidence report is outside package SHA256SUMS. The report establishes
+declaration bytes under the verified archive, not its upstream source mapping,
+actual device caller types, reserved-field overwrite or cross-device trust.
+
+### Validation and failure behavior
+
+| Condition | Result |
+| --- | --- |
+| Exact bounded declarations and metadata match | Success report |
+| Missing, conflicting or ambiguous declaration/type | Partial failure report and SDKIdentityError |
+| Linked/escaping source, excessive bytes or invalid UTF-8 | Failure; never inspect an alternate source tree |
+| Unsafe or unwritable report destination | Fail without writing to that destination |
+| Non-hosted invocation | Reject before collection |
+
+### Cases
+
+Good: capture exact SDK callerToken documentation and installed-self lookup
+fields. Base: keep documented string and reviewed runtime int32 as distinct
+facts. Bad: substitute callerTokenId, normalize types or claim device proof.
+
+### Hosted tests
+
+Run `python tools/ci_ohos_sdk_identity_tests.py` in the source job. Fixtures
+cover raw CRLF/UTF-8 hashes, exact ranges, dynamic/static variants, scope
+decoys, duplicate declarations, byte/line bounds and retained failure reports.
+Then run the real OHOS setup against its fixed archive. Synthetic declarations
+do not prove the SDK archive contains the expected interfaces.
+
+### Wrong versus correct
+
+Wrong: download another SDK or cite upstream documentation as packaged bytes.
+Correct: inspect the existing verified restore, retain bounded evidence and
+leave the upstream mapping and device behavior as separate acceptance gates.
+
+## Android binary manifest serialization (2026-12-04)
+
+### Scope and observed failure
+
+Run `47171386875`, job `144485755152`, at source
+`81830ac6db53a7a74bedde1340a070ea9b8fda5e` passed no-DEX inspection after
+R8. SDK `apkanalyzer manifest print` emitted the JSON actions array inside
+unescaped XML attribute quotes, causing strict XML parsing to fail. The
+packaged JSON string must retain its actual value.
+
+### Signature and authority
+
+Run `java -cp <selected-sdk>/cmdline-tools/<version>/lib/apkanalyzer-classpath.jar
+tools/java/QfliApkManifestDecoder.java <final-apk>` on the hosted runner.
+The helper uses the SDK's structured binary-resource parser. Standard JDK
+DOM serialization supplies XML escaping; Python retains `_validate_manifest`.
+No private binary XML parser or regular-expression XML repair is introduced.
+
+### Contract and error handling
+
+Preserve complete element/attribute namespaces and exact values, including
+JSON quotes, backslashes and attribute whitespace. Reject duplicate expanded
+attributes, unbalanced elements, unsupported chunks and indirect metadata
+references. A nonzero decoder exit, malformed XML or excessive output fails
+inspection. Keep existing no-permission/component, identity, metadata and
+byte-inventory checks. Record helper and SDK classpath identities in evidence.
+
+Serialize into a bounded UTF-8 output stream before publishing stdout. Accept
+at most 1 MiB and retain at most 2048 diagnostic bytes. Typed-only SDK scalar
+attributes are valid; use the SDK formatter and reject indirect references
+before considering raw spelling. Empty-namespace element closure must handle
+DOM elements whose local name and namespace URI are null.
+
+The Linux hosted adapter captures raw nonblocking pipes with one tool deadline
+and a finite cleanup budget. Keep the group leader unreaped with
+`waitid(WNOWAIT)` until owned-group signalling is complete, including normal
+leader exit. Never wait indefinitely for inherited pipe EOF or reader threads.
+Retained pipes or unconfirmed original-group cleanup fail inspection. An SDK
+descendant that creates a new session and closes inherited output streams is
+outside this process-group boundary. The adapter runs trusted SDK tools; it
+does not establish arbitrary descendant, OHOS or Next-UID containment.
+
+### Cases and required hosted tests
+
+Good: actual AAPT2-compiled metadata round-trips through SDK decoding and XML
+serialization byte-for-byte as values. Base: retained diagnostic text shows
+why the older CLI rendering failed. Bad: alter metadata to satisfy its text
+renderer or skip manifest verification. Run real SDK fixture compilation in
+the Android extension job and preserve all existing strict manifest negatives.
+Use watchdog-backed real-child fixtures for bounded output, timeout, retained
+pipes, descendant cleanup and preserved group identity before reaping.
+
+### Wrong versus correct
+
+Wrong: escape quotes in a guessed portion of diagnostic text. Correct: decode
+the final APK's structured values and let the XML serializer escape them once.
+
+### AAPT2 fixture input escaping
+
+At `99cc62a3fa5f9cb5434118cf59979e9f413889a2`, Application packages run
+`47220190566`, job `144661705717`, compiled and executed the SDK decoder.
+Three of six real SDK36 tests failed metadata equality because AAPT2 consumed
+one layer of fixture backslash escaping. Cloud run `47220190620` passed all
+three jobs, including 39 APK checks; that did not cover actual SDK fixtures.
+
+For generated fixture `android:value`, double literal backslashes before XML
+serialization. Keep expected semantic values and byte-for-byte assertions
+unchanged. XML escaping alone does not escape AAPT2 string syntax. The official
+frameworks/base source at `a59c3a5a3a218573fd293d5f3494c6f17903a1b4`,
+`tools/aapt2/flatten/XmlFlattener.cpp:257-280` and
+`tools/aapt2/util/Util.cpp:345-411`, processes escapes with preserved spaces.
+Do not wrap values in quotes, rewrite whitespace or alter actual resource
+references. This fixture correction leaves production metadata and decoding
+unchanged; acceptance requires a later real SDK36 hosted result.
+
+## Accepted Core capability producer (2026-12-04)
+
+### Scope
+
+The Android extension and hosted capability fixtures use the actual Core
+producer from a separate `qfli-toolchain-core` checkout. Pin implementation
+`97cad7ed134f6f9f3f1dae00a1a4a51586b4a524` and producer
+`tool/interop/canonicalize_capabilities.dart`, blob
+`a9f3e0142a5f57e4af02c98962518e3eb7b9d5dd`. Preserve the product dependency
+`ci_app_package.CORE_COMMIT=8e031313ffc8d531c5a6b4d131f721f35da04c86`.
+
+### Signatures
+
+On GitHub-hosted runners, prepare the accepted package and SDK, then invoke:
+
+```bash
+python -B tools/ci_java_toolchain_core.py setup \
+  --core "$QFLI_TOOLCHAIN_CORE_ROOT" --output "$RUNNER_TEMP/qfli-toolchain-core"
+python -B tools/ci_java_toolchain_core.py generate \
+  --core "$QFLI_TOOLCHAIN_CORE_ROOT" \
+  --input "$GITHUB_WORKSPACE/qflistudio-java/toolchain/capabilities.json" \
+  --output "$RUNNER_TEMP/qfli-toolchain-core/capabilities.json" \
+  --digest-output "$RUNNER_TEMP/qfli-toolchain-core/capabilities.sha256" \
+  --report "$RUNNER_TEMP/qfli-toolchain-core/generation.json"
+```
+
+The workflow creates the output directory first. Setup publishes
+`QFLI_TOOLCHAIN_CORE_ROOT`, `QFLI_FLUTTER_ROOT` and the SDK executable path.
+The tests require these absolute roots and hosted environment markers
+`GITHUB_ACTIONS=true` and `RUNNER_ENVIRONMENT=github-hosted`.
+Both `ci_java_toolchain_assets.py prepare` and `ci_java_toolchain_apk.py inspect`
+require `--capabilities-output PATH --capabilities-digest PATH`.
+The shared loader is `load_capability_outputs(Path, Path) -> (bytes, str, dict)`.
+
+### Contracts
+
+Run Core on the untouched raw input before Python decodes capabilities. Invoke
+generation, then the identical command with `--check`. Require both commands
+to succeed, source verification before and after, and unchanged raw input bytes.
+Use the real accepted package and its resolved dependencies. Copying the CLI
+into a replacement package does not preserve its codec authority.
+
+Stage Core's exact canonical bytes. Its 16 KiB ceiling applies to canonical
+output, not raw input containing whitespace. Canonical bytes have no terminal
+LF; the digest is exactly 64 lowercase ASCII hexadecimal bytes without LF.
+The loader verifies the output pair and supplies a decoded projection. It does
+not establish producer origin. Current successful workflow execution supplies
+that boundary; neither pair presence nor an old success report is acceptance.
+
+Python must not implement capability grammar, recanonicalize its resource or
+fall back to the raw declaration. General manifest/metadata serialization stays
+permitted. Manifest projection comparisons preserve JSON types, including
+boolean versus integer. Prepared assets and final APK must equal the original
+producer bytes. Keep digest, report and logs outside the packaged asset allowlist.
+
+### Validation and error matrix
+
+Before generation or evidence writes, preflight all six paths: raw input,
+canonical output, digest, report, `capabilities-generate.log` and
+`capabilities-check.log` (the logs share the report directory). Require absolute
+paths and existing real parent directories. Reject retained dot segments before
+normalization, symlink/nonregular leaves or ancestors, hardlinked files, equal
+or ancestor/descendant destinations, and overlap with the protected Core root.
+
+| Condition | Required outcome |
+| --- | --- |
+| Wrong HEAD/blob, changed package source or dependency override | Fail before producer execution |
+| Unsafe or aliased generation/evidence paths | Fail before writing; preserve existing files and receipt |
+| Actual generation/check fails after preflight | Write a failed receipt, raise and stop consumers |
+| Pair digest, prepared bytes, APK bytes or typed projection differs | Fail preparation or inspection |
+| Existing ready/generated receipt but current command fails | Fail the job; never consume stale output |
+
+### Cases
+
+Good: noncanonical raw whitespace produces exact Core bytes used by staging and
+the real APK. Base: canonical input round-trips with the same digest. Bad: a raw
+duplicate key or fractional/exponent numeric token is first parsed in Python,
+then rewritten into a declaration that Core accepts. Pass original bytes to Core
+so its actual codec decides admission.
+
+### Required hosted verification
+
+Run the helper, assets and APK suites with the accepted Core root and SDK.
+Use real generation and check, including invalid raw input with a stale valid
+pair, raw whitespace beyond 16 KiB, source drift in isolated hosted clones,
+six-path aliases, hidden symlink traversal and writers hardlinked to Core source.
+Assert failed preflight leaves bytes intact and no stale receipt grants success.
+Keep real SDK36 binary-manifest fixtures and final dual-ABI APK inspection.
+At `dbf3fce`, Cloud `47307757383` passed 12 helper, 32 assets and 49 APK cases;
+Application `47307757294` passed the real extension and six product packages.
+See the active task's `research/core-producer-hosted.md` for exact identities.
+
+### Wrong versus correct
+
+Wrong: accept a digest pair as proof that the accepted codec ran. Correct: require
+the pinned actual generation/check steps, then enforce pair integrity and exact
+consumer bytes. These PR/package results do not prove shared OHOS integration,
+Next UID execution, release promotion or main delivery.
+
+## Accepted OHOS receiver source preparation (2026-12-04)
+
+### Scope
+
+The OHOS package job derives shared receiver source from a dedicated checkout
+of Core `97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`. The source set is
+`interop/ohos/receiver/v1`, containing ten files. The actual upstream sync tool
+is `tool/interop/sync_ohos_receiver.py`, blob
+`b7d499d16ea0d674107c3cc73b2a9c3fc18872dd`. Product Core remains
+`8e031313ffc8d531c5a6b4d131f721f35da04c86`.
+
+This contract covers derived source and live build-boundary checks. It does
+not activate the Java adapter or prove that unreferenced ArkTS source reaches
+the compiled runtime. OHOS actions remain empty pending adapter acceptance.
+
+### Signatures
+
+`ci_ohos_receiver.prepare(core: Path, consumer: Path, reports: Path) -> dict`
+runs the accepted tool's `--sync`, followed by `--check`.
+`check(core, consumer, reports, phase) -> dict` invokes only `--check`;
+`phase` must be `before-build` or `after-build`. Neither check repairs drift.
+The standalone CLI is:
+
+```bash
+python -B tools/ci_ohos_receiver.py prepare \
+  --core "$QFLI_TOOLCHAIN_CORE_ROOT" \
+  --consumer "$GITHUB_WORKSPACE/qflistudio-java/ohos/entry/src/main/ets" \
+  --reports "$RUNNER_TEMP/qfli-ohos-source-reports"
+python -B tools/ci_ohos_receiver.py check \
+  --core "$QFLI_TOOLCHAIN_CORE_ROOT" \
+  --consumer "$GITHUB_WORKSPACE/qflistudio-java/ohos/entry/src/main/ets" \
+  --reports "$RUNNER_TEMP/qfli-ohos-source-reports" --phase before-build
+```
+
+Both APIs require `GITHUB_ACTIONS=true` and
+`RUNNER_ENVIRONMENT=github-hosted`. Packaging invokes
+`ci_app_package.py prepare-ohos-receiver`. Its `--receiver-core` defaults to
+the sibling `qfli-toolchain-core`, separate from the product `--core`.
+
+### Contracts
+
+Verify the actual checkout root, exact HEAD, sync-tool blob and executable
+bytes. Read the ten source files from immutable Git blobs. Invoke the actual
+tool using Python `-I -B` with full `--core-ref`, `--core-root` and
+`--consumer-root`. The destination is `interop/shared/core` below consumer.
+
+Preflight absolute path representations and reject retained dot segments,
+symlink/special components, hardlinked files and overlapping Core/consumer/
+report roots before any writer. Inspect the full derived and evidence trees
+against exact allowlists. Existing report snapshots are immutable.
+
+Preserve actual upstream metadata bytes. `CORE-SOURCE-MANIFEST.json` has no
+terminal LF and SHA-256
+`075d71ab737c731414a804c094583484210efeb0ddd045df2e9f045a68c497de`.
+`CORE-SOURCE.sha256` contains that lowercase digest plus one LF. Compare every
+derived source to its immutable blob and reinspect after command/copy.
+
+Evidence lives under `reports/receiver/`: the exact metadata pair,
+`prepare.json`, `before-build.json`, `after-build.json`, `prepare-sync.log`,
+`prepare-check.log`, `before-build-check.log` and `after-build-check.log`.
+Receipts contain `sourceRevision`, `sourcePath`, `destination`, `syncToolBlob`,
+`manifestSha256`, `fileCount`, `licenseStatus`, `status`, `checkStatus` and
+`phase`. Success is `status=checked`, `checkStatus=passed`.
+`licenseStatus=absent_at_accepted_source` records the absence of an applicable
+license. There is no copied license, license hash or redistribution acceptance.
+
+Preparation saves `manifest.ohos_receiver` and resets `ohos_receiver_checks`.
+Build requires its checked/passed state, then runs a fresh `before-build` check
+after dependency preparation and a fresh `after-build` check after both HAP
+and APP compilation, before collection. Each phase compares the six source
+identity fields through `fileCount` with preparation and saves its receipt.
+Existing reports or generated files never replace the current successful check.
+
+### Validation and error matrix
+
+| Condition | Required result |
+| --- | --- |
+| Wrong host, source root/revision/tool, unsafe path/tree or corrupt existing snapshot | Reject before writes; preserve prior files and receipts |
+| Actual sync/check fails or derived bytes drift after safe preflight | Write the current failed phase receipt and raise |
+| Preparation missing or not checked/passed | Reject before compiler execution |
+| Before-build source drift or identity mismatch | Reject before either compiler and collection |
+| Drift during HAP or APP compilation | Reject after-build check before collection |
+| Package command fails | Existing invalidation withdraws this attempt's package receipts |
+
+### Good, base and bad cases
+
+Good: accepted source passes preparation and both live checks around the real
+OHOS build. Base: the earlier product package uses its preserved Core pin;
+that alone supplies no shared-source receipt. Bad: reuse an old passed receipt
+after changing a generated file, or rerun sync after compilation to hide drift.
+
+### Required tests and evidence
+
+On GitHub-hosted Linux, export the absolute accepted
+`QFLI_TOOLCHAIN_CORE_ROOT` and run `python -B tools/ci_ohos_receiver_tests.py`
+and `python -B tools/ci_ohos_receiver_package_tests.py`. The first suite runs
+the actual upstream tool with isolated consumers and source clones. Assert
+exact source/metadata, safe repeat checks, drift refusal and full snapshot
+preservation on unsafe preflight. The package suite also uses the real helper
+and upstream tool; only product/Flutter identity, unsigned-profile boundaries,
+heavy compilation and collection are replaced. Assert source changes before
+and during either compiler prevent collection, including stale success data.
+
+Require the separate real OHOS job for HAP/APP compilation and live boundary
+checks. Read run/job identities and artifact envelopes through GitHub; do not
+infer unprinted per-package hashes from artifact ZIP digests. Source review,
+host orchestration tests and package success remain distinct from actual
+OS caller/grant behavior, N-API/JLI execution, device and release acceptance.
+
+### Wrong versus correct
+
+Wrong: synthesize Core metadata or treat copied files as adapter acceptance.
+Correct: preserve actual upstream bytes, enforce current pre/post checks and
+record their exact hosted evidence while the Java adapter remains a separate
+implementation gate.
+
+## OHOS capability resource and SDK observations (2026-12-04)
+
+### Scope and signatures
+
+The accepted producer also supplies the product's OHOS resource.
+The workflow calls `ci_java_toolchain_core.py generate` to create
+`ohos/entry/src/main/resources/rawfile/qfli-toolchain-capabilities.json`.
+Use the dedicated accepted Core checkout and the producer contract above.
+Product Core remains `8e031313`; OHOS actions remain empty.
+
+Checksum-pinned `setup-ohos` calls
+`ci_ohos_sdk_identity.collect_sdk_identity(*, sdk_home, report_path,
+sdk_release, archive_sha256, expected_api) -> dict`. The separate ports probe
+exposes `collect(sdk_home: Path, report: Path) -> dict` and CLI
+`ci_ohos_sdk_ports.py --sdk-home "$HOS_SDK_HOME" --report PATH`. Reports live under
+`build/app-package/ohos/reports/`, outside packaged resources.
+
+### Contracts
+
+Run actual Core generation and identical-argument `--check` on untouched
+`toolchain/capabilities.json` before packaging. Preserve no-LF canonical
+bytes and digest. Require one complete standalone-HAP capability member
+equal to those bytes. Verify the APP's embedded HAP through the existing
+member inventory checks. This establishes member equality, not whole-archive
+byte equality. No Python capability re-encoding or fallback is permitted.
+
+SDK reports have `schema=1`, `status=success|failure`, `sourceRoot`, `limits`,
+raw metadata identity, fixed-path `declarations` and `limitations`. Present
+rows retain raw byte length/SHA-256, scoped matches, absences and numbered
+excerpts. The ports report records missing paths as scoped absence, never
+an inferred substitute. Keep its `publicStatus=not_inferred` and
+annotation/restriction ranges. A missing
+permission annotation does not establish permission-free availability.
+Absent grant/revoke functions and permission-bound alternatives stay distinct.
+
+The probes reuse safe bounded IO: hosted markers, absolute real SDK/report
+paths, no links or aliases, report outside SDK, bounded input/report/excerpts.
+They observe only selected restored declarations. They do not execute device
+identity, clock or URI-grant operations or select another SDK on failure.
+
+### Validation and error matrix
+
+| Condition | Required result |
+| --- | --- |
+| Capability producer/check fails or packaged member differs | Fail packaging; no old report or resource fallback |
+| Unsafe report/source path or non-hosted invocation | Reject without replacing existing evidence |
+| Input, parse or evidence budget fails with a safe destination | Retain a bounded failure report and raise |
+| Fixed path or scoped symbol is absent | Record exact absence; never infer public availability |
+| Namespace re-export exists without the required function definition | Do not accept it as an actual function match |
+
+### Cases and required hosted tests
+
+Good: actual SDK declarations retain overloads and restrictions, and three
+selected-SDK cases read back exact raw identities/ranges. Base: fixture tests
+exercise masking, scope and bounded safe IO. Bad: a comment, string, nested
+decoy or re-export alone is counted as a callable function.
+
+The selected-SDK suite requires `HOS_SDK_HOME` without fixture fallback. At
+`be84c207`, the port suite passed 24 fixture and three selected-SDK cases.
+The separate 36 identity cases are fixtures. The real package contained
+683 canonical bytes with SHA-256
+`1946b1623a1af9b86554d1b7665fa9d8b06c87f84858fe7aefa9bb5ca7ae8fec`.
+See the task's `research/ohos-capability-sdk-hosted.md` for immutable jobs,
+source/merge identities, exact SDK hashes and unsigned-package evidence.
+
+### Wrong versus correct
+
+Wrong: treat an SDK declaration or successful HAP build as ordinary-app
+grant/identity acceptance. Correct: retain the exact observation and test
+counts, then require independent platform execution and adapter gates.

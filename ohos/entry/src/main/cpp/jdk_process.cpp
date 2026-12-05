@@ -2,23 +2,18 @@
 #include <cstring>
 #include <dlfcn.h>
 #include <fcntl.h>
-#include <signal.h>
 #include <string>
-#include <sys/prctl.h>
-#include <sys/wait.h>
-#include <unistd.h>
-#include <unordered_map>
 #include <vector>
+#include "jdk_process_control.h"
 #include "napi/native_api.h"
 
 namespace {
-std::unordered_map<int, bool> children;
 
 bool ReadString(napi_env env, napi_value value, std::string& result) {
     size_t length;
     if (napi_get_value_string_utf8(env, value, nullptr, 0, &length) != napi_ok) return false;
     result.resize(length + 1);
-    napi_get_value_string_utf8(env, value, &result[0], result.size(), &length);
+    if (napi_get_value_string_utf8(env, value, &result[0], result.size(), &length) != napi_ok) return false;
     result.resize(length);
     return result.find('\0') == std::string::npos;
 }
@@ -33,25 +28,26 @@ using Launch = int (*)(int, char**, int, const char**, int, const char**,
     const char*, const char*, const char*, const char*, unsigned char,
     unsigned char, unsigned char, int);
 
-// Each invocation owns a fresh VM in a child. No ArkTS or Flutter API is called there.
-[[noreturn]] void RunChild(const std::vector<std::string>& paths,
-                          std::vector<std::string>& arguments, int input, int output, int error,
-                          pid_t parent) {
-    prctl(PR_SET_PDEATHSIG, SIGKILL);
-    if (getppid() != parent) _exit(125);
-    if (dup2(input, STDIN_FILENO) < 0 || dup2(output, STDOUT_FILENO) < 0 ||
-        dup2(error, STDERR_FILENO) < 0) _exit(125);
-    close(input); close(output); close(error);
-    if (chdir(paths[2].c_str()) != 0) {
-        dprintf(STDERR_FILENO, "JDK working directory: %s\n", std::strerror(errno));
+struct Invocation {
+    const std::vector<std::string>& paths;
+    std::vector<std::string>& arguments;
+};
+
+// The private supervisor releases this fresh worker only after checked native
+// setup. No ArkTS/Flutter/NAPI API is called in the supervisor or JVM worker.
+int RunChild(void* context) {
+    auto& invocation = *static_cast<Invocation*>(context);
+    const auto& paths = invocation.paths;
+    auto& arguments = invocation.arguments;
+    std::string temp = paths[0] + "/tmp";
+    if (setenv("JAVA_HOME", paths[0].c_str(), 1) != 0 ||
+        setenv("QFLI_JAVA_HOME", paths[0].c_str(), 1) != 0 ||
+        setenv("QFLI_NATIVE_LIBRARY_DIR", paths[1].c_str(), 1) != 0 ||
+        setenv("LD_LIBRARY_PATH", paths[1].c_str(), 1) != 0 ||
+        setenv("TMPDIR", temp.c_str(), 1) != 0) {
+        dprintf(STDERR_FILENO, "JDK environment: %s\n", std::strerror(errno));
         _exit(125);
     }
-    setenv("JAVA_HOME", paths[0].c_str(), 1);
-    setenv("QFLI_JAVA_HOME", paths[0].c_str(), 1);
-    setenv("QFLI_NATIVE_LIBRARY_DIR", paths[1].c_str(), 1);
-    setenv("LD_LIBRARY_PATH", paths[1].c_str(), 1);
-    std::string temp = paths[0] + "/tmp";
-    setenv("TMPDIR", temp.c_str(), 1);
     for (const char* library : {"libffi.so", "libjvm.so", "libjava.so", "libjli.so"}) {
         std::string path = paths[1] + "/" + library;
         if (!dlopen(path.c_str(), RTLD_NOW | RTLD_GLOBAL)) {
@@ -113,62 +109,52 @@ napi_value Start(napi_env env, napi_callback_info info) {
         errno = saved;
         return Error(env, "JDK streams");
     }
-    pid_t parent = getpid();
-    pid_t pid = fork();
-    if (pid == 0) RunChild(paths, arguments, input, output, error, parent);
-    int saved = errno;
+    Invocation invocation{paths, arguments};
+    qfli::jdk_process::StartOptions options;
+    options.cwd = paths[2].c_str();
+    options.input = input;
+    options.output = output;
+    options.error = error;
+    auto started = qfli::jdk_process::Start(options, RunChild, &invocation);
     close(input); close(output); close(error);
-    if (pid < 0) { errno = saved; return Error(env, "JDK fork"); }
-    children.emplace(pid, true);
+    if (started.error != 0) { errno = started.error; return Error(env, "JDK start"); }
     napi_value result;
-    napi_create_int32(env, pid, &result);
+    napi_create_int32(env, started.handle, &result);
     return result;
 }
 
-bool ChildId(napi_env env, napi_callback_info info, int& pid) {
+bool HandleNumber(napi_env env, napi_callback_info info, double& handle) {
     size_t count = 1;
     napi_value value;
-    napi_get_cb_info(env, info, &count, &value, nullptr, nullptr);
-    if (count != 1 || napi_get_value_int32(env, value, &pid) != napi_ok || !children.count(pid)) {
-        napi_throw_error(env, "JDK_PROCESS", "Unknown JDK child");
+    // Do not use napi_get_value_int32: it coerces fractions/wrapped integers
+    // before ownership lookup. The NAPI-free boundary checks this exact double.
+    if (napi_get_cb_info(env, info, &count, &value, nullptr, nullptr) != napi_ok ||
+        count != 1 || napi_get_value_double(env, value, &handle) != napi_ok) {
+        napi_throw_type_error(env, "JDK_PROCESS", "Invalid JDK process handle");
         return false;
     }
     return true;
 }
 
 napi_value Poll(napi_env env, napi_callback_info info) {
-    int pid;
-    if (!ChildId(env, info, pid)) return nullptr;
-    int status;
-    pid_t result;
-    do { result = waitpid(pid, &status, WNOHANG); } while (result < 0 && errno == EINTR);
-    if (result < 0) return Error(env, "JDK wait");
-    napi_value value;
-    if (result == 0) {
-        napi_get_null(env, &value);
-    } else {
-        children.erase(pid);
-        int code = WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
-        napi_create_int32(env, code, &value);
+    double handle;
+    if (!HandleNumber(env, info, handle)) return nullptr;
+    auto polled = qfli::jdk_process::Poll(handle);
+    if (polled.state == qfli::jdk_process::PollState::Error) {
+        errno = polled.error;
+        return Error(env, "JDK poll");
     }
+    napi_value value;
+    if (polled.state == qfli::jdk_process::PollState::Pending) napi_get_null(env, &value);
+    else napi_create_int32(env, polled.exitCode, &value);
     return value;
 }
 
 napi_value Cancel(napi_env env, napi_callback_info info) {
-    size_t count = 1;
-    napi_value argument;
-    int pid;
-    napi_get_cb_info(env, info, &count, &argument, nullptr, nullptr);
-    if (count != 1 || napi_get_value_int32(env, argument, &pid) != napi_ok) {
-        napi_throw_type_error(env, "JDK_PROCESS", "Invalid JDK child PID");
-        return nullptr;
-    }
-    if (!children.count(pid)) {
-        napi_value value;
-        napi_get_undefined(env, &value);
-        return value;
-    }
-    if (kill(pid, SIGKILL) != 0 && errno != ESRCH) return Error(env, "JDK cancel");
+    double handle;
+    if (!HandleNumber(env, info, handle)) return nullptr;
+    int error = qfli::jdk_process::Cancel(handle);
+    if (error != 0) { errno = error; return Error(env, "JDK cancel"); }
     napi_value value;
     napi_get_undefined(env, &value);
     return value;

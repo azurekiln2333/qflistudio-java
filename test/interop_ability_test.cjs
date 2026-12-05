@@ -43,7 +43,7 @@ const parameters = (id = 'session_first') => ({
 function foreground(options = {}) {
   const compile = deferred();
   const reply = deferred();
-  const calls = { compiled: [], replies: [], raw: [], released: [], terminated: 0, minimized: 0, logs: [] };
+  const calls = { prepared: [], compiled: [], replies: [], raw: [], released: [], terminated: 0, minimized: 0, logs: [] };
   class Refusal extends Error {
     constructor(code, message) { super(message); this.code = code; }
   }
@@ -60,7 +60,10 @@ function foreground(options = {}) {
         if (options.parseFailure) throw new Refusal('bad_request', 'Invalid request');
         return source;
       },
-      prepareProject: async () => ({ root: '/project' }),
+      prepareProject: async (context, request) => {
+        calls.prepared.push(request.sessionId);
+        return { root: '/project' };
+      },
       compileAndRun: async (context, request) => {
         calls.compiled.push(request.sessionId);
         await compile.promise;
@@ -105,6 +108,68 @@ test('foreground pending request survives a busy Want and owns its allowance', a
   assert.deepEqual(fixture.calls.logs.filter((line) => line.includes('WINDOW_FAILED')), []);
   fixture.compile.resolve();
   await flush();
+  assert.deepEqual(fixture.calls.released, [71]);
+  assert.equal(fixture.calls.terminated, 1);
+  assert.equal(fixture.calls.minimized, 1);
+});
+
+test('foreground idle warm Want routes immediately after the previous request completes', async () => {
+  const fixture = foreground();
+  fixture.ability.onCreate({ parameters: parameters() });
+  fixture.ability.onWindowStageCreate({ loadContent: (page, callback) => callback(null) });
+  await flush();
+  assert.deepEqual(fixture.calls.prepared, ['session_first']);
+  assert.deepEqual(fixture.calls.compiled, ['session_first']);
+  assert.deepEqual(fixture.calls.released, []);
+  assert.equal(fixture.calls.terminated, 0);
+  assert.equal(fixture.calls.minimized, 0);
+  fixture.compile.resolve();
+  await flush();
+  assert.deepEqual(fixture.calls.released, [71]);
+  assert.equal(fixture.calls.terminated, 1);
+  assert.equal(fixture.calls.minimized, 1);
+
+  fixture.ability.onNewWant({ parameters: parameters('session_warm') });
+  assert.deepEqual(fixture.calls.prepared, ['session_first', 'session_warm'],
+    'an idle warm Want must dispatch without another window-stage callback');
+  await flush();
+  assert.deepEqual(fixture.calls.prepared, ['session_first', 'session_warm']);
+  assert.deepEqual(fixture.calls.compiled, ['session_first', 'session_warm']);
+  assert.deepEqual(fixture.calls.raw, []);
+  assert.deepEqual(fixture.calls.replies, []);
+  assert.deepEqual(fixture.calls.released, [71, 71]);
+  assert.equal(fixture.calls.terminated, 2);
+  assert.equal(fixture.calls.minimized, 2);
+});
+
+test('foreground analyze without payload replies once without preparing or running a project', async () => {
+  const fixture = foreground({ waitForReply: true });
+  const request = { ...parameters('session_probe'), action: 'analyze' };
+  assert.equal(Object.hasOwn(request, 'payloadUri'), false);
+  fixture.ability.onCreate({ parameters: request });
+  fixture.ability.onWindowStageCreate({ loadContent: (page, callback) => callback(null) });
+  await flush();
+  assert.deepEqual(fixture.calls.prepared, []);
+  assert.deepEqual(fixture.calls.compiled, []);
+  assert.equal(fixture.calls.replies.length, 1);
+  const event = fixture.calls.replies[0];
+  assert.equal(event.request.sessionId, request.sessionId);
+  assert.equal(event.request.sessionToken, request.sessionToken);
+  assert.equal(event.request.callerBundle, request.callerBundle);
+  assert.equal(event.seq, 1);
+  assert.equal(event.event, 'done');
+  assert.equal(event.exitCode, 0);
+  assert.equal(event.code, undefined);
+  assert.deepEqual(fixture.calls.released, []);
+  assert.equal(fixture.calls.terminated, 0);
+  assert.equal(fixture.calls.minimized, 0);
+
+  fixture.reply.resolve();
+  await flush();
+  assert.equal(fixture.calls.replies.length, 1);
+  assert.deepEqual(fixture.calls.prepared, []);
+  assert.deepEqual(fixture.calls.compiled, []);
+  assert.deepEqual(fixture.calls.raw, []);
   assert.deepEqual(fixture.calls.released, [71]);
   assert.equal(fixture.calls.terminated, 1);
   assert.equal(fixture.calls.minimized, 1);

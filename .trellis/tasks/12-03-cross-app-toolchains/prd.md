@@ -8,10 +8,10 @@ section 4 ownership and direct implementation after contract freeze.
 
 ## Requirements
 
-1. Follow Next revision 1 amendment 2 at full commit
-   `9e74ae678acf87573700161c38bc83e4aa09334f`, design blob
-   `e791debc8f9518009ba3b412461cce8ca1244cae`. Amendment 1's OHOS,
-   capability and release-record rules remain in force.
+1. Follow Next revision 1 amendment 5 at full commit
+   `67b384e0be946af43796852ceb920f15ee0b5c42`, design blob
+   `40c81bc0e2da3c9339ecaab8c0069627d92c637a`. Snapshot, OHOS
+   and release-record rules from the preceding amendments remain in force.
 2. Deliver one pure Android extension APK for arm64-v8a and x86_64 with ID
    `com.azurekiln.qfli.java.toolchain`. Preserve product ID
    `com.azurekiln.qfli.jvmx` and OHOS bundle `com.azurekiln.qfli.java`.
@@ -37,14 +37,24 @@ section 4 ownership and direct implementation after contract freeze.
 
 - [ ] Both ABIs package real PIE drivers and identical product/runtime inputs.
 - [ ] Extension has no permissions, activity, service, provider or receiver.
-- [ ] Hosted negative fixtures cover amendment-2 syntax/correlation/semantic
-      boundaries, 64-bit version strings, strict paths and search-only parents.
+- [ ] Hosted negative fixtures cover amendment-3 syntax/correlation/semantic
+      boundaries, compiled ABI equality, semantic NUL, 64-bit version strings,
+      strict paths and search-only parents.
+- [ ] Hosted A45 fixtures cover decoded opaque visible-ASCII engine and
+      artifact identities without weakening independent path/type grammars.
 - [ ] Real javac and java cover nested/multiple sources, UTF-8, finite stdin,
       diagnostics, compile artifacts, source-free rerun and cancellation.
 - [ ] Next's app UID executes the separately installed extension on API 29+
       and an actual 16 KiB x86_64 profile, using reviewed harness/test pins.
-- [ ] Shared Core source and generated canonical resources match the green
-      receipt; OHOS auth, bounds, busy/cancel and grant tests pass.
+- [x] Android canonical resources come from the accepted Core producer and
+      match exact staged/APK bytes in hosted tests and real package inspection
+      at `dbf3fce` (Cloud `47307757383`, Application `47307757294`).
+- [x] Shared OHOS receiver source matches the green Core receipt and passes
+      live checks before and after hosted HAP/APP compilation at `bbd1169`
+      (Cloud `47325429399`, Application `47325428170`).
+- [x] OHOS Core-generated capability bytes match the standalone HAP and
+      APP-embedded HAP at `be84c207` (Application `47367560343`).
+- [ ] Java shared OHOS adapter auth, bounds, busy/cancel and grant tests pass.
 - [ ] Candidate/gate/promotion records and signatures pass the pinned verifier.
 - [ ] Final main has successful required workflows, no open PR and only main;
       temporary worktrees are detached and moved to ARecyclerBin.

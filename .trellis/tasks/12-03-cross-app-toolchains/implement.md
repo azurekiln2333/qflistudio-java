@@ -7,7 +7,7 @@ question is required for this scope. All executable validation is hosted only.
 1. Finish rollout evidence/archive/journal and preserve its exact green SHA.
 2. Commit this reviewed plan and activate the task. Create the code branch.
 3. Implement strict native JSON/request/path primitives and independent hosted
-   adversarial fixtures for the frozen amendment-2 boundary.
+   adversarial fixtures for the frozen amendment-3 boundary.
 4. Implement the pure Android module, canonical input and deterministic JDK
    layout/inventory preparation. Preserve both verified native ABI inputs.
 5. Implement actual JDK compile/run child execution, typed class artifacts,
@@ -22,7 +22,27 @@ question is required for this scope. All executable validation is hosted only.
 9. Review all affected boundaries, merge only exact-head green PR, inspect main
    workflows, retire branches, recycle temporary worktrees and record evidence.
 
+Amendment-4 adoption, 2026-12-04: exact Next contract
+`bd9a9e5fd29ed2fbdaef3309efb719ea43fcbfcd` supersedes amendment 3 only for
+decoded opaque engine/archive/artifact IDs. Main read the exact design diff,
+implementation A45 vectors and amendment-4 review receipt. Pi p4 owns the
+developmental engine validator/tests; Pi p5 owns native artifact ID emission
+and hosted fixtures. Generated archive IDs retain exact inventory correlation.
+No field, version, shared API or release gate changes. Core S3 and Next UID
+accepted implementation receipts remain pending.
+
 ## Initial disjoint ownership
+
+Amendment-5 adoption, 2026-12-04: main read exact Next commit
+`67b384e0be946af43796852ceb920f15ee0b5c42`, design blob
+`40c81bc0e2da3c9339ecaab8c0069627d92c637a`, implementation blob
+`cc147c9026accc8ce5632305d81b9c73c28178cc` and review receipt blob
+`2a0be7a9317f6caf8ad8f40047a21e12ffec86a0`. Pi p4 owns the existing
+request.hpp package validation delta; Pi p5 owns independent A46 protocol
+fixtures and an opt-in probe echo. Main updates executable receipt authority.
+Require the full decoded package grammar and 3..223 bytes without a per-segment
+cap. Keep host identity/correlation separate, A4 opaque IDs unchanged and Core
+pins frozen. Source adoption is not hosted or device acceptance.
 
 | Worker | Responsibility |
 | --- | --- |
@@ -38,6 +58,57 @@ downloads artifacts or runs a local validation command. Report candidate files
 and pending hosted gates promptly; do not expand ownership without coordination.
 
 ## Gates and rollback points
+
+Progress receipt, 2026-12-04: source
+`8df9fc22ae78f2b847f8c85e44f82eff5d8504d9` passed all 12 PR checks.
+Cloud `47269629080`, Application packages `47269629119`, and Java OHOS
+interop `47269630530` succeeded. The independent OHOS stop/reap unit passed
+16 real Linux process cases and the selected OHOS SDK build; see
+[its scoped receipt](research/ohos-process-hosted.md). Actual OHOS runtime
+acceptance remains open. External Core source acceptance is now durable at
+`97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`; see
+[the owner receipt mapping](research/core-accepted-receipt.md). It does not
+authorize a dependency pin wave. Steps 7-9 remain incomplete while shared OHOS
+integration, Next UID, release verification and final main delivery are open.
+
+Android producer integration receipt, 2026-12-04: source
+`dbf3fceca11b9941c8adebd4b20be4a1cfb0b2bc` passed all 12 PR checks.
+Application packages `47307757294`, Cloud checks `47307757383` and Java OHOS
+interop `47307757381` completed successfully, all attempt 1. The dedicated
+Core checkout uses accepted implementation `97cad7ed`; product Core remains
+`8e031313`. Actual generation and same-argument check run before capability
+consumption. Hosted helper, assets and APK suites passed 12, 32 and 49 tests;
+the real Android extension passed SDK36 fixtures and final APK inspection.
+See [the scoped producer receipt](research/core-producer-hosted.md). This is
+PR source/package acceptance. The shared OHOS receiver, Next UID execution,
+release gate and main delivery remain incomplete.
+
+OHOS source preparation receipt, 2026-12-04: all 12 checks on PR head
+`bbd1169d9bc1f849f0e0b9e148ebf49c3eae3ab1` passed. The tested checkout
+was synthetic PR merge `dc90968fbbb6f3aa3246690e787d6b77aa00a920`, with base
+`5ce522cd788f2b5dd1816b00a6a59ea9eb9c2a33`.
+Cloud `47325429399`, Application packages `47325428170` and Java OHOS interop
+`47325428168` completed successfully, all attempt 1. OHOS job `145015355596`
+passed actual source preparation and HAP/APP builds with fresh source checks
+before and after compilation. Dedicated Core remains `97cad7ed`; product
+Core remains `8e031313`. See the [hosted receiver receipt](research/ohos-receiver-hosted.md)
+for the 11 direct tests, seven package integration tests and unsigned package
+evidence. The Java adapter, actual platform runtime, Next UID, release
+verification and final main delivery remain open.
+
+OHOS capability/SDK receipt, 2026-12-04: PR head
+`be84c20750de8a3627725ee374be3c30d9a35dcf` passed all 12 checks.
+Application `47367560343`, Cloud `47367560240` and interop `47367560258`
+succeeded, all attempt 1. The tested synthetic merge was
+`f592f0830babdc7477158e4b32e9f07278aef90c`, with base
+`5ce522cd788f2b5dd1816b00a6a59ea9eb9c2a33`. OHOS job `145161788603`
+generated and checked 683 canonical capability bytes and verified equality
+in the standalone HAP and APP-embedded HAP. The SDK-port suite passed 27
+cases: 24 fixtures and three selected-SDK cases. The separate 36 identity
+cases are fixtures. See [the scoped receipt](research/ohos-capability-sdk-hosted.md),
+independently reviewed without findings. These unsigned-package and
+declaration results leave adapter activation, platform runtime, grants,
+Next UID, release and main delivery open.
 
 - Parser unit: hosted real malformed/unsafe requests, semantic fractional and
   exponent tokens, int64 boundary, UTF-8 paths, duplicate keys, search-only

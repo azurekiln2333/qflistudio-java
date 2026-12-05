@@ -9,6 +9,7 @@ on:
       - 'ohos/entry/src/main/resources/base/profile/main_pages.json'
       - 'test/*ability*.cjs'
       - 'test/*interop*.cjs'
+      - 'tools/ci_ohos_receiver.py'
       - 'tool/verify_*background*'
       - '.github/workflows/interop-check.yml'
   pull_request:
@@ -18,6 +19,7 @@ on:
       - 'ohos/entry/src/main/resources/base/profile/main_pages.json'
       - 'test/*ability*.cjs'
       - 'test/*interop*.cjs'
+      - 'tools/ci_ohos_receiver.py'
       - 'tool/verify_*background*'
       - '.github/workflows/interop-check.yml'
   workflow_dispatch:
@@ -29,9 +31,20 @@ jobs:
   host-contracts:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: qflistudio-java
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          path: qflistudio-java
+          persist-credentials: false
+      - name: Check out the accepted shared receiver for the runtime tests
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: azurekiln2333/qflistudio-core
+          ref: 97cad7ed134f6f9f3f1dae00a1a4a51586b4a524
+          path: qfli-toolchain-core
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
@@ -46,3 +59,18 @@ jobs:
         env:
           QFLI_TYPESCRIPT: ${{ runner.temp }}/java-interop-tools/node_modules/typescript
         run: node tool/verify_interop_background.cjs
+      - name: Prepare and verify the shared receiver for the Java compiler
+        run: |
+          python3 -B tools/ci_ohos_receiver.py prepare \
+            --core "$GITHUB_WORKSPACE/qfli-toolchain-core" \
+            --consumer "$PWD/ohos/entry/src/main/ets" \
+            --reports "$RUNNER_TEMP/interop-reports"
+      - name: Exercise the Java compile runtime with the hosted JDK 17
+        env:
+          QFLI_TYPESCRIPT: ${{ runner.temp }}/java-interop-tools/node_modules/typescript
+          QFLI_TOOLCHAIN_CORE_ROOT: ${{ github.workspace }}/qfli-toolchain-core
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          test -x "$JAVA_HOME/bin/javac"
+          node --test test/interop_toolchain_runtime_test.cjs

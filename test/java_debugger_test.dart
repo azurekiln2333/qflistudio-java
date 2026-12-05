@@ -345,15 +345,36 @@ void main() {
     () async {
       final entry = write(
         'Main.java',
-        'public class Main { public static void main(String[] a) throws Exception { int counter = 0; while (true) { counter++; Thread.sleep(20); } } }',
+        '''public class Main {
+  public static void main(String[] a) throws Exception {
+    int counter = 7;
+    System.out.println("counter-ready");
+    while (counter == 7) {
+      Thread.sleep(20);
+    }
+  }
+}''',
       );
       final session = launch(entry);
       final log = _DebugLog(session);
       await session.ready;
+      await log.waitForOutput(session, 'counter-ready');
       await session.pause();
       final pause = await log.nextPause();
       expect(pause.message, 'pause');
-      expect(await session.stackTrace(), isNotEmpty);
+      final frames = await session.stackTrace();
+      expect(frames, isNotEmpty);
+      final mainFrame = frames.indexWhere(
+        (frame) =>
+            frame.method == 'main' && frame.location.className == 'Main',
+      );
+      expect(mainFrame, greaterThanOrEqualTo(0));
+      expect(
+        (await session.variables(frame: mainFrame))
+            .singleWhere((variable) => variable.name == 'counter')
+            .value,
+        '7',
+      );
       await session.resume();
       await session.terminate();
       expect(await session.done, 0);
@@ -594,6 +615,43 @@ class _DebugLog {
       .where((e) => e.kind == JavaDebugEventKind.error)
       .map((e) => e.message)
       .toList();
+  Future<void> waitForOutput(JavaDebugSession session, String marker) async {
+    final observed = StringBuffer()
+      ..writeAll(
+        events
+            .where(
+              (event) =>
+                  event.kind == JavaDebugEventKind.output &&
+                  event.outputOrigin == JavaDebugOutputOrigin.target &&
+                  !event.isErrorOutput,
+            )
+            .map((event) => event.message),
+      );
+    if (observed.toString().contains(marker)) return;
+    final ready = Completer<void>();
+    late final StreamSubscription<JavaDebugEvent> subscription;
+    subscription = session.events.listen((event) {
+      if (event.kind != JavaDebugEventKind.output ||
+          event.outputOrigin != JavaDebugOutputOrigin.target ||
+          event.isErrorOutput) {
+        return;
+      }
+      observed.write(event.message);
+      if (observed.toString().contains(marker) && !ready.isCompleted) {
+        ready.complete();
+      }
+    });
+    try {
+      await ready.future.timeout(
+        const Duration(seconds: 15),
+        onTimeout: () => throw TimeoutException(
+          'Target did not emit readiness output: $marker',
+        ),
+      );
+    } finally {
+      await subscription.cancel();
+    }
+  }
   Future<JavaDebugEvent> nextPause() {
     if (_pauses.isNotEmpty) return Future.value(_pauses.removeAt(0));
     final waiter = Completer<JavaDebugEvent>();

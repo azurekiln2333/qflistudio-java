@@ -7,6 +7,8 @@ on:
       - 'lib/**'
       - 'assets/**'
       - 'android/**'
+      - 'native/toolchain/**'
+      - 'toolchain/**'
       - 'ios/**'
       - 'ohos/**'
       - 'linux/**'
@@ -16,6 +18,7 @@ on:
       - 'LICENSE'
       - 'scripts/verify-ohos-artifact.py'
       - 'tools/ci_*'
+      - 'tools/java/**'
       - 'tools/prepare_javaee_packs.py'
       - 'tools/*.lock.json'
       - '.github/workflows/app-package.yml'
@@ -25,6 +28,8 @@ on:
       - 'lib/**'
       - 'assets/**'
       - 'android/**'
+      - 'native/toolchain/**'
+      - 'toolchain/**'
       - 'ios/**'
       - 'ohos/**'
       - 'linux/**'
@@ -34,6 +39,7 @@ on:
       - 'LICENSE'
       - 'scripts/verify-ohos-artifact.py'
       - 'tools/ci_*'
+      - 'tools/java/**'
       - 'tools/prepare_javaee_packs.py'
       - 'tools/*.lock.json'
       - '.github/workflows/app-package.yml'
@@ -92,6 +98,158 @@ jobs:
           SELECTION: ${{ inputs.target || 'all' }}
         run: python3 tools/ci_app_package.py targets --selection "$SELECTION"
 
+  toolchain-android:
+    name: Java toolchain / Android candidate
+    needs: targets
+    if: inputs.target == '' || inputs.target == 'all' || inputs.target == 'android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: qflistudio-java
+    steps:
+      - name: Check out exact Java extension source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          path: qflistudio-java
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - name: Check out the accepted Core producer
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: azurekiln2333/qflistudio-core
+          ref: 97cad7ed134f6f9f3f1dae00a1a4a51586b4a524
+          path: qfli-toolchain-core
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare the accepted Core producer and Flutter SDK
+        env:
+          QFLI_TOOLCHAIN_CORE_ROOT: ${{ github.workspace }}/qfli-toolchain-core
+        run: |
+          mkdir -p "$RUNNER_TEMP/qfli-toolchain-core"
+          python -B tools/ci_java_toolchain_core.py setup \
+            --core "$QFLI_TOOLCHAIN_CORE_ROOT" \
+            --output "$RUNNER_TEMP/qfli-toolchain-core"
+      - name: Generate and check the untouched capability source with Core
+        env:
+          QFLI_TOOLCHAIN_CORE_ROOT: ${{ github.workspace }}/qfli-toolchain-core
+          QFLI_FLUTTER_ROOT: ${{ runner.temp }}/qfli-toolchain-flutter
+          CAPABILITIES_OUTPUT: ${{ runner.temp }}/qfli-toolchain-core/capabilities.json
+          CAPABILITIES_DIGEST: ${{ runner.temp }}/qfli-toolchain-core/capabilities.sha256
+        run: |
+          python -B tools/ci_java_toolchain_core.py generate \
+            --core "$QFLI_TOOLCHAIN_CORE_ROOT" \
+            --input "$GITHUB_WORKSPACE/qflistudio-java/toolchain/capabilities.json" \
+            --output "$CAPABILITIES_OUTPUT" \
+            --digest-output "$CAPABILITIES_DIGEST" \
+            --report "$RUNNER_TEMP/qfli-toolchain-core/generation.json"
+      - name: Select the hosted JDK and exact Android NDK
+        run: |
+          test -x "$JAVA_HOME_17_X64/bin/javac"
+          printf 'JAVA_HOME=%s\n' "$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          printf '%s/bin\n' "$JAVA_HOME_17_X64" >> "$GITHUB_PATH"
+          sdk_manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdk_manager"
+          "$sdk_manager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973"
+          printf 'ANDROID_NDK_HOME=%s/ndk/27.0.12077973\n' "$ANDROID_HOME" >> "$GITHUB_ENV"
+      - name: Verify final binary manifest decoding with actual SDK fixtures
+        run: |
+          mkdir -p build/toolchain/reports
+          python tools/ci_java_toolchain_manifest_tests.py 2>&1 | tee build/toolchain/reports/manifest-decoder-tests.log
+      - name: Restore both verified product JDK ABIs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NATIVE_RUN: ${{ github.event.workflow_run.id || inputs.native_run || '' }}
+        run: |
+          python - <<'PY'
+          import os, sys
+          from pathlib import Path
+          sys.path.insert(0, 'tools')
+          from ci_native_inputs import restore
+          selected = os.environ['NATIVE_RUN']
+          for abi in ('arm64-v8a', 'x86_64'):
+              record = restore(platform='android', abi=abi, root=Path.cwd(),
+                  reports=Path('build/app-package/android/reports'),
+                  repository=os.environ['GITHUB_REPOSITORY'], token=os.environ['GH_TOKEN'],
+                  run_id=selected, annotate=lambda level, text: print(f'::{level}::{text}'))
+              selected = str(record['run_id'])
+          PY
+      - name: Build both real PIE drivers and prepare verified assets
+        env:
+          CAPABILITIES_OUTPUT: ${{ runner.temp }}/qfli-toolchain-core/capabilities.json
+          CAPABILITIES_DIGEST: ${{ runner.temp }}/qfli-toolchain-core/capabilities.sha256
+        run: |
+          mkdir -p build/toolchain/reports
+          python tools/ci_java_toolchain_build.py build > build/toolchain/reports/drivers.json
+          python tools/ci_java_toolchain_assets.py prepare \
+            --provenance build/app-package/android/reports \
+            --driver-dir build/toolchain/drivers \
+            --capabilities-output "$CAPABILITIES_OUTPUT" \
+            --capabilities-digest "$CAPABILITIES_DIGEST" \
+            > build/toolchain/reports/assets.json
+      - name: Restore checksum-pinned Gradle on the hosted runner
+        env:
+          GRADLE_SHA256: 61ad310d3c7d3e5da131b76bbf22b5a4c0786e9d892dae8c1658d4b484de3caa
+        run: |
+          curl --fail --location --retry 3 https://services.gradle.org/distributions/gradle-8.14-bin.zip -o "$RUNNER_TEMP/gradle-8.14-bin.zip"
+          printf '%s  %s\n' "$GRADLE_SHA256" "$RUNNER_TEMP/gradle-8.14-bin.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/gradle-8.14-bin.zip" -d "$RUNNER_TEMP"
+      - name: Package the standalone universal Android extension
+        env:
+          CAPABILITIES_OUTPUT: ${{ runner.temp }}/qfli-toolchain-core/capabilities.json
+          CAPABILITIES_DIGEST: ${{ runner.temp }}/qfli-toolchain-core/capabilities.sha256
+        run: |
+          "$RUNNER_TEMP/gradle-8.14/bin/gradle" --no-daemon --console=plain --stacktrace -p android/toolchain assembleRelease 2>&1 | tee build/toolchain/reports/gradle-package.log
+          mkdir -p build/toolchain/packages
+          apks=(android/toolchain/build/outputs/apk/release/*.apk)
+          test "${#apks[@]}" -eq 1
+          test -f "${apks[0]}"
+          cp "${apks[0]}" build/toolchain/packages/qfli-toolchain-java-17.0.20-android-arm64-x64.apk
+          apk_analyzer="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          test -x "$apk_analyzer"
+          "$apk_analyzer" files list "${apks[0]}" | tee build/toolchain/reports/apk-members.txt
+          "$apk_analyzer" dex list "${apks[0]}" | tee build/toolchain/reports/apk-dex.txt
+          if [[ -s build/toolchain/reports/apk-dex.txt ]]; then
+            "$apk_analyzer" dex packages --defined-only "${apks[0]}" | tee build/toolchain/reports/apk-dex-classes.txt
+          fi
+          "$apk_analyzer" manifest print "${apks[0]}" | tee build/toolchain/reports/apk-manifest.xml
+          python tools/ci_java_toolchain_apk.py inspect \
+            --apk build/toolchain/packages/qfli-toolchain-java-17.0.20-android-arm64-x64.apk \
+            --prepared-dir build/toolchain \
+            --capabilities-output "$CAPABILITIES_OUTPUT" \
+            --capabilities-digest "$CAPABILITIES_DIGEST" \
+            --report build/toolchain/reports/apk.json
+      - name: Upload development candidate for independent review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-toolchain-development-${{ github.event.workflow_run.head_sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            qflistudio-java/build/toolchain/packages/
+            qflistudio-java/build/toolchain/reports/
+            qflistudio-java/build/app-package/android/reports/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - name: Record the independent runtime and release gates
+        if: always()
+        run: |
+          printf '%s\n' 'Java extension build/inspection is a development candidate. Core S3 integration, Next-UID runtime gates and final release promotion require separate immutable green receipts.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve extension diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-toolchain-diagnostics-${{ github.event.workflow_run.head_sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            qflistudio-java/build/toolchain/reports/
+            qflistudio-java/build/app-package/android/reports/
+          if-no-files-found: warn
+          retention-days: 14
+
   package:
     name: Package / ${{ matrix.target }}
     needs: targets
@@ -149,6 +307,17 @@ jobs:
           persist-credentials: false
       - name: Initialize provenance and verify sibling checkout
         run: python tools/ci_app_package.py init
+      - name: Check out the accepted shared OHOS receiver source
+        if: matrix.platform == 'ohos'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: azurekiln2333/qflistudio-core
+          ref: 97cad7ed134f6f9f3f1dae00a1a4a51586b4a524
+          path: qfli-toolchain-core
+          persist-credentials: false
+      - name: Synchronize and check the exact shared OHOS receiver bytes
+        if: matrix.platform == 'ohos'
+        run: python tools/ci_app_package.py prepare-ohos-receiver
       - name: Restore verified native JDK input on the cloud runner
         if: matrix.platform == 'android' || matrix.platform == 'ohos'
         env:
@@ -163,11 +332,48 @@ jobs:
       - name: Set up checksum-pinned unsigned OHOS toolchain
         if: matrix.platform == 'ohos'
         run: python tools/ci_app_package.py setup-ohos
+      - name: Inspect receiver port declarations in the restored SDK
+        if: matrix.platform == 'ohos'
+        run: |
+          python -B tools/ci_ohos_sdk_ports.py --sdk-home "$HOS_SDK_HOME" \
+            --report build/app-package/ohos/reports/ohos-sdk-ports.json
+          python -B tools/ci_ohos_sdk_ports_tests.py
+      - name: Inspect bounded in-memory inflate declarations in the restored SDK
+        if: matrix.platform == 'ohos'
+        run: |
+          python -B tools/ci_ohos_zip_sdk_probe.py --sdk-home "$HOS_SDK_HOME" \
+            --report build/app-package/ohos/reports/ohos-zip-sdk.json
+          python -B tools/ci_ohos_zip_sdk_probe_tests.py
+      - name: Record bounded declarations from the pinned OHOS SDK
+        if: ${{ always() && matrix.platform == 'ohos' }}
+        run: |
+          for report in build/app-package/ohos/reports/{ohos-sdk-identity-api,ohos-sdk-ports,ohos-zip-sdk}.json; do
+            if [[ -f "$report" ]]; then
+              cat "$report"
+            fi
+          done
       - name: Set up the accepted immutable Flutter-OHOS SDK
         run: python tools/ci_app_package.py setup-flutter
+      - name: Generate and check the OHOS capability resource with the accepted Core
+        if: matrix.platform == 'ohos'
+        run: |
+          core="$GITHUB_WORKSPACE/qfli-toolchain-core"
+          reports="$PWD/build/app-package/ohos/reports/capabilities"
+          mkdir -p "$reports"
+          (cd "$core" && "$QFLI_FLUTTER_ROOT/bin/flutter" pub get)
+          python -B tools/ci_java_toolchain_core.py generate \
+            --core "$core" --input "$PWD/toolchain/capabilities.json" \
+            --output "$PWD/ohos/entry/src/main/resources/rawfile/qfli-toolchain-capabilities.json" \
+            --digest-output "$reports/capabilities.sha256" --report "$reports/generation.json"
       - name: Compile release and inspect all required package formats
         id: build
         run: python tools/ci_app_package.py build
+      - name: Compile the production Java runtime in a fresh ArkTS fixture
+        if: matrix.platform == 'ohos'
+        run: |
+          python -B tools/ci_ohos_runtime_compile.py \
+            --core "$GITHUB_WORKSPACE/qfli-toolchain-core" \
+            --reports "$PWD/build/app-package/ohos/reports/runtime-compile"
       - name: Finalize honest result, signing limits and checksums
         if: always()
         env:

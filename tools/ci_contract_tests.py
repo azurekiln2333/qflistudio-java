@@ -562,16 +562,37 @@ class PackagingContracts(unittest.TestCase):
             abi = 'arm64-v8a'
             package = root / 'build/ohos/hap/entry-default-unsigned.hap'
             package.parent.mkdir(parents=True)
+            # This package fixture exercises byte identity. The OHOS workflow
+            # obtains the real pair from the pinned producer before compilation.
+            capability = b'{"fixture":true}'
+            member = 'resources/rawfile/' + app.OHOS_CAPABILITIES_NAME
+            payload[member] = capability
+            staged = root / app.MOBILE_LAYOUT['ohos'][3] / app.OHOS_CAPABILITIES_NAME
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            staged.write_bytes(capability)
+            report = root / 'output/reports/capabilities/capabilities.sha256'
+            report.parent.mkdir(parents=True)
+            report.write_bytes(hashlib.sha256(capability).hexdigest().encode('ascii'))
             self.write_mobile_fixture(package, payload)
             app_package = root / app.OHOS_APP_OUTPUT
             app_package.parent.mkdir(parents=True)
             self.write_ohos_app_fixture(app_package, package)
             (root / 'pubspec.yaml').write_text('version: 1.0.0+1\n', encoding='utf-8')
             args = SimpleNamespace(platform='ohos', arch=abi, output=root / 'output')
-            args.output.mkdir()
             manifest = {'native_inputs': records}
             with mock.patch.object(app, 'ROOT', root):
                 app.collect(args, manifest)
+                self.assertEqual(manifest['ohos_capabilities'], {
+                    'member': member, 'bytes': len(capability),
+                    'sha256': hashlib.sha256(capability).hexdigest()})
+                for value in (None, b'{"fixture":null}', b'{}'):
+                    with self.subTest(capability=value):
+                        changed = root / 'different-resource.hap'
+                        with zipfile.ZipFile(changed, 'w') as archive:
+                            if value is not None:
+                                archive.writestr(member, value)
+                        with self.assertRaisesRegex(RuntimeError, 'capability'):
+                            app.inspect_ohos_capabilities(changed, args.output / 'reports')
             inspections = json.loads(
                 (args.output / 'reports/package-inspection.json').read_text(encoding='utf-8'))
             result = next(item for item in inspections if item['format'] == 'hap')

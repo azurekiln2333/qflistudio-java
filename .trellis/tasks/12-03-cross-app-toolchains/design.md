@@ -3,13 +3,13 @@
 ## Authority and behavior gap
 
 The user authorized the Java section of the cross-app rollout. Next's frozen
-design at `9e74ae678acf87573700161c38bc83e4aa09334f` is normative. Its design
-blob is `e791debc8f9518009ba3b412461cce8ca1244cae`. Exact objects are available
+design at `67b384e0be946af43796852ceb920f15ee0b5c42` is normative. Its design
+blob is `40c81bc0e2da3c9339ecaab8c0069627d92c637a`. Exact objects are available
 in the Next contract worktree under the approved Temp directory. Read the
 relevant sections before implementing a boundary; this task does not fork the
 wire schema. Report conflicts to w6D:p1 before changing a shared boundary.
 
-The product currently runs its private JDK. It has no separate extension APK
+The baseline product used its private JDK and had no separate extension APK
 or qfli-toolchain/1 PIE driver. Existing OHOS legacy compile/run and analyze
 probe behavior do not supply revision-1 negotiated actions.
 
@@ -46,6 +46,30 @@ Lease versions are positive canonical int64 strings. Entry paths use the frozen
 240-UTF-8-byte/64-component grammar. Search-only ancestors work via O_PATH.
 No driver-managed path may escape its declared root or follow a source link.
 
+Amendment 5 requires the decoded packageName to match
+`[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+` in full, within
+3..223 UTF-8 bytes. There is no separate segment length limit. Keep exact
+case and decoded identity. Syntax failures precede acceptance; a valid different
+package remains correlatable and is echoed unchanged. Catalog, installed
+identity, snapshot checks and expected-lease correlation belong to Next/Core.
+Hosted A46 fixtures prove only Java's existing request boundary.
+
+Amendment 3 requires the lease ABI to equal the running driver's compiled ABI
+before acceptance. Valid escaped NUL survives JSON parsing; entry and argv
+reject it after acceptance with bad_request. Capability encoding separately
+rejects NUL and follows the four frozen recursive string/key-order vectors.
+Java has no query action and therefore does not declare queryModes.
+
+Amendment 4 retains amendments 1-3 and requires decoded engine, Archive.id
+and artifact.id values to match `[\x21-\x7e]{1,64}` in full. These IDs are
+opaque exact identities, including punctuation. They never supply a path,
+URI or shell expression. Generated Java archive IDs keep their fixed inventory
+identity; independent path, command, type and canonicalization rules remain.
+Hosted A45 vectors cover implemented admission/emission boundaries. The accepted
+Core producer now supplies canonical capability bytes and their digest through
+a dedicated checkout. Python consumers verify pair integrity and exact staged
+and APK bytes without a second capability grammar or canonicalizer.
+
 Next owns the complete 32 MiB/4096-file project snapshot and installed-package
 snapshot validation. Driver-owned outputs and temporary data remain separate.
 The driver echoes the trusted lease; it does not invent a manifest pin or extra
@@ -55,10 +79,22 @@ remain in Next's supervisor group. A successful frame alone never proves cleanup
 
 ## Shared and release dependencies
 
-Current product Core pin remains until w6A supplies a green merged S3 SHA and
-exported API/source receipt. Core owns capability codecs/catalog and shared
+Product Core remains at `8e031313ffc8d531c5a6b4d131f721f35da04c86`.
+The accepted S3 implementation is
+`97cad7ed134f6f9f3f1dae00a1a4a51586b4a524`; its dedicated producer checkout
+does not change the product dependency. Core owns capability codecs/catalog and shared
 OHOS auth, session, ZIP, cancellation and grants. Java owns only its runtime
 adapter and legacy compatibility. Shared ArkTS copies must be byte-identical.
+The package workflow derives the exact shared source using Core's accepted
+sync tool, then checks it before and after the HAP/APP builds. Product Core
+stays unchanged. This source preparation does not activate the Java adapter
+or prove compiled reachability of unreferenced source. The Java shared OHOS
+adapter and its platform acceptance remain pending.
+The package job also generates the canonical OHOS capability resource with
+the accepted Core producer and checks its exact member bytes across both
+HAPs. OHOS remains `actions=[]`, `commands={}` and `delivery="none"`.
+Fixed SDK observations preserve declarations, restrictions and scoped
+absence; they do not establish public availability or platform behavior.
 
 The producer remains `.github/workflows/app-package.yml`. The final artifact is
 `qfli-toolchain-java-android`; its single APK member matches
