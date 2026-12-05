@@ -711,6 +711,31 @@ class SemanticErrorTests(ProtocolFixture):
                 with self.subTest(field=field, value=value):
                     self.semantic(render(**{field: value}), 'bad_request')
 
+    def test_escaped_nul_in_absolute_roots_is_semantic(self):
+        # projectRoot has its own NUL branch ahead of the canonical-path check
+        # (`request.hpp`: `find('\0')` then `is_canonical_absolute_path`), so a
+        # NUL there is a distinct semantic fault. outputDir and assetsRoot have
+        # no separate branch and reach the shared forbidden-byte rule. Both are
+        # correlated bad_request after accepted, never a pre-accept rejection.
+        for field in ('projectRoot', 'outputDir', 'assetsRoot'):
+            for value in ('"/data/\\u0000project"', '"/\\u0000"',
+                          '"/data/project\\u0000"', '"/\\u0000data/project"'):
+                with self.subTest(field=field, value=value):
+                    self.semantic(render(raw={field: value}), 'bad_request')
+        # The same escape spelled by JSON escapes and by a surrogate-free literal
+        # stays semantic; only the raw control byte is bad JSON.
+        self.semantic(render(raw={'projectRoot': '"/data/\\u0000"'}), 'bad_request')
+
+    def test_escaped_nul_in_absolute_roots_stays_distinct_from_path_rules(self):
+        # A NUL-bearing absolute root must keep the NUL fault even when the rest
+        # of the path is otherwise valid, so the two rules cannot stand in for
+        # each other. A plain violation of a different rule stays that rule.
+        self.semantic(render(raw={'projectRoot': '"/data/project\\u0000/src"'}), 'bad_request')
+        self.semantic(render(projectRoot='/data/../project'), 'bad_request')
+        self.semantic(render(raw={'projectRoot': '"/data/..\\u0000"'}), 'bad_request')
+        # An accepted absolute root proves the NUL case above is the only fault.
+        self.accept(render())
+
     def test_argv_shape_rules(self):
         self.semantic(render(argv=[1]), 'bad_request')
         self.semantic(render(argv=['ok', None]), 'bad_request')
