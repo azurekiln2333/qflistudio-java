@@ -155,3 +155,28 @@ output-grant persistence and shared receiver integration. Keep their
 platform behavior and device evidence separate from hosted parser/compiler
 results. Step 8 still requires the accepted Next UID and release-verifier
 implementation receipts. Start a new branch/PR for the next source unit.
+
+## Raw-inflate port unit, 2026-12-05
+
+Branch `feat/ohos-raw-inflate-20261205` continues step 7 from documentation
+main `d5b9e124e5f2fe24c7fac398539035f518503890`. Pi p2 owns only the new
+`JavaToolchainRawInflater.ets`; a separate worker owns its hosted production
+test. Pi p3 reviews stage fixture coverage. Pi p4 reviews frozen source and
+tests. Pi p5 owns only the stage-port design note. Main owns the isolated
+ArkTS probe, executable spec and Git.
+
+The new port uses the observed instance-level SDK API with private bounded
+buffers, one raw `FINISH` call, exact counters and confirmed `inflateEnd`
+before copying output. Successful entries may reuse the owner sequentially.
+Failed cleanup retains native ownership for serialized release retries. An
+uncertain initialization retains ownership without speculative teardown.
+See [the source study](research/ohos-raw-inflate-design.md).
+
+Hosted tests must transpile the actual production module, use real bounded
+host zlib for positive byte/counter behavior, and consume genuine Core writer
+fixtures for ZIP integration. Held SDK calls and injected failures exercise
+stop and cleanup ordering separately. The existing isolated ArkTS fixture
+imports and calls the concrete port through the production parser, retaining
+its owner if release is unconfirmed. Source review and test authoring do not
+establish a hosted pass. Selected-device native execution, the authenticated
+stage and product receiver activation remain separate open gates.

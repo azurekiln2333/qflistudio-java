@@ -40,7 +40,7 @@ PACKAGES = {
     "@ohos/hvigor-ohos-plugin": ("6.26.4", "index.js"),
 }
 SOURCES = ("interop/JavaToolchainRuntime.ets", "interop/JavaToolchainPublication.ets",
-           "interop/JavaToolchainZip.ets",
+           "interop/JavaToolchainZip.ets", "interop/JavaToolchainRawInflater.ets",
            "entryability/JavaBridge.ets")
 ABC_SYMBOLS = (
     "JavaToolchainRuntime", "createJavaToolchainStartRuntime",
@@ -48,11 +48,13 @@ ABC_SYMBOLS = (
     "JavaBridge", "prepareJdk",
     "JavaToolchainPublication", "createJavaToolchainPublicationBridge",
     "JavaToolchainZip", "decodeJavaToolchainZip", "decodeProductionArchive",
+    "JavaToolchainRawInflater", "createJavaToolchainRawInflater", "decodeProductionRawArchive",
 )
 ENTRY = '''import UIAbility from '@ohos.app.ability.UIAbility';
 import { createJavaToolchainStartRuntime } from '../interop/JavaToolchainRuntime';
 import { createJavaToolchainPublicationBridge } from '../interop/JavaToolchainPublication';
 import { decodeJavaToolchainZip, JavaRawInflate } from '../interop/JavaToolchainZip';
+import { createJavaToolchainRawInflater, JavaToolchainRawInflater } from '../interop/JavaToolchainRawInflater';
 import {
   ReceiverRequest, ReceiverExecutionContext, ReceiverRuntimeHandle, ReceiverGrantPorts,
   ReceiverArchiveEntry, ReceiverPreparationControl,
@@ -61,6 +63,7 @@ import {
 // A real Ability root and typed call site make the production module reachable.
 // This method is compiled, not invoked on a device or supplied with fake ports.
 export default class CompileContractAbility extends UIAbility {
+  private rawInflater: JavaToolchainRawInflater = createJavaToolchainRawInflater();
   compileProductionRuntime(request: ReceiverRequest, execution: ReceiverExecutionContext,
       clock: () => number, sha256: (bytes: Uint8Array) => string,
       grantPorts: ReceiverGrantPorts): ReceiverRuntimeHandle {
@@ -70,6 +73,14 @@ export default class CompileContractAbility extends UIAbility {
   decodeProductionArchive(archive: Uint8Array, inflateRaw: JavaRawInflate,
       control: ReceiverPreparationControl): Promise<readonly ReceiverArchiveEntry[]> {
     return decodeJavaToolchainZip(archive, inflateRaw, control);
+  }
+  async decodeProductionRawArchive(archive: Uint8Array,
+      control: ReceiverPreparationControl): Promise<readonly ReceiverArchiveEntry[]> {
+    try {
+      return await decodeJavaToolchainZip(archive, this.rawInflater.inflateRaw, control);
+    } finally {
+      if (!await this.rawInflater.release()) throw new Error('java_raw_inflate_release_unconfirmed');
+    }
   }
 }
 '''
@@ -438,6 +449,8 @@ def main() -> None:
     result = compile_runtime(args.core, args.reports)
     print(json.dumps({"status": result["status"], "sourceRevision": result["sourceRevision"],
                       "runtimeSource": result["productionSources"][SOURCES[0]],
+                      "zipSource": result["productionSources"]["interop/JavaToolchainZip.ets"],
+                      "rawInflaterSource": result["productionSources"]["interop/JavaToolchainRawInflater.ets"],
                       "abcSha256": result["output"]["abcSha256"],
                       "hapSha256": result["output"]["hapSha256"],
                       "productUnchanged": result["productUnchanged"],

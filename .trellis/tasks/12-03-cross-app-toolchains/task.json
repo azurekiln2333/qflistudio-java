@@ -12,7 +12,7 @@
   "assignee": "lichengyu",
   "createdAt": "2026-12-03",
   "completedAt": null,
-  "branch": "main",
+  "branch": "feat/ohos-raw-inflate-20261205",
   "base_branch": "main",
   "worktree_path": null,
   "commit": "caade073d38a9cd347a916ca05982c7e4ad80a6d",

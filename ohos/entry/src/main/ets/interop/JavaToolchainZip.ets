@@ -42,9 +42,12 @@ export interface JavaRawInflateResult {
  * not a zlib/gzip wrapper, dictionary request or exhausted-output approximation.
  * The implementation must detect nonprogress, honor the original control and
  * never write beyond output or retain either buffer after settlement.
- * It owns the native stream and must settle only after teardown and all native
- * I/O have quiesced, on success and error. The parser never races this Promise
- * against cancellation. An unconfirmed teardown must remain owned by the port.
+ * Success requires confirmed native teardown. Every settlement requires all
+ * native I/O to have quiesced and neither caller buffer to remain referenced.
+ * A port may reject with teardown unconfirmed only while a stage-owned release
+ * handle retains the native stream and private buffers for cleanup retry. The
+ * stage must confirm that handle's release before releasing its lease. The
+ * parser never races this Promise against cancellation or owns native cleanup.
  */
 export type JavaRawInflate = (input: Uint8Array, output: Uint8Array,
   control: ReceiverPreparationControl) => Promise<JavaRawInflateResult>;
