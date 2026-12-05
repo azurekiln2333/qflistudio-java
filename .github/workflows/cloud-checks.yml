@@ -139,6 +139,11 @@ jobs:
         run: |
           python -B tools/ci_ohos_receiver_tests.py 2>&1 | tee "$RUNNER_TEMP/ohos-receiver-source.log"
           python -B tools/ci_ohos_receiver_package_tests.py 2>&1 | tee "$RUNNER_TEMP/ohos-receiver-package.log"
+      - name: Test the Java OHOS adapter auth, bounds, busy, cancel and grant contract
+        run: |
+          python -B tools/ci_ohos_adapter_contract.py \
+            --report "$RUNNER_TEMP/ohos-adapter-contract.json"
+          python -B tools/ci_ohos_adapter_contract_tests.py 2>&1 | tee "$RUNNER_TEMP/ohos-adapter-contract.log"
       - name: Run checksum-pinned official actionlint on the hosted runner
         env:
           ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
