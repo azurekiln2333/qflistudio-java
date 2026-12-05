@@ -16,6 +16,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -1011,6 +1012,63 @@ class ApkInspectionHostedTests(unittest.TestCase):
         activity = ET.Element("activity", {ANDROID_TAG + "name": "example.MainActivity"})
         with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "component"):
             self.package.inspect(xml=self.package.manifest_xml(app_children=[activity]))
+
+    def test_each_forbidden_application_component_is_rejected_by_name(self):
+        # Every component kind is rejected inside <application>. Each fixture
+        # adds exactly one element, and the anchored pattern proves the failure
+        # names that element rather than an earlier generic check.
+        for element in ("activity", "activity-alias", "service", "provider", "receiver"):
+            child = ET.Element(element, {ANDROID_TAG + "name": "example.Component"})
+            with self.subTest(element=element):
+                with self.assertRaisesRegex(
+                        apk_inspector.ApkInspectionError,
+                        "unexpected component: %s\\Z" % re.escape(element)):
+                    self.package.inspect(xml=self.package.manifest_xml(app_children=[child]))
+
+    def test_each_forbidden_manifest_component_is_rejected_by_name(self):
+        # A component declared at manifest level is rejected as an unexpected
+        # element, not silently ignored by the package or API-floor checks.
+        for element in ("activity", "activity-alias", "service", "provider", "receiver"):
+            child = ET.Element(element, {ANDROID_TAG + "name": "example.Component"})
+            with self.subTest(element=element):
+                with self.assertRaisesRegex(
+                        apk_inspector.ApkInspectionError,
+                        "unexpected component or element: %s\\Z" % re.escape(element)):
+                    self.package.inspect(xml=self.package.manifest_xml(extra_root=[child]))
+
+    def test_permission_element_kinds_are_rejected_at_both_scopes(self):
+        # permission, uses-permission and permission-tree all reach the
+        # permission branch, at manifest level and inside <application>.
+        for element in ("permission", "uses-permission", "permission-tree"):
+            child = ET.Element(element, {ANDROID_TAG + "name": "com.azurekiln.qfli.toolchain.P"})
+            with self.subTest(element=element, scope="manifest"):
+                with self.assertRaisesRegex(
+                        apk_inspector.ApkInspectionError, "^Extension manifest declares"):
+                    self.package.inspect(xml=self.package.manifest_xml(extra_root=[child]))
+            with self.subTest(element=element, scope="application"):
+                with self.assertRaisesRegex(
+                        apk_inspector.ApkInspectionError, "^Extension application declares"):
+                    self.package.inspect(xml=self.package.manifest_xml(app_children=[child]))
+
+    def test_actual_committed_manifest_declares_no_component_or_permission(self):
+        # The committed manifest is the Gradle input. It is parsed as data
+        # here; no Gradle build, AAPT invocation or SDK tool runs.
+        source = (Path(apk_inspector.__file__).resolve().parent.parent
+                  / "android/toolchain/src/main/AndroidManifest.xml")
+        root = ET.parse(source).getroot()
+        self.assertEqual(root.tag, "manifest")
+        self.assertEqual(list(root.attrib), [])
+        self.assertEqual([child.tag for child in root], ["application"])
+        application = root[0]
+        self.assertEqual(set(application.attrib),
+                         {ANDROID_TAG + "hasCode", ANDROID_TAG + "extractNativeLibs"})
+        self.assertEqual(application.attrib[ANDROID_TAG + "hasCode"], "false")
+        for child in application:
+            self.assertEqual(child.tag, "meta-data")
+            self.assertEqual(set(child.attrib),
+                             {ANDROID_TAG + "name", ANDROID_TAG + "value"})
+            self.assertTrue(child.attrib[ANDROID_TAG + "name"]
+                            .startswith("com.azurekiln.qfli.toolchain."))
 
     def test_rejects_application_permission_and_unexpected_attributes(self):
         with self.assertRaisesRegex(apk_inspector.ApkInspectionError, "permission"):
