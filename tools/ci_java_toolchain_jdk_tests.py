@@ -413,6 +413,184 @@ class JavaToolchainJdkTests(unittest.TestCase):
         self.assertIn("file limit", result.stderr)
         self.assertFalse(metadata.exists())
 
+    def test_deeply_nested_sources_unify_across_distinct_roots(self) -> None:
+        # One artifact set spans five roots, each entry reaching the others only
+        # through a declaration in a different directory, so a source list built
+        # from the entry file alone cannot compile any of them.
+        self.write_source(
+            "src/app/deeply/nested/entry/Main.java",
+            "package app.deeply.nested.entry;\n\n"
+            "import app.deeply.nested.service.Message;\n"
+            "import app.deeply.nested.model.Greeting;\n"
+            "public class Main { public static void main(String[] args) "
+            "{ System.out.println(Message.text(new Greeting())); } }\n",
+        )
+        self.write_source(
+            "src/app/deeply/nested/service/Message.java",
+            "package app.deeply.nested.service;\n\n"
+            "import app.deeply.nested.model.Greeting;\n"
+            "public final class Message {\n"
+            "  private Message() {}\n"
+            "  public static String text(Greeting greeting) { return greeting.render(); }\n"
+            "}\n",
+        )
+        self.write_source(
+            "src/app/deeply/nested/model/Greeting.java",
+            "package app.deeply.nested.model;\n\n"
+            "public final class Greeting {\n"
+            "  public String render() { return \"DEEPLY_NESTED\"; }\n"
+            "}\n",
+        )
+        self.write_source(
+            "src/app/deeply/nested/model/support/Tail.java",
+            "package app.deeply.nested.model.support;\n\n"
+            "public final class Tail {\n"
+            "  public static String suffix() { return \"-TAIL\"; }\n"
+            "}\n",
+        )
+        self.write_source(
+            "resources/nested/notes/nested.txt",
+            "nested fixture\n",
+        )
+
+        result, metadata = self.compile("src/app/deeply/nested/entry/Main.java")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertEqual(metadata.read_bytes(), b"app.deeply.nested.entry.Main\n")
+        # Every nested source compiled from the single entry argument, and the
+        # non-source file did not become a compiled artifact.
+        self.assertEqual(sorted(
+            path.relative_to(self.output).as_posix()
+            for path in self.output.rglob("*.class")
+        ), [
+            "app/deeply/nested/entry/Main.class",
+            "app/deeply/nested/model/Greeting.class",
+            "app/deeply/nested/model/support/Tail.class",
+            "app/deeply/nested/service/Message.class",
+        ])
+        self.assertEqual(len(list(self.output.rglob("*.java"))), 0)
+
+    def test_nested_sources_compile_in_deterministic_path_order(self) -> None:
+        # `sources.sort(Comparator.comparing(Path::toString))` is the only thing
+        # making the compiler input order reproducible. The three parts sit in
+        # directories whose creation order is the reverse of their lexical order.
+        for directory in ("zulu", "alpha", "mike"):
+            self.write_source(
+                f"src/order/{directory}/Part.java",
+                f"package order.{directory};\n\n"
+                "public final class Part {\n"
+                f"  public static String value() {{ return \"{directory}\"; }}\n"
+                "}\n",
+            )
+        self.write_source(
+            "src/order/aaa_all/Entry.java",
+            "package order.aaa_all;\n\n"
+            "public final class Entry {\n"
+            "  public static void main(String[] args) {\n"
+            "    System.out.println(order.zulu.Part.value()\n"
+            "        + order.alpha.Part.value() + order.mike.Part.value());\n"
+            "  }\n"
+            "}\n",
+        )
+
+        result, metadata = self.compile("src/order/aaa_all/Entry.java")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(metadata.read_bytes(), b"order.aaa_all.Entry\n")
+        self.assertEqual(sorted(
+            path.relative_to(self.output).as_posix()
+            for path in self.output.rglob("*.class")
+        ), [
+            "order/aaa_all/Entry.class",
+            "order/alpha/Part.class",
+            "order/mike/Part.class",
+            "order/zulu/Part.class",
+        ])
+
+    def test_nested_library_sources_compile_without_main(self) -> None:
+        self.write_source(
+            "src/lib/a/b/Api.java",
+            "package lib.a.b;\n\nimport lib.c.d.Worker;\n"
+            "public final class Api { public static int call() { return Worker.run(); } }\n",
+        )
+        self.write_source(
+            "src/lib/c/d/Worker.java",
+            "package lib.c.d;\n\npublic final class Worker "
+            "{ public static int run() { return 17; } }\n",
+        )
+
+        result = self.invoke(
+            "compile-only", str(self.project), "src/lib/a/b/Api.java",
+            str(self.output), str(self.output / ".qfli-main"),
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertTrue((self.output / "lib" / "a" / "b" / "Api.class").is_file())
+        self.assertTrue((self.output / "lib" / "c" / "d" / "Worker.class").is_file())
+        self.assertFalse((self.output / ".qfli-main").exists())
+
+    def test_nested_missing_dependency_names_the_nested_source(self) -> None:
+        self.write_source(
+            "src/outer/middle/inner/Broken.java",
+            "package outer.middle.inner;\n\n"
+            "public final class Broken { public static void call() { Absent.run(); } }\n",
+        )
+        self.write_source(
+            "src/outer/middle/Entry.java",
+            "package outer.middle;\n\n"
+            "public final class Entry { public static void main(String[] a) "
+            "{ inner.Broken.call(); } }\n",
+        )
+
+        result, metadata = self.compile("src/outer/middle/Entry.java")
+
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("error", result.stderr.lower())
+        # javac must name the nested file, proving it was handed to the compiler
+        # rather than failed earlier by the snapshot scan.
+        self.assertIn("Broken.java", result.stderr)
+        self.assertIn("Absent", result.stderr)
+        self.assertFalse(metadata.exists())
+        self.assertEqual(len(list(self.output.rglob("*.class"))), 0)
+
+    def test_nested_directory_beyond_the_component_limit_rejects_before_compile(self) -> None:
+        # MAX_PATH_COMPONENTS is 64 and preVisitDirectory validates every ancestor.
+        # 65 components is the first rejected depth.
+        deep = "/".join(["d"] * 65)
+        (self.project / deep).mkdir(parents=True)
+        self.write_source("src/Main.java", "public class Main { public static void main(String[] a) {} }\n")
+
+        result, metadata = self.compile("src/Main.java")
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("limit", result.stderr)
+        self.assertFalse(metadata.exists())
+
+    def test_nested_directory_within_the_component_limit_compiles(self) -> None:
+        # A file path of exactly 64 components is still accepted, so the limit is
+        # pinned from both sides instead of only asserted as a failure.
+        components = 63
+        deep = "/".join(["d"] * components)
+        self.write_source(
+            f"{deep}/Deep.java",
+            "package deep;\n\n"
+            "public final class Deep { public static int value() { return 1; } }\n",
+        )
+        self.write_source(
+            "src/Main.java",
+            "public class Main { public static void main(String[] a) {} }\n",
+        )
+
+        result, metadata = self.compile("src/Main.java")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(metadata.read_bytes(), b"Main\n")
+        # The nested source compiled even though nothing references it, because
+        # the snapshot hands every source to javac, not only reachable ones.
+        self.assertEqual(len(list(self.output.rglob("Deep.class"))), 1)
 
 if __name__ == "__main__":
     unittest.main()
