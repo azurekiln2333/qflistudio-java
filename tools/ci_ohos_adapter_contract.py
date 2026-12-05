@@ -146,11 +146,42 @@ def _declared_constants(code: str) -> dict[str, str]:
 
 
 def _function_body(code: str, name: str) -> str:
-    """Return the body of one `function name(...) { ... }` by brace matching."""
-    head = re.search(r"^function\s+" + re.escape(name) + r"\s*\(", code, re.MULTILINE)
+    """Return the body of one `function name(...) { ... }` by brace matching.
+
+    The production module exports these functions and declares one as `async`,
+    so the declaration prefix is optional. The parameter list is closed by its
+    own matching parenthesis before the body brace is looked up, because a
+    signature may span lines and may contain an object-literal default.
+    """
+    head = re.search(r"^(?:export\s+)?(?:async\s+)?function\s+" + re.escape(name)
+                     + r"\s*\(", code, re.MULTILINE)
     if head is None:
         raise AdapterContractError("missing_function", name)
-    start = code.find("{", head.end())
+    open_paren = head.end() - 1
+    depth = 0
+    index = open_paren
+    while index < len(code):
+        char = code[index]
+        if char in "'\"`":
+            quote = char
+            index += 1
+            while index < len(code):
+                if code[index] == "\\":
+                    index += 2
+                    continue
+                if code[index] == quote:
+                    break
+                index += 1
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                break
+        index += 1
+    if depth != 0:
+        raise AdapterContractError("unbalanced_function", name)
+    start = code.find("{", index)
     if start < 0:
         raise AdapterContractError("missing_function_body", name)
     depth = 0
