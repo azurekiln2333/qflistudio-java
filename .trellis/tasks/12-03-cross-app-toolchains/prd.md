@@ -54,6 +54,10 @@ section 4 ownership and direct implementation after contract freeze.
       (Cloud `47325429399`, Application `47325428170`).
 - [x] OHOS Core-generated capability bytes match the standalone HAP and
       APP-embedded HAP at `be84c207` (Application `47367560343`).
+- [x] Independent OHOS compile runtime/publication and bounded ZIP parser
+      have hosted execution tests and genuine isolated ArkTS compilation.
+      ZIP source `6de8342` passed PR Cloud `47430407628` (68 cases, 11 ZIP)
+      and Application `47430407557`; merged main `caade073` is green.
 - [ ] Java shared OHOS adapter auth, bounds, busy/cancel and grant tests pass.
 - [ ] Candidate/gate/promotion records and signatures pass the pinned verifier.
 - [ ] Final main has successful required workflows, no open PR and only main;

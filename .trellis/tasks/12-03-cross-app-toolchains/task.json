@@ -12,15 +12,15 @@
   "assignee": "lichengyu",
   "createdAt": "2026-12-03",
   "completedAt": null,
-  "branch": "feat/cross-app-toolchains-20261203",
+  "branch": "main",
   "base_branch": "main",
   "worktree_path": null,
-  "commit": null,
+  "commit": "caade073d38a9cd347a916ca05982c7e4ad80a6d",
   "pr_url": "https://github.com/azurekiln2333/qflistudio-java/pull/2",
   "subtasks": [],
   "children": [],
   "parent": null,
   "relatedFiles": [],
-  "notes": "",
+  "notes": "PR #2 merged 2026-12-05; main caade073 has successful Cloud, interop and Application workflows (Application attempt 3 after Android dependency HTTP 429). Independent runtime/ZIP units delivered. Shared OHOS platform ports/activation, Next UID and release gates remain open; task is not complete.",
   "meta": {}
 }

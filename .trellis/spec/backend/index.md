@@ -23,6 +23,7 @@ This directory contains guidelines for backend development. Fill in each file wi
 |-------|-------------|--------|
 | [Mobile JDK](./mobile-jdk.md) | Native toolchain, installation, process transport, and device gates | Implemented |
 | [OHOS Toolchain Runtime](./ohos-toolchain-runtime.md) | Compile-only runtime, artifact ownership, publication rollback, and stop fences | Hosted 35-case suite and isolated ArkTS accepted; product/device gates open |
+| [OHOS Toolchain ZIP](./ohos-toolchain-zip.md) | Producer-backed ZIP32 profile, bounded memory decoding and authenticated stage boundary | Hosted parser and isolated ArkTS accepted; native inflater/stage gates open |
 | [Native GitHub Builds](./native-ci.md) | Pinned CI inputs, four-target builds, artifact restore and diagnostics | Implemented; cloud trial recorded in task |
 | [Application Cloud Delivery](./app-package-ci.md) | Six platform package contracts, pinned core/SDK inputs, lock evidence and hosted checks | Source implemented; migration cloud acceptance pending |
 | [Java Analysis and Debugging](./java-analysis-debug.md) | Unsaved-buffer compiler diagnostics, real local JDI sessions, tools UI and lifecycle | Implemented |

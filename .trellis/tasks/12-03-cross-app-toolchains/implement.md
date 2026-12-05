@@ -122,3 +122,36 @@ Next UID, release and main delivery open.
   immutable candidate/receipt/promotion direct outputs; central signer checks.
 - Missing cross-repo receipts keep the corresponding gate pending. Record
   available independent source progress without asserting availability.
+
+## Main delivery checkpoint, 2026-12-05
+
+PR #2 merged source `6de8342ff4e92d4ded600076c34f6c8bd107e0e4` into main
+at `caade073d38a9cd347a916ca05982c7e4ad80a6d`. All 12 PR checks succeeded.
+The tested PR checkout was synthetic merge
+`c02fb73d097d60cc65f82141cd13deb899cd1220`, based on
+`5ce522cd788f2b5dd1816b00a6a59ea9eb9c2a33`. Cloud `47430407628`, interop
+`47430407571` and Application `47430407557` succeeded at attempt 1.
+
+The genuine Core writer generated nine cases. The production ZIP parser
+passed 11 hosted cases within the 68-case suite. The fresh isolated OHOS
+fixture compiled the production parser through a verified Ability entry.
+See [the ZIP parser receipt](research/ohos-zip-parser-hosted.md) and
+[the executable ZIP contract](../../spec/backend/ohos-toolchain-zip.md).
+These results extend the prior runtime/publication unit without activating
+the product OHOS receiver.
+
+Main Cloud `47484234427` and interop `47484234353` succeeded at attempt 1.
+Application `47484234392` succeeded at attempt 3. Android dependency
+resolution received HTTP 429 in attempts 1 and 2; only failed jobs were
+retried, with no source change. Android job `145567870129` then succeeded.
+The other package results retain their earlier executions. Cloud evidence
+`47486649888` also succeeded. No open PR remains, and local/remote branches
+contain only main. The previous temporary worktrees are in ARecyclerBin.
+
+This checkpoint completes delivery of the reviewed independent units. It
+does not complete the overall task. Continue step 7 with the concrete
+raw-inflate owner, authenticated stage, identity/clock/read-grant ports,
+output-grant persistence and shared receiver integration. Keep their
+platform behavior and device evidence separate from hosted parser/compiler
+results. Step 8 still requires the accepted Next UID and release-verifier
+implementation receipts. Start a new branch/PR for the next source unit.
