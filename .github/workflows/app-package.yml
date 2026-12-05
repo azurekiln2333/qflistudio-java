@@ -344,10 +344,16 @@ jobs:
           python -B tools/ci_ohos_zip_sdk_probe.py --sdk-home "$HOS_SDK_HOME" \
             --report build/app-package/ohos/reports/ohos-zip-sdk.json
           python -B tools/ci_ohos_zip_sdk_probe_tests.py
+      - name: Observe the complete URI permission facade in the restored SDK
+        if: matrix.platform == 'ohos'
+        run: |
+          python -B tools/ci_ohos_uri_facade_probe_tests.py
+          python -B tools/ci_ohos_uri_facade_probe.py --sdk-home "$HOS_SDK_HOME" \
+            --report build/app-package/ohos/reports/ohos-uri-facade-sdk.json
       - name: Record bounded declarations from the pinned OHOS SDK
         if: ${{ always() && matrix.platform == 'ohos' }}
         run: |
-          for report in build/app-package/ohos/reports/{ohos-sdk-identity-api,ohos-sdk-ports,ohos-zip-sdk}.json; do
+          for report in build/app-package/ohos/reports/{ohos-sdk-identity-api,ohos-sdk-ports,ohos-zip-sdk,ohos-uri-facade-sdk}.json; do
             if [[ -f "$report" ]]; then
               cat "$report"
             fi
