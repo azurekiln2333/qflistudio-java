@@ -270,13 +270,16 @@ class AssetPreparationTests(unittest.TestCase):
             with self.subTest(abi=abi):
                 record = next(item for item in self.records if item["abi"] == abi)
                 archive = assets_root / f"jdk-{abi}.zip"
-                layout = assets_root / f"jdk-{abi}.json"
                 self.assertEqual(assets.sha256_file(archive),
                                  record["files"][f"native/build/android/assets/jdk-{abi}.zip"])
-                self.assertEqual(assets.sha256_file(layout),
-                                 record["files"][f"native/build/android/assets/jdk-{abi}.json"])
+                self.assertEqual(assets.sha256_file(archive),
+                                 assets.sha256_file(self.root / "native/build/android/assets"
+                                                    / f"jdk-{abi}.zip"))
+                # The producer stages the archive only; the layout travels inside
+                # it, so the staged layout is the member the record verified.
                 with zipfile.ZipFile(archive) as entries:
-                    self.assertEqual(entries.read("layout.json"), layout.read_bytes())
+                    self.assertEqual(entries.read("layout.json"),
+                                     assets.canonical_json_bytes(self.layouts[abi]))
                 self.assertEqual(record["commit"], COMMIT)
                 self.assertEqual(record["run_id"], RUN_ID)
 
@@ -413,14 +416,14 @@ class AssetPreparationTests(unittest.TestCase):
         archives = {row["abi"]: row for row in manifest["assets"]["archives"]}
         self.assertEqual(set(archives), set(assets.ABIS))
         for abi in assets.ABIS:
-            entries = {row["entry"]: (row["size"], row["sha256"])
+            entries = {row["path"]: (row["size"], row["sha256"])
                        for row in manifest["assets"]["files"]
                        if row.get("source", {}).get("archive") == archives[abi]["id"]}
             # Every archive entry reaches this ABI's file inventory exactly once.
-            self.assertEqual(set(entries), set(self.archive_entries[abi]))
-            for entry, (size, digest) in entries.items():
-                with self.subTest(abi=abi, entry=entry):
-                    body = self.archive_entries[abi][entry]
+            self.assertEqual(set(entries), {f"jdk/{name}" for name in self.archive_entries[abi]})
+            for destination, (size, digest) in entries.items():
+                with self.subTest(abi=abi, entry=destination):
+                    body = self.archive_entries[abi][destination[len("jdk/"):]]
                     self.assertEqual(digest, assets.sha256_bytes(body))
                     self.assertEqual(size, len(body))
 
