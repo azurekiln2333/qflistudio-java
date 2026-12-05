@@ -28,6 +28,12 @@ export async function decodeJavaToolchainZip(
   archive: Uint8Array, inflateRaw: JavaRawInflate,
   control: ReceiverPreparationControl
 ): Promise<readonly ReceiverArchiveEntry[]>;
+
+export interface JavaToolchainRawInflater {
+  readonly inflateRaw: JavaRawInflate;
+  release(): Promise<boolean>;
+}
+export function createJavaToolchainRawInflater(): JavaToolchainRawInflater;
 ```
 
 `tools/ci_ohos_zip_writer_fixture.py --core <accepted-checkout> --output <json>`
@@ -63,11 +69,36 @@ format, extra compressed tail and output exhaustion are not stream end.
 
 The raw-inflate port owns its native stream, honors the original preparation
 control, never writes beyond output, and retains neither caller buffer after
-settlement. It must await native I/O and teardown before settling on success,
-stop or error. An unconfirmed teardown remains owned by that port.
+settlement. Success requires native teardown. Every result waits for native
+I/O to settle. On error, a stage-owned release handle may retain the native
+stream and private buffers for cleanup retry. The stage must require its
+confirmed release before releasing the lease. Caller buffers never remain
+aliased to retained native state.
 The parser awaits the actual port Promise and
 checks the original `control.stopReason()` between operations; it never races
 native work against cancellation.
+
+The platform inflater owns exact-size private ArrayBuffers. Initialize a fresh
+`zlib.Zip` with those buffers and their capacities, using `inflateInit2(...,
+-15)`. Call `inflate` once with an empty typed `ZStream` and
+`zlib.CompressFlushMode.FINISH`. Require `STREAM_END`, then read the fresh
+scalar snapshot from `getZStream`. Verify safe-integer counters, conservation
+of both supplied capacities and full input consumption. Unused output
+capacity is valid: the parser deliberately supplies one guard byte.
+
+Only `inflateEnd` returning `OK` confirms initialized-stream teardown. Copy
+actual output into the caller view after that confirmation and a final stop
+check. Retain both private buffers and the Zip owner across failed teardown.
+Sequential successful members may create fresh streams; concurrent calls,
+calls after failure and calls after release are inadmissible. `release()`
+latches closure synchronously, shares an in-flight cleanup attempt and awaits
+the worker before retrying teardown. The worker never awaits release.
+
+An initialization rejection alone proves no cleanup. Never use an error
+message or a generic undefined return as a native absence receipt. The
+[source study](../../tasks/12-03-cross-app-toolchains/research/ohos-raw-inflate-design.md)
+separates genuine scheduled observation from unqueued native work. Preserve
+unconfirmed initialization ownership unless that stronger proof exists.
 
 The future stage follows Core's `ReceiverProjectStage` contract. `readArchive`
 returns this inventory without extracting files. Core checks paths, kind,
@@ -113,6 +144,15 @@ quiescence, and snapshot isolation by mutating the exact passed Uint8Array.
 Actual Core tests clear the initial capability reply, wait for the execution
 terminal, and prove no materialize/runtime call for valid ZIPs whose hashes
 disagree with authenticated files.
+
+`test/interop_toolchain_raw_inflater_test.cjs` exercises the production owner
+with a retained-buffer SDK double backed by real bounded host zlib. The
+double returns fresh scalar counters and preserves initialized native state
+until End. Cover sequential entries, spare output capacity, caller subarrays,
+exact consumed input, malformed counters, held native calls, stop during End,
+immediate and concurrent release, failed teardown retries and uncertain init.
+Parser integration consumes the same genuine Core writer fixtures. These
+checks prove orchestration with a host engine, not OHOS native execution.
 
 `ci_ohos_runtime_compile.py` copies unchanged production sources into a fresh
 fixture, binds its Ability to the manifest entry, and requires fresh HAP/ABC

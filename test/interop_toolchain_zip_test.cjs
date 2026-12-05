@@ -27,7 +27,7 @@ const manifest = JSON.parse(fs.readFileSync(fixturePath, 'utf8'));
 
 const zipPath = path.resolve(__dirname, '../ohos/entry/src/main/ets/interop/JavaToolchainZip.ets');
 const zipSource = fs.readFileSync(zipPath);
-const ZIP_SOURCE_SHA256 = '33289bc946013862e25208584385d64c80f9d0125eec81a11a72b377ea6e0f70';
+const ZIP_SOURCE_SHA256 = 'f3809bb9e04742a70886c2e5279cc309da997d11e8ba1adca8a22111e8961355';
 assert.equal(createHash('sha256').update(zipSource).digest('hex'), ZIP_SOURCE_SHA256,
   'the accepted ZIP parser source must match the frozen candidate');
 const sharedRoot = path.join(coreRoot, CORE_PATH);
